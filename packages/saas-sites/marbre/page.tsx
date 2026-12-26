@@ -240,9 +240,10 @@ function Spread() {
           </div>
         )}
         {/* Avant la mesure, la pierre n’a pas de taille : le clavier ne doit pas s’arrêter sur un bouton de zéro pixel. */}
-        <div ref={stone} className="pointer-events-none absolute z-2 rounded-full outline-(--ink) has-[:focus-visible]:outline-2" style={{ width: radius * 2.8, height: radius * 2.8, left: cx - radius * 1.4, top: cy - radius * 1.4, visibility: wide ? "visible" : "hidden" }}>
+        <div ref={stone} className="pointer-events-none absolute z-2 rounded-full outline-(--ink) has-[:focus-visible]:outline-2" style={{ width: radius * 2.8, height: radius * 2.8, left: cx - radius * 1.4, top: cy - radius * 1.4 }}>
           <button
             type="button"
+            hidden={!wide}
             aria-label="La pierre. Les flèches la poussent."
             onFocus={(event) => event.currentTarget.matches(":focus-visible") && setHeld(true)}
             onBlur={() => setHeld(false)}

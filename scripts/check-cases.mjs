@@ -85,7 +85,7 @@ await Promise.all(
       const [title, scene, act, { quiet = [], init, ...options } = {}] = next;
       const context = await browser.newContext({ viewport: { width: 900, height: 800 }, locale: "fr-FR", ...options });
       const page = await context.newPage();
-      page.setDefaultTimeout(8000 * patience);
+      page.setDefaultTimeout(8000);
       await page.addInitScript(keepCopies);
       if (init) await page.addInitScript(init);
       if (slow) await page.addInitScript(late);

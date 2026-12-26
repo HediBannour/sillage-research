@@ -39,7 +39,7 @@ async function open(name, { width = 1440, height = 900, still = false }, ...acts
   const phone = width < 900;
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: phone ? 2 : 1, hasTouch: phone, isMobile: phone, reducedMotion: still ? "reduce" : "no-preference", locale: at ? "en-US" : "fr-FR" });
   const page = await context.newPage();
-  page.setDefaultTimeout(15000 * patience);
+  page.setDefaultTimeout(15000);
   const expect = (label, ok, got) => results.push({ where, label, ok: Boolean(ok), got });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));

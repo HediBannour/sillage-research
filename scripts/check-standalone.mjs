@@ -116,7 +116,7 @@ if (!process.argv.includes("--sans-navigateur") && shown.length && !typed.status
   await vite.build(config);
   const server = await vite.preview({ ...config, preview: { port: 4179 } });
   const base = server.resolvedUrls.local[0];
-  const { lanes, launch, patience } = await import("./browser.mjs");
+  const { lanes, launch } = await import("./browser.mjs");
   const browser = await launch();
   /** Ouvre une copie et dit ce qui ne va pas, ou rien. */
   const visit = async (page, copy) => {
@@ -128,8 +128,8 @@ if (!process.argv.includes("--sans-navigateur") && shown.length && !typed.status
     };
     for (const [event, on] of Object.entries(hear)) page.on(event, on);
     // Une page qui n'arrive pas à temps est un doute comme un autre : elle repasse seule, au lieu d'arrêter toute la série.
-    await page.goto(base + copy.id, { waitUntil: "load", timeout: 30000 * patience }).catch((e) => errors.push(e.message.split("\n")[0]));
-    await page.locator("#root > *").first().waitFor({ timeout: 5000 * patience }).catch(() => errors.push("rien ne s'affiche"));
+    await page.goto(base + copy.id, { waitUntil: "load", timeout: 30000 }).catch((e) => errors.push(e.message.split("\n")[0]));
+    await page.locator("#root > *").first().waitFor({ timeout: 5000 }).catch(() => errors.push("rien ne s'affiche"));
     await page.waitForTimeout(350);
     const seen = await page.evaluate((whole) => {
       const stage = document.querySelector("#root > div");

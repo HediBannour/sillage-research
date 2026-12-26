@@ -23,7 +23,7 @@ export function executable() {
 
 /** Quatre cœurs et pas de carte graphique, comme les machines de GitHub : une seule scène en volume les prend tous. */
 const small = process.env.GPU !== "1" && availableParallelism() <= 4;
-/** Combien de fois plus longtemps y attendre une réponse. Ce qui est attendu ne change pas : une pièce qui n'y arrive jamais échoue toujours. */
+/** Combien de fois plus longtemps y attendre une réponse. Ce qui est attendu ne change pas : une pièce qui n'y arrive jamais échoue toujours. À n'écrire que dans une boucle d'attente faite à la main : `launch` allonge déjà les délais de Playwright. */
 export const patience = small ? 4 : 1;
 /** Pages ouvertes à la fois. Machine déjà occupée : deux suffisent, les délais restent ceux du composant. `timed` : une série qui attend une réponse à l'heure, seule sur une petite machine. */
 export const lanes = (most = 5, timed = false) => (small && timed ? 1 : loadavg()[0] > availableParallelism() ? Math.min(2, most) : most);
@@ -47,12 +47,35 @@ const answered = () => {
     // Une page sans stockage ne demande rien non plus.
   }
 };
+/**
+ * Une petite machine n'a pas besoin d'autres essais, seulement de temps : chaque délai écrit dans un contrôle est allongé ici, une fois pour tous.
+ * Les pauses fixes et la fréquence des mesures ne bougent pas.
+ */
+const stretched = new WeakSet();
+const stretch = (page) => {
+  const longer = (one, names, change) => {
+    const kind = Object.getPrototypeOf(one);
+    if (stretched.has(kind)) return;
+    stretched.add(kind);
+    for (const name of names) {
+      const was = kind[name];
+      kind[name] = function (...args) {
+        return was.apply(this, change(args));
+      };
+    }
+  };
+  const options = (args) => args.map((arg) => (typeof arg?.timeout === "number" ? { ...arg, timeout: arg.timeout * patience } : arg));
+  longer(page, ["setDefaultTimeout"], ([ms]) => [ms * patience]);
+  longer(page.mainFrame(), ["goto", "waitForFunction", "waitForURL"], options);
+  longer(page.locator("html"), ["waitFor", "click", "hover", "fill", "press"], options);
+};
 const quiet = async (opening) => {
   const browser = await opening;
   const open = browser.newContext.bind(browser);
   browser.newContext = async (options) => {
     const context = await open(options);
     await context.addInitScript(answered);
+    if (patience > 1) context.on("page", stretch);
     return context;
   };
   return browser;

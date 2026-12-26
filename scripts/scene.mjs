@@ -17,7 +17,7 @@ export async function scene(name, act, { query = "", kind = "components", permis
   await enter();
   const context = await browser.newContext({ viewport: { width: 900, height: 720 }, permissions });
   const page = await context.newPage();
-  page.setDefaultTimeout(12000 * patience);
+  page.setDefaultTimeout(12000);
   await page.addInitScript(keepCopies);
   if (init) await page.addInitScript(init);
   const errors = [];
@@ -25,7 +25,7 @@ export async function scene(name, act, { query = "", kind = "components", permis
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
   const expect = (label, ok, got) => results.push({ name: name + query, label, ok: Boolean(ok), got });
   try {
-    await page.goto(`${base}/preview/${kind}/${name}${query}`, { waitUntil: "load", timeout: 15000 * patience });
+    await page.goto(`${base}/preview/${kind}/${name}${query}`, { waitUntil: "load", timeout: 15000 });
     // La pièce arrive après la page : sur une machine chargée, une demi-seconde ne suffit pas.
     await page.locator(".isolated > *").first().waitFor({ state: "attached" });
     await page.waitForTimeout(500);
@@ -53,7 +53,7 @@ export const lands = async (page, start) => {
   return [text.startsWith(start), text];
 };
 /** Le texte est visible, ou le devient dans les trois secondes. */
-export const has = (page, text) => page.getByText(text, { exact: false }).first().waitFor({ timeout: 3000 * patience }).then(() => true, () => false);
+export const has = (page, text) => page.getByText(text, { exact: false }).first().waitFor({ timeout: 3000 }).then(() => true, () => false);
 
 /** Ferme le navigateur, écrit le bilan, et sort en erreur s'il manque quelque chose. */
 export async function report(what) {

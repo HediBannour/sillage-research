@@ -39,6 +39,8 @@ npx wrangler@4 pages project create sillage-research --production-branch main
 npx wrangler@4 pages deploy apps/showcase/dist --project-name sillage-research
 ```
 
+Lancée par un agent IA, la commande `pages project create` part vers Workers et s'arrête sur une erreur. Lui faire ajouter `--force`, pour cette commande seulement.
+
 La dernière commande donne l'adresse du site. Si Cloudflare en a choisi une autre, relancer `pnpm catalog --site` avec la bonne, puis `pnpm build` et `pages deploy` : les fiches installables, le plan du site et les images de partage portent cette adresse.
 
 Pour publier à chaque envoi, relier le dépôt depuis le tableau de bord : Workers & Pages, Create, Pages, Connect to Git. Commande `pnpm build`, dossier `apps/showcase/dist`, rien d'autre : la version de Node est lue dans `.nvmrc`. Les trois réglages possibles sont dans [`.env.example`](../../.env.example), tous facultatifs.

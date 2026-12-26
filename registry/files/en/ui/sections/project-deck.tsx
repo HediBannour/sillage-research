@@ -82,20 +82,25 @@ export function ProjectDeck({ projects, label, depth = 3, onChange, labels, clas
       }
     }
     if (g.axis === "y") return;
-    g.speed = g.speed * 0.4 + ((dx - g.at) / Math.max(1, event.timeStamp - g.time)) * 600;
+    // A hand that stops loses its momentum.
+    const gap = Math.max(1, event.timeStamp - g.time);
+    g.speed = (gap > 80 ? 0 : g.speed * 0.4) + ((dx - g.at) / gap) * 600;
     g.at = dx;
     g.time = event.timeStamp;
     event.currentTarget.style.setProperty("--x", `${dx.toFixed(1)}px`);
     event.currentTarget.style.setProperty("--turn", `${(dx * 0.035).toFixed(2)}deg`);
   };
-  const drop = (card: HTMLDivElement, kept = false) => {
+  /** `lifted`: the moment the finger came up on its own. A gesture taken over by the system throws nothing away. */
+  const drop = (card: HTMLDivElement, lifted?: number) => {
     const g = grip.current;
     grip.current = null;
     delete card.dataset.held;
     card.style.removeProperty("--x");
     card.style.removeProperty("--turn");
     // A short, quick flick is worth a long, slow gesture.
-    if (g?.axis === "x" && kept && Math.abs(g.at + g.speed * 0.15) > card.offsetWidth * 0.32) turn(1, Math.sign(g.at + g.speed * 0.15));
+    if (g?.axis !== "x" || lifted === undefined) return;
+    const aim = g.at + (lifted - g.time > 80 ? 0 : g.speed * 0.15);
+    if (Math.abs(aim) > card.offsetWidth * 0.32) turn(1, Math.sign(aim));
   };
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     const way = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
@@ -116,7 +121,7 @@ export function ProjectDeck({ projects, label, depth = 3, onChange, labels, clas
             <div
               key={project.id}
               inert={rank !== 0}
-              {...(rank === 0 && { onPointerDown: grab, onPointerMove: pull, onPointerUp: (e: PointerEvent<HTMLDivElement>) => drop(e.currentTarget, true), onPointerCancel: (e: PointerEvent<HTMLDivElement>) => drop(e.currentTarget) })}
+              {...(rank === 0 && { onPointerDown: grab, onPointerMove: pull, onPointerUp: (e: PointerEvent<HTMLDivElement>) => drop(e.currentTarget, e.timeStamp), onPointerCancel: (e: PointerEvent<HTMLDivElement>) => drop(e.currentTarget) })}
               className={`relative col-start-1 row-start-1 flex touch-pan-y flex-col overflow-hidden rounded-(--sr-radius-panel) border border-(--sr-rule-strong) bg-(--sr-surface) select-none origin-top [transition:translate_var(--sr-dur-slow)_var(--sr-ease-enter),rotate_var(--sr-dur-slow)_var(--sr-ease-enter),scale_var(--sr-dur-slow)_var(--sr-ease-enter),opacity_var(--sr-dur-base)] data-held:cursor-grabbing data-held:transition-none ${rank === 0 ? "cursor-grab shadow-(--sr-float)" : ""}`}
               style={
                 {

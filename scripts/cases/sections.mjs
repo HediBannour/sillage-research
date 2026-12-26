@@ -202,6 +202,14 @@ export const cases = [
     await page.mouse.up();
     await page.waitForTimeout(400);
     assert.match(await text(), /1 sur 5/);
+    // Partie vite, arrêtée, puis lâchée sans bouger : la carte revient aussi.
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + 60, y, { steps: 3 });
+    await page.waitForTimeout(400);
+    await page.mouse.up();
+    await page.waitForTimeout(400);
+    assert.match(await text(), /1 sur 5/);
     await page.mouse.move(x, y);
     await page.mouse.down();
     await page.mouse.move(x - 220, y, { steps: 5 });

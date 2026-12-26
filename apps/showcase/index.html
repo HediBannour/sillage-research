@@ -23,6 +23,8 @@
           document.adoptedStyleSheets = [sheet];
         }
       } catch {}
+      // Un bouton se voit avant de répondre. Le dernier pressé est retenu ; lib/takeover.ts le presse à nouveau quand il répond.
+      addEventListener("click", (window.hearEarly = (e) => (window.pressedEarly = e.target.closest("button"))));
     </script>
   </head>
   <body>

@@ -225,13 +225,14 @@ await Promise.all([
     const x = async () => (await point.locator("span").first().boundingBox()).x;
     await page.keyboard.press("Tab");
     await point.focus();
-    await page.waitForTimeout(1500);
+    const moved = async (from, ms) => (await page.waitForTimeout(ms), Math.abs((await x()) - from));
+    // Sans carte graphique, le globe met plusieurs secondes à venir de face : on attend qu'il se pose, puis qu'il le reste.
+    await until(async () => moved(await x(), 600), (d) => d === 0, 12000);
     const before = await x();
-    await page.waitForTimeout(900);
-    const held = Math.abs((await x()) - before);
+    const held = await moved(before, 900);
     await point.evaluate((e) => e.blur());
-    await page.waitForTimeout(900);
-    expect("le point choisi au clavier arrête la rotation, qui reprend ensuite", held < 1 && Math.abs((await x()) - before) > 8, `${held.toFixed(1)} puis ${Math.abs((await x()) - before).toFixed(1)}`);
+    const freed = await until(() => moved(before, 100), (d) => d > 8, 6000);
+    expect("le point choisi au clavier arrête la rotation, qui reprend ensuite", held < 1 && freed > 8, `${held.toFixed(1)} puis ${freed.toFixed(1)}`);
   }, { query: "?spin=12" }),
   scene("relief-globe", async (page, expect) => {
     const globe = page.getByRole("group", { name: "Accès rapides" });
@@ -245,7 +246,7 @@ await Promise.all([
     const get = HTMLCanvasElement.prototype.getContext;
     HTMLCanvasElement.prototype.getContext = function (kind, ...rest) { return kind === "webgl2" ? null : get.call(this, kind, ...rest); };
   } }),
-  // Carte graphique trop lente, simulée : chaque image attend en proportion de ses pixels.
+  // Carte graphique trop lente, simulée : chaque image attend en proportion de ses pixels. Le vrai dessin est retiré : seule la lenteur voulue compte, sur toute machine.
   scene("relief-globe", async (page, expect) => {
     const width = () => page.locator("canvas").evaluate((c) => c.width / c.getBoundingClientRect().width);
     await page.locator("canvas").waitFor();
@@ -255,12 +256,13 @@ await Promise.all([
     await page.waitForTimeout(2500);
     expect("et pas davantage", Math.abs((await width()) - 0.5) < 0.01, await width());
   }, { query: "?spin=20&lente=image", init: () => {
+    WebGL2RenderingContext.prototype.drawArrays = () => {};
     const raf = window.requestAnimationFrame.bind(window);
     const part = () => {
       const canvas = document.querySelector("canvas");
       return canvas ? canvas.width / canvas.getBoundingClientRect().width : 1;
     };
-    window.requestAnimationFrame = (cb) => raf((t) => setTimeout(() => raf(cb), 60 * part() ** 2, t));
+    window.requestAnimationFrame = (cb) => raf((t) => setTimeout(() => raf(cb), 90 * part() ** 2, t));
   } }),
   // La même attente, quelle que soit la taille de l'image : la lenteur vient d'ailleurs.
   scene("relief-globe", async (page, expect) => {
@@ -272,6 +274,7 @@ await Promise.all([
     await page.waitForTimeout(2500);
     expect("et elle le reste", (await width()) > 0.99, await width());
   }, { query: "?spin=20&lente=ailleurs", init: () => {
+    WebGL2RenderingContext.prototype.drawArrays = () => {};
     const raf = window.requestAnimationFrame.bind(window);
     window.requestAnimationFrame = (cb) => raf((t) => setTimeout(() => raf(cb), 60, t));
   } }),

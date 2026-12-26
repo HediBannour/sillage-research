@@ -150,22 +150,25 @@ export function MediaLightbox({ photos, columns = 3, contained = false, labels, 
       g.axis = Math.abs(dx) > Math.abs(dy) ? "x" : "y";
     }
     const now = g.axis === "x" ? dx : dy;
-    g.speed = g.speed * 0.4 + ((now - g.last) / Math.max(1, e.timeStamp - g.time)) * 600;
+    // A hand that stops loses its momentum.
+    const gap = Math.max(1, e.timeStamp - g.time);
+    g.speed = (gap > 80 ? 0 : g.speed * 0.4) + ((now - g.last) / gap) * 600;
     g.last = now;
     g.time = e.timeStamp;
     const edge = (index === 0 && dx > 0) || (index === photos.length - 1 && dx < 0);
     if (g.axis === "x") paint(edge ? dx * 0.28 : dx, 0);
     else paint(0, dy > 0 ? dy : dy * 0.28);
   };
-  const drop = () => {
+  const drop = (e: PointerEvent) => {
     const g = grip.current;
     grip.current = null;
     const { x, y } = move.current;
     if (!g || index === null || (!x && !y)) return;
-    if (y) return y + g.speed * 0.18 > 150 ? close() : settle(g.speed);
+    const speed = e.timeStamp - g.time > 80 ? 0 : g.speed;
+    if (y) return y + speed * 0.18 > 150 ? close() : settle(speed);
     const width = dialog.current?.clientWidth || 1;
-    const aim = x + g.speed * 0.18 - g.page * width;
-    goTo(index - g.page - (Math.abs(aim) > width * 0.4 ? Math.sign(aim) : 0), g.speed);
+    const aim = x + speed * 0.18 - g.page * width;
+    goTo(index - g.page - (Math.abs(aim) > width * 0.4 ? Math.sign(aim) : 0), speed);
   };
   const keep = () => {
     grip.current = null;

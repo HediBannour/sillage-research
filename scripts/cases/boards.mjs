@@ -41,13 +41,13 @@ export const cases = [
     assert.deepEqual(await told(), []);
     assert.equal(await page.locator("[popover]").count(), 0);
   }],
-  ["Tableau : au clavier, une colonne pleine se saute et la poignée garde le focus", "board", async ({ page, value, wait }) => {
+  ["Tableau : au clavier, une colonne pleine se saute et la poignée garde le focus", "board", async ({ page, value, wait, soon }) => {
     const handle = page.locator('[data-card="a2"] [data-handle]');
     await handle.focus();
     await page.keyboard.press("ArrowRight");
     await wait(100);
     assert.equal(await value(), "a1a3 b1b2 c1a2");
-    assert.equal(await page.evaluate(() => document.activeElement?.closest("[data-card]")?.getAttribute("data-card")), "a2");
+    await soon(async () => assert.equal(await page.evaluate(() => document.activeElement?.closest("[data-card]")?.getAttribute("data-card")), "a2"));
     await page.keyboard.press("ArrowUp");
     await wait(100);
     assert.equal(await value(), "a1a3 b1b2 a2c1");

@@ -323,6 +323,9 @@ await Promise.all([
     expect("l'image s'ouvre en grand", await until(() => dialog.isVisible().catch(() => false), Boolean));
     const seen = () => dialog.innerText();
     const before = await seen();
+    await drag(page, dialog, [-60, 0], { steps: 3, hold: 400 });
+    await page.waitForTimeout(700);
+    expect("un geste vif, arrêté puis lâché, garde l'image", (await seen()) === before);
     await press(page, "ArrowRight");
     expect("flèche droite : l'image suivante", (await until(seen, (t) => t !== before)) !== before);
     await press(page, "Escape");
@@ -396,6 +399,10 @@ await Promise.all([
     const rows = page.getByRole("listitem");
     const all = await rows.count();
     const text = await rows.first().innerText();
+    // Partie vite, la main s'arrête avant de lâcher : elle n'a plus d'élan, et la ligne revient.
+    await drag(page, rows.first(), [100, 0], { steps: 2, hold: 400 });
+    await page.waitForTimeout(700);
+    expect("un geste vif, arrêté puis lâché, n'agit pas", (await rows.count()) === all && (await rows.first().innerText()) === text);
     await drag(page, rows.first(), [320, 0]);
     expect("glisser agit sur la ligne", await until(async () => (await rows.count()) < all || (await rows.first().innerText()) !== text, Boolean));
   }),

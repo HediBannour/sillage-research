@@ -98,25 +98,28 @@ export function SwipeRow({ children, forward, back, reach = 0.4, className = "",
     if (g.axis === "y") return;
     // Without an action on this side, the row resists.
     const x = actionAt(dx) ? dx : dx * 0.16;
-    g.speed = g.speed * 0.4 + ((x - g.last) / Math.max(1, e.timeStamp - g.time)) * 600;
+    // A hand that stops loses its momentum.
+    const gap = Math.max(1, e.timeStamp - g.time);
+    g.speed = (gap > 80 ? 0 : g.speed * 0.4) + ((x - g.last) / gap) * 600;
     g.last = x;
     g.time = e.timeStamp;
     paint(x);
   };
-  /** `kept`: the finger was lifted on its own. A gesture taken back by the system launches nothing. */
-  const drop = (kept = false) => {
+  /** `lifted`: the moment the finger came up on its own. A gesture taken over by the system triggers nothing. */
+  const drop = (lifted?: number) => {
     const g = grip.current;
     grip.current = null;
     const el = root.current;
     if (!g || !el) return;
     const action = actionAt(at.current);
-    const passed = Math.abs(at.current + g.speed * 0.12) > el.clientWidth * reach && Math.sign(g.speed || at.current) === Math.sign(at.current);
-    if (g.axis !== "x" || !kept || !action || !passed) {
-      if (at.current) go(0, g.axis === "x" ? g.speed : 0);
+    const speed = lifted !== undefined && lifted - g.time > 80 ? 0 : g.speed;
+    const passed = Math.abs(at.current + speed * 0.12) > el.clientWidth * reach && Math.sign(speed || at.current) === Math.sign(at.current);
+    if (g.axis !== "x" || lifted === undefined || !action || !passed) {
+      if (at.current) go(0, g.axis === "x" ? speed : 0);
       return;
     }
     owed.current = action;
-    go(Math.sign(at.current) * (el.clientWidth + 24), g.speed, () => {
+    go(Math.sign(at.current) * (el.clientWidth + 24), speed, () => {
       owed.current = null;
       action.onAct();
       paint(0);
@@ -140,7 +143,7 @@ export function SwipeRow({ children, forward, back, reach = 0.4, className = "",
         ref={sheet}
         onPointerDown={grab}
         onPointerMove={pull}
-        onPointerUp={() => drop(true)}
+        onPointerUp={(e) => drop(e.timeStamp)}
         onPointerCancel={() => drop()}
         // A pushed link does not open, and the browser does not drag it in our place.
         onDragStart={(e) => e.preventDefault()}

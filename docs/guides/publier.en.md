@@ -39,6 +39,8 @@ npx wrangler@4 pages project create sillage-research --production-branch main
 npx wrangler@4 pages deploy apps/showcase/dist --project-name sillage-research
 ```
 
+Run by an AI agent, the `pages project create` command heads for Workers and stops on an error. Have it add `--force`, for that command only.
+
 The last command gives the address of the site. If Cloudflare picked another one, run `pnpm catalog --site` again with the right one, then `pnpm build` and `pages deploy`: the installable sheets, the sitemap and the share images carry this address.
 
 To publish on every push, connect the repository from the dashboard: Workers & Pages, Create, Pages, Connect to Git. Command `pnpm build`, folder `apps/showcase/dist`, nothing else: the Node version is read from `.nvmrc`. The three possible settings are in [`.env.example`](../../.env.example), all optional.
@@ -76,4 +78,4 @@ In [CHANGELOG.md](../../CHANGELOG.md), give a number to what is listed under “
 
 The “Live” section shows `Demo Mode` and sample figures while no counter is connected. For real figures, with no cookie and no IP address stored, follow [`packages/telemetry`](../../packages/telemetry/README.en.md).
 
-<!-- fr: 2e47df0084aa -->
+<!-- fr: b1a4a1a65727 -->

@@ -10,7 +10,7 @@ import { existsSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { keepCopies, lanes, launch } from "./browser.mjs";
+import { keepCopies, lanes, launch, patience } from "./browser.mjs";
 import { root } from "./lib-catalog.mjs";
 import { cases as agents } from "./cases/agents.mjs";
 import { cases as answers } from "./cases/answers.mjs";
@@ -67,7 +67,7 @@ async function fingers(page) {
 
 /** Rejoue une attente jusqu'à ce qu'elle soit vraie. La machine peut être lente ; la pièce, elle, doit y arriver. */
 async function soon(check, ms = 5000) {
-  for (const end = Date.now() + ms; ; await new Promise((again) => setTimeout(again, 60))) {
+  for (const end = Date.now() + ms * patience; ; await new Promise((again) => setTimeout(again, 60))) {
     try {
       return await check();
     } catch (error) {
@@ -80,12 +80,12 @@ const browser = await launch();
 const problems = [];
 const total = queue.length;
 await Promise.all(
-  Array.from({ length: Math.min(lanes(6), total) }, async () => {
+  Array.from({ length: Math.min(lanes(6, slow), total) }, async () => {
     for (let next = queue.shift(); next; next = queue.shift()) {
       const [title, scene, act, { quiet = [], init, ...options } = {}] = next;
       const context = await browser.newContext({ viewport: { width: 900, height: 800 }, locale: "fr-FR", ...options });
       const page = await context.newPage();
-      page.setDefaultTimeout(8000);
+      page.setDefaultTimeout(8000 * patience);
       await page.addInitScript(keepCopies);
       if (init) await page.addInitScript(init);
       if (slow) await page.addInitScript(late);

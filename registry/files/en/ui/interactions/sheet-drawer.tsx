@@ -148,7 +148,7 @@ export function SheetDrawer({ open, onOpenChange, label, children, detents = DET
       fill(top);
     }
     const gap = Math.max(1, e.timeStamp - g.time);
-    g.speed = g.speed * 0.4 + ((g.last - e.clientY) / gap) * 1000 * 0.6;
+    g.speed = (gap > 80 ? 0 : g.speed * 0.4) + ((g.last - e.clientY) / gap) * 1000 * 0.6;
     g.last = e.clientY;
     g.time = e.timeStamp;
     paint(Math.max(0, g.from + g.y - e.clientY));

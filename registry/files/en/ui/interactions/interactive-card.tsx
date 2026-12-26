@@ -139,7 +139,8 @@ export function InteractiveCard({ label, front, back, thickness = 6, tilt = 9, s
     s.ty = 0;
     // Gesture taken back by the system: the card returns to its face. Let go with momentum, it finishes its turn; otherwise it falls back to the nearest side.
     if (event.type === "pointercancel") return run();
-    s.base = Math.round((s.y + Math.max(-1, Math.min(1, d.speed)) * 90) / 180) * 180;
+    const speed = event.timeStamp - d.time > 80 ? 0 : d.speed;
+    s.base = Math.round((s.y + Math.max(-1, Math.min(1, speed)) * 90) / 180) * 180;
     if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
     flip(((s.base / 180) % 2 + 2) % 2 === 1);
     run();

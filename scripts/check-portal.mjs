@@ -7,7 +7,7 @@
  * --langue=en : les pages du site anglais, sur téléphone seulement. Ce sont les mêmes pages : seule la longueur des mots change.
  */
 import { readFileSync } from "node:fs";
-import { clip, keepCopies, lanes, launch } from "./browser.mjs";
+import { clip, keepCopies, lanes, launch, patience } from "./browser.mjs";
 
 const base = process.env.BASE ?? "http://localhost:4173";
 const [only, portion = "1/1"] = process.argv.slice(2).filter((a) => !a.startsWith("--"));
@@ -31,15 +31,15 @@ async function scene(name, act, { width = 1440, height = 900, path = "/", quiet,
   if (process.env.SCENE && !name.includes(process.env.SCENE)) return;
   const context = await browser.newContext({ viewport: { width, height }, permissions: ["clipboard-read", "clipboard-write"], ...options });
   const page = await context.newPage();
-  page.setDefaultTimeout(8000);
+  page.setDefaultTimeout(8000 * patience);
   await page.addInitScript(keepCopies);
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && !quiet?.test(m.text()) && errors.push(m.text()));
   const expect = (label, ok, got) => results.push({ name, label, ok: Boolean(ok), got });
   try {
-    await page.goto(base + path, { waitUntil: "load", timeout: 20000 });
-    await page.locator("h1").first().waitFor({ timeout: 10000 });
+    await page.goto(base + path, { waitUntil: "load", timeout: 20000 * patience });
+    await page.locator("h1").first().waitFor({ timeout: 10000 * patience });
     await act(page, expect);
   } catch (e) {
     expect("parcours", false, e.message.split("\n")[0]);
@@ -49,7 +49,7 @@ async function scene(name, act, { width = 1440, height = 900, path = "/", quiet,
 }
 /** Attend qu'une condition soit vraie, sans parier sur un délai. */
 const until = async (read, wanted, ms = 6000) => {
-  const end = Date.now() + ms;
+  const end = Date.now() + ms * patience;
   let value = await read();
   while (!wanted(value) && Date.now() < end) {
     await new Promise((r) => setTimeout(r, 50));
@@ -72,7 +72,7 @@ const parcours = [
       const show = page.getByRole("region", { name: "Pièce en démonstration" });
       // Une page entière ouvre la marche : son affiche, puis la vraie page, que le curseur fait défiler.
       const frame = show.locator("iframe");
-      await frame.waitFor({ state: "attached", timeout: 20000 });
+      await frame.waitFor({ state: "attached", timeout: 20000 * patience });
       const rail = show.getByRole("slider", { name: "Défiler" });
       await rail.press("End");
       const gone = await until(() => frame.evaluate((f) => f.contentWindow?.scrollY ?? 0), (y) => y > 1000, 15000);
@@ -141,7 +141,7 @@ const parcours = [
       // Tout ce qui se demande après l'ouverture met une seconde : la page arrive bien après son adresse.
       await page.route("**/assets/*.js", (route) => setTimeout(() => void route.continue(), 1000));
       await page.getByRole("region", { name: "Sommaire" }).getByRole("link", { name: "Récits" }).click();
-      await page.getByRole("heading", { level: 1, name: catalog.categories.pages.label }).waitFor({ timeout: 20000 });
+      await page.getByRole("heading", { level: 1, name: catalog.categories.pages.label }).waitFor({ timeout: 20000 * patience });
       const near = () => page.locator("#pages-stories").evaluate((e) => Math.abs(e.getBoundingClientRect().top)).catch(() => Infinity);
       expect("on arrive à sa hauteur, même en retard", (await until(near, (top) => top < 160)) < 160, await near());
     }),
@@ -371,7 +371,7 @@ const parcours = [
         for (let i = 0; i < count; i++) {
           const plate = frames.nth(i);
           await plate.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
-          await plate.locator("> *").first().waitFor({ timeout: 8000 }).catch(() => cut.push(`${i}, jamais montée`));
+          await plate.locator("> *").first().waitFor({ timeout: 8000 * patience }).catch(() => cut.push(`${i}, jamais montée`));
           await page.waitForTimeout(60);
           // Les scènes qui remplissent le cadre débordent exprès ; les autres doivent y tenir en largeur.
           const over = await plate.evaluate((e) => {
@@ -928,6 +928,12 @@ const parcours = [
       expect("et elle répond", (await until(() => first.innerText(), (t) => t.startsWith("Thinking Orb"))).startsWith("Thinking Orb"));
       await page.keyboard.type("i");
       expect("les lettres suivantes s'ajoutent", (await field.inputValue()) === "orbi");
+      await page.goto(`${base}/skills/search-indexing-audit`, { waitUntil: "commit" });
+      await page.getByRole("button", { name: "Copy SKILL.md" }).click();
+      const soon = await page.locator("#root[data-page]").count();
+      await page.locator("#root:not([data-page])").waitFor();
+      const method = await until(() => clip(page), (t) => t.startsWith("---"));
+      expect("un bouton pressé avant fait son travail après", soon === 1 && /^name: search-indexing-audit$/m.test(method), `${soon}, « ${method.slice(0, 60)} »`);
     }),
   () =>
     scene(
@@ -1144,7 +1150,7 @@ if (only !== "parcours") {
   const bare = [...catalog.components.map((c) => ["components", c.name]), ...catalog.transitions.map((t) => ["transitions", t.name])];
   jobs.push(...[0, 1, 2].map((n) => () => narrow(mine(bare).filter((_, i) => i % 3 === n))));
 }
-await Promise.all(Array.from({ length: lanes() }, async () => {
+await Promise.all(Array.from({ length: lanes(5, only === "parcours") }, async () => {
   for (let job = jobs.shift(); job; job = jobs.shift()) await job();
 }));
 await browser.close();

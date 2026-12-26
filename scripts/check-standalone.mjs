@@ -127,7 +127,8 @@ if (!process.argv.includes("--sans-navigateur") && shown.length && !typed.status
       request: (r) => /^https?:/.test(r.url()) && !r.url().startsWith(base) && errors.push(`requête externe ${r.url()}`),
     };
     for (const [event, on] of Object.entries(hear)) page.on(event, on);
-    await page.goto(base + copy.id, { waitUntil: "load" });
+    // Une page qui n'arrive pas à temps est un doute comme un autre : elle repasse seule, au lieu d'arrêter toute la série.
+    await page.goto(base + copy.id, { waitUntil: "load" }).catch((e) => errors.push(e.message.split("\n")[0]));
     await page.locator("#root > *").first().waitFor({ timeout: 5000 }).catch(() => errors.push("rien ne s'affiche"));
     await page.waitForTimeout(350);
     const seen = await page.evaluate((whole) => {

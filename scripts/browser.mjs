@@ -21,8 +21,12 @@ export function executable() {
   throw new Error("Aucun Chromium trouvé. Indiquer son chemin dans la variable CHROMIUM.");
 }
 
-/** Pages ouvertes à la fois. Machine déjà occupée : deux suffisent, les délais restent ceux du composant. */
-export const lanes = (most = 5) => (loadavg()[0] > availableParallelism() ? Math.min(2, most) : most);
+/** Quatre cœurs et pas de carte graphique, comme les machines de GitHub : une seule scène en volume les prend tous. */
+const small = process.env.GPU !== "1" && availableParallelism() <= 4;
+/** Combien de fois plus longtemps y attendre une réponse. Ce qui est attendu ne change pas : une pièce qui n'y arrive jamais échoue toujours. */
+export const patience = small ? 4 : 1;
+/** Pages ouvertes à la fois. Machine déjà occupée : deux suffisent, les délais restent ceux du composant. `timed` : une série qui attend une réponse à l'heure, seule sur une petite machine. */
+export const lanes = (most = 5, timed = false) => (small && timed ? 1 : loadavg()[0] > availableParallelism() ? Math.min(2, most) : most);
 
 /** Chrome complet : le seul qui atteigne une vraie carte graphique sans écran. */
 function withGpu() {

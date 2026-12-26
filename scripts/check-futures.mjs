@@ -9,7 +9,7 @@
  * GPU=1 : mesure en plus la fluidité, section par section. Sans carte graphique, elle ne dirait rien.
  * --fluidite : cette mesure seule. --sans-fluidite : tout sauf elle. Elle n'est juste que si rien d'autre ne tourne : le contrôle complet la garde pour la fin.
  */
-import { engine, lanes, launch, why } from "./browser.mjs";
+import { engine, lanes, launch, patience, why } from "./browser.mjs";
 import { readPages } from "./lib-catalog.mjs";
 import { keyboard, legible, rest, sound, spy } from "./seen.mjs";
 
@@ -44,7 +44,7 @@ async function open(name, { width = 1440, height = 900, still = false, bar = 0, 
   // WebKit n'imite pas la barre : la fenêtre prend la hauteur qu'elle laisse.
   const context = await browser.newContext({ viewport: { width, height: safari ? height - bar : height }, deviceScaleFactor: dense, hasTouch: phone, isMobile: phone, reducedMotion: still ? "reduce" : "no-preference", locale: at ? "en-US" : "fr-FR" });
   const page = await context.newPage();
-  page.setDefaultTimeout(20000);
+  page.setDefaultTimeout(20000 * patience);
   const expect = (label, ok, got) => results.push({ where, label, ok: Boolean(ok), got });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));
@@ -52,7 +52,7 @@ async function open(name, { width = 1440, height = 900, still = false, bar = 0, 
   page.on("request", (r) => /^https?:/.test(r.url()) && !r.url().startsWith(base) && errors.push(`requête externe ${r.url()}`));
   await page.addInitScript(spy);
   try {
-    await page.goto(`${base}${at}/preview/pages/${name}?bare`, { waitUntil: "load", timeout: 30000 });
+    await page.goto(`${base}${at}/preview/pages/${name}?bare`, { waitUntil: "load", timeout: 30000 * patience });
     await page.locator("h1").first().waitFor({ state: "attached" });
     // Chrome oublie ce réglage à chaque navigation : il se pose une fois la page là.
     const shorten = async () => bar && !safari && (await context.newCDPSession(page)).send("Emulation.setSmallViewportHeightDifferenceOverride", { difference: bar });
@@ -60,7 +60,7 @@ async function open(name, { width = 1440, height = 900, still = false, bar = 0, 
     await page.evaluate((high) => { globalThis.shortest = high; }, height - bar);
     await page.evaluate(() => document.fonts.ready.then(() => undefined));
     // Le canvas n'arrive qu'avec le code de la scène, et reste transparent tant qu'elle n'a rien à montrer.
-    await page.waitForFunction(() => { const all = [...document.querySelectorAll("canvas")]; return all.length > 0 && all.every((c) => c.checkVisibility({ checkOpacity: true })); }, undefined, { timeout: 45000 });
+    await page.waitForFunction(() => { const all = [...document.querySelectorAll("canvas")]; return all.length > 0 && all.every((c) => c.checkVisibility({ checkOpacity: true })); }, undefined, { timeout: 45000 * patience });
     if (late) await shorten();
     await page.waitForTimeout(400);
     await act(page, expect);
@@ -128,7 +128,7 @@ const held = (entry) => [
   () => open(entry.name, { width: 820, height: 1180, still: true }, read(entry, true)),
 ];
 const jobs = alone ? [] : pages.flatMap((entry) => [...(safari ? [] : whole(entry)), ...held(entry)]);
-await Promise.all(Array.from({ length: lanes(gpu ? 2 : 3) }, async () => { for (let job = jobs.shift(); job; job = jobs.shift()) await job(); }));
+await Promise.all(Array.from({ length: lanes(gpu ? 2 : 3, true) }, async () => { for (let job = jobs.shift(); job; job = jobs.shift()) await job(); }));
 const paced = gpu && !safari && !without;
 if (paced) for (const entry of pages) await open(entry.name, {}, pace);
 await browser.close();

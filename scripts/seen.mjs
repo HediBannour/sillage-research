@@ -356,10 +356,14 @@ export const legible = ({ weigh = false, redraws = false, every = false } = {}) 
   for (const top of new Set(stops)) {
     await page.evaluate((y) => scrollTo({ top: y, behavior: "instant" }), top);
     await settled(page);
-    const said = await page.evaluate(unread);
+    // Ce qui gêne se mesure deux fois : une image de passage s'en va, un vrai défaut reste.
+    let said = await page.evaluate(unread);
+    if (said) {
+      await settled(page);
+      said = await page.evaluate(unread);
+    }
     if (said && !found.includes(said)) found.push(said);
     if (!weigh) continue;
-    // Ce qui manque se mesure deux fois : une image de passage s'en va, un vrai défaut reste.
     let missing = await faint(page, redraws);
     if (missing.length) {
       await settled(page);

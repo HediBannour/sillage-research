@@ -10,7 +10,7 @@
  * GPU=1 : mesure en plus la fluidité des sites qui dessinent une scène.
  * --fluidite : cette mesure seule. --sans-fluidite : tout sauf elle. Elle n'est juste que si rien d'autre ne tourne : le contrôle complet la garde pour la fin.
  */
-import { engine, lanes, launch, why } from "./browser.mjs";
+import { engine, lanes, launch, patience, why } from "./browser.mjs";
 import { PARTS, readSites } from "./lib-sites.mjs";
 import { keyboard, legible, loose, rest, sound, spy } from "./seen.mjs";
 
@@ -39,7 +39,7 @@ async function open(name, { width = 1440, height = 900, still = false }, ...acts
   const phone = width < 900;
   const context = await browser.newContext({ viewport: { width, height }, deviceScaleFactor: phone ? 2 : 1, hasTouch: phone, isMobile: phone, reducedMotion: still ? "reduce" : "no-preference", locale: at ? "en-US" : "fr-FR" });
   const page = await context.newPage();
-  page.setDefaultTimeout(15000);
+  page.setDefaultTimeout(15000 * patience);
   const expect = (label, ok, got) => results.push({ where, label, ok: Boolean(ok), got });
   const errors = [];
   page.on("pageerror", (e) => errors.push(e.message));

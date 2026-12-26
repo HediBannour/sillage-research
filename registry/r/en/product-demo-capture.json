@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "product-demo-capture",
+  "type": "registry:item",
+  "title": "Filmed demo",
+  "description": "Prepares and cuts a filmed demo of a real product, with a clean demo account, a single journey, visible clicks and honest waits. Use for a screen recording, a home page video showing the interface, or a demo to send before a meeting. Do not use for a drawn animation, or for a live demo in front of a customer.",
+  "categories": [
+    "skills",
+    "video-motion"
+  ],
+  "files": [
+    {
+      "path": "en/skills/product-demo-capture/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/product-demo-capture/SKILL.md",
+      "content": "---\nname: product-demo-capture\ndescription: Prepares and cuts a filmed demo of a real product, with a clean demo account, a single journey, visible clicks and honest waits. Use for a screen recording, a home page video showing the interface, or a demo to send before a meeting. Do not use for a drawn animation, or for a live demo in front of a customer.\nmetadata:\n  domain: video-motion\n  version: \"1.0\"\n  translated-from: \"fr-0829bad5dda5\"\n---\n\n# Filmed demo\n\nThe product at work is the best proof. People still have to see where the click happens, not read a real customer's data, and not be led to believe in a speed that does not exist.\n\n## When to use it\n\n- Screen recording for a site, an extension's listing, a sales message.\n- A capture exists, but it lasts four minutes.\n\n## When not to use it\n\n- The feature has not shipped: a mockup announced as such, not a demo.\n- The journey still changes every week: wait, or film a single gesture.\n\n## Procedure\n\n### 1. Choose a promise and check it\n\n“An invoice goes out in three gestures.” Count the real gestures **before** filming. If the count is wrong, it is the sentence that changes.\n\n### 2. Prepare a believable fictional account\n\n- Invented names that point to nobody, plausible amounts, accents.\n- **No screen of a real customer**, even blurred: a blur can be guessed through or forgotten on one frame.\n- Nothing else: no notification, no tab, no bookmark, no personal address, no access key.\n\n### 3. Frame\n\n| Setting | Value |\n|---|---|\n| Window | 1280 by 720, captured at double |\n| Browser zoom | 125 to 150%: the text can be read on a phone |\n| Cursor | Slightly enlarged, slow, stopped 0.3 s before each click |\n| Typed text | Short, ready to paste if longer than ten characters |\n\n### 4. Automate if you will film again\n\nA browser script (Playwright, for example) replays the same journey for each version. It waits for a **state of the page**, not a duration. The demo becomes reproducible, and breaks when the journey changes: that is worth knowing.\n\n### 5. Film one take per step\n\nHalf a second without movement at the beginning and end of each step: that is the margin for cutting.\n\n### 6. Cut\n\nKeep: the starting state, the gesture, the result. Remove: signing in, hesitations, the menus passed through. **A wait that is cut is announced** (“8 seconds later”); a short wait stays. Zoom on the useful area, only once per step.\n\n### 7. End on the result\n\nThe last frame stays two seconds and shows what the person gets. Not the logo.\n\n### 8. Deliver\n\nThe promise checked, the list of steps with their duration, the fictional data used, the cuts announced, the weight of the file.\n\n## Examples\n\n### Good: three gestures, counted\n\n> Promise: “A reminder ready in three gestures.” Start: an invoice 12 days overdue. Gestures: open, choose the tone, confirm. End: the message written, with the date. 14 seconds, no cut.\n\nEverything is visible, therefore checkable.\n\n### Good: a wait that is stated\n\n> The import takes 40 seconds. The video shows the beginning, cuts, displays “40 s later”, then the result.\n\nThe customer who tries it will not feel deceived.\n\n### Counterexample: the guided tour\n\n> Four minutes, sign-in included. The cursor circles around every menu. You glimpse the list of the real customers and a personal notification.\n\nToo long, without a promise, and a data leak on top.\n\n## Limits and failure modes\n\n- A demo ages with every change of interface. Write its version and its date in the file name.\n- A journey without errors hides half the product. If the error is frequent, show how to get out of it.\n- Without text on screen or captions, it is unusable without sound.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Video and rendering",
+    "domain": "video-motion",
+    "file": "en/skills/product-demo-capture/SKILL.md",
+    "evals": "skills/video-motion/product-demo-capture/eval.json",
+    "cases": 5,
+    "prompt": "Install the skill “product-demo-capture” (en/skills/product-demo-capture/SKILL.md) in this project's skills folder, then apply it to my request.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/product-demo-capture"
+  }
+}

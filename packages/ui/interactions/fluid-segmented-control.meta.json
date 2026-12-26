@@ -1,0 +1,27 @@
+{
+  "title": "Fluid Segmented Control",
+  "summary": "Un choix exclusif dont la sélection s'étire vers sa cible, au clic, au clavier ou au doigt.",
+  "tags": [
+    "clavier",
+    "pointeur",
+    "formulaire"
+  ],
+  "when": "Deux à cinq options courtes, exclusives, dont l'effet est immédiat.",
+  "avoid": "Plus de cinq options ou des libellés longs : une liste. Un simple oui ou non : un interrupteur.",
+  "detail": "Le bord d'attaque arrive avant le bord de fuite. Le texte change de couleur exactement au passage du bord, parce que c'est une copie découpée. L'indicateur se laisse aussi glisser.",
+  "a11y": "Groupe de boutons radio : une seule tabulation, puis les flèches. Une option désactivée est sautée.",
+  "keyboard": [
+    [
+      "Flèches",
+      "Option suivante ou précédente"
+    ],
+    [
+      "Tab",
+      "Entrer ou sortir du groupe"
+    ]
+  ],
+  "usage": "<FluidSegmentedControl label=\"Période\" options={periods} value={period} onChange={setPeriod} />",
+  "line": "La sélection s'étire vers son but",
+  "group": "choix",
+  "rank": 70
+}

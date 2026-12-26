@@ -1,0 +1,32 @@
+{
+  "title": "Modular Synth Instrument",
+  "line": "Un synthétiseur modulaire que l'on longe, que l'on règle et que l'on câble, avec le vrai son",
+  "summary": "Toute la page est un rack en aluminium rose. On le longe en faisant défiler, on tourne ses boutons, on tire ses câbles d'une prise à l'autre, et le son change en direct : chaque prise est un vrai nœud audio. Les câbles pendent, se balancent, et s'éclairent au passage des notes.",
+  "group": "hardware",
+  "rank": 4,
+  "niche": "Instruments de musique, matériel audio et objets techniques",
+  "direction": "Un rack d'aluminium anodisé rose, vu de face et en gros plan. Des câbles de six couleurs, une seule lampe jaune, et une linéale serrée comme une sérigraphie de façade.",
+  "craft": [
+    "La page est l'objet : le défilement fait glisser un rack aux cotes réelles, et le texte occupe ses façades vides.",
+    "Des câbles simulés, avec leur poids, leur raideur et leur élan. Ils changent de prise sous vos yeux, et passent l'un devant l'autre sans se traverser.",
+    "Un vrai synthétiseur : source, suite de huit notes, filtre, houle, porte, écho. Brancher deux prises relie deux nœuds audio.",
+    "Une perspective de fenêtre : les façades restent collées au texte, seuls les boutons et les câbles bougent avec le pointeur.",
+    "Tout se joue aussi au clavier : les flèches tournent un bouton, la touche Entrée relie deux prises."
+  ],
+  "change": [
+    "Les modules : `SOURCE`, `STEPS`, `FILTER` et les suivants. Leurs cotes sont en largeurs de rack, et la scène comme le clavier s'y accordent.",
+    "Les branchements proposés : `PATCHES`, avec leurs câbles et la position de chaque bouton.",
+    "La couleur de la façade : `rose`, dans la scène, et `--rose`, dans `PALETTE`. Celles des câbles : `HUES`.",
+    "La gamme : `SCALE`, en demi-tons."
+  ],
+  "palette": [
+    { "role": "Aluminium", "value": "#e59a92" },
+    { "role": "Sérigraphie", "value": "#2a0d14" },
+    { "role": "Coffret", "value": "#1d0a0f" },
+    { "role": "Voyants", "value": "#ffd23a" },
+    { "role": "Câble rouge", "value": "#d4122c" },
+    { "role": "Câble vert", "value": "#0f6350" }
+  ],
+  "fonts": [{ "family": "Familjen Grotesk Variable", "role": "Tout, jusqu'à la sérigraphie des modules" }],
+  "sources": []
+}

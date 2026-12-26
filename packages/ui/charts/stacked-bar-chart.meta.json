@@ -1,0 +1,15 @@
+{
+  "title": "Stacked Bar Chart",
+  "summary": "Un total et ce qui le compose. Isoler une série la pose sur la ligne de base, où elle se compare enfin.",
+  "line": "Isolée, la série se pose sur zéro",
+  "group": "comparer",
+  "rank": 8,
+  "tags": ["mesure", "pointeur", "clavier"],
+  "when": "Un total qui évolue, fait de deux à quatre parts dont on veut suivre la composition.",
+  "avoid": "Plus de quatre séries : regrouper le reste dans « Autres ». Comparer surtout les parts entre elles : Line Chart.",
+  "detail": "Dans une pile, seule la série du bas se compare vraiment. Un clic sur une autre la fait descendre sur zéro, à la même couleur, et l'échelle s'adapte.",
+  "a11y": "Chaque colonne est lue avec toutes ses parts et son total. Les séries sont des boutons à bascule, nommés, et un filet les sépare sans compter sur la couleur.",
+  "keyboard": [["← →", "Colonne précédente, suivante"], ["Tab", "Atteindre une série pour l'isoler"]],
+  "usage": "<StackedBarChart title=\"Revenus\" series={[\"Vente\", \"Réparation\"]} data={quarters} />",
+  "mini": { "width": 345, "zoom": 0.95 }
+}

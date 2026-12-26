@@ -1,0 +1,137 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "morphing-tabs",
+  "type": "registry:component",
+  "title": "Morphing Tabs",
+  "description": "Des onglets dont le panneau s'ouvre autour du choix : un seul trait dessine l'ensemble, glisse et s'étire vers l'onglet visé.",
+  "categories": [
+    "interactions",
+    "clavier",
+    "navigation",
+    "svg"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/morphing-tabs.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/morphing-tabs.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from \"react\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\n\nexport interface MorphingTab {\n  id: string;\n  label: string;\n  content: ReactNode;\n  disabled?: boolean;\n}\n\nexport interface MorphingTabsProps extends Omit<ComponentProps<\"div\">, \"children\" | \"defaultValue\" | \"onChange\"> {\n  /** Les onglets et leurs panneaux. */\n  tabs: readonly MorphingTab[];\n  /** Nom du groupe d'onglets, lu par les lecteurs d'écran. */\n  label: string;\n  /** Onglet ouvert. À fournir avec `onChange` pour le piloter ; sinon le composant s'en charge. */\n  value?: string;\n  /** Onglet ouvert au premier affichage. Le premier de la liste par défaut. */\n  defaultValue?: string;\n  /** Appelé avec l'identifiant de l'onglet choisi. */\n  onChange?: (id: string) => void;\n  /** Zone libre au bout de la rangée : un bouton Copier, un compteur. */\n  aside?: ReactNode;\n  className?: string;\n}\n\nconst TAB = 44;\nconst CORNER = 14;\nconst BEND = 9;\n/** Ce qui reste visible de l'onglet voisin quand la rangée défile, et la largeur du fondu qui annonce la suite. */\nconst PEEK = 28;\n\nconst clamp = (v: number, min: number, max: number) => Math.min(Math.max(v, min), max);\n\n/** Contour d'un seul trait : le panneau, et l'onglet ouvert de `from` à `to`. Sorti de la rangée en défilant, l'onglet se referme à plat. */\nexport function outline(w: number, h: number, from: number, to: number): string {\n  const n = (v: number) => v.toFixed(2);\n  const open = Math.min(1, (to - from) / (2 * BEND));\n  const inset = CORNER * (1 - open);\n  const a = clamp(from, inset, w - inset);\n  const b = clamp(to, a, w - inset);\n  const crest = TAB * (1 - open);\n  const [left, right] = [Math.max(0, a), Math.max(0, w - b)];\n  // Contre un bord, l'arrondi du panneau et le raccord de l'onglet s'effacent ensemble.\n  const [bendL, bendR] = [Math.min(BEND * open, left / 2), Math.min(BEND * open, right / 2)];\n  const [cornerL, cornerR] = [Math.min(CORNER, left - bendL), Math.min(CORNER, right - bendR)];\n  const top = Math.min(BEND, (b - a) / 2);\n  return [\n    `M0 ${n(TAB + cornerL)}Q0 ${TAB} ${n(cornerL)} ${TAB}H${n(a - bendL)}Q${n(a)} ${TAB} ${n(a)} ${n(TAB - bendL)}`,\n    `V${n(crest + top)}Q${n(a)} ${n(crest)} ${n(a + top)} ${n(crest)}H${n(b - top)}Q${n(b)} ${n(crest)} ${n(b)} ${n(crest + top)}`,\n    `V${n(TAB - bendR)}Q${n(b)} ${TAB} ${n(b + bendR)} ${TAB}H${n(w - cornerR)}Q${n(w)} ${TAB} ${n(w)} ${n(TAB + cornerR)}`,\n    `V${n(h - CORNER)}Q${n(w)} ${n(h)} ${n(w - CORNER)} ${n(h)}H${CORNER}Q0 ${n(h)} 0 ${n(h - CORNER)}Z`,\n  ].join(\"\");\n}\n\n/** Fait défiler la rangée juste assez pour voir l'onglet entier, et un bout du suivant. */\nfunction reveal(strip: HTMLElement, tab: HTMLElement, smooth: boolean): void {\n  const [s, t] = [strip.getBoundingClientRect(), tab.getBoundingClientRect()];\n  const left = t.left - PEEK < s.left ? t.left - PEEK - s.left : t.right + PEEK > s.right ? Math.min(t.right + PEEK - s.right, t.left - PEEK - s.left) : 0;\n  if (left) void strip.scrollBy({ left, behavior: smooth ? \"smooth\" : \"instant\" });\n}\n\n/** Onglets dont le contour du panneau s'ouvre autour du choix. Un seul trait, qui glisse et s'étire. */\nexport function MorphingTabs({ tabs, label, value, defaultValue, onChange, aside, className = \"\", ref, ...rest }: MorphingTabsProps) {\n  const id = useId();\n  const box = useRef<HTMLDivElement>(null);\n  useImperativeHandle(ref, () => box.current as HTMLDivElement, []);\n  const row = useRef<HTMLDivElement>(null);\n  const list = useRef<HTMLDivElement>(null);\n  const path = useRef<SVGPathElement>(null);\n  const inner = useRef<HTMLDivElement>(null);\n  const edges = useRef<{ a: number; b: number } | null>(null);\n  const reduced = useReducedMotion(box);\n  const [own, setOwn] = useState(defaultValue ?? tabs[0]?.id ?? \"\");\n  const [height, setHeight] = useState<number>();\n  const at = Math.max(0, tabs.findIndex((t) => t.id === (value ?? own)));\n  const shown = tabs[at];\n\n  // L'onglet visé bouge avec la largeur de la page et le défilement de la rangée : on le remesure à chaque image du trajet.\n  useLayoutEffect(() => {\n    const strip = list.current;\n    let frame = 0;\n    let last = 0;\n    const goal = () => {\n      const tab = strip?.querySelectorAll<HTMLElement>('[role=\"tab\"]')[at];\n      if (!strip || !tab) return null;\n      const place = (x: number) => clamp(x - strip.scrollLeft, strip.offsetLeft, strip.offsetLeft + strip.clientWidth);\n      return { a: place(tab.offsetLeft), b: place(tab.offsetLeft + tab.offsetWidth) };\n    };\n    /** Un fondu, du seul côté où il reste des onglets. */\n    const hint = () => {\n      if (!strip) return;\n      const start = Math.abs(strip.scrollLeft);\n      const sides = [start, strip.scrollWidth - strip.clientWidth - start].map((v) => `${clamp(v, 0, PEEK)}px`);\n      if (getComputedStyle(strip).direction === \"rtl\") sides.reverse();\n      strip.style.setProperty(\"--fade-left\", sides[0] ?? \"\");\n      strip.style.setProperty(\"--fade-right\", sides[1] ?? \"\");\n    };\n    const paint = () => {\n      if (edges.current && box.current) path.current?.setAttribute(\"d\", outline(box.current.offsetWidth, box.current.offsetHeight, edges.current.a, edges.current.b));\n    };\n    const step = (now: number) => {\n      const to = goal();\n      const from = edges.current;\n      if (!to || !from) return;\n      const delta = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;\n      last = now;\n      // Le bord qui mène part vite, l'autre le rattrape : le trait s'étire dans le sens du trajet.\n      const right = to.a > from.a;\n      const ease = (rate: number) => 1 - Math.exp(-delta * rate);\n      from.a += (to.a - from.a) * ease(right ? 11 : 24);\n      from.b += (to.b - from.b) * ease(right ? 24 : 11);\n      const done = Math.abs(to.a - from.a) + Math.abs(to.b - from.b) < 0.3;\n      if (done) edges.current = to;\n      paint();\n      frame = done ? 0 : requestAnimationFrame(step);\n    };\n    const settle = () => {\n      cancelAnimationFrame(frame);\n      frame = 0;\n      edges.current = goal();\n      paint();\n      hint();\n    };\n    const tab = strip?.querySelectorAll<HTMLElement>('[role=\"tab\"]')[at];\n    const glides = edges.current !== null && !reduced;\n    if (strip && tab) reveal(strip, tab, glides);\n    if (glides) frame = requestAnimationFrame(step);\n    else settle();\n    paint();\n    // Sous le doigt, le contour ne traîne pas : il tient à son onglet.\n    const slide = () => (frame ? hint() : settle());\n    strip?.addEventListener(\"scroll\", slide, { passive: true });\n    const observer = new ResizeObserver(settle);\n    if (row.current) observer.observe(row.current);\n    // La hauteur, elle, suit le contenu : le trait se redessine sans déplacer l'onglet.\n    const tall = new ResizeObserver(paint);\n    if (box.current) tall.observe(box.current);\n    return () => {\n      cancelAnimationFrame(frame);\n      strip?.removeEventListener(\"scroll\", slide);\n      observer.disconnect();\n      tall.disconnect();\n    };\n  }, [at, tabs.length, reduced]);\n\n  useEffect(() => {\n    const el = inner.current;\n    if (!el) return;\n    const observer = new ResizeObserver(() => setHeight(el.offsetHeight));\n    observer.observe(el);\n    return () => observer.disconnect();\n  }, []);\n\n  const pick = (index: number) => {\n    const tab = tabs[index];\n    if (!tab || tab.disabled) return;\n    setOwn(tab.id);\n    if (index !== at) onChange?.(tab.id);\n  };\n  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {\n    const rtl = getComputedStyle(event.currentTarget).direction === \"rtl\";\n    const open = tabs.flatMap((t, i) => (t.disabled ? [] : [i]));\n    const here = open.indexOf(at);\n    const next = {\n      ArrowRight: open[(here + (rtl ? open.length - 1 : 1)) % open.length],\n      ArrowLeft: open[(here + (rtl ? 1 : open.length - 1)) % open.length],\n      Home: open[0],\n      End: open.at(-1),\n    }[event.key];\n    if (next === undefined) return;\n    event.preventDefault();\n    pick(next);\n    // Le défilement de la rangée est à nous : celui du navigateur sauterait.\n    list.current?.querySelectorAll<HTMLElement>('[role=\"tab\"]')[next]?.focus({ preventScroll: true });\n  };\n\n  return (\n    <div {...rest} ref={box} className={`[:where(&)]:relative ${className}`}>\n      <svg aria-hidden=\"true\" className=\"pointer-events-none absolute inset-0 size-full overflow-visible\">\n        <path ref={path} className=\"fill-(--sr-surface) stroke-(--sr-rule-strong)\" />\n      </svg>\n      <div ref={row} className=\"relative flex h-11 items-stretch\">\n        <div\n          ref={list}\n          role=\"tablist\"\n          aria-label={label}\n          onKeyDown={onKeyDown}\n          className=\"flex min-w-0 overflow-x-auto overscroll-x-contain [mask-image:linear-gradient(to_right,transparent,#000_var(--fade-left,0px),#000_calc(100%-var(--fade-right,0px)),transparent)] [scrollbar-width:none]\"\n        >\n          {tabs.map((tab, i) => (\n            <button\n              key={tab.id}\n              type=\"button\"\n              role=\"tab\"\n              id={`${id}-${tab.id}`}\n              aria-selected={i === at}\n              aria-controls={`${id}-panel`}\n              tabIndex={i === at ? 0 : -1}\n              disabled={tab.disabled}\n              onClick={() => pick(i)}\n              className=\"max-w-full shrink-0 truncate rounded-(--sr-radius-control) px-4 text-(length:--sr-text-sm)/[1.45] font-medium text-(--sr-ink-2) outline-(--sr-mark) -outline-offset-4 transition-colors duration-(--sr-dur-quick) hover:text-(--sr-ink) focus-visible:outline-2 disabled:opacity-40 aria-selected:text-(--sr-ink) sm:px-5\"\n            >\n              {tab.label}\n            </button>\n          ))}\n        </div>\n        {aside && <div className=\"ms-auto flex shrink-0 items-center ps-2\">{aside}</div>}\n      </div>\n      <div className=\"relative overflow-hidden transition-[height] duration-(--sr-dur-slow) ease-(--sr-ease-enter) motion-reduce:transition-none\" style={{ height }}>\n        <div ref={inner} role=\"tabpanel\" id={`${id}-panel`} aria-labelledby={shown ? `${id}-${shown.id}` : undefined} tabIndex={0} className=\"rounded-(--sr-radius-panel) outline-(--sr-mark) -outline-offset-2 focus-visible:outline-2\">\n          {shown?.content}\n        </div>\n      </div>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * Vrai si le système demande moins de mouvement, ou si l'élément vit sous un\n * conteneur `data-motion=\"reduce\"`. Se met à jour si l'un des deux change.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-quick": "150ms",
+        "--sr-dur-slow": "380ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-surface": "#fafafb",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-mark": "#0a0a0b"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-surface": "#fafafb",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-mark": "#0a0a0b"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-surface": "#0b0b0d",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-mark": "#f5f5f7"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms",
+          "--sr-dur-slow": "120ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms",
+        "--sr-dur-slow": "120ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "S'orienter",
+    "file": "packages/ui/interactions/morphing-tabs.tsx",
+    "export": "MorphingTabs",
+    "line": "Le panneau s'ouvre autour de l'onglet",
+    "when": "Deux à cinq vues d'un même objet, dans un panneau : code, prompt, installation ; aperçu, réglages, historique.",
+    "avoid": "Des étapes à suivre dans l'ordre, ou plus de cinq vues : préférer une liste ou une navigation à part.",
+    "weight": {
+      "first": 2.4
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "tabs",
+        "type": "readonly MorphingTab[]",
+        "required": true,
+        "description": "Les onglets et leurs panneaux."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Nom du groupe d'onglets, lu par les lecteurs d'écran."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": false,
+        "description": "Onglet ouvert. À fournir avec `onChange` pour le piloter ; sinon le composant s'en charge."
+      },
+      {
+        "name": "defaultValue",
+        "type": "string",
+        "required": false,
+        "description": "Onglet ouvert au premier affichage. Le premier de la liste par défaut."
+      },
+      {
+        "name": "onChange",
+        "type": "(id: string) => void",
+        "required": false,
+        "description": "Appelé avec l'identifiant de l'onglet choisi."
+      },
+      {
+        "name": "aside",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Zone libre au bout de la rangée : un bouton Copier, un compteur."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "MorphingTab",
+        "code": "interface MorphingTab {\n  id: string;\n  label: string;\n  content: ReactNode;\n  disabled?: boolean;\n}"
+      }
+    ],
+    "usage": "<MorphingTabs label=\"Commande\" tabs={[{ id: \"tracking\", label: \"Suivi\", content: <Tracking /> }, { id: \"invoice\", label: \"Facture\", content: <Invoice /> }]} />",
+    "prompt": "Ajoute MorphingTabs (Sillage Research) à ce projet React 19 et Tailwind v4. Des onglets dont le panneau s'ouvre autour du choix : un seul trait dessine l'ensemble, glisse et s'étire vers l'onglet visé.\nFichier : packages/ui/interactions/morphing-tabs.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/morphing-tabs\nImport : import { MorphingTabs } from \"@/components/sillage/interactions/morphing-tabs\"\nProps : tabs: readonly MorphingTab[]; label: string; value?: string; defaultValue?: string; onChange?: (id: string) => void; aside?: ReactNode; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Deux à cinq vues d'un même objet, dans un panneau : code, prompt, installation ; aperçu, réglages, historique.\nÀ éviter : Des étapes à suivre dans l'ordre, ou plus de cinq vues : préférer une liste ou une navigation à part.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- ceux d'origine"
+  }
+}

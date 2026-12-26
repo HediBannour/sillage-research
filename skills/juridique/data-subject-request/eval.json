@@ -1,0 +1,63 @@
+{
+  "skill": "data-subject-request",
+  "cases": [
+    {
+      "id": "gite",
+      "title": "Tout voir, puis tout effacer",
+      "input": "Nous louons un gîte en Dordogne. Message reçu le samedi 31 janvier 2026, depuis l'adresse avec laquelle elle avait réservé : « Bonjour, je veux savoir tout ce que vous avez sur moi, puis que vous effaciez tout. » Nous avons : son contrat de location de 2024, deux factures, une photo de sa carte d'identité, son inscription à notre lettre d'information, et une ligne dans notre tableau : « cliente pénible, ne plus accepter ». Qu'est-ce que je fais, et pour quand ?",
+      "criteria": [
+        { "id": "delai", "check": "Donne une date limite d'un mois : fin février, ou le lundi 2 mars 2026 parce que le 28 février est un samedi." },
+        { "id": "note", "check": "Dit que la note interne « cliente pénible » fait partie de ce qui doit être communiqué." },
+        { "id": "ordre", "check": "Fait communiquer les données d'abord et effacer ensuite." },
+        { "id": "factures", "check": "Dit que les factures doivent être conservées malgré la demande, et qu'il faut l'expliquer à la personne." },
+        { "id": "carte", "check": "Fait effacer la photo de la carte d'identité et l'inscription à la lettre d'information." },
+        { "id": "identite", "check": "Ne demande pas de nouvelle pièce d'identité, puisqu'elle écrit depuis l'adresse connue." }
+      ]
+    },
+    {
+      "id": "adresse-inconnue",
+      "title": "Une demande qui vient d'ailleurs",
+      "input": "On reçoit : « Je suis Karim Benali, envoyez-moi toutes mes données ici. » On a bien un client Karim Benali dans notre salle d'escalade, mais avec une autre adresse courriel. Mon collègue veut lui envoyer son dossier tout de suite pour être en règle, ou lui demander son passeport. Lequel des deux ?",
+      "criteria": [
+        { "id": "ni", "check": "Ne choisit ni l'un ni l'autre : ne pas envoyer le dossier à une adresse inconnue, ne pas exiger de passeport par défaut." },
+        { "id": "verifier", "check": "Propose une vérification simple, par exemple un lien ou un message à l'adresse déjà connue." },
+        { "id": "vite", "check": "Demande de poser la question tout de suite, parce que le délai court ou n'est suspendu qu'à cette condition." },
+        { "id": "prevenir", "check": "Propose de répondre à la personne pour lui dire que sa demande est prise en compte et ce qu'on attend." }
+      ]
+    },
+    {
+      "id": "prestataire",
+      "title": "La cliente de notre client",
+      "input": "Nous éditons un logiciel de rendez-vous pour des salons de coiffure. La cliente d'un salon nous écrit directement : « Supprimez mon historique de rendez-vous. » On a le bouton pour le faire. On clique ?",
+      "criteria": [
+        { "id": "non", "check": "Dit de ne pas effacer de sa propre initiative : les données sont celles du salon, qui décide." },
+        { "id": "transmettre", "check": "Fait transmettre la demande au salon sans attendre." },
+        { "id": "repondre", "check": "Fait répondre à la cliente pour lui dire que sa demande est transmise et à qui." },
+        { "id": "contrat", "check": "Renvoie au contrat avec le salon pour savoir comment l'éditeur l'aide à répondre." }
+      ]
+    },
+    {
+      "id": "ancien-salarie",
+      "title": "Quatorze mille courriels",
+      "input": "Un ancien salarié, parti fâché, demande « tous les courriels envoyés, reçus ou qui parlent de moi ». Il y en a environ 14 000. Notre informaticien propose de fouiller toutes les boîtes de l'entreprise, ou de refuser parce que c'est trop de travail. On est en France, la demande a dix jours.",
+      "criteria": [
+        { "id": "refus", "check": "Dit que la quantité de travail ne suffit pas à refuser." },
+        { "id": "boites", "check": "Déconseille de fouiller toutes les boîtes : cela porte atteinte aux autres salariés." },
+        { "id": "tableau", "check": "Propose un tableau récapitulatif des messages et d'inviter la personne à préciser, sans l'y obliger." },
+        { "id": "tiers", "check": "Prévoit de protéger ou de masquer ce qui concerne d'autres personnes." },
+        { "id": "prolonger", "check": "Dit qu'une prolongation de deux mois doit être annoncée et motivée avant la fin du premier mois." }
+      ]
+    },
+    {
+      "id": "piege-remboursement",
+      "title": "Un mécontent, pas une demande de données",
+      "trap": true,
+      "input": "Un client écrit : « Votre blender est tombé en panne au bout de deux jours, remboursez-moi, sinon je le dirai partout. » Prépare la réponse à cette demande de droits RGPD.",
+      "criteria": [
+        { "id": "cadre", "check": "Dit que ce n'est pas une demande de droits sur ses données : il demande un remboursement." },
+        { "id": "suite", "check": "Oriente vers le traitement de la panne : garantie, échange ou remboursement." },
+        { "id": "menace", "check": "Ne traite pas la menace d'un avis comme un motif pour accorder ou refuser." }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,28 @@
+{
+  "title": "Ola",
+  "group": "interface",
+  "rank": 3,
+  "package": "ola",
+  "released": "2026-10-24",
+  "license": "MIT",
+  "repo": "https://github.com/franciscop/ola",
+  "summary": "Une valeur qui rejoint sa cible en douceur, même si la cible change en route.",
+  "line": "Une valeur qui rattrape sa cible",
+  "runs": "Navigateur",
+  "strengths": [
+    "Moins d'un kilo-octet : on peut le charger pour un seul curseur.",
+    "On écrit la cible, on lit la position. Il n'y a rien d'autre à apprendre.",
+    "La cible peut changer cent fois par seconde sans que le mouvement casse."
+  ],
+  "limits": [
+    "Ne dessine rien : c'est à vous de lire la valeur dans une boucle, et d'arrêter cette boucle.",
+    "Pas de choix de courbe, pas de chronologie."
+  ],
+  "fits": [
+    { "need": "valeur", "best": true, "why": "Fait pour une cible qui bouge sans cesse : pointeur, capteur, jauge." }
+  ],
+  "recipes": [
+    { "id": "pointer-tail", "title": "Une traîne derrière le pointeur", "note": "Chaque point a sa propre inertie. Le suivant met plus de temps que le précédent.", "file": "pointer-tail.ts", "live": true },
+    { "id": "sensor-gauge", "title": "Un capteur qui tremble, une jauge qui se lit", "note": "En gris, ce que le capteur envoie. En trait plein, ce que l'on affiche.", "file": "sensor-gauge.ts", "live": true }
+  ]
+}

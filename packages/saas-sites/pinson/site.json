@@ -1,0 +1,41 @@
+{
+  "title": "Pinson",
+  "line": "La requête se pose, l’adresse chante",
+  "summary": "Page d’accueil d’un service qui transforme du SQL en adresses à appeler. Cinq fils sortent de l’éditeur, des pinsons s’y posent, un par ligne de réponse, et la requête s’exécute vraiment à chaque frappe.",
+  "group": "data",
+  "rank": 7,
+  "hero": "terminal",
+  "moods": [
+    "dark",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Tinybird",
+    "href": "https://www.tinybird.co"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Le code est l’image",
+      "text": "Tinybird montre un terminal au travail sous son titre. Ici, la requête est le décor, et elle se modifie : les réponses viennent se poser sur les fils qui en sortent."
+    },
+    {
+      "part": "demo",
+      "title": "La vitesse, mais mesurée",
+      "text": "Tinybird écrit sa durée de réponse en très grand. Ici, la durée est mesurée dans votre navigateur, sur quarante passages de votre requête."
+    },
+    {
+      "part": "features",
+      "title": "Deux lignes de code pour convaincre",
+      "text": "Tinybird compare, en rouge et vert, ce qu’il faudrait construire soi-même. Ici, deux lignes suffisent : une ville écrite en dur devient un paramètre."
+    }
+  ],
+  "mood": "Un ciel d’avant l’aube, une menthe fraîche, une gorge rose. Le silence juste avant le premier chant.",
+  "motion": "Un oiseau par ligne, qui arrive, freine et se pose. Changez la requête, la volée s’en va et revient autrement.",
+  "niche": "Données en direct par adresse",
+  "uses": [
+    "Une base que l’on interroge par adresse",
+    "Un produit pour développeurs qui commence par du code",
+    "Une démonstration avec un vrai éditeur"
+  ]
+}

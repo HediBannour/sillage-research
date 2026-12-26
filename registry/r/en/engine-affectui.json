@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "engine-affectui",
+  "type": "registry:item",
+  "title": "affectui",
+  "description": "A collection of React components that show what an agent is doing. Its free part is copied into your project.",
+  "categories": [
+    "engines",
+    "agents"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/approval-card",
+    "HediBannour/sillage-research/en/run-budget",
+    "HediBannour/sillage-research/en/agent-tree",
+    "HediBannour/sillage-research/en/context-window-meter"
+  ],
+  "files": [
+    {
+      "path": "packages/motion-hub/affectui/approval-in-run.tsx",
+      "type": "registry:file",
+      "target": "sillage/recipes/affectui/approval-in-run.tsx",
+      "content": "\"use client\";\n\nimport { useState } from \"react\";\nimport { ApprovalCard, type ApprovalStatus } from \"@/components/sillage/agent-ui/approval-card\";\nimport { RunBudget } from \"@/components/sillage/agent-ui/run-budget\";\n\nconst euros = (value: number) => `€${value.toFixed(2)}`;\n\n/** An agent stops before the irreversible. The request says what, where and how much; the budget stays in sight. */\nexport default function ApprovalInRun() {\n  const [status, setStatus] = useState<ApprovalStatus>(\"pending\");\n  const [max, setMax] = useState(2);\n  return (\n    <div className=\"mx-auto grid w-full max-w-3xl items-start gap-8 md:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]\">\n      <ApprovalCard\n        title=\"Delete 214 inactive accounts\"\n        agent=\"Database upkeep\"\n        effects={[\n          { label: \"Table\", value: \"customers\" },\n          { label: \"Criterion\", value: \"no sign-in for 3 years\" },\n          { label: \"Backup\", value: \"made this morning, 4:10 a.m.\" },\n        ]}\n        reversible={false}\n        status={status}\n        decidedNote=\"just now\"\n        onApprove={() => setStatus(\"approved\")}\n        onDeny={() => setStatus(\"denied\")}\n      />\n      <RunBudget\n        lines={[\n          { id: \"cost\", label: \"Cost\", used: 1.12, max, projected: 1.84, format: euros },\n          { id: \"steps\", label: \"Steps\", used: 23, max: 60, projected: 38, format: (v) => String(v) },\n        ]}\n        rule=\"At the limit, the agent stops and asks.\"\n        onRaise={() => setMax((m) => m + 1)}\n      />\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/motion-hub/affectui/team-at-work.tsx",
+      "type": "registry:file",
+      "target": "sillage/recipes/affectui/team-at-work.tsx",
+      "content": "\"use client\";\n\nimport { useState } from \"react\";\nimport { AgentTree, type AgentNode } from \"@/components/sillage/agent-ui/agent-tree\";\nimport { ContextWindowMeter } from \"@/components/sillage/agent-ui/context-window-meter\";\n\nconst TEAM: AgentNode = {\n  id: \"lead\",\n  name: \"Documentation update\",\n  status: \"working\",\n  activity: \"waiting for two answers\",\n  metric: \"4 min\",\n  children: [\n    { id: \"read\", name: \"Reading the code\", status: \"done\", activity: \"38 files read\", metric: \"1 min 12 s\" },\n    { id: \"write\", name: \"Writing\", status: \"working\", activity: \"rewriting the installation guide\", metric: \"2 min 40 s\" },\n    { id: \"check\", name: \"Checking\", status: \"waiting\", activity: \"will start after the writing\" },\n  ],\n};\nconst LOADS: Record<string, { id: string; label: string; tokens: number; removable?: boolean }[]> = {\n  lead: [{ id: \"rules\", label: \"Instructions\", tokens: 6200 }, { id: \"tools\", label: \"Tools\", tokens: 9400 }, { id: \"talk\", label: \"Conversation\", tokens: 31000 }],\n  read: [{ id: \"rules\", label: \"Instructions\", tokens: 6200 }, { id: \"files\", label: \"Files\", tokens: 118000, removable: true }],\n  write: [{ id: \"rules\", label: \"Instructions\", tokens: 6200 }, { id: \"files\", label: \"Files\", tokens: 42000, removable: true }, { id: \"talk\", label: \"Conversation\", tokens: 18000 }],\n  check: [{ id: \"rules\", label: \"Instructions\", tokens: 6200 }],\n};\n\n/** Who does what, and what each one has in mind. Choosing an agent shows its context window. */\nexport default function TeamAtWork() {\n  const [agent, setAgent] = useState(\"write\");\n  return (\n    <div className=\"mx-auto grid w-full max-w-3xl items-start gap-10 md:grid-cols-2\">\n      <AgentTree label=\"Agents at work\" root={TEAM} value={agent} onChange={setAgent} />\n      <ContextWindowMeter parts={LOADS[agent] ?? []} budget={200000} />\n    </div>\n  );\n}\n"
+    }
+  ],
+  "meta": {
+    "family": "engines",
+    "group": "Agent UI",
+    "file": "packages/motion-hub/affectui/fiche.json",
+    "homepage": "https://github.com/flohoeller/affectui",
+    "license": "MIT",
+    "line": "Show what an agent is doing",
+    "limits": [
+      "Only the pieces published on GitHub are under the MIT license. The paid offer of the site is not, and nothing here comes from it.",
+      "The two recipes show the same idea with our components, written from scratch. For the originals, go through the site."
+    ],
+    "recipes": [
+      "Stop before the irreversible",
+      "Who does what"
+    ],
+    "prompt": "Use affectui (MIT, https://github.com/flohoeller/affectui) in this project. A collection of React components that show what an agent is doing. Its free part is copied into your project.\nSetup: npx shadcn@latest add https://www.affectui.com/r/<component>.json\nGood to know:\n- Only the pieces published on GitHub are under the MIT license. The paid offer of the site is not, and nothing here comes from it.\n- The two recipes show the same idea with our components, written from scratch. For the originals, go through the site.\nStarting recipe: {{recette}}\nRespect prefers-reduced-motion and stop every loop when the element leaves the screen.",
+    "defaults": "Stop before the irreversible (packages/motion-hub/affectui/approval-in-run.tsx)"
+  }
+}

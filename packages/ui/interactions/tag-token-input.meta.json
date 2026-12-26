@@ -1,0 +1,15 @@
+{
+  "title": "Tag Token Input",
+  "summary": "Un champ qui range ce qu'on tape en éléments, découpe une liste collée et refuse les doublons sans rien perdre.",
+  "line": "Collez une liste, elle se découpe",
+  "group": "champs",
+  "rank": 40,
+  "tags": ["formulaire", "clavier", "texte"],
+  "when": "Des destinataires, des mots-clés, des références : plusieurs valeurs courtes, souvent copiées d'ailleurs.",
+  "avoid": "Un choix fermé de cinq options : des puces à cocher demandent moins d'effort.",
+  "detail": "Une adresse mal écrite reste dans le champ, avec la raison à côté : elle n'est ni acceptée ni effacée. Retour arrière désigne d'abord le dernier élément, puis le retire au second appui.",
+  "a11y": "Un champ avec liste de propositions, nommé et décrit. Les ajouts et les refus sont annoncés. Les éléments se parcourent avec les flèches quand le champ est vide.",
+  "keyboard": [["Entrée, virgule", "Ajouter"], ["Retour arrière", "Désigner, puis retirer"], ["← →", "Parcourir les éléments"], ["↓", "Choisir une proposition"]],
+  "usage": "<TagTokenInput label=\"Destinataires\" value={people} onChange={setPeople} />",
+  "mini": { "width": 320, "zoom": 1.03 }
+}

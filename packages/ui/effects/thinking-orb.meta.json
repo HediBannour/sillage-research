@@ -1,0 +1,17 @@
+{
+  "title": "Thinking Orb",
+  "summary": "L'état d'un agent en un relief : il s'échauffe quand l'agent travaille, ses courbes viennent quand il écoute et partent quand il répond.",
+  "tags": [
+    "shader",
+    "attente"
+  ],
+  "when": "Un agent travaille plusieurs secondes et l'utilisateur a besoin de savoir s'il avance, sans lire un journal.",
+  "avoid": "Une attente de moins d'une seconde, ou plusieurs agents en parallèle : préférer Agent Tree, un mouvement par ligne fatigue.",
+  "detail": "Les courbes de niveau gardent une épaisseur constante quel que soit le relief, et leur nombre suit la taille : 3 à 24 px, 9 à 160 px. La couleur est une température, par paliers. En erreur, deux plaques glissent le long d'une faille : la forme change, pas seulement la couleur.",
+  "a11y": "Le canvas est masqué. L'état est annoncé en toutes lettres par une zone role=\"status\".",
+  "usage": "<ThinkingOrb state=\"thinking\" size={64} showLabel labels={{ thinking: \"Lit 14 fichiers\" }} />",
+  "line": "L'état d'un agent, en un relief",
+  "group": "presence",
+  "rank": 10,
+  "span": 2
+}

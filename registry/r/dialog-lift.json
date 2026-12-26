@@ -1,0 +1,64 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dialog-lift",
+  "type": "registry:item",
+  "title": "Dialog lift",
+  "description": "Que dois-je décider avant de continuer ?",
+  "categories": [
+    "transitions",
+    "css",
+    "clavier"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/dialog-lift/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/dialog-lift.css",
+      "content": "/* dialog-lift — une décision interrompt la page : le dialogue monte et se pose, la page s'assombrit. */\n:root {\n  --dialog-lift-in: var(--sr-dur-base, 230ms);\n  --dialog-lift-out: var(--sr-dur-quick, 150ms);\n  --dialog-lift-rise: var(--sr-shift-3, 16px);\n  --dialog-lift-scale: 0.97;\n  --dialog-lift-veil: rgb(0 0 0 / 0.6);\n}\n.dialog-lift {\n  margin: auto;\n  opacity: 0;\n  translate: 0 calc(var(--dialog-lift-rise) * 0.4); /* il repart moins loin qu'il n'est venu */\n  scale: var(--dialog-lift-scale);\n  transition:\n    opacity var(--dialog-lift-out) linear,\n    translate var(--dialog-lift-out) var(--sr-ease-exit, ease-out),\n    scale var(--dialog-lift-out) var(--sr-ease-exit, ease-out),\n    overlay var(--dialog-lift-out) allow-discrete,\n    display var(--dialog-lift-out) allow-discrete;\n}\n.dialog-lift[open] {\n  opacity: 1;\n  translate: 0 0;\n  scale: 1;\n  transition-duration: var(--dialog-lift-in);\n  transition-timing-function: linear, var(--sr-ease-enter, ease-out), var(--sr-ease-enter, ease-out), linear, linear;\n}\n@starting-style {\n  .dialog-lift[open] {\n    opacity: 0;\n    translate: 0 var(--dialog-lift-rise);\n    scale: var(--dialog-lift-scale);\n  }\n}\n.dialog-lift::backdrop {\n  background: var(--dialog-lift-veil);\n  opacity: 0;\n  transition:\n    opacity var(--dialog-lift-out) linear,\n    overlay var(--dialog-lift-out) allow-discrete,\n    display var(--dialog-lift-out) allow-discrete;\n}\n.dialog-lift[open]::backdrop {\n  opacity: 1;\n  transition-duration: var(--dialog-lift-in);\n}\n@starting-style {\n  .dialog-lift[open]::backdrop {\n    opacity: 0;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  :root {\n    --dialog-lift-rise: 0px;\n    --dialog-lift-scale: 1;\n  }\n}\n[data-motion=\"reduce\"] .dialog-lift {\n  --dialog-lift-rise: 0px;\n  --dialog-lift-scale: 1;\n}\n\n/* HTML attendu :\n\n<!-- Ouvrir avec showModal() : focus retenu, Échap et page inerte sont fournis. -->\n<dialog class=\"dialog-lift\" aria-labelledby=\"title\">\n  <h2 id=\"title\">Supprimer le projet « Atelier nord » ?</h2>\n  <p>Ses 42 fichiers seront effacés dans 30 jours.</p>\n  <form method=\"dialog\">\n    <button value=\"cancel\" autofocus>Garder le projet</button>\n    <button value=\"delete\">Supprimer</button>\n  </form>\n</dialog>\n*/\n"
+    }
+  ],
+  "docs": "Un fichier CSS, à importer une fois : sillage/transitions/dialog-lift.css. Le HTML attendu est à la fin.",
+  "meta": {
+    "family": "transitions",
+    "group": "Entrées",
+    "file": "craft/transitions/dialog-lift/transition.css",
+    "line": "La question passe devant",
+    "needs": [
+      {
+        "what": "Sortie jouée au-dessus de la page",
+        "since": "Chrome et Edge 117",
+        "without": "Elle se joue aussi, mais passe sous un élément posé plus haut."
+      }
+    ],
+    "variables": [
+      {
+        "name": "--dialog-lift-in",
+        "value": "var(--sr-dur-base, 230ms)",
+        "description": ""
+      },
+      {
+        "name": "--dialog-lift-out",
+        "value": "var(--sr-dur-quick, 150ms)",
+        "description": ""
+      },
+      {
+        "name": "--dialog-lift-rise",
+        "value": "var(--sr-shift-3, 16px)",
+        "description": ""
+      },
+      {
+        "name": "--dialog-lift-scale",
+        "value": "0.97",
+        "description": ""
+      },
+      {
+        "name": "--dialog-lift-veil",
+        "value": "rgb(0 0 0 / 0.6)",
+        "description": ""
+      }
+    ],
+    "usage": "<!-- Ouvrir avec showModal() : focus retenu, Échap et page inerte sont fournis. -->\n<dialog class=\"dialog-lift\" aria-labelledby=\"title\">\n  <h2 id=\"title\">Supprimer le projet « Atelier nord » ?</h2>\n  <p>Ses 42 fichiers seront effacés dans 30 jours.</p>\n  <form method=\"dialog\">\n    <button value=\"cancel\" autofocus>Garder le projet</button>\n    <button value=\"delete\">Supprimer</button>\n  </form>\n</dialog>",
+    "prompt": "Applique la transition « Dialog lift » de Sillage Research à l'élément concerné. Elle répond à cette question : Que dois-je décider avant de continuer ?\nFichier : craft/transitions/dialog-lift/transition.css\nInstallation : npx shadcn@latest add HediBannour/sillage-research/dialog-lift\nVariables : --dialog-lift-in, --dialog-lift-out, --dialog-lift-rise, --dialog-lift-scale, --dialog-lift-veil\nRéglages choisis :\n{{reglages}}\nGarde le bloc prefers-reduced-motion.",
+    "defaults": "- --dialog-lift-in : var(--sr-dur-base, 230ms)\n- --dialog-lift-out : var(--sr-dur-quick, 150ms)\n- --dialog-lift-rise : var(--sr-shift-3, 16px)\n- --dialog-lift-scale : 0.97\n- --dialog-lift-veil : rgb(0 0 0 / 0.6)"
+  }
+}

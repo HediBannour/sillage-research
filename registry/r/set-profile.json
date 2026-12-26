@@ -1,0 +1,33 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "set-profile",
+  "type": "registry:block",
+  "title": "Un profil et une marque",
+  "description": "Une photo bien cadrée, un nom corrigé sur place, une couleur qui reste lisible.",
+  "categories": [
+    "sets"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/image-cropper",
+    "HediBannour/sillage-research/inline-edit",
+    "HediBannour/sillage-research/color-picker",
+    "HediBannour/sillage-research/toggle-switch",
+    "HediBannour/sillage-research/theme-switcher"
+  ],
+  "docs": "5 pièces installées dans components/sillage. Chacune a son exemple sur sa fiche.",
+  "meta": {
+    "family": "sets",
+    "file": "sillage.config.json",
+    "line": "Une photo bien cadrée, un nom corrigé sur place, une couleur qui reste lisible.",
+    "pieces": [
+      "image-cropper",
+      "inline-edit",
+      "color-picker",
+      "toggle-switch",
+      "theme-switcher"
+    ],
+    "when": "Un écran qui réunit 5 pièces faites pour aller ensemble.",
+    "prompt": "Construis cet écran avec 5 pièces de Sillage Research (licence MIT), dans ce projet React 19 et Tailwind v4 : un profil et une marque. Une photo bien cadrée, un nom corrigé sur place, une couleur qui reste lisible.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/set-profile\n- ImageCropper, import { ImageCropper } from \"@/components/sillage/interactions/image-cropper\". Cadrer une photo dans une forme imposée : la glisser, la grossir, la tourner, et voir ce qu'elle donne à sa vraie taille.\n- InlineEdit, import { InlineEdit } from \"@/components/sillage/interactions/inline-edit\". Un texte que l'on corrige où il est, titre ou paragraphe. Il ne change ni de taille, ni de place, ni de lignes.\n- ColorPicker, import { ColorPicker } from \"@/components/sillage/interactions/color-picker\". Une couleur qui se tape, se colle, se prend à l'écran ou dans un nuancier. Une ligne y montre jusqu'où elle reste lisible.\n- ToggleSwitch, import { ToggleSwitch } from \"@/components/sillage/interactions/toggle-switch\". Un interrupteur qui se pousse du doigt, attend une vraie réponse, et revient en place si elle est non.\n- ThemeSwitcher, import { ThemeSwitcher } from \"@/components/sillage/interactions/theme-switcher\". Thème, lumière et arrondi, réglés en direct. Chaque pastille est un vrai morceau d'interface, peint par ses propres variables.\nDécide d'abord ce que la personne vient faire sur cet écran, et mets-le en premier. Remplace les données d'exemple par celles du projet, sans inventer ni nom ni chiffre. Vérifie l'écran à 320 px, au clavier, en clair et en sombre.",
+    "defaults": "- ceux d'origine"
+  }
+}

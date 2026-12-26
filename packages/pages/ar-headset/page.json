@@ -1,0 +1,28 @@
+{
+  "title": "Optical AR Headset",
+  "line": "Des lunettes qui traduisent le texte de la page quand on les passe dessus",
+  "summary": "La page de lunettes de traduction. Le titre est écrit en italien : il faut promener les lunettes dessus pour le lire. Plus bas, un verre s'ouvre couche par couche, puis un menu de trattoria se lit d'un plat à l'autre.",
+  "group": "hardware",
+  "rank": 1,
+  "niche": "Lunettes connectées",
+  "direction": "Un fond de studio blanc, un seul objet, une seule encre. Pas de carte, pas d'encadré : la démonstration du produit se fait sur le texte de la page.",
+  "craft": [
+    "Le contour des verres est projeté à l'écran et découpe le calque traduit : le texte français est de vrai texte, que les lecteurs d'écran lisent.",
+    "Les gravures du guide d'onde changent de couleur avec l'angle, et l'image fait le trajet de l'entrée à la sortie.",
+    "Le métal est dessiné par des draps noirs, des lampes de puissance négative : c'est ainsi que l'on photographie du titane sur fond blanc.",
+    "Les branches se tournent vers l'œil pour ne jamais cacher le mot que l'on lit."
+  ],
+  "change": [
+    "Les deux textes à traduire et leur traduction : le titre, et la liste MENU.",
+    "Les finitions du métal, dans METALS.",
+    "Le contour du verre, dans lensAt : une ligne pour le haut, une pour le bas."
+  ],
+  "palette": [
+    { "role": "Fond de studio", "value": "#eceef0" },
+    { "role": "Encre", "value": "#15171a" },
+    { "role": "Texte à traduire", "value": "#7d858d" },
+    { "role": "Titane", "value": "#cdc8bf" }
+  ],
+  "fonts": [{ "family": "Albert Sans Variable", "role": "Tout le texte" }],
+  "sources": []
+}

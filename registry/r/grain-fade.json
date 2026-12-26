@@ -1,0 +1,43 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "grain-fade",
+  "type": "registry:item",
+  "title": "Grain fade",
+  "description": "Est-ce la même série, une image plus loin ?",
+  "categories": [
+    "transitions",
+    "css",
+    "image"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/grain-fade/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/grain-fade.css",
+      "content": "/* grain-fade — une image en remplace une autre, grain par grain, comme un tirage qui se révèle. */\n@property --grain-fade-dot {\n  syntax: \"<length>\";\n  inherits: false;\n  initial-value: 12px;\n}\n:root {\n  --grain-fade-duration: var(--sr-dur-scene, 760ms);\n  --grain-fade-ease: cubic-bezier(0.2, 0, 0.9, 0.6); /* les derniers grains se ferment vite */\n}\n.grain-fade {\n  display: grid;\n  overflow: clip;\n}\n.grain-fade > * {\n  grid-area: 1 / 1;\n}\n/* data-was : l'image que l'on quitte. Elle reste entière dessous. */\n.grain-fade > [data-was] {\n  z-index: 1;\n}\n.grain-fade > [data-on] {\n  z-index: 2;\n}\n/* Huit trames de pas différents, tous premiers : leurs points se croisent sans se répéter, comme un vrai grain. */\n.grain-fade:has(> [data-was]) > [data-on] {\n  --grain-fade-ink: #000 calc(var(--grain-fade-dot) - 1px), transparent var(--grain-fade-dot);\n  --grain-fade-dots: radial-gradient(circle, var(--grain-fade-ink));\n  mask:\n    var(--grain-fade-dots) 0 0 / 13px 17px,\n    var(--grain-fade-dots) 5px 3px / 19px 13px,\n    var(--grain-fade-dots) 11px 9px / 17px 23px,\n    var(--grain-fade-dots) 2px 14px / 23px 19px,\n    var(--grain-fade-dots) 7px 6px / 29px 17px,\n    var(--grain-fade-dots) 15px 1px / 19px 31px,\n    var(--grain-fade-dots) 9px 12px / 37px 13px,\n    var(--grain-fade-dots) 3px 8px / 13px 41px;\n  animation: grain-fade-in var(--grain-fade-duration) var(--grain-fade-ease);\n}\n@keyframes grain-fade-in {\n  from {\n    --grain-fade-dot: 0px;\n  }\n  to {\n    --grain-fade-dot: 11.8px;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .grain-fade:has(> [data-was]) > [data-on] {\n    mask: none;\n    animation: none;\n  }\n}\n[data-motion=\"reduce\"] .grain-fade:has(> [data-was]) > [data-on] {\n  mask: none;\n  animation: none;\n}\n\n/* HTML attendu :\n\n<div class=\"grain-fade\">\n  <img data-was src=\"morning.jpg\" alt=\"\">\n  <img data-on src=\"evening.jpg\" alt=\"Le même massif, le soir\">\n</div>\n*/\n"
+    }
+  ],
+  "docs": "Un fichier CSS, à importer une fois : sillage/transitions/grain-fade.css. Le HTML attendu est à la fin.",
+  "meta": {
+    "family": "transitions",
+    "group": "Sorties",
+    "file": "craft/transitions/grain-fade/transition.css",
+    "line": "L'image se révèle grain par grain",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--grain-fade-duration",
+        "value": "var(--sr-dur-scene, 760ms)",
+        "description": ""
+      },
+      {
+        "name": "--grain-fade-ease",
+        "value": "cubic-bezier(0.2, 0, 0.9, 0.6)",
+        "description": "les derniers grains se ferment vite"
+      }
+    ],
+    "usage": "<div class=\"grain-fade\">\n  <img data-was src=\"morning.jpg\" alt=\"\">\n  <img data-on src=\"evening.jpg\" alt=\"Le même massif, le soir\">\n</div>",
+    "prompt": "Applique la transition « Grain fade » de Sillage Research à l'élément concerné. Elle répond à cette question : Est-ce la même série, une image plus loin ?\nFichier : craft/transitions/grain-fade/transition.css\nInstallation : npx shadcn@latest add HediBannour/sillage-research/grain-fade\nVariables : --grain-fade-duration, --grain-fade-ease\nRéglages choisis :\n{{reglages}}\nGarde le bloc prefers-reduced-motion.",
+    "defaults": "- --grain-fade-duration : var(--sr-dur-scene, 760ms)\n- --grain-fade-ease : cubic-bezier(0.2, 0, 0.9, 0.6)"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Radar Chart",
+  "summary": "Deux profils sur les mêmes critères. La forme dit le caractère, le tableau à côté dit les chiffres.",
+  "line": "Une forme à reconnaître, des chiffres à lire",
+  "group": "comparer",
+  "rank": 25,
+  "span": 2,
+  "tags": ["mesure", "svg", "pointeur"],
+  "when": "Comparer deux profils sur quatre à huit critères notés sur la même échelle.",
+  "avoid": "Des unités différentes, ou plus de deux profils. Une comparaison précise : le tableau seul suffit.",
+  "detail": "Un radar se lit mal : l'aire dépend de l'ordre des critères. Le tableau est donc toujours là, et survoler une ligne montre où elle est sur la forme.",
+  "a11y": "Le tableau porte toute l'information, avec ses en-têtes. Le second profil est en pointillé, pour ne pas dépendre de la couleur.",
+  "usage": "<RadarChart title=\"Deux papiers\" series={[\"Vergé\", \"Vélin\"]} data={criteria} max={10} />",
+  "mini": { "width": 560, "zoom": 0.87 }
+}

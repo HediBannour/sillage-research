@@ -1,0 +1,17 @@
+{
+  "title": "Bot Avatars",
+  "summary": "Des visages d'agents nés de leur nom. Ils suivent le pointeur du regard, clignent, et changent de tête avec leur état.",
+  "tags": [
+    "svg",
+    "pointeur",
+    "attente"
+  ],
+  "when": "Plusieurs agents partagent un écran et doivent se reconnaître d'un coup d'œil : liste d'équipe, fil de discussion, sélecteur.",
+  "avoid": "Représenter de vraies personnes. Un incident grave : un visage qui sourit à côté d'une panne sonne faux, préférer Agent Tree.",
+  "detail": "Le nom donne la silhouette, la couleur, l'écart et la taille des yeux : même nom, même visage, sans rien stocker. Un sourire est une joue de la couleur du visage qui remonte sur l'œil. Un seul écouteur de pointeur pour tout le groupe.",
+  "a11y": "Le nom et l'humeur sont écrits, visibles ou lus. Avec onSelect, chaque avatar est un vrai bouton. En mouvement réduit, le regard reste droit et rien ne cligne.",
+  "usage": "<BotAvatars bots={[{ id: \"f\", name: \"Facturation\", mood: \"thinking\" }]} size={72} showNames />",
+  "line": "Ils suivent le pointeur du regard",
+  "group": "presence",
+  "rank": 30
+}

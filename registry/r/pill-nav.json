@@ -1,0 +1,152 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pill-nav",
+  "type": "registry:component",
+  "title": "Fluid Pill Nav",
+  "description": "Une navigation dont la surbrillance glisse, avec un panneau qui change de taille au lieu de se rouvrir.",
+  "categories": [
+    "interactions",
+    "navigation",
+    "pointeur",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/pill-nav.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/pill-nav.tsx",
+      "content": "\"use client\";\n\nimport { useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type MouseEvent, type ReactNode } from \"react\";\nimport { useDismiss } from \"@/hooks/sillage/use-dismiss\";\n\nexport interface PillNavItem {\n  id: string;\n  label: string;\n  href?: string;\n  /** Contenu du panneau ouvert sous l'entrée. Sans lui, l'entrée est un simple lien. */\n  panel?: ReactNode;\n}\n\nexport interface PillNavProps extends Omit<ComponentProps<\"nav\">, \"aria-label\" | \"children\" | \"onChange\" | \"onPointerEnter\" | \"onPointerLeave\"> {\n  /** Les destinations, trois à sept. */\n  items: readonly PillNavItem[];\n  /** Page ouverte. */\n  value?: string;\n  /** Appelé au choix d'une entrée sans panneau. */\n  onChange?: (id: string) => void;\n  /** Nom de la navigation, pour les lecteurs d'écran. À préciser quand la page en a deux. */\n  label?: string;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = { main: \"Navigation principale\" };\n\ninterface Spot {\n  x: number;\n  width: number;\n}\n\n/** Une navigation dont la surbrillance glisse d'une entrée à l'autre, et dont le panneau change de taille sans se refermer. */\nexport function PillNav({ items, value, onChange, label, labels, className = \"\", ref, ...rest }: PillNavProps) {\n  const root = useRef<HTMLElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLElement, []);\n  const list = useRef<HTMLUListElement>(null);\n  const inner = useRef<HTMLDivElement>(null);\n  const [hot, setHot] = useState<string | null>(null);\n  const [open, setOpen] = useState<string | null>(null);\n  const pill = useRef<HTMLLIElement>(null);\n  const frame = useRef<HTMLDivElement>(null);\n  /** D'où entre le contenu : -1, 1, ou 0 à la première ouverture. */\n  const [way, setWay] = useState(0);\n  const leaving = useRef<ReturnType<typeof setTimeout>>(undefined);\n\n  const lit = hot ?? open ?? value ?? null;\n  const opened = items.find((i) => i.id === open && i.panel);\n  const spotOf = (id: string | null): Spot | null => {\n    const el = list.current?.querySelector<HTMLElement>(`[data-item=\"${CSS.escape(id ?? \"\")}\"]`);\n    return el ? { x: el.offsetLeft, width: el.offsetWidth } : null;\n  };\n\n  useLayoutEffect(() => {\n    const el = pill.current;\n    const spot = spotOf(lit);\n    if (!el) return;\n    // Une surbrillance qui apparaît naît sur place : seul un passage d'une entrée à l'autre glisse.\n    el.style.transitionProperty = el.style.width && spot ? \"\" : \"none\";\n    el.style.width = spot ? `${spot.width}px` : \"\";\n    el.style.translate = `${spot?.x ?? 0}px`;\n  }, [lit, items]);\n\n  useLayoutEffect(() => {\n    const el = inner.current;\n    const spot = spotOf(open);\n    const line = list.current;\n    const box = frame.current;\n    if (!el || !spot || !line || !box) return;\n    const [width, height] = [el.offsetWidth, el.offsetHeight];\n    // Sous son entrée, sans dépasser la rangée si elle est plus large, ni jamais l'écran.\n    const left = line.getBoundingClientRect().left;\n    const inside = (v: number, low: number, high: number) => Math.max(low, Math.min(high, v));\n    const wish = line.offsetWidth < width ? spot.x + spot.width / 2 - width / 2 : inside(spot.x + spot.width / 2 - width / 2, 0, line.offsetWidth - width);\n    const x = inside(wish, 8 - left, Math.max(8 - left, document.documentElement.clientWidth - 8 - left - width));\n    // Le panneau déjà ouvert prend la taille du suivant ; celui qui s'ouvre l'a d'emblée.\n    box.style.transitionProperty = box.style.width ? \"\" : \"opacity\";\n    box.style.width = `${width + 2}px`;\n    box.style.height = `${height + 2}px`;\n    box.style.translate = `${x}px`;\n  }, [open, items]);\n\n  const show = (id: string | null) => {\n    clearTimeout(leaving.current);\n    setWay(0);\n    if (id && open && id !== open) setWay(items.findIndex((i) => i.id === id) < items.findIndex((i) => i.id === open) ? -1 : 1);\n    setOpen(id);\n  };\n  const fold = (back: boolean) => {\n    if (back) list.current?.querySelector<HTMLElement>(`[data-item=\"${CSS.escape(open ?? \"\")}\"]`)?.focus();\n    show(null);\n    setHot(null);\n  };\n  useDismiss(root, open !== null, (reason) => fold(reason === \"escape\"));\n  // La souris a déjà ouvert le panneau en arrivant : son clic ne le referme pas. Le doigt et le clavier, si.\n  const toggle = (id: string, e: MouseEvent) => {\n    const mouse = e.detail > 0 && (e.nativeEvent as globalThis.PointerEvent).pointerType === \"mouse\";\n    show(open === id && !mouse ? null : id);\n  };\n\n  return (\n    <nav\n      {...rest}\n      ref={root}\n      aria-label={label ?? labels?.main ?? LABELS.main}\n      onPointerLeave={(e) => {\n        if (e.pointerType !== \"mouse\") return;\n        setHot(null);\n        // Le temps de couper un angle sans que tout se ferme.\n        leaving.current = setTimeout(() => show(null), 160);\n      }}\n      onPointerEnter={() => clearTimeout(leaving.current)}\n      className={`[:where(&)]:relative [:where(&)]:w-fit [:where(&)]:max-w-full ${className}`}\n    >\n      <ul ref={list} className=\"relative flex max-w-full overflow-x-auto rounded-full border border-(--sr-rule) bg-(--sr-card) p-1 [scrollbar-width:none]\">\n        <li ref={pill} aria-hidden=\"true\" className=\"absolute inset-y-1 left-0 rounded-full bg-(--sr-lift) forced-colors:border transition-[translate,width] duration-(--sr-dur-base) ease-(--sr-ease-enter)\" />\n        {items.map((item) => {\n          const face = `relative flex h-9 items-center gap-1.5 rounded-full px-4 text-(length:--sr-text-sm)/[1.45] font-medium whitespace-nowrap outline-(--sr-mark) -outline-offset-2 transition-colors duration-(--sr-dur-quick) focus-visible:outline-2 ${lit === item.id ? \"text-(--sr-ink)\" : \"text-(--sr-ink-2)\"}`;\n          const enter = (mouse: boolean) => {\n            if (!mouse) return;\n            setHot(item.id);\n            show(item.panel ? item.id : null);\n          };\n          return (\n            <li key={item.id} onPointerEnter={(e) => enter(e.pointerType === \"mouse\")}>\n              {item.panel ? (\n                <button type=\"button\" data-item={item.id} aria-expanded={open === item.id} onClick={(e) => toggle(item.id, e)} className={face}>\n                  {item.label}\n                  <svg viewBox=\"0 0 12 12\" className={`size-3 transition-[rotate] duration-(--sr-dur-base) ease-(--sr-ease-enter) ${open === item.id ? \"rotate-180\" : \"\"}`} fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n                    <path d=\"M3 4.5 6 7.5 9 4.5\" />\n                  </svg>\n                </button>\n              ) : item.href ? (\n                <a data-item={item.id} href={item.href} aria-current={value === item.id ? \"page\" : undefined} onClick={() => onChange?.(item.id)} className={face}>\n                  {item.label}\n                </a>\n              ) : (\n                <button type=\"button\" data-item={item.id} aria-current={value === item.id ? \"page\" : undefined} onClick={() => onChange?.(item.id)} className={face}>\n                  {item.label}\n                </button>\n              )}\n            </li>\n          );\n        })}\n      </ul>\n      {opened && (\n        <div\n          ref={frame}\n          // Un lien suivi referme le panneau : dans une application, la page change sans que la barre soit redessinée.\n          onClick={(e) => (e.target as Element).closest(\"a\") && !e.metaKey && !e.ctrlKey && !e.shiftKey && fold(true)}\n          className=\"absolute top-full left-0 z-20 mt-2 overflow-hidden rounded-(--sr-radius-panel) border border-(--sr-rule-strong) bg-(--sr-card) shadow-(--sr-float) transition-[translate,width,height,opacity] duration-(--sr-dur-base) ease-(--sr-ease-enter) starting:opacity-0\"\n        >\n          {/* Le contenu entre du côté d'où vient le pointeur : la direction dit où l'on va. */}\n          <div\n            key={opened.id}\n            ref={inner}\n            className=\"w-max max-w-[min(88vw,40rem)] [transition:opacity_var(--sr-dur-base),translate_var(--sr-dur-base)_var(--sr-ease-enter)] starting:translate-x-(--from) starting:opacity-0\"\n            style={{ [\"--from\" as string]: `calc(var(--sr-shift-4) * ${way})` }}\n          >\n            {opened.panel}\n          </div>\n        </div>\n      )}\n    </nav>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/inert-zone.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/inert-zone.ts",
+      "content": "/** La zone inerte où se trouve un élément, ou `null`. Personne n'y touche, mais une page peut y faire jouer une pièce toute seule. */\nexport const inertZone = (node: EventTarget | null): Element | null => (node instanceof Element ? node.closest(\"[inert]\") : null);\n\n/** Vrai si cet évènement regarde cet élément. Rien ne passe d'une zone inerte à la page, ni de la page à elle. */\nexport const concerns = (event: Event, el: Element | null) => inertZone(event.target) === inertZone(el);\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-dismiss.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-dismiss.ts",
+      "content": "import { useEffect, useRef, type RefObject } from \"react\";\nimport { concerns } from \"@/lib/sillage/inert-zone\";\n\n/** Ferme un menu ou un panneau : clic à côté, touche Échap, ou focus parti ailleurs. */\nexport function useDismiss(ref: RefObject<HTMLElement | null>, active: boolean, onDismiss: (reason: \"outside\" | \"escape\") => void) {\n  const latest = useRef(onDismiss);\n  useEffect(() => {\n    latest.current = onDismiss;\n  });\n  useEffect(() => {\n    if (!active) return;\n    const outside = (event: Event) => {\n      if (event.target instanceof Element && !ref.current?.contains(event.target) && concerns(event, ref.current)) latest.current(\"outside\");\n    };\n    const key = (event: globalThis.KeyboardEvent) => {\n      if (event.key !== \"Escape\" || event.isComposing || !concerns(event, ref.current)) return;\n      // Un appui ferme une seule chose. Sans cela, la fenêtre qui contient la liste se fermerait avec elle.\n      event.preventDefault();\n      event.stopPropagation();\n      latest.current(\"escape\");\n    };\n    document.addEventListener(\"pointerdown\", outside, true);\n    document.addEventListener(\"focusin\", outside);\n    document.addEventListener(\"keydown\", key, true);\n    return () => {\n      document.removeEventListener(\"pointerdown\", outside, true);\n      document.removeEventListener(\"focusin\", outside);\n      document.removeEventListener(\"keydown\", key, true);\n    };\n  }, [ref, active]);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-quick": "150ms",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-shift-4": "40px",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-mark": "#f5f5f7",
+        "--sr-float": "0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -16px rgb(0 0 0 / 0.9)"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms",
+          "--sr-dur-base": "100ms",
+          "--sr-shift-4": "0px"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms",
+        "--sr-dur-base": "100ms",
+        "--sr-shift-4": "0px"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "S'orienter",
+    "file": "packages/ui/interactions/pill-nav.tsx",
+    "export": "PillNav",
+    "line": "La surbrillance glisse, le panneau suit",
+    "when": "Trois à six entrées principales, dont certaines ouvrent un panneau.",
+    "avoid": "Plus de six entrées, ou une navigation à trois niveaux : une barre latérale se lit mieux.",
+    "weight": {
+      "first": 2
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "items",
+        "type": "readonly PillNavItem[]",
+        "required": true,
+        "description": "Les destinations, trois à sept."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": false,
+        "description": "Page ouverte."
+      },
+      {
+        "name": "onChange",
+        "type": "(id: string) => void",
+        "required": false,
+        "description": "Appelé au choix d'une entrée sans panneau."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "description": "Nom de la navigation, pour les lecteurs d'écran. À préciser quand la page en a deux."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "PillNavItem",
+        "code": "interface PillNavItem {\n  id: string;\n  label: string;\n  href?: string;\n  /** Contenu du panneau ouvert sous l'entrée. Sans lui, l'entrée est un simple lien. */\n  panel?: ReactNode;\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = { main: \"Navigation principale\" };"
+      }
+    ],
+    "usage": "<PillNav items={items} value=\"home\" />",
+    "prompt": "Ajoute PillNav (Sillage Research) à ce projet React 19 et Tailwind v4. Une navigation dont la surbrillance glisse, avec un panneau qui change de taille au lieu de se rouvrir.\nFichier : packages/ui/interactions/pill-nav.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/pill-nav\nImport : import { PillNav } from \"@/components/sillage/interactions/pill-nav\"\nProps : items: readonly PillNavItem[]; value?: string; onChange?: (id: string) => void; label?: string; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Trois à six entrées principales, dont certaines ouvrent un panneau.\nÀ éviter : Plus de six entrées, ou une navigation à trois niveaux : une barre latérale se lit mieux.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- ceux d'origine"
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "title": "Guichet",
+  "line": "La connexion des utilisateurs, au comptoir",
+  "summary": "Page d’accueil d’un service d’authentification. La carte de connexion est derrière une vitre ; on règle ses coins, sa couleur et ses portes, le code suit, et chaque entrée imprime un ticket.",
+  "group": "dev",
+  "rank": 9,
+  "hero": "split",
+  "moods": [
+    "light"
+  ],
+  "inspired": {
+    "name": "Clerk",
+    "href": "https://clerk.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Le composant est l’illustration",
+      "text": "Clerk montre ses propres cartes de connexion plutôt que des dessins. Ici, la carte fonctionne, et un ticket sort de la fente."
+    },
+    {
+      "part": "demo",
+      "title": "Ce que l’on règle est ce que l’on colle",
+      "text": "Le rendu et le code sont la même chose. Chaque curseur réécrit la balise à copier."
+    },
+    {
+      "part": "extra",
+      "title": "Un pan sombre pour l’essentiel",
+      "text": "Clerk alterne de grands pans clairs et noirs. Ici, un seul pan brun isole ce qu’il faut comprendre des clés d’accès."
+    }
+  ],
+  "mood": "Rouge tomate, rose de vitre, brun de comptoir. L’accueil d’un vieux bureau de poste, repeint à neuf.",
+  "motion": "Le ticket sort par à-coups, comme d’une vraie machine. Les réglages glissent en un cinquième de seconde.",
+  "niche": "Authentification et gestion des accès",
+  "uses": [
+    "Un service de connexion ou d’identité",
+    "Un composant vendu à des développeurs",
+    "Une billetterie ou un accueil de visiteurs"
+  ]
+}

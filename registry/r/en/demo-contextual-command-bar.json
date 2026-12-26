@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-contextual-command-bar",
+  "type": "registry:item",
+  "title": "Contextual Command Bar",
+  "description": "The right shortcut, without knowing the menu",
+  "categories": [
+    "demos",
+    "navigation"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/command-palette"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Navigation and anchored transitions",
+    "file": "packages/demos/03-contextual-command-bar.json",
+    "component": "command-palette",
+    "inspiration": "Raycast and Linear: Cmd+K, then a few letters.",
+    "why": [
+      "A single way in replaces remembering menus: you type what you want to do.",
+      "The search tolerates accents and word order.",
+      "The shortcut teaches itself: it is written next to each action."
+    ],
+    "when": "A tool used every day, with more than twenty actions.",
+    "avoid": "The only path to an action: someone who does not know Cmd+K would never find it.",
+    "prompt": "Recreate the “Contextual Command Bar” gesture with the command-palette component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/command-palette\nWhy it works:\n- A single way in replaces remembering menus: you type what you want to do.\n- The search tolerates accents and word order.\n- The shortcut teaches itself: it is written next to each action.\nUse it for: A tool used every day, with more than twenty actions.\nAvoid it for: The only path to an action: someone who does not know Cmd+K would never find it.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

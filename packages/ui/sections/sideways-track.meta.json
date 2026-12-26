@@ -1,0 +1,16 @@
+{
+  "title": "Sideways Track",
+  "summary": "Défiler vers le bas fait avancer une rangée de côté, au même pas que le doigt.",
+  "line": "On descend, la rangée avance de côté",
+  "group": "defilement",
+  "rank": 30,
+  "span": 2,
+  "tags": ["defilement", "clavier", "liste"],
+  "when": "Une suite qui se lit de gauche à droite : des phases, une frise, un parcours, une collection.",
+  "avoid": "Des éléments que l'on compare : il faut les voir ensemble. Et au-delà de dix, on se demande quand cela finit.",
+  "detail": "Un pixel vers le bas vaut un pixel de côté. Les rangées qui vont plus vite que la main donnent l'impression de glisser. Une ligne fine dit combien il en reste.",
+  "a11y": "C'est une liste ordinaire. Au clavier, atteindre un lien hors du cadre fait défiler la page jusqu'à lui. En mouvement réduit, la rangée défile d'elle-même, sous le doigt.",
+  "keyboard": [["Tab", "Amène à l'écran l'élément atteint"]],
+  "usage": "<SidewaysTrack title=\"Un mois de Lune\" panels={phases} />",
+  "mini": {"fill": true, "zoom": 0.62}
+}

@@ -1,0 +1,35 @@
+{
+  "title": "Trace Waterfall",
+  "summary": "Le déroulé d'une exécution d'agent, étape par étape, avec le chemin qui a réellement fixé la durée.",
+  "tags": [
+    "mesure",
+    "clavier"
+  ],
+  "when": "Comprendre pourquoi une exécution a été lente, ou montrer à un utilisateur avancé ce que l'agent a fait et dans quel ordre.",
+  "avoid": "Informer un utilisateur final pendant l'attente : Tool Call Card ou Agent Tree parlent mieux. Plus de 200 étapes : filtrer avant d'afficher.",
+  "detail": "« Chemin critique » remonte depuis la fin et isole les étapes qu'on attendait vraiment. Une recherche de 4 s lancée en parallèle d'un appel de 6 s s'estompe : l'accélérer ne ferait rien gagner.",
+  "a11y": "Structure en arbre avec niveaux annoncés. Chaque étape est lue en entier : nom, nature, durée, début, échec. Les étiquettes de durée sont toujours visibles, pas seulement au survol.",
+  "keyboard": [
+    [
+      "↑ ↓",
+      "Étape précédente ou suivante"
+    ],
+    [
+      "← →",
+      "Replier, déplier, remonter au parent"
+    ],
+    [
+      "Entrée",
+      "Afficher le détail"
+    ],
+    [
+      "Début, Fin",
+      "Première ou dernière étape"
+    ]
+  ],
+  "usage": "<TraceWaterfall title=\"Triage du ticket 4812\" spans={spans} criticalPath={on} onCriticalPathChange={setOn} />",
+  "line": "Où le temps est vraiment passé",
+  "group": "travail",
+  "rank": 40,
+  "span": 2
+}

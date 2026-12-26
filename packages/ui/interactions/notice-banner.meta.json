@@ -1,0 +1,15 @@
+{
+  "title": "Notice Banner",
+  "summary": "Un message en haut de l'application : incident, paiement refusé, coupure prévue. Un seul à la fois, le plus grave devant.",
+  "line": "Le plus grave passe devant",
+  "group": "retour",
+  "rank": 20,
+  "tags": ["statut", "clavier"],
+  "when": "Quelque chose touche toute l'application, et la personne n'y est pour rien : panne, maintenance, abonnement qui se termine.",
+  "avoid": "Répondre à ce qu'elle vient de faire : un message bref suffit, avec Toast Stack. Une nouveauté à vendre : ce bandeau perd sa valeur le jour où il sert à ça.",
+  "detail": "Tant que la cause est là, il n'y a pas de croix : fermer le message ne répare pas la carte refusée. Il part de lui-même quand c'est réglé.",
+  "a11y": "Un incident interrompt la lecture d'écran, le reste attend son tour. Chaque message dit sa gravité en un mot, pas seulement par sa couleur. Fermé au clavier, il laisse le focus à sa place.",
+  "keyboard": [["Tab", "Vers l'action, le message suivant, la fermeture"]],
+  "usage": "<NoticeBanner notices={notices} onDismiss={markAsRead} />",
+  "mini": { "width": 376, "zoom": 0.88 }
+}

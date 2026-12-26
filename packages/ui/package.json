@@ -1,0 +1,29 @@
+{
+  "name": "@sillage/ui",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./index.ts",
+    "./*": "./*.tsx"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-dom": ">=19",
+    "three": ">=0.188.0"
+  },
+  "peerDependenciesMeta": {
+    "three": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@types/three": "0.188.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "0.188.0"
+  }
+}

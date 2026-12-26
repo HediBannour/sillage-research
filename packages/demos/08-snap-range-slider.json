@@ -1,0 +1,14 @@
+{
+  "title": "Snap Range Slider",
+  "group": "saisie",
+  "component": "snap-range-slider",
+  "line": "Le curseur s'arrête sur les valeurs qui comptent",
+  "inspiration": "Stripe et Apple Santé : des repères qui aimantent sans enfermer.",
+  "why": [
+    "Les valeurs courantes attirent le doigt : on tombe juste sans viser.",
+    "Entre deux repères, la valeur reste libre.",
+    "La valeur s'écrit en clair au-dessus de la règle et change pendant le geste."
+  ],
+  "use": "Un budget, une durée, une plage : des valeurs que l'on ajuste en regardant le résultat.",
+  "avoid": "Un montant exact à saisir : un champ de texte est plus rapide."
+}

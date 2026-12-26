@@ -1,0 +1,17 @@
+{
+  "title": "Voice Glow",
+  "summary": "Un filament que la voix échauffe : chaque zone du spectre éclaire son segment, et la lumière porte autour.",
+  "tags": [
+    "shader",
+    "micro"
+  ],
+  "when": "Le bas d'un écran pendant un échange vocal, une dictée plein écran, l'écoute d'un agent : le retour dit que le micro entend, et comment.",
+  "avoid": "Un micro coupé en permanence dans un coin de page. Pour montrer à qui est le tour de parole : Voice Sonar.",
+  "detail": "24 bandes, de 90 Hz à 6 kHz : les graves chauffent à gauche, les sifflantes à droite. Le fil s'échauffe en un dixième de seconde, refroidit en trois et transmet sa chaleur à ses voisins : une syllabe monte, elle ne claque pas. Le bruit de fond est écarté ; sans voix, le fil respire. Un bruit d'un demi-niveau évite les marches dans le noir.",
+  "a11y": "Le canvas est masqué. Passer status pour annoncer l'état du micro. Rien n'est enregistré ni envoyé. En mouvement réduit, un fil fixe, froid ou chaud.",
+  "usage": "<VoiceGlow stream={microphone} status=\"Le micro écoute\" className=\"h-64 w-full\" />",
+  "line": "La voix chauffe la lumière",
+  "group": "presence",
+  "rank": 40,
+  "span": 2
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Mesh Gradient",
+  "summary": "Trois lumières qui se fondent sur un fond et dérivent lentement, avec un grain de papier photo.",
+  "line": "Trois lumières se fondent, avec du grain",
+  "group": "texture",
+  "rank": 11,
+  "span": 2,
+  "tags": ["shader", "pointeur"],
+  "when": "Derrière un titre d'accueil, une page de connexion ou une affiche, quand la couleur est celle de la marque ou du sujet.",
+  "avoid": "Pour remplir un vide : un aplat fait mieux. Ni derrière un texte long, ni deux fois sur la même page.",
+  "detail": "Les couleurs se mélangent dans un espace fait pour l'œil : à mi-chemin entre la braise et la glace, on ne trouve pas de gris boueux. Le grain est plus fort dans les demi-tons, comme sur un tirage, et il empêche les bandes.",
+  "a11y": "Décor masqué aux lecteurs d'écran. En mouvement réduit, l'image est fixe et ignore le pointeur. Vérifiez le contraste du texte posé dessus à l'endroit le plus clair.",
+  "usage": "<MeshGradient className=\"h-96 w-full\" />",
+  "mini": {"fill": true}
+}

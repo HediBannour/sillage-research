@@ -1,0 +1,184 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sparkline-metric",
+  "type": "registry:component",
+  "title": "Sparkline Metric",
+  "description": "A figure and where it comes from: the value, the difference with the previous period, and a curve you can read point by point.",
+  "categories": [
+    "charts",
+    "mesure",
+    "pointeur",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/charts/sparkline-metric.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/charts/sparkline-metric.tsx",
+      "content": "\"use client\";\n\nimport { useId, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from \"react\";\nimport { INKED, percentIn, writerIn } from \"@/lib/sillage/plot\";\n\nexport interface MetricPoint {\n  /** The day, the week, the hour: “December 12”. */\n  label: string;\n  value: number;\n}\n\nexport interface SparklineMetricProps extends Omit<ComponentProps<\"figure\">, \"aria-labelledby\" | \"children\" | \"title\"> {\n  /** What is measured. */\n  title: string;\n  /** From oldest to newest. */\n  data: readonly MetricPoint[];\n  /** The period before: drawn dotted, and the base of the difference. Longer than `data`, it is compared at the same date. */\n  previous?: readonly number[];\n  /**\n   * Value put forward: the last point, the sum or the average of the period.\n   * @default \"last\"\n   */\n  summary?: \"last\" | \"sum\" | \"mean\";\n  /**\n   * The direction of progress. “lower” for a cost or a delay.\n   * @default \"higher\"\n   */\n  betterWhen?: \"higher\" | \"lower\";\n  /** Formatting of the values. */\n  format?: (value: number) => string;\n  /**\n   * Fills the area under the curve. The axis then starts from zero: a cut surface would exaggerate the differences.\n   * Without the area, the axis tightens around the values, to read a variation from 99.2 to 99.9%.\n   * @default true\n   */\n  area?: boolean;\n  /** What the difference is compared with: “over the 30 days before”. */\n  note?: string;\n  /** Interface texts. */\n  labels?: Partial<typeof LABELS>;\n  /** @default \"en-US\" */\n  locale?: string;\n  className?: string;\n}\n\nconst LABELS = {\n  steady: \"steady\",\n  empty: \"No data yet.\",\n  browse: (title: string) => `Browse the values: ${title}`,\n};\n\n/** Summary of a period. The average of an empty period is 0, never NaN. */\nexport function summarize(values: readonly number[], how: \"last\" | \"sum\" | \"mean\"): number {\n  if (how === \"last\") return values.at(-1) ?? 0;\n  const sum = values.reduce((a, b) => a + b, 0);\n  return how === \"sum\" ? sum : values.length ? sum / values.length : 0;\n}\n\n/**\n * Points of the curve in a square of 100, the axis set on the values with a margin of 8%.\n * `count` is the number of places: a period in progress stops at its date instead of stretching. A flat series goes through the middle.\n */\nexport function trace(values: readonly number[], low: number, high: number, count = values.length): [number, number][] {\n  return values.map((v, i) => [count > 1 ? (i / (count - 1)) * 100 : 50, high === low ? 50 : 92 - ((v - low) / (high - low)) * 84]);\n}\n\n/** A figure and where it comes from: the value, the difference, the curve. Hovering or using the keyboard reads each point. */\nexport function SparklineMetric({\n  title,\n  data,\n  previous,\n  summary = \"last\",\n  betterWhen = \"higher\",\n  format,\n  area = true,\n  note,\n  labels,\n  locale = \"en-US\",\n  className = \"\",\n  ...rest\n}: SparklineMetricProps) {\n  const text = { ...LABELS, ...labels };\n  const id = useId();\n  const [at, setAt] = useState<number | null>(null);\n  const values = data.map((d) => d.value);\n  if (values.length === 0) {\n    return (\n      <figure {...rest} className={`text-(--sr-ink) ${className}`}>\n        <figcaption className=\"text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2)\">{title}</figcaption>\n        <p className=\"mt-3 border-t border-(--sr-rule) pt-3 text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2)\">{text.empty}</p>\n      </figure>\n    );\n  }\n\n  const write = format ?? writerIn(locale, 1);\n  const percent = percentIn(locale, 1);\n  const count = Math.max(values.length, previous?.length ?? 0);\n  const all = [...values, ...(previous ?? []), ...(area ? [0] : [])];\n  const [low, high] = [Math.min(...all), Math.max(...all)];\n  const line = trace(values, low, high, count);\n  const old = previous && previous.length > 1 ? trace(previous, low, high, count) : null;\n  const ground = trace([0], low, high)[0]?.[1] ?? 100;\n  const path = (points: readonly [number, number][]) => `M${points.map(([x, y]) => `${x.toFixed(2)} ${y.toFixed(2)}`).join(\"L\")}`;\n\n  const point = at === null ? undefined : data[at];\n  const shown = point ? point.value : summarize(values, summary);\n  const base = at === null ? (previous ? summarize(previous.slice(0, values.length), summary) : undefined) : previous?.[at];\n  const change = base === undefined || base === 0 ? null : ((shown - base) / Math.abs(base)) * 100;\n  const flat = change === null || Math.abs(change) < 0.5;\n  const good = change !== null && change > 0 === (betterWhen === \"higher\");\n  const spot = line[at ?? line.length - 1] ?? [100, 50];\n\n  const follow = (event: PointerEvent<HTMLDivElement>) => {\n    const box = event.currentTarget.getBoundingClientRect();\n    const share = Math.max(0, Math.min(1, (event.clientX - box.left) / box.width));\n    setAt(Math.min(values.length - 1, Math.round(share * (count - 1))));\n  };\n  const keys = (event: KeyboardEvent) => {\n    const here = at ?? values.length - 1;\n    const next = { ArrowLeft: here - 1, ArrowDown: here - 1, ArrowRight: here + 1, ArrowUp: here + 1, Home: 0, End: values.length - 1 }[event.key];\n    if (event.key === \"Escape\") setAt(null);\n    if (next === undefined) return;\n    event.preventDefault();\n    setAt(Math.max(0, Math.min(values.length - 1, next)));\n  };\n\n  return (\n    <figure {...rest} className={`text-(--sr-ink) ${className}`} aria-labelledby={id}>\n      <figcaption id={id} className=\"flex items-baseline justify-between gap-4 text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2)\">\n        <span>{title}</span>\n        <bdi className=\"truncate tabular-nums\">{point?.label ?? data.at(-1)?.label}</bdi>\n      </figcaption>\n      <p className=\"mt-1 flex flex-wrap items-baseline gap-x-3\">\n        <bdi className={`text-(length:--sr-text-2xl)/[1.08] font-medium tracking-tight ${at === null ? \"\" : \"tabular-nums\"}`}>{write(shown)}</bdi>\n        {change !== null && (\n          <span className={`text-(length:--sr-text-sm)/[1.45] font-medium tabular-nums ${flat ? \"text-(--sr-ink-2)\" : good ? \"text-(--sr-good)\" : \"text-(--sr-bad)\"}`}>\n            <span aria-hidden=\"true\">{flat ? \"\" : change > 0 ? \"↑ \" : \"↓ \"}</span>\n            <bdi>{flat ? text.steady : `${change > 0 ? \"+\" : \"−\"}${percent(Math.abs(change) / 100)}`}</bdi>\n          </span>\n        )}\n      </p>\n      <div\n        role=\"slider\"\n        tabIndex={0}\n        aria-label={text.browse(title)}\n        aria-valuemin={0}\n        aria-valuemax={values.length - 1}\n        aria-valuenow={at ?? values.length - 1}\n        aria-valuetext={`${data[at ?? values.length - 1]?.label ?? \"\"}: ${write(values[at ?? values.length - 1] ?? 0)}`}\n        onPointerMove={follow}\n        onPointerDown={follow}\n        onPointerLeave={(event) => event.pointerType !== \"touch\" && setAt(null)}\n        onPointerCancel={() => setAt(null)}\n        onBlur={() => setAt(null)}\n        onKeyDown={keys}\n        className=\"relative mt-4 h-20 touch-pan-y rounded-(--sr-radius-inner) outline-(--sr-mark) outline-offset-4 focus-visible:outline-2\"\n      >\n        <svg\n          viewBox=\"0 0 100 100\"\n          preserveAspectRatio=\"none\"\n          aria-hidden=\"true\"\n          className=\"absolute inset-0 size-full overflow-visible transition-[clip-path] duration-(--sr-dur-scene) ease-(--sr-ease-move) [clip-path:inset(-10%_-2%)] starting:[clip-path:inset(-10%_102%_-10%_-2%)] motion-reduce:transition-none\"\n          fill=\"none\"\n        >\n          {area && line.length > 1 && <path d={`${path(line)}L${line.at(-1)?.[0].toFixed(2)} ${ground.toFixed(2)}L0 ${ground.toFixed(2)}Z`} fill=\"var(--sr-series-1)\" opacity=\"0.1\" />}\n          {old && <path d={path(old)} stroke=\"var(--sr-series-0)\" strokeWidth=\"1.25\" strokeDasharray=\"3 4\" vectorEffect=\"non-scaling-stroke\" />}\n          <path d={path(line)} stroke=\"var(--sr-series-1)\" strokeWidth=\"2\" strokeLinejoin=\"round\" strokeLinecap=\"round\" vectorEffect=\"non-scaling-stroke\" />\n        </svg>\n        {at !== null && <span aria-hidden=\"true\" className=\"absolute inset-y-0 w-px bg-(--sr-rule-strong)\" style={{ left: `${spot[0]}%` }} />}\n        <span\n          aria-hidden=\"true\"\n          className={`absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-(--sr-series-1) outline-2 outline-(--sr-paper) ${INKED}`}\n          style={{ left: `${spot[0]}%`, top: `${spot[1]}%` }}\n        />\n      </div>\n      {note && <p className=\"mt-3 text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-2)\">{note}</p>}\n    </figure>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/plot.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/plot.ts",
+      "content": "/** plot: the little calculation a chart needs. Everything is expressed as a percentage of the plotted area, so nothing has to be measured. */\n\n/**\n * To be set on what the chart's ink draws with a background: bar, point, cell.\n * Without it, the browser erases it in print, and Windows in high contrast.\n */\nexport const INKED = \"forced-color-adjust-none [print-color-adjust:exact]\";\n\n/**\n * Round ticks that cover the interval: 1, 2 or 5 times a power of ten, and 25, 250…\n * Never 2.5: rounded, 2.5 and 7.5 would be written 3 and 8, wrong ticks.\n * `least` is the smallest step allowed: 1 for things you count.\n */\nexport function ticksOf(low: number, high: number, least = 0): number[] {\n  const span = high - low || Math.abs(high) || 1;\n  const raw = Math.max(span / 4, least);\n  const power = 10 ** Math.floor(Math.log10(raw));\n  const step = ([1, 2, power === 1 ? 5 : 2.5, 5, 10].find((m) => m * power >= raw * 0.999) ?? 10) * power;\n  const first = Math.floor(low / step + 1e-9);\n  const last = Math.ceil(high / step - 1e-9);\n  return Array.from({ length: last - first + 1 }, (_, i) => Number(((first + i) * step).toPrecision(12)));\n}\n\n/** The smallest step that makes sense: the unit if every value is whole. */\nexport const leastOf = (values: readonly number[]) => (values.every(Number.isInteger) ? 1 : 0);\n\n/** A number in full, as this language writes it: that is what you want to read when aiming at a point. */\nexport function writerIn(locale: string, digits = 2): (value: number) => string {\n  const full = new Intl.NumberFormat(locale, { maximumFractionDigits: digits });\n  return (value) => full.format(value);\n}\n\n/** A share from 0 to 1: “12 %” in French, “12%” in English. */\nexport function percentIn(locale: string, digits = 0): (share: number) => string {\n  const full = new Intl.NumberFormat(locale, { style: \"percent\", maximumFractionDigits: digits });\n  return (share) => full.format(share);\n}\n\nexport interface PlotScale {\n  low: number;\n  high: number;\n  marks: { at: number; text: string }[];\n  /** Margin on the left, for the longest tick. */\n  gutter: string;\n}\n\n/**\n * Ticks and how they are written. Without `format`, they are written short as long as that is exact: “12.5K”, but “12,025”.\n * With a `format` that rounds, the step grows until no two ticks are written the same.\n */\nexport function scaleOf(values: readonly number[], locale: string, format?: (value: number) => string): PlotScale {\n  const known = values.filter(Number.isFinite);\n  const [min, max] = known.length ? [Math.min(...known), Math.max(...known)] : [0, 1];\n  const full = writerIn(locale, 6);\n  const short = new Intl.NumberFormat(locale, { notation: \"compact\", maximumFractionDigits: 1 });\n  let least = leastOf(known);\n  for (let turn = 0; ; turn++) {\n    const at = ticksOf(min, max, least);\n    // The largest gives the unit: thousand, million. Short only if no tick loses a digit.\n    const unit = 10 ** (3 * Math.floor(Math.log10(Math.max(1, ...at.map(Math.abs))) / 3));\n    const exact = unit > 1 && at.every((v) => Number.isInteger(Number(((v / unit) * 10).toPrecision(9))) && (v === 0 || Math.abs(v) >= unit));\n    const texts = at.map(format ?? (exact ? (v) => short.format(v) : full));\n    if (turn > 4 || new Set(texts).size === texts.length) {\n      return { low: at[0] ?? 0, high: at.at(-1) ?? 1, marks: at.map((v, i) => ({ at: v, text: texts[i] ?? \"\" })), gutter: gutterOf(texts) };\n    }\n    least = ((at[1] ?? 1) - (at[0] ?? 0)) * 1.5;\n  }\n}\n\n/**\n * Scale where each step multiplies: 100, 1,000, 10,000. For prices or durations that vary a hundredfold.\n * Everything in it is a power of ten: `heightOf(Math.log10(value), low, high)`.\n */\nexport function logScaleOf(values: readonly number[], locale: string, format?: (value: number) => string): PlotScale {\n  const known = values.filter((v) => Number.isFinite(v) && v > 0);\n  const [min, max] = known.length ? [Math.min(...known), Math.max(...known)] : [1, 10];\n  const [from, to] = [Math.floor(Math.log10(min) + 1e-9), Math.ceil(Math.log10(max) - 1e-9)];\n  // About five ticks: the fewer powers there are, the more of their parts are shown.\n  const span = Math.log10(max) - Math.log10(min);\n  const steps = span <= 1.2 ? [1, 2, 5] : span <= 2.4 ? [1, 3] : [1];\n  const all = Array.from({ length: Math.max(1, to - from) + 1 }, (_, i) => steps.map((m) => Number((m * 10 ** (from + i)).toPrecision(12)))).flat();\n  const at = all.slice(all.findLastIndex((v) => v <= min * 1.0001), all.findIndex((v) => v >= max * 0.9999) + 1 || undefined);\n  const shown = at.length > 1 ? at : all.slice(0, 2);\n  const texts = shown.map(format ?? writerIn(locale, 6));\n  return { low: Math.log10(shown[0] ?? 1), high: Math.log10(shown.at(-1) ?? 10), marks: shown.map((v, i) => ({ at: Math.log10(v), text: texts[i] ?? \"\" })), gutter: gutterOf(texts) };\n}\n\n/** Margin the ticks need, from the longest one: “€15,000” does not leave the frame. */\nexport const gutterOf = (labels: readonly string[]) => `${Math.max(2.75, Math.max(0, ...labels.map((l) => l.length)) * 0.45 + 0.75)}rem`;\n\n/** Place of a value between two bounds, as a percentage from the top. */\nexport const heightOf = (value: number, low: number, high: number) => 100 - ((value - low) / (high - low || 1)) * 100;\n\n/** Place of a value between two bounds, as a percentage from the left. */\nexport const acrossOf = (value: number, low: number, high: number) => ((value - low) / (high - low || 1)) * 100;\n\nexport type PlotPoint = readonly [x: number, y: number];\n\n/**\n * Path of a broken line. A missing point cuts the line instead of inventing a value.\n * A single point between two gaps stays visible: a stroke of zero length, which rounded ends draw as a dot.\n */\nexport function lineOf(points: readonly (PlotPoint | null)[]): string {\n  return points\n    .map((p, i) => {\n      if (!p) return \"\";\n      const place = `${p[0].toFixed(2)} ${p[1].toFixed(2)}`;\n      return points[i - 1] ? `L${place}` : points[i + 1] ? `M${place}` : `M${place}h0`;\n    })\n    .join(\"\");\n}\n\n/** Moves labels that are too close apart, without taking them out of the frame: each one keeps its rank, at least `gap` percent from its neighbor. */\nexport function spreadOf(places: readonly number[], gap: number): number[] {\n  const order = places.map((_, i) => i).sort((a, b) => (places[a] ?? 0) - (places[b] ?? 0));\n  const put = [...places];\n  order.forEach((i, rank) => {\n    const above = order[rank - 1];\n    if (above !== undefined) put[i] = Math.max(put[i] ?? 0, (put[above] ?? 0) + gap);\n  });\n  [...order].reverse().forEach((i, rank, back) => {\n    const below = back[rank - 1];\n    put[i] = Math.min(put[i] ?? 0, below === undefined ? 100 : (put[below] ?? 0) - gap);\n  });\n  return put;\n}\n\n/** Ranks written under the axis: the first, the last, and the middle one. Without duplicates when there are few points. */\nexport const feetOf = (last: number, middle = Math.round(last / 2)) => [...new Set([0, middle, last])].filter((i) => i >= 0 && i <= last);\n\n/** Area between two lines of the same length. */\nexport const bandOf = (top: readonly PlotPoint[], bottom: readonly PlotPoint[]) => `${lineOf(top)}${lineOf([...bottom].reverse()).replace(\"M\", \"L\")}Z`;\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-2xl": "2.25rem",
+        "--sr-radius-inner": "4px",
+        "--sr-dur-scene": "760ms",
+        "--sr-ease-move": "cubic-bezier(0.6, 0.04, 0.18, 1)",
+        "--sr-paper": "#ffffff",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-good": "#176b41",
+        "--sr-bad": "#b32d16",
+        "--sr-series-1": "#1f78b4",
+        "--sr-series-0": "#8b8b93"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-paper": "#ffffff",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-good": "#176b41",
+        "--sr-bad": "#b32d16",
+        "--sr-series-1": "#1f78b4",
+        "--sr-series-0": "#8b8b93"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-paper": "#050505",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-mark": "#f5f5f7",
+        "--sr-good": "#63cf97",
+        "--sr-bad": "#ff8a70",
+        "--sr-series-1": "#4aa3df",
+        "--sr-series-0": "#66666d"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-scene": "120ms",
+          "--sr-ease-move": "linear"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-scene": "120ms",
+        "--sr-ease-move": "linear"
+      }
+    }
+  },
+  "meta": {
+    "family": "charts",
+    "group": "Follow over time",
+    "file": "packages/ui/charts/sparkline-metric.tsx",
+    "export": "SparklineMetric",
+    "line": "A figure, and where it comes from",
+    "when": "At the top of a dashboard, for three or four measurements that are really watched.",
+    "avoid": "Comparing several series, or reading a value on an axis: you need a real chart.",
+    "weight": {
+      "first": 2
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "description": "What is measured."
+      },
+      {
+        "name": "data",
+        "type": "readonly MetricPoint[]",
+        "required": true,
+        "description": "From oldest to newest."
+      },
+      {
+        "name": "previous",
+        "type": "readonly number[]",
+        "required": false,
+        "description": "The period before: drawn dotted, and the base of the difference. Longer than `data`, it is compared at the same date."
+      },
+      {
+        "name": "summary",
+        "type": "\"last\" | \"sum\" | \"mean\"",
+        "required": false,
+        "default": "\"last\"",
+        "description": "Value put forward: the last point, the sum or the average of the period."
+      },
+      {
+        "name": "betterWhen",
+        "type": "\"higher\" | \"lower\"",
+        "required": false,
+        "default": "\"higher\"",
+        "description": "The direction of progress. “lower” for a cost or a delay."
+      },
+      {
+        "name": "format",
+        "type": "(value: number) => string",
+        "required": false,
+        "description": "Formatting of the values."
+      },
+      {
+        "name": "area",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Fills the area under the curve. The axis then starts from zero: a cut surface would exaggerate the differences. Without the area, the axis tightens around the values, to read a variation from 99.2 to 99.9%."
+      },
+      {
+        "name": "note",
+        "type": "string",
+        "required": false,
+        "description": "What the difference is compared with: “over the 30 days before”."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Interface texts."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": "\"en-US\"",
+        "description": "Language of numbers and dates."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "MetricPoint",
+        "code": "interface MetricPoint {\n  /** The day, the week, the hour: “December 12”. */\n  label: string;\n  value: number;\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  steady: \"steady\",\n  empty: \"No data yet.\",\n  browse: (title: string) => `Browse the values: ${title}`,\n};"
+      }
+    ],
+    "usage": "<SparklineMetric title=\"Sign-ups\" data={days} previous={before} summary=\"sum\" note=\"Compared with the previous 30 days\" />",
+    "prompt": "Add SparklineMetric (Sillage Research) to this React 19 and Tailwind v4 project. A figure and where it comes from: the value, the difference with the previous period, and a curve you can read point by point.\nFile: packages/ui/charts/sparkline-metric.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/sparkline-metric\nImport: import { SparklineMetric } from \"@/components/sillage/charts/sparkline-metric\"\nProps: title: string; data: readonly MetricPoint[]; previous?: readonly number[]; summary?: \"last\" | \"sum\" | \"mean\"; betterWhen?: \"higher\" | \"lower\"; format?: (value: number) => string; area?: boolean; note?: string; labels?: Partial<typeof LABELS>; locale?: string; className?: string\nChosen settings:\n{{reglages}}\nUse it when: At the top of a dashboard, for three or four measurements that are really watched.\nAvoid it when: Comparing several series, or reading a value on an axis: you need a real chart.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- summary: \"last\"\n- betterWhen: \"higher\"\n- area: true\n- locale: \"en-US\""
+  }
+}

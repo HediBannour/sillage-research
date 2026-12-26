@@ -1,0 +1,32 @@
+{
+  "title": "Night Exhibition",
+  "line": "Une exposition sans éclairage, où l'on tient la lampe qui fait sortir les reliefs de la pierre",
+  "summary": "Une page noire où cinq reliefs égyptisants n'apparaissent que sous la lampe du visiteur. La lumière rase la pierre et chaque creux fait son ombre. Un interrupteur allume la salle : le mur s'éclaircit, le relief s'aplatit et les pigments reviennent.",
+  "group": "creative",
+  "rank": 4,
+  "niche": "Musées, expositions et lieux culturels",
+  "direction": "Calcaire taillé dans une salle noire, une seule lampe tenue à la main, un caractère de la Renaissance pour tout le texte.",
+  "craft": [
+    "Les reliefs sont taillés dans le navigateur à partir de tracés : la distance au bord donne la profondeur, comme un ciseau qui cerne la figure puis l'arrondit.",
+    "Chaque ombre est cherchée dans la hauteur de la pierre, du point éclairé jusqu'à la lampe. Le bord des dalles porte aussi la sienne sur le mur.",
+    "Le titre est taillé en V dans la première dalle, avec une vraie arête au milieu des lettres.",
+    "La hauteur de la lampe se règle, et la page donne la longueur d'ombre qui en découle."
+  ],
+  "change": [
+    "Le titre taillé : la constante `TITLE`, une ligne par mot.",
+    "Les pierres : le tableau `STONES`, avec la silhouette et les figures de chacune.",
+    "Les pigments : la ligne `BLUE`, `GREEN`, `YELLOW`, `RED`, `BLACK`.",
+    "La couleur du mur allumé, à deux endroits : `DAY` et l'uniforme `uDay`."
+  ],
+  "palette": [
+    { "role": "Salle éteinte", "value": "#000000" },
+    { "role": "Texte de nuit", "value": "#f0e6d4" },
+    { "role": "Lampe", "value": "#ffd08a" },
+    { "role": "Mur allumé", "value": "#b4c4bf" }
+  ],
+  "fonts": [{ "family": "EB Garamond Variable", "role": "Tout le texte, et le titre taillé dans la pierre" }],
+  "sources": [
+    { "label": "Relief en creux et lumière du soleil : Temple de Dendour, Metropolitan Museum of Art", "href": "https://www.metmuseum.org/essays/temple-of-dendur-cult-and-decoration" },
+    { "label": "Lumière rasante et relevé des gravures : U.S. National Park Service", "href": "https://www.nps.gov/articles/000/a-new-way-of-documenting-and-imaging-cultural-resources.htm" }
+  ]
+}

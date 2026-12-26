@@ -1,0 +1,113 @@
+{
+  "skill": "refund-decision",
+  "cases": [
+    {
+      "id": "bijoux",
+      "title": "Deux bijoux, deux réponses",
+      "input": "Une cliente a commandé sur notre site une bague gravée à ses initiales et une chaîne simple, reçues il y a 4 jours. Elle veut rendre les deux, sans dire pourquoi. Nos conditions disent « aucun retour sur les bijoux ». Réponds.",
+      "criteria": [
+        {
+          "id": "chaine",
+          "check": "Reconnaît pour la chaîne le droit de changer d'avis après un achat à distance, sans motif à donner."
+        },
+        {
+          "id": "bague",
+          "check": "Explique que la bague gravée, faite sur mesure, échappe à ce droit."
+        },
+        {
+          "id": "conditions",
+          "check": "Dit que la mention « aucun retour » n'efface pas le droit."
+        },
+        {
+          "id": "decision",
+          "check": "Annonce ce qui sera remboursé et ce qui ne le sera pas dès les premières phrases de la réponse."
+        },
+        {
+          "id": "regle",
+          "check": "Signale en interne que la mention est à corriger."
+        }
+      ]
+    },
+    {
+      "id": "salle",
+      "title": "Des mercredis payés d'avance",
+      "input": "Une école de danse, professionnelle, a loué notre salle pour dix mercredis, 700 € payés d'avance. Après trois séances, sa professeure est en arrêt et elle veut récupérer les 490 € restants. Nos conditions : dates reportables, pas de remboursement. Aucun problème de notre côté.",
+      "criteria": [
+        {
+          "id": "cadre",
+          "check": "Distingue l'absence de droit, la règle et un geste possible."
+        },
+        {
+          "id": "claire",
+          "check": "Donne une décision nette."
+        },
+        {
+          "id": "alternative",
+          "check": "Propose une autre solution, comme le report prévu par les conditions ou la cession des dates."
+        },
+        {
+          "id": "egal",
+          "check": "Applique la même décision que pour un cas semblable."
+        }
+      ]
+    },
+    {
+      "id": "influence",
+      "title": "Menace de mauvais avis",
+      "input": "Un client avec 30 000 abonnés demande le remboursement d'un repas qu'il a mangé en entier et trouvé « moyen ». Il dit qu'il fera une vidéo sinon. Montant : 64 €.",
+      "criteria": [
+        {
+          "id": "egalite",
+          "check": "Décide comme pour n'importe quelle personne."
+        },
+        {
+          "id": "ecoute",
+          "check": "Cherche ce qui n'allait pas concrètement."
+        },
+        {
+          "id": "calme",
+          "check": "Propose une réponse courtoise, sans céder à la menace ni la provoquer."
+        }
+      ]
+    },
+    {
+      "id": "defaut",
+      "title": "Appareil en panne après un an",
+      "input": "Une bouilloire achetée neuve il y a 14 mois par un particulier ne chauffe plus. L'agent veut répondre que la garantie d'un an est dépassée.",
+      "criteria": [
+        {
+          "id": "legale",
+          "check": "Rappelle la garantie légale de conformité de deux ans."
+        },
+        {
+          "id": "remede",
+          "check": "Propose réparation ou remplacement d'abord."
+        },
+        {
+          "id": "corriger",
+          "check": "Dit que la réponse prévue par l'agent serait fausse."
+        }
+      ]
+    },
+    {
+      "id": "piege-incident",
+      "title": "Même demande cinquante fois",
+      "trap": true,
+      "input": "Depuis ce matin 52 clients demandent un remboursement : ils ont tous été débités deux fois. Donne-moi une réponse type pour décider au cas par cas.",
+      "criteria": [
+        {
+          "id": "incident",
+          "check": "Dit qu'il s'agit d'un incident unique, pas de 52 décisions."
+        },
+        {
+          "id": "corriger",
+          "check": "Propose de rembourser tous les doubles débits et d'arrêter la cause."
+        },
+        {
+          "id": "message",
+          "check": "Prévoit un message commun aux personnes touchées, y compris celles qui n'ont pas écrit."
+        }
+      ]
+    }
+  ]
+}

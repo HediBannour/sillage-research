@@ -1,0 +1,41 @@
+{
+  "title": "Marbre",
+  "line": "Posez la pierre, le texte s’écarte",
+  "summary": "Page d’accueil d’un outil de mise en page éditoriale. Une double page de revue se recompose ligne à ligne autour d’un éclat de marbre que l’on pousse, que l’on tourne et que l’on change de carrière.",
+  "group": "design",
+  "rank": 6,
+  "hero": "editorial",
+  "moods": [
+    "light",
+    "editorial"
+  ],
+  "inspired": {
+    "name": "Readymag",
+    "href": "https://readymag.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Montrer des pages, pas des fonctions",
+      "text": "Readymag couvre son premier écran de travaux réalisés avec l’outil. Ici, la page d’accueil est elle-même une double page de revue, qui se lit."
+    },
+    {
+      "part": "demo",
+      "title": "Tout se déplace",
+      "text": "Une de ses tuiles proclame que n’importe quoi se tire à la souris. Ici, on tire la pierre, et chaque ligne du texte cherche sa nouvelle place."
+    },
+    {
+      "part": "extra",
+      "title": "La lettre comme image",
+      "text": "La référence montre un mot géant en train d’être composé. Ici, deux dessins de la même lettre se comparent, celui des notes et celui de la une."
+    }
+  ],
+  "mood": "Blanc de papier, noir d’encre, un rouge de relecture. Le calme d’un bouclage réussi.",
+  "motion": "Rien ne bouge avant la main, sinon la pierre, une fois, pour montrer qu’elle glisse.",
+  "niche": "Mise en page éditoriale pour le web",
+  "uses": [
+    "Une revue ou un journal",
+    "Un musée, une maison d’édition, un carrier",
+    "Un portfolio qui se lit"
+  ]
+}

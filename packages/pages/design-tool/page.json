@@ -1,0 +1,29 @@
+{
+  "title": "Next-Gen Design Tool",
+  "line": "Un outil de dessin où l'on tire un trait, et où le vase se tourne en direct",
+  "summary": "Une page orange où un vase blanc suit le trait que l'on déplace. Les points et les bras de la courbe se prennent à la souris, au doigt ou au clavier. La même ligne donne la coupe, une série de cinq pièces, puis le code à copier.",
+  "group": "commerce",
+  "rank": 1,
+  "niche": "Outils de design, de modélisation et de fabrication",
+  "direction": "Porcelaine blanche et émail bleu sur fond orange, avec les traits, les cotes et les poignées d'un logiciel de dessin.",
+  "craft": [
+    "Le vase est tourné par la carte graphique à partir du trait : déplacer un point ne reconstruit aucun maillage.",
+    "La coupe est un vrai demi-tour en moins. La paroi garde son épaisseur, réglable, et ses hachures.",
+    "Hauteur, diamètre et contenance sont calculés d'après la courbe, pour le vase et pour chaque pièce de la série.",
+    "L'export est réel : le trait sort en SVG, en Three.js ou en OpenSCAD pour une imprimante 3D."
+  ],
+  "change": [
+    "Les formes de départ : la constante `SHAPES`, quatre points par forme, en centimètres.",
+    "La série : la constante `SIZES`, un nom et deux facteurs par pièce.",
+    "Les émaux : la couleur du matériau `glaze` pour le dehors, la ligne `vec3 blue` du nuanceur pour le dedans.",
+    "Le fond, à deux endroits : `PALETTE` et `walls` dans `RIG`, que l'émail reflète."
+  ],
+  "palette": [
+    { "role": "Fond", "value": "#ff6a13" },
+    { "role": "Encre", "value": "#1b0c04" },
+    { "role": "Papier et poignées", "value": "#fff3e2" },
+    { "role": "Émail bleu", "value": "#1f35d6" }
+  ],
+  "fonts": [{ "family": "Bricolage Grotesque Variable", "role": "Tout le texte, serré et gras pour les titres" }],
+  "sources": []
+}

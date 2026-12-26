@@ -1,0 +1,15 @@
+{
+  "title": "Delta Bar Chart",
+  "summary": "Ce qui a changé entre deux mesures, trié par ampleur, avec le sens du progrès.",
+  "tags": [
+    "mesure"
+  ],
+  "when": "Comparer un avant et un après sur plusieurs éléments : déploiement, trimestre, refonte.",
+  "avoid": "Suivre une évolution continue : une courbe. Comparer des niveaux absolus : des barres simples.",
+  "detail": "Il faut déclarer si « plus » est une bonne nouvelle : le graphique ne le devine pas. Une ligne sous le seuil de bruit devient grise et s'appelle « stable » au lieu de passer pour un progrès.",
+  "a11y": "Aucune valeur cachée derrière un survol : avant, après et écart sont écrits. Le côté de la barre double la couleur.",
+  "usage": "<DeltaBarChart title=\"Latence au 95e centile, en ms\" betterWhen=\"lower\" data={rows} noise={5} />",
+  "line": "Ce qui gagne, ce qui perd",
+  "group": "comparer",
+  "rank": 50
+}

@@ -1,0 +1,31 @@
+{
+  "title": "Morphing Tabs",
+  "summary": "Des onglets dont le panneau s'ouvre autour du choix : un seul trait dessine l'ensemble, glisse et s'étire vers l'onglet visé.",
+  "tags": [
+    "clavier",
+    "navigation",
+    "svg"
+  ],
+  "when": "Deux à cinq vues d'un même objet, dans un panneau : code, prompt, installation ; aperçu, réglages, historique.",
+  "avoid": "Des étapes à suivre dans l'ordre, ou plus de cinq vues : préférer une liste ou une navigation à part.",
+  "detail": "Le contour est un seul tracé recalculé à chaque image du trajet. Le bord qui mène part vite, l'autre le rattrape ; contre un bord du panneau, l'arrondi et le raccord s'effacent ensemble. La hauteur suit le contenu. À l'étroit, la rangée défile au lieu de couper les noms.",
+  "a11y": "Motif tablist complet : flèches, Début, Fin, un seul arrêt de tabulation. Le tracé est masqué aux lecteurs d'écran.",
+  "keyboard": [
+    [
+      "← →",
+      "Onglet précédent ou suivant"
+    ],
+    [
+      "Début, Fin",
+      "Premier ou dernier onglet"
+    ],
+    [
+      "Tab",
+      "Sort de la rangée, vers le panneau"
+    ]
+  ],
+  "usage": "<MorphingTabs label=\"Commande\" tabs={[{ id: \"tracking\", label: \"Suivi\", content: <Tracking /> }, { id: \"invoice\", label: \"Facture\", content: <Invoice /> }]} />",
+  "line": "Le panneau s'ouvre autour de l'onglet",
+  "group": "orientation",
+  "rank": 20
+}

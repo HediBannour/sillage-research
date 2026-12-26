@@ -1,0 +1,41 @@
+{
+  "title": "Fourneau",
+  "line": "Un modèle s’allume en une ligne",
+  "summary": "Page d’accueil d’un service qui fait tourner des modèles à la demande. Un four à céramique cuit un vase unique : la graine choisit sa forme et son émail, le bruit se dissipe étape après étape, le coût suit.",
+  "group": "ai",
+  "rank": 6,
+  "hero": "terminal",
+  "moods": [
+    "dark",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Replicate",
+    "href": "https://replicate.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Le code et son résultat, côte à côte",
+      "text": "Replicate montre quelques lignes, et l’image qu’elles ont produite juste à droite. Ici, changer un nombre dans la commande change la pièce dans le four."
+    },
+    {
+      "part": "hero",
+      "title": "Une couleur qui prend toute la page",
+      "text": "Son haut de page est un incendie de rose et de jaune. Ici, une brique pleine, du haut jusqu’au pied de page."
+    },
+    {
+      "part": "extra",
+      "title": "Des sorties en vitrine",
+      "text": "La référence aligne des images faites par d’autres. Ici, douze graines donnent douze vases, et chacune se remet au feu."
+    }
+  ],
+  "mood": "Brique, braise et émail. Des lettres larges, une chaleur continue.",
+  "motion": "Le bruit devient image pendant la cuisson, comme dans un vrai modèle de diffusion. Tout le reste attend.",
+  "niche": "Exécution de modèles d’intelligence artificielle à la demande",
+  "uses": [
+    "Une interface de programmation payée à l’usage",
+    "Un service de rendu ou de calcul",
+    "Un atelier qui vend des pièces uniques"
+  ]
+}

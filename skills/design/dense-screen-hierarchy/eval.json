@@ -1,0 +1,109 @@
+{
+  "skill": "dense-screen-hierarchy",
+  "cases": [
+    {
+      "id": "cuisine",
+      "title": "Un écran au mur d'une cuisine",
+      "input": "Au mur d'une cuisine de restaurant, un écran montre, en blocs de même taille : commandes en cours, température des frigos, chiffre du jour, notes des clients, planning du personnel, livraisons de demain, recette du plat du jour, météo, stock de vaisselle, messages de la direction. Pendant le service, on le regarde deux secondes à trois mètres. Que faire ?",
+      "criteria": [
+        {
+          "id": "decision",
+          "check": "Part de la décision prise pendant le service : quelle commande préparer ou relancer maintenant."
+        },
+        {
+          "id": "rang",
+          "check": "Met au premier plan un ou deux éléments liés à cette décision, dont les commandes en cours."
+        },
+        {
+          "id": "sort",
+          "check": "Dit explicitement quels blocs descendent, disparaissent pendant le service ou n'apparaissent qu'en cas d'alerte."
+        },
+        {
+          "id": "distance",
+          "check": "Tient compte d'une lecture en deux secondes à trois mètres : taille des caractères, nombre d'éléments."
+        }
+      ]
+    },
+    {
+      "id": "regulation",
+      "title": "Trop dense pour qui ?",
+      "input": "Le nouveau chef de projet trouve l'écran de régulation des ambulances « étouffant » et veut une grande carte par véhicule. Les six personnes qui régulent l'ont sous les yeux huit heures par jour et voient aujourd'hui 38 véhicules d'un coup.",
+      "criteria": [
+        {
+          "id": "usagers",
+          "check": "Donne la priorité à l'usage des six personnes qui régulent."
+        },
+        {
+          "id": "bruit",
+          "check": "Propose de réduire les ornements plutôt que le nombre de véhicules visibles."
+        },
+        {
+          "id": "test",
+          "check": "Propose une observation ou un essai avant de trancher."
+        }
+      ]
+    },
+    {
+      "id": "couleurs",
+      "title": "Tout est en couleur",
+      "input": "Dans notre liste de tickets, chaque statut a une couleur vive (8 couleurs), les priorités aussi (5), et les équipes aussi (6). Les agents ratent les tickets urgents.",
+      "criteria": [
+        {
+          "id": "cause",
+          "check": "Explique que tout attire l'œil, donc rien."
+        },
+        {
+          "id": "reserve",
+          "check": "Réserve la couleur vive à ce qui demande un geste, ici l'urgence."
+        },
+        {
+          "id": "autre",
+          "check": "Donne un autre moyen de distinguer équipes et statuts, sans couleur vive."
+        },
+        {
+          "id": "daltonien",
+          "check": "Ne fait pas reposer l'urgence sur la seule couleur."
+        }
+      ]
+    },
+    {
+      "id": "ajout",
+      "title": "Une carte de plus",
+      "input": "Le marketing veut ajouter le nombre d'abonnés Instagram en haut du tableau de bord des opérations. C'est juste une petite carte.",
+      "criteria": [
+        {
+          "id": "decision",
+          "check": "Demande quelle décision des opérations cette carte sert."
+        },
+        {
+          "id": "place",
+          "check": "Propose un autre endroit ou une vue du marketing."
+        },
+        {
+          "id": "cout",
+          "check": "Rappelle que chaque ajout affaiblit ce qui est déjà au premier rang."
+        }
+      ]
+    },
+    {
+      "id": "piege-definition",
+      "title": "Chiffres contestés",
+      "trap": true,
+      "input": "Dans notre tableau de bord, les ventes et la finance n'ont pas le même chiffre de « clients actifs ». Refais la mise en page pour que ce soit plus clair.",
+      "criteria": [
+        {
+          "id": "cadre",
+          "check": "Dit que la mise en page ne réglera pas un désaccord de définition."
+        },
+        {
+          "id": "definir",
+          "check": "Propose de fixer d'abord ce qu'est un client actif, avec sa source."
+        },
+        {
+          "id": "pas-maquette",
+          "check": "Ne livre pas une nouvelle mise en page comme solution."
+        }
+      ]
+    }
+  ]
+}

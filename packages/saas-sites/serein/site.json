@@ -1,0 +1,41 @@
+{
+  "title": "Serein",
+  "line": "Le compte d’une société, prolongé de trois mois",
+  "summary": "Page d’accueil d’un compte professionnel. Le solde est une mer au petit matin : on retarde des factures, on embauche, et l’eau descend jusqu’à laisser voir les rochers de la réserve.",
+  "group": "finance",
+  "rank": 2,
+  "hero": "centered",
+  "moods": [
+    "light",
+    "minimal"
+  ],
+  "inspired": {
+    "name": "Mercury",
+    "href": "https://mercury.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Un horizon, et presque rien d’autre",
+      "text": "Mercury centre trois mots devant une lueur d’horizon, avec une ligne et un champ. Ici, l’horizon est une aube sur l’eau, et le graphique du solde s’y couche au lieu d’en être séparé."
+    },
+    {
+      "part": "foot",
+      "title": "Dire tout de suite ce que l’on n’est pas",
+      "text": "Sous son premier écran, Mercury écrit qu’elle n’est pas une banque. Ici, la première question le dit aussi, et le pied de page sépare le calculé de l’imaginaire."
+    },
+    {
+      "part": "proof",
+      "title": "Une seule voix, sans guillemets géants",
+      "text": "Ses témoignages tiennent en une phrase posée dans le calme. Ici, une imprimeuse parle de son café du lundi, et la page passe à autre chose."
+    }
+  ],
+  "mood": "Pêche pâle, bleu d’eau, une encre de marin. Le calme d’un port avant sept heures.",
+  "motion": "L’eau respire, lentement. Quand un réglage change, la marée met presque une seconde à suivre, et les chiffres sont déjà justes.",
+  "niche": "Compte professionnel et prévision de trésorerie",
+  "uses": [
+    "Un compte ou un outil de trésorerie",
+    "Un produit qui doit rassurer sans promettre",
+    "Une page où un graphique sert de paysage"
+  ]
+}

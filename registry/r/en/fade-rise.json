@@ -1,0 +1,59 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "fade-rise",
+  "type": "registry:item",
+  "title": "Fade rise",
+  "description": "Where do I start in what has just arrived?",
+  "categories": [
+    "transitions",
+    "css",
+    "liste"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/fade-rise/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/fade-rise.css",
+      "content": "/* fade-rise — a list arrives in reading order. The delay is capped: nobody waits for the twentieth. */\n:root {\n  --fade-rise-duration: var(--sr-dur-slow, 380ms);\n  --fade-rise-distance: var(--sr-shift-2, 8px);\n  --fade-rise-step: 45ms; /* delay between two items */\n  --fade-rise-last: 6; /* beyond this rank, everything arrives together */\n}\n/* --i is the rank, starting at 0. Recent browsers find it on their own. */\n@supports (order: sibling-index()) {\n  .fade-rise > * {\n    --i: calc(sibling-index() - 1);\n  }\n}\n/* “backwards” and not “both”: once settled, the item keeps no transform. */\n.fade-rise > * {\n  --fade-rise-delay: calc(min(var(--i, 0), var(--fade-rise-last)) * var(--fade-rise-step));\n  animation:\n    fade-rise-in calc(var(--fade-rise-duration) * 0.6) linear var(--fade-rise-delay) backwards,\n    fade-rise-up var(--fade-rise-duration) var(--sr-ease-enter, ease-out) var(--fade-rise-delay) backwards;\n}\n@keyframes fade-rise-in {\n  from {\n    opacity: 0;\n  }\n}\n@keyframes fade-rise-up {\n  from {\n    translate: 0 var(--fade-rise-distance);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .fade-rise > * {\n    animation: fade-rise-in 120ms linear;\n  }\n}\n[data-motion=\"reduce\"] .fade-rise > * {\n  animation: fade-rise-in 120ms linear;\n}\n\n/* Expected HTML:\n\n<ul class=\"fade-rise\">\n  <li style=\"--i: 0\">First result</li>\n  <li style=\"--i: 1\">Second result</li>\n  <li style=\"--i: 2\">Third result</li>\n</ul>\n*/\n"
+    }
+  ],
+  "docs": "One CSS file, to import once: sillage/transitions/fade-rise.css. The expected HTML is at the end.",
+  "meta": {
+    "family": "transitions",
+    "group": "Entrances",
+    "file": "craft/transitions/fade-rise/transition.css",
+    "line": "The list arrives in reading order",
+    "needs": [
+      {
+        "what": "Rank counted by the CSS",
+        "since": "Chrome and Edge 138, Firefox 154, Safari 26.2",
+        "without": "The rank is written in “--i”, as in the example."
+      }
+    ],
+    "variables": [
+      {
+        "name": "--fade-rise-duration",
+        "value": "var(--sr-dur-slow, 380ms)",
+        "description": ""
+      },
+      {
+        "name": "--fade-rise-distance",
+        "value": "var(--sr-shift-2, 8px)",
+        "description": ""
+      },
+      {
+        "name": "--fade-rise-step",
+        "value": "45ms",
+        "description": "delay between two items"
+      },
+      {
+        "name": "--fade-rise-last",
+        "value": "6",
+        "description": "beyond this rank, everything arrives together"
+      }
+    ],
+    "usage": "<ul class=\"fade-rise\">\n  <li style=\"--i: 0\">First result</li>\n  <li style=\"--i: 1\">Second result</li>\n  <li style=\"--i: 2\">Third result</li>\n</ul>",
+    "prompt": "Apply the Sillage Research transition “Fade rise” to the element concerned. It answers this question: Where do I start in what has just arrived?\nFile: craft/transitions/fade-rise/transition.css\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/fade-rise\nVariables: --fade-rise-duration, --fade-rise-distance, --fade-rise-step, --fade-rise-last\nChosen settings:\n{{reglages}}\nKeep the prefers-reduced-motion block.",
+    "defaults": "- --fade-rise-duration: var(--sr-dur-slow, 380ms)\n- --fade-rise-distance: var(--sr-shift-2, 8px)\n- --fade-rise-step: 45ms\n- --fade-rise-last: 6"
+  }
+}

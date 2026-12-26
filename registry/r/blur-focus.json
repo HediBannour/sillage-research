@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "blur-focus",
+  "type": "registry:item",
+  "title": "Blur focus",
+  "description": "Que dois-je faire maintenant ?",
+  "categories": [
+    "transitions",
+    "css",
+    "texte"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/blur-focus/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/blur-focus.css",
+      "content": "/* blur-focus — une étape nette, les autres en retrait. Le regard sait où se poser. */\n:root {\n  --blur-focus-duration: var(--sr-dur-slow, 380ms);\n  --blur-focus-radius: 3px;\n  --blur-focus-dim: 0.5; /* opacité des étapes en retrait */\n}\n.blur-focus > * {\n  transition:\n    filter var(--blur-focus-duration) var(--sr-ease-move, ease-in-out),\n    opacity var(--blur-focus-duration) linear;\n}\n/* Rien n'est flou tant qu'aucune étape n'est choisie. */\n.blur-focus:has(> [data-on]) > * {\n  filter: blur(var(--blur-focus-radius));\n  opacity: var(--blur-focus-dim);\n}\n/* Survoler ou atteindre une étape la rend nette : le flou propose, il n'interdit pas. */\n.blur-focus > :is([data-on], :hover, :focus-within) {\n  filter: blur(0) !important;\n  opacity: 1 !important;\n}\n@media (prefers-reduced-motion: reduce) {\n  .blur-focus > * {\n    transition: opacity 120ms linear;\n    filter: none !important;\n  }\n}\n[data-motion=\"reduce\"] .blur-focus > * {\n  transition: opacity 120ms linear;\n  filter: none !important;\n}\n\n/* HTML attendu :\n\n<ol class=\"blur-focus\">\n  <li data-on aria-current=\"step\">Percer les cahiers</li>\n  <li>Passer le premier fil</li>\n  <li>Serrer sans plier</li>\n</ol>\n*/\n"
+    }
+  ],
+  "docs": "Un fichier CSS, à importer une fois : sillage/transitions/blur-focus.css. Le HTML attendu est à la fin.",
+  "meta": {
+    "family": "transitions",
+    "group": "Entrées",
+    "file": "craft/transitions/blur-focus/transition.css",
+    "line": "Une étape nette, les autres en retrait",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--blur-focus-duration",
+        "value": "var(--sr-dur-slow, 380ms)",
+        "description": ""
+      },
+      {
+        "name": "--blur-focus-radius",
+        "value": "3px",
+        "description": ""
+      },
+      {
+        "name": "--blur-focus-dim",
+        "value": "0.5",
+        "description": "opacité des étapes en retrait"
+      }
+    ],
+    "usage": "<ol class=\"blur-focus\">\n  <li data-on aria-current=\"step\">Percer les cahiers</li>\n  <li>Passer le premier fil</li>\n  <li>Serrer sans plier</li>\n</ol>",
+    "prompt": "Applique la transition « Blur focus » de Sillage Research à l'élément concerné. Elle répond à cette question : Que dois-je faire maintenant ?\nFichier : craft/transitions/blur-focus/transition.css\nInstallation : npx shadcn@latest add HediBannour/sillage-research/blur-focus\nVariables : --blur-focus-duration, --blur-focus-radius, --blur-focus-dim\nRéglages choisis :\n{{reglages}}\nGarde le bloc prefers-reduced-motion.",
+    "defaults": "- --blur-focus-duration : var(--sr-dur-slow, 380ms)\n- --blur-focus-radius : 3px\n- --blur-focus-dim : 0.5"
+  }
+}

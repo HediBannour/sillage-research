@@ -1,0 +1,31 @@
+{
+  "title": "Orbital Aerospace Mission",
+  "line": "Une fusée décolle avant l'aube et rattrape le soleil, dans un ciel calculé à chaque altitude",
+  "summary": "La page d'un lanceur de petits satellites. Le défilement est l'altitude : du pas de tir en mer à l'orbite, le ciel passe du crépuscule au noir, le panache s'ouvre, les étages se séparent. À la fin, on choisit sa hauteur.",
+  "group": "industry",
+  "rank": 1,
+  "niche": "Lanceur spatial, aérospatial",
+  "direction": "Le ciel est la seule image, et il est vrai. Par-dessus, la typographie des cockpits et un ruban d'altitude. Le magenta marque la route à suivre, comme sur un écran de vol.",
+  "craft": [
+    "Un modèle d'atmosphère dans le shader : diffusion par l'air et la brume, ozone, ombre de la Terre. L'aube, la ligne bleue et le noir de l'espace en sortent seuls.",
+    "La fusée passe vraiment de la nuit au jour : à 35 kilomètres, le soleil du matin l'atteint, pas le sol.",
+    "Le panache s'élargit à mesure que la pression baisse, puis renvoie la lumière du soleil.",
+    "Les instruments sont calculés : pression de l'atmosphère standard, vitesse, durée d'un tour et horizon pour l'orbite choisie."
+  ],
+  "change": [
+    "Le nom du lanceur, les textes de chaque altitude et l'adresse.",
+    "Les altitudes des sections, dans CLIMB : le ciel, le ruban et les chiffres suivent.",
+    "L'heure du décollage : la hauteur du soleil se règle dans draw, une valeur par section."
+  ],
+  "palette": [
+    { "role": "Nuit", "value": "#0a1428" },
+    { "role": "Texte", "value": "#f5f7fb" },
+    { "role": "Route à suivre", "value": "#ff7ad9" },
+    { "role": "Aube", "value": "#ff9b5e" }
+  ],
+  "fonts": [
+    { "family": "B612", "role": "Titres, texte et mesures" },
+    { "family": "B612 Mono", "role": "Graduations du ruban" }
+  ],
+  "sources": []
+}

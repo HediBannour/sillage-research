@@ -1,0 +1,65 @@
+/* grain-fade — one image replaces another, grain by grain, like a print being developed. */
+@property --grain-fade-dot {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 12px;
+}
+:root {
+  --grain-fade-duration: var(--sr-dur-scene, 760ms);
+  --grain-fade-ease: cubic-bezier(0.2, 0, 0.9, 0.6); /* the last grains close quickly */
+}
+.grain-fade {
+  display: grid;
+  overflow: clip;
+}
+.grain-fade > * {
+  grid-area: 1 / 1;
+}
+/* data-was: the image being left. It stays whole underneath. */
+.grain-fade > [data-was] {
+  z-index: 1;
+}
+.grain-fade > [data-on] {
+  z-index: 2;
+}
+/* Eight screens with different steps, all prime: their dots cross without repeating, like real grain. */
+.grain-fade:has(> [data-was]) > [data-on] {
+  --grain-fade-ink: #000 calc(var(--grain-fade-dot) - 1px), transparent var(--grain-fade-dot);
+  --grain-fade-dots: radial-gradient(circle, var(--grain-fade-ink));
+  mask:
+    var(--grain-fade-dots) 0 0 / 13px 17px,
+    var(--grain-fade-dots) 5px 3px / 19px 13px,
+    var(--grain-fade-dots) 11px 9px / 17px 23px,
+    var(--grain-fade-dots) 2px 14px / 23px 19px,
+    var(--grain-fade-dots) 7px 6px / 29px 17px,
+    var(--grain-fade-dots) 15px 1px / 19px 31px,
+    var(--grain-fade-dots) 9px 12px / 37px 13px,
+    var(--grain-fade-dots) 3px 8px / 13px 41px;
+  animation: grain-fade-in var(--grain-fade-duration) var(--grain-fade-ease);
+}
+@keyframes grain-fade-in {
+  from {
+    --grain-fade-dot: 0px;
+  }
+  to {
+    --grain-fade-dot: 11.8px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .grain-fade:has(> [data-was]) > [data-on] {
+    mask: none;
+    animation: none;
+  }
+}
+[data-motion="reduce"] .grain-fade:has(> [data-was]) > [data-on] {
+  mask: none;
+  animation: none;
+}
+
+/* Expected HTML:
+
+<div class="grain-fade">
+  <img data-was src="morning.jpg" alt="">
+  <img data-on src="evening.jpg" alt="The same massif, in the evening">
+</div>
+*/

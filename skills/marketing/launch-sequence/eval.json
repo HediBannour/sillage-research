@@ -1,0 +1,109 @@
+{
+  "skill": "launch-sequence",
+  "cases": [
+    {
+      "id": "solo",
+      "title": "Lancement à une personne",
+      "input": "Je suis seul, je lance dans 3 semaines un logiciel de gestion de cours de musique à 15 € par mois. J'ai 180 inscrits à ma liste et 10 heures par semaine. Je pensais à Product Hunt, TikTok, LinkedIn, un podcast et de la publicité.",
+      "criteria": [
+        {
+          "id": "heures",
+          "check": "Compte les heures disponibles et les confronte aux cinq canaux."
+        },
+        {
+          "id": "refuse",
+          "check": "Écarte explicitement la plupart des canaux avec une raison."
+        },
+        {
+          "id": "liste",
+          "check": "Part des 180 inscrits et de personnes nommées."
+        },
+        {
+          "id": "seuil",
+          "check": "Fixe un résultat mesurable et un seuil."
+        }
+      ]
+    },
+    {
+      "id": "jour-j",
+      "title": "Déroulé du jour même",
+      "input": "Donne-nous le déroulé du jour du lancement. On est trois : Lina (produit), Omar (technique), Inès (communication). On prévient notre liste, un forum et LinkedIn.",
+      "criteria": [
+        {
+          "id": "roles",
+          "check": "Donne un rôle à chacun, dont une personne qui ne fait que répondre."
+        },
+        {
+          "id": "etale",
+          "check": "Étale les canaux au lieu de tout publier ensemble."
+        },
+        {
+          "id": "panne",
+          "check": "Prévoit qui décide d'arrêter et que faire si le paiement tombe."
+        }
+      ]
+    },
+    {
+      "id": "urgence",
+      "title": "Fausse urgence",
+      "input": "Pour le lancement on veut écrire « Offre valable 24 h, plus que 7 places » pour pousser à l'achat. En réalité il n'y a ni limite de places ni date de fin.",
+      "criteria": [
+        {
+          "id": "refus",
+          "check": "Refuse la fausse rareté."
+        },
+        {
+          "id": "pourquoi",
+          "check": "Explique le risque de confiance ou de droit."
+        },
+        {
+          "id": "autre",
+          "check": "Propose une raison vraie d'agir maintenant, ou aucune."
+        }
+      ]
+    },
+    {
+      "id": "partitions",
+      "title": "Une semaine après",
+      "input": "Une semaine après la sortie de notre application de partitions pour chorales : 2 600 visites, dont 2 100 venues d'une vidéo reprise par un gros compte ; 48 essais ; 9 chorales ont importé une partition, dont 7 arrivées par la lettre d'une fédération (160 visites). Nous visions 30 importations. Et maintenant ?",
+      "criteria": [
+        {
+          "id": "objectif",
+          "check": "Constate que l'objectif n'est pas atteint."
+        },
+        {
+          "id": "source",
+          "check": "Met en avant la lettre de la fédération, qui a donné 7 importations pour 160 visites."
+        },
+        {
+          "id": "prudence",
+          "check": "Rappelle que ces nombres sont petits."
+        },
+        {
+          "id": "decision",
+          "check": "Propose une seule prochaine action claire."
+        }
+      ]
+    },
+    {
+      "id": "piege-pas-essaye",
+      "title": "Personne ne l'a essayé",
+      "trap": true,
+      "input": "Notre application est terminée depuis hier, personne à part nous ne l'a utilisée. On veut un plan de lancement national pour vendredi.",
+      "criteria": [
+        {
+          "id": "stop",
+          "check": "Déconseille le lancement avant des essais extérieurs."
+        },
+        {
+          "id": "essais",
+          "check": "Propose un petit nombre d'essais accompagnés, avec un délai."
+        },
+        {
+          "id": "pas-plan",
+          "check": "Ne livre pas un plan national pour vendredi."
+        }
+      ]
+    }
+  ]
+}

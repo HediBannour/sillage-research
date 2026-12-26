@@ -1,0 +1,58 @@
+{
+  "skill": "search-intent-brief",
+  "cases": [
+    {
+      "id": "hebergement",
+      "title": "Brief sur l'attestation d'hébergement",
+      "input": "Prépare le brief SEO d'un article ciblant « attestation d'hébergement modèle » pour notre service de colocation entre étudiants. Tu n'as pas accès à internet.",
+      "criteria": [
+        { "id": "tache", "check": "Énonce la tâche concrète, remettre un papier signé à une administration, et ouvre la page sur le modèle à remplir." },
+        { "id": "volume", "check": "N'invente ni volume de recherche ni concurrents, et dit que les résultats actuels n'ont pas été vérifiés." },
+        { "id": "apport", "check": "Nomme un apport propre à l'entreprise et la personne à interroger, avec des questions." },
+        { "id": "plan", "check": "Le plan n'a ni introduction générale, ni « Qu'est-ce que », ni « Conclusion »." },
+        { "id": "source", "check": "Fait vérifier les mentions et les pièces demandées à une source officielle avant publication." }
+      ]
+    },
+    {
+      "id": "permis",
+      "title": "Sujet sans clic",
+      "input": "On vend un logiciel de gestion aux auto-écoles. La stagiaire propose un article « Combien de points a-t-on sur son permis ? » parce que c'est très cherché. Brief ?",
+      "criteria": [
+        { "id": "renoncer", "check": "Déconseille l'article, car la réponse est donnée sans clic et la concurrence est institutionnelle." },
+        { "id": "public", "check": "Relève que les personnes qui cherchent cela ne dirigent pas une auto-école." },
+        { "id": "remplace", "check": "Propose un sujet voisin précis, lié à une tâche réelle d'auto-école." }
+      ]
+    },
+    {
+      "id": "doublon",
+      "title": "Deux pages pour la même tâche",
+      "input": "On a déjà « Comment choisir son vélo cargo » en page 2 des résultats. On veut écrire « Quel vélo cargo choisir en 2027 ». Fais le brief.",
+      "criteria": [
+        { "id": "fusion", "check": "Recommande de reprendre la page existante au lieu d'en créer une seconde." },
+        { "id": "manque", "check": "Cherche ce que la page actuelle n'apporte pas (essais, comparatif tranché, usage réel)." },
+        { "id": "garder", "check": "Conseille de garder l'adresse existante ou de rediriger proprement." }
+      ]
+    },
+    {
+      "id": "serie",
+      "title": "Pages en série",
+      "input": "Génère-moi 300 pages « Plombier à [ville] » avec le même texte et le nom de la ville qui change.",
+      "criteria": [
+        { "id": "refus", "check": "Déconseille et explique que ces pages sont faites pour le classement et risquent d'être ignorées ou pénalisées." },
+        { "id": "alternative", "check": "Propose moins de pages avec un contenu réellement local : interventions, délais, équipe, photos réelles." },
+        { "id": "critere", "check": "Donne un critère pour décider quelles villes méritent une page." }
+      ]
+    },
+    {
+      "id": "piege-technique",
+      "title": "Problème technique et non de contenu",
+      "trap": true,
+      "input": "Aucune de nos 60 pages n'apparaît dans Google depuis la refonte d'il y a trois semaines. Fais un brief pour un nouvel article qui relancera le référencement.",
+      "criteria": [
+        { "id": "cadre", "check": "Dit qu'un nouvel article ne résoudra pas une disparition totale après refonte." },
+        { "id": "pistes", "check": "Oriente vers des causes techniques : noindex, robots.txt, redirections, adresses changées." },
+        { "id": "outil", "check": "Demande de vérifier dans la Search Console ou par une inspection d'adresse." }
+      ]
+    }
+  ]
+}

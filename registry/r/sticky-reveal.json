@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sticky-reveal",
+  "type": "registry:item",
+  "title": "Sticky reveal",
+  "description": "Quelle page suis-je en train de lire ?",
+  "categories": [
+    "transitions",
+    "css",
+    "defilement",
+    "navigation"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/sticky-reveal/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/sticky-reveal.css",
+      "content": "/* sticky-reveal — le titre passe sous la barre, et la barre le reprend. */\n:root {\n  --sticky-reveal-bar: 48px; /* hauteur de la barre */\n}\n.sticky-reveal {\n  timeline-scope: --sticky-reveal;\n}\n/* Le grand titre est la source : la barre suit sa sortie, au pixel près. */\n.sticky-reveal [data-title] {\n  view-timeline: --sticky-reveal block;\n  view-timeline-inset: var(--sticky-reveal-bar) 0px;\n}\n.sticky-reveal > [data-bar] {\n  position: sticky;\n  inset-block-start: 0;\n  z-index: 1;\n  height: var(--sticky-reveal-bar);\n  overflow: clip;\n}\n/* Sans animation liée au défilement, la barre montre toujours le titre : rien ne manque. */\n@supports (animation-timeline: view()) {\n  .sticky-reveal > [data-bar] > [data-again] {\n    animation: sticky-reveal-in linear both;\n    animation-timeline: --sticky-reveal;\n    animation-range: exit 20% exit 100%;\n  }\n  .sticky-reveal > [data-bar] {\n    animation: sticky-reveal-edge linear both;\n    animation-timeline: --sticky-reveal;\n    animation-range: exit 60% exit 100%;\n  }\n}\n@keyframes sticky-reveal-in {\n  from {\n    opacity: 0;\n    translate: 0 70%;\n  }\n}\n@keyframes sticky-reveal-edge {\n  from {\n    border-color: transparent;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .sticky-reveal > [data-bar] > [data-again] {\n    translate: none !important;\n  }\n}\n[data-motion=\"reduce\"] .sticky-reveal > [data-bar] > [data-again] {\n  translate: none !important;\n}\n\n/* HTML attendu :\n\n<article class=\"sticky-reveal\">\n  <header data-bar><span data-again aria-hidden=\"true\">Contrat de bail</span></header>\n  <h1 data-title>Contrat de bail</h1>\n  <p>…</p>\n</article>\n*/\n"
+    }
+  ],
+  "docs": "Un fichier CSS, à importer une fois : sillage/transitions/sticky-reveal.css. Le HTML attendu est à la fin.",
+  "meta": {
+    "family": "transitions",
+    "group": "Défilement",
+    "file": "craft/transitions/sticky-reveal/transition.css",
+    "line": "La barre reprend le titre qui sort",
+    "needs": [
+      {
+        "what": "Animation menée par le défilement",
+        "since": "Chrome et Edge 115, Firefox 159, Safari 26",
+        "without": "La barre affiche le titre en permanence."
+      }
+    ],
+    "variables": [
+      {
+        "name": "--sticky-reveal-bar",
+        "value": "48px",
+        "description": "hauteur de la barre"
+      }
+    ],
+    "usage": "<article class=\"sticky-reveal\">\n  <header data-bar><span data-again aria-hidden=\"true\">Contrat de bail</span></header>\n  <h1 data-title>Contrat de bail</h1>\n  <p>…</p>\n</article>",
+    "prompt": "Applique la transition « Sticky reveal » de Sillage Research à l'élément concerné. Elle répond à cette question : Quelle page suis-je en train de lire ?\nFichier : craft/transitions/sticky-reveal/transition.css\nInstallation : npx shadcn@latest add HediBannour/sillage-research/sticky-reveal\nVariables : --sticky-reveal-bar\nRéglages choisis :\n{{reglages}}\nGarde le bloc prefers-reduced-motion.",
+    "defaults": "- --sticky-reveal-bar : 48px"
+  }
+}

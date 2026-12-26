@@ -1,0 +1,17 @@
+{
+  "title": "Collaborative Workspace",
+  "rank": 3,
+  "line": "Écrire à plusieurs, et retrouver dans une liste les tâches notées au fil du texte",
+  "summary": "Des pages et des tâches côte à côte. Une tâche écrite dans une page apparaît dans la liste, et l’inverse : c’est la même donnée. Palette de commandes, présence, annulation et travail hors ligne.",
+  "states": [
+    { "id": "live", "label": "À plusieurs" },
+    { "id": "empty", "label": "Espace neuf" },
+    { "id": "offline", "label": "Hors ligne" }
+  ],
+  "launch": [
+    "Montez `<App />` sur une route qui occupe toute la fenêtre, et donnez-lui vos pages déjà chargées avec `initial`.",
+    "Écrivez `send()` sur le modèle de `Server`, dans `server.ts`. Elle reçoit les changements dans l’ordre, une demi-seconde après la dernière frappe. Si elle échoue, l’écran le dit, garde tout et réessaie.",
+    "Rendez les changements des autres par `listen()` : ils ont la même forme, `Change`. Votre serveur les applique avec `reduce()`, de `pages.ts`, qui ne dépend de rien.",
+    "Passez votre serveur à l’écran avec `<App server={…} />`, puis supprimez `sample.ts`. Sur une même ligne, la dernière version reçue gagne : pour écrire à deux dans un paragraphe, ajoutez un moteur de fusion comme Yjs."
+  ]
+}

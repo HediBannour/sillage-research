@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-continuous-media-lightbox",
+  "type": "registry:item",
+  "title": "Continuous Media Lightbox",
+  "description": "La vignette et l'image sont le même objet",
+  "categories": [
+    "demos",
+    "narration"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/media-lightbox"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Data, média et narration",
+    "file": "packages/demos/27-continuous-media-lightbox.json",
+    "component": "media-lightbox",
+    "inspiration": "Apple Photos et Pinterest : l'image qui grandit depuis sa place.",
+    "why": [
+      "L'image part de sa vignette et y retourne : on ne perd pas sa position dans la grille.",
+      "Tirer vers le bas referme : pas de croix à viser du pouce.",
+      "Un seul axe à la fois : tourner la page ne referme jamais par erreur."
+    ],
+    "when": "Trois à cinquante images que l'on regarde de près, l'une après l'autre.",
+    "avoid": "Une image seule, ou des schémas à zoomer finement.",
+    "prompt": "Reproduis le geste « Continuous Media Lightbox » avec le composant media-lightbox de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/media-lightbox\nPourquoi il fonctionne :\n- L'image part de sa vignette et y retourne : on ne perd pas sa position dans la grille.\n- Tirer vers le bas referme : pas de croix à viser du pouce.\n- Un seul axe à la fois : tourner la page ne referme jamais par erreur.\nÀ utiliser : Trois à cinquante images que l'on regarde de près, l'une après l'autre.\nÀ éviter : Une image seule, ou des schémas à zoomer finement.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

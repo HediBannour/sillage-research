@@ -1,0 +1,40 @@
+{
+  "title": "Dépliant",
+  "line": "Le vrac d’un côté, un dépliant de l’autre",
+  "summary": "Page d’accueil d’un outil qui met les notes en page. On écrit à gauche comme cela vient ; à droite, un vrai dépliant en volume gagne un volet par idée, avec ses horaires, ses barres et sa couverture.",
+  "group": "design",
+  "rank": 8,
+  "hero": "compare",
+  "moods": [
+    "light"
+  ],
+  "inspired": {
+    "name": "Gamma",
+    "href": "https://gamma.app"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Partir du texte, pas du modèle",
+      "text": "Gamma part d’un texte brut et rend un document mis en forme. Ici, les deux états se font face, et la moindre lettre change le second."
+    },
+    {
+      "part": "demo",
+      "title": "La machine choisit la forme",
+      "text": "Une liste, une heure ou un nombre n’appellent pas la même page. Ici, le tri est écrit noir sur blanc : la forme des lignes décide du volet."
+    },
+    {
+      "part": "extra",
+      "title": "Plusieurs sorties pour un même fond",
+      "text": "Un même contenu devient présentation, document ou page. Ici, une même feuille se ferme de quatre façons, en accordéon, roulée, en portefeuille ou en fenêtre."
+    }
+  ],
+  "mood": "Pêche et brun, papier un peu épais, formes découpées. Le présentoir d’une petite gare.",
+  "motion": "Chaque volet s’ouvre sur son pli, accroché au précédent. Plus bas, un curseur ferme la feuille d’un geste, pli après pli.",
+  "niche": "Mise en page automatique de notes",
+  "uses": [
+    "Un générateur de documents",
+    "Une mairie, une association, un office de tourisme",
+    "Un outil qui transforme un texte en page"
+  ]
+}

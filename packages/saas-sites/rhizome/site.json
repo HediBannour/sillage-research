@@ -1,0 +1,41 @@
+{
+  "title": "Rhizome",
+  "line": "Des notes qui poussent les unes vers les autres",
+  "summary": "Page d’accueil d’un carnet de notes reliées, vu en coupe sous la mousse. Toucher une note éclaire ce qui y mène et ce qui en part ; écrire une phrase fait pousser ses racines vers les notes qu’elle cite.",
+  "group": "work",
+  "rank": 4,
+  "hero": "shader",
+  "moods": [
+    "dark",
+    "editorial"
+  ],
+  "inspired": {
+    "name": "Obsidian",
+    "href": "https://obsidian.md"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "La carte des liens est l’image",
+      "text": "Obsidian montre son application avec le graphe des notes à côté du texte. Ici, le graphe a quitté la fenêtre : il occupe toute la terre, et le titre pousse au-dessus."
+    },
+    {
+      "part": "demo",
+      "title": "Relier plutôt que ranger",
+      "text": "Ses cartes présentent les liens et le graphe avant les dossiers. Ici, la carte se lit dans le texte des notes, et la phrase que l’on ajoute y entre pour de vrai."
+    },
+    {
+      "part": "extra",
+      "title": "Ce savoir vous appartient",
+      "text": "Trois phrases disent que les pensées sont à vous et doivent durer. Ici, on coupe un rhizome et chaque morceau refait une plante, comme des notes gardées en fichiers."
+    }
+  ],
+  "mood": "Un sous-bois après l’averse : terre brune, racines pâles, un seul vert, celui de la mousse au soleil.",
+  "motion": "Les racines poussent une fois, la sève y circule, et les capsules de la mousse penchent au vent.",
+  "niche": "Notes personnelles reliées entre elles",
+  "uses": [
+    "Un carnet de recherche ou une base de connaissances",
+    "Un outil qui garde les données chez la personne",
+    "Un produit où les liens comptent plus que les dossiers"
+  ]
+}

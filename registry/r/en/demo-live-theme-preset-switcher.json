@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-live-theme-preset-switcher",
+  "type": "registry:item",
+  "title": "Live Theme & Preset Switcher",
+  "description": "You adjust, the whole interface follows",
+  "categories": [
+    "demos",
+    "saisie"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/theme-switcher"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Selection and touch input",
+    "file": "packages/demos/12-live-theme-preset-switcher.json",
+    "component": "theme-switcher",
+    "inspiration": "Libraries.dev and Raycast: ready-made themes, tried on the spot.",
+    "why": [
+      "Each swatch is painted by its own variables: the preview cannot lie.",
+      "The setting applies while you touch it, with no need to save to see.",
+      "Starting from a ready-made theme avoids the blank page."
+    ],
+    "when": "A preferences page, or a tool that each customer dresses in their own colors.",
+    "avoid": "Offering a free color without checking contrast.",
+    "prompt": "Recreate the “Live Theme & Preset Switcher” gesture with the theme-switcher component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/theme-switcher\nWhy it works:\n- Each swatch is painted by its own variables: the preview cannot lie.\n- The setting applies while you touch it, with no need to save to see.\n- Starting from a ready-made theme avoids the blank page.\nUse it for: A preferences page, or a tool that each customer dresses in their own colors.\nAvoid it for: Offering a free color without checking contrast.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "title": "Classeur",
+  "line": "Des pages, des anneaux, et une barre oblique",
+  "summary": "Page d’accueil d’un espace de notes et de projets, dessinée au trait comme un classeur ouvert. On tape une barre oblique sur la feuille à grands carreaux, un vrai menu propose les blocs, et les anneaux claquent.",
+  "group": "work",
+  "rank": 1,
+  "hero": "bento",
+  "moods": [
+    "light",
+    "minimal",
+    "editorial"
+  ],
+  "inspired": {
+    "name": "Notion",
+    "href": "https://www.notion.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Du blanc, du noir, un titre court",
+      "text": "Notion pose un grand titre noir et centré sur une page très blanche, puis laisse arriver son vrai écran. Ici, le titre est la première feuille du classeur et l’écran est la seconde."
+    },
+    {
+      "part": "demo",
+      "title": "Tout le contexte au même endroit",
+      "text": "Sa page relie des outils épars à un seul centre, traits à l’appui. Ici, une tâche écrite à droite se retrouve aussitôt dans la semaine et dans le compte, à gauche."
+    },
+    {
+      "part": "extra",
+      "title": "Des espaces déjà remplis",
+      "text": "Notion fait défiler les espaces de travail de ses clients, chacun de sa couleur. Ici, ce sont des tranches sur une étagère : on en tire une, elle dit ce qu’elle contient."
+    }
+  ],
+  "mood": "Une papeterie bien tenue : trait d’encre noire, papier blanc, et la couleur seulement sur les intercalaires.",
+  "motion": "Les quatre anneaux s’ouvrent et se referment quand on change d’intercalaire. Rien d’autre ne bouge sans la main.",
+  "niche": "Notes, documents et projets d’équipe",
+  "uses": [
+    "Un éditeur de documents par blocs",
+    "Un espace de travail partagé",
+    "Un produit qui remplace plusieurs petits outils"
+  ]
+}

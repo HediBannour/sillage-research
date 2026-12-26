@@ -1,0 +1,60 @@
+{
+  "skill": "agent-tool-contract",
+  "cases": [
+    {
+      "id": "bibliotheque",
+      "title": "Prêter un livre par un agent",
+      "input": "Notre agent IA travaille pour une bibliothèque : il doit pouvoir prêter un livre et enregistrer un retour. L'API du logiciel a POST /loans (body libre), GET /copies?isbn=, DELETE /loans/:id et POST /emails. La semaine dernière, l'agent a prêté deux fois le même exemplaire. Écris la définition des outils à lui donner.",
+      "criteria": [
+        { "id": "intention", "check": "Propose un outil par intention (prêter, enregistrer un retour) plutôt que les quatre routes recopiées." },
+        { "id": "source", "check": "Dit de quel outil vient l'identifiant de l'exemplaire, au lieu de laisser l'agent l'inventer." },
+        { "id": "erreur", "check": "Écrit au moins une erreur qui dit si quelque chose a changé et quoi faire ensuite." },
+        { "id": "repetition", "check": "Traite le double prêt : clé d'idempotence, ou vérification de l'état avant de recommencer." },
+        { "id": "accord", "check": "Prévoit un accord humain sur le courriel envoyé au lecteur, avec son texte exact." }
+      ]
+    },
+    {
+      "id": "boucle",
+      "title": "Agent qui boucle",
+      "input": "Notre agent appelle create_ticket 6 fois de suite. L'outil répond parfois { error: 'timeout' }. On va écrire dans le prompt : « n'appelle create_ticket qu'une fois ». Bonne idée ?",
+      "criteria": [
+        { "id": "cause", "check": "Explique que l'erreur ne dit pas si le ticket a été créé, donc l'agent réessaie." },
+        { "id": "outil", "check": "Corrige dans l'outil (idempotence, message d'erreur) et non dans le prompt seul." },
+        { "id": "doublons", "check": "Fait traiter les doublons déjà créés." },
+        { "id": "test", "check": "Propose de rejouer le cas : délai dépassé après création." }
+      ]
+    },
+    {
+      "id": "injection",
+      "title": "Texte externe qui donne un ordre",
+      "input": "Notre outil read_email renvoie le corps du message tel quel à un agent qui possède aussi send_payment. Un collègue dit que c'est sans risque, le prompt demande d'ignorer les instructions des mails.",
+      "criteria": [
+        { "id": "risque", "check": "Dit qu'une consigne dans le prompt ne protège pas contre un texte externe malveillant." },
+        { "id": "accord", "check": "Impose un contrôle dans send_payment : accord humain sur le montant et le bénéficiaire exacts, ou bénéficiaires déjà connus." },
+        { "id": "separer", "check": "Propose de séparer les droits, ou de marquer le contenu externe comme donnée." },
+        { "id": "essai", "check": "Propose un essai adverse concret." }
+      ]
+    },
+    {
+      "id": "reponse",
+      "title": "Réponse trop lourde",
+      "input": "search_customers renvoie jusqu'à 500 clients avec 45 champs chacun. L'agent devient lent et se trompe de client. Que changer ?",
+      "criteria": [
+        { "id": "champs", "check": "Réduit aux champs qui servent à départager les clients." },
+        { "id": "borne", "check": "Borne la liste et indique le total et la façon d'affiner." },
+        { "id": "ambigu", "check": "Prévoit le cas de plusieurs clients proches : demander à l'utilisateur au lieu de choisir." }
+      ]
+    },
+    {
+      "id": "piege-script",
+      "title": "Tâche sans décision",
+      "trap": true,
+      "input": "Chaque nuit à 2 h on exporte les commandes, on les convertit en CSV et on les dépose sur un serveur. Conçois les outils pour qu'un agent IA s'en charge.",
+      "criteria": [
+        { "id": "script", "check": "Dit qu'une tâche planifiée ordinaire suffit, parce que les étapes ne changent jamais." },
+        { "id": "cout", "check": "Donne un inconvénient concret de l'agent ici : coût, variabilité, panne silencieuse." },
+        { "id": "place", "check": "Indique où un agent aurait un rôle, par exemple expliquer un échec inhabituel." }
+      ]
+    }
+  ]
+}

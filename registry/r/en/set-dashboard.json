@@ -1,0 +1,33 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "set-dashboard",
+  "type": "registry:block",
+  "title": "A dashboard",
+  "description": "The figures first, a period to choose, the detail in a table.",
+  "categories": [
+    "sets"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/stat-strip",
+    "HediBannour/sillage-research/en/calendar-picker",
+    "HediBannour/sillage-research/en/line-chart",
+    "HediBannour/sillage-research/en/bar-chart",
+    "HediBannour/sillage-research/en/data-grid"
+  ],
+  "docs": "5 pieces installed in components/sillage. Each one has its example on its page.",
+  "meta": {
+    "family": "sets",
+    "file": "sillage.config.json",
+    "line": "The figures first, a period to choose, the detail in a table.",
+    "pieces": [
+      "stat-strip",
+      "calendar-picker",
+      "line-chart",
+      "bar-chart",
+      "data-grid"
+    ],
+    "when": "A screen that brings together 5 pieces made to work side by side.",
+    "prompt": "Build this screen with 5 pieces from Sillage Research (MIT license), in this React 19 and Tailwind v4 project: a dashboard. The figures first, a period to choose, the detail in a table.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/set-dashboard\n- StatStrip, import { StatStrip } from \"@/components/sillage/charts/stat-strip\". The few figures that matter, on one line. A difference too small to mean anything is written “stable”.\n- CalendarPicker, import { CalendarPicker } from \"@/components/sillage/interactions/calendar-picker\". A date is typed the way you say it, “Monday” or “12/3”, or picked in a calendar whose weeks scroll.\n- LineChart, import { LineChart } from \"@/components/sillage/charts/line-chart\". Several trends, named at the end of their line. A button brings them to the same base to compare their pace.\n- BarChart, import { BarChart } from \"@/components/sillage/charts/bar-chart\". Columns standing on zero. The one you point at writes its value above itself, the others fade.\n- DataGrid, import { DataGrid } from \"@/components/sillage/charts/data-grid\". A table you sort and add up: choosing rows gives their sum, as in a spreadsheet.\nFirst decide what the person comes to do on this screen, and put it first. Replace the sample data with the project's own, without inventing names or figures. Check the screen at 320 px, with the keyboard, in light and dark.",
+    "defaults": "- the original ones"
+  }
+}

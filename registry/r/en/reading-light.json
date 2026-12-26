@@ -1,0 +1,109 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "reading-light",
+  "type": "registry:component",
+  "title": "Reading Light",
+  "description": "A sentence that lights up word by word at the pace of the scroll. Unlit, it can already be read.",
+  "categories": [
+    "sections",
+    "defilement",
+    "texte"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/sections/reading-light.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/sections/reading-light.tsx",
+      "content": "\"use client\";\n\nimport { Fragment, isValidElement, useImperativeHandle, useMemo, useRef, type ComponentProps, type CSSProperties, type ReactNode } from \"react\";\nimport { usePassage } from \"@/hooks/sillage/use-passage\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\n\nexport interface ReadingLightProps extends Omit<ComponentProps<\"section\">, \"children\"> {\n  /** One or two sentences. Between two pieces of text, an element is a small scene that opens within the line when reading reaches it: an image, an SVG or a `span`, never a block. */\n  text: readonly (string | ReactNode)[];\n  /**\n   * Words lit at the same time, at the edge of the light. 1: one after the other.\n   * @default 5\n   */\n  edge?: number;\n  /**\n   * Keeps the text in the middle of the screen while reading. Otherwise it lights up as it rises.\n   * @default true\n   */\n  pinned?: boolean;\n  /**\n   * Scroll length when the text is held, in window heights.\n   * @default 1.2\n   */\n  length?: number;\n  className?: string;\n}\n\n/** A sentence that lights up word by word at the pace of the scroll. Unlit, it can already be read. */\nexport function ReadingLight({ text, edge = 5, pinned = true, length = 1.2, className = \"\", style, ref, ...rest }: ReadingLightProps) {\n  const track = useRef<HTMLElement>(null);\n  useImperativeHandle(ref, () => track.current as HTMLElement, []);\n  const reduced = useReducedMotion(track);\n  // Each word and each scene has a rank. The space stays outside the words: the line breaks like an ordinary line.\n  const { parts, count } = useMemo(() => {\n    let rank = 0;\n    const list = text.flatMap((piece, i) => {\n      // A single space before a scene, none after: closed, it leaves neither a hole nor words stuck together.\n      if (typeof piece !== \"string\") return [{ word: \" \" as ReactNode, rank: -1 }, { word: piece, rank: rank++ }];\n      const own = `${typeof text[i - 1] === \"string\" ? \" \" : \"\"}${piece.trim()}`;\n      return own.split(/(\\s+)/).filter(Boolean).map((word) => ({ word: word as ReactNode, rank: /\\S/.test(word) ? rank++ : -1 }));\n    });\n    return { parts: list, count: rank };\n  }, [text]);\n  usePassage(track, ({ hold, cross }, el) => el.style.setProperty(\"--read\", String((reduced ? 1 : pinned ? hold * 1.12 : (cross - 0.2) / 0.45) * (count + edge))));\n  const lines = (\n    <p className=\"mx-auto max-w-4xl px-6 text-[clamp(1.6rem,4.6cqw,3.6rem)] leading-[1.18] font-medium tracking-tight\">\n      {parts.map(({ word, rank }, i) =>\n        rank < 0 ? (\n          <Fragment key={i}>{word}</Fragment>\n        ) : (\n          <span\n            key={i}\n            style={{ \"--k\": `clamp(0, (var(--read, 0) - ${rank}) / ${Math.max(1, edge)}, 1)` } as CSSProperties}\n            // Unlit, a word takes the palest ink that stays readable. Never a transparency.\n            className={typeof word === \"string\" ? \"text-[color-mix(in_oklab,var(--sr-ink)_calc(var(--k)*100%),var(--sr-ink-3))]\" : isValidElement(word) ? \"inline-block h-[0.82em] w-[calc(var(--k)*1.9em)] overflow-hidden rounded-[0.2em] align-[-0.08em] [margin-inline-end:calc(var(--k)*0.24em)]\" : undefined}\n          >\n            {typeof word === \"string\" ? word : <span className=\"block h-full w-[1.9em]\">{word}</span>}\n          </span>\n        ),\n      )}\n    </p>\n  );\n  return (\n    <section {...rest} ref={track} className={`[:where(&)]:relative [:where(&)]:w-full text-(--sr-ink) [container-type:inline-size] ${className}`} style={{ ...(pinned && !reduced && { height: `calc(${length + 1} * var(--story-view, 100svh))` }), ...style }}>\n      {pinned && !reduced ? <div className=\"sticky top-0 grid content-center\" style={{ height: \"var(--story-view, 100svh)\" }}>{lines}</div> : <div className=\"py-24\">{lines}</div>}\n    </section>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/scroll-port.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/scroll-port.ts",
+      "content": "/**\n * The frame that scrolls around an element. `null`: it is the page.\n * An `overflow` set on html or body counts for the whole page, unless both carry one.\n */\nexport function scrollPort(el: HTMLElement): HTMLElement | null {\n  const { body, documentElement: html } = document;\n  for (let port = el.parentElement; port && port !== html; port = port.parentElement) {\n    if (port === body && getComputedStyle(html).overflowY === \"visible\") return null;\n    if (/(auto|scroll)/.test(getComputedStyle(port).overflowY) && (port !== body || port.scrollHeight > port.clientHeight + 1)) return port;\n  }\n  return null;\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-passage.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-passage.ts",
+      "content": "import { useEffect, useRef, type RefObject } from \"react\";\nimport { scrollPort } from \"@/lib/sillage/scroll-port\";\n\n/** Where an element stands in the frame that scrolls around it. */\nexport interface Passage {\n  /** Its crossing: 0 when it is about to enter from the bottom, 1 when it has just left through the top. */\n  cross: number;\n  /** Its hold, if it is taller than the frame: 0 when its top reaches the top, 1 when its bottom reaches the bottom. */\n  hold: number;\n  /** Height of the frame, in pixels. */\n  view: number;\n}\n\n/**\n * Calls `paint` when scrolling moves the element, once per frame at most.\n * Nothing goes back through React: `paint` sets a CSS variable, and the browser does the rest.\n */\nexport function usePassage(ref: RefObject<HTMLElement | null>, paint: (at: Passage, el: HTMLElement) => void) {\n  const latest = useRef(paint);\n  useEffect(() => {\n    latest.current = paint;\n  });\n  useEffect(() => {\n    const el = ref.current;\n    if (!el) return;\n    const port = scrollPort(el);\n    let frame = 0;\n    const read = () => {\n      frame = 0;\n      const box = el.getBoundingClientRect();\n      const top = port ? port.getBoundingClientRect().top : 0;\n      const view = port ? port.clientHeight : window.innerHeight;\n      const share = (value: number) => Math.round(Math.max(0, Math.min(1, value)) * 10_000) / 10_000;\n      latest.current({ cross: share((top + view - box.top) / (view + box.height)), hold: share((top - box.top) / Math.max(1, box.height - view)), view }, el);\n    };\n    const ask = () => {\n      frame ||= requestAnimationFrame(read);\n    };\n    const observer = new ResizeObserver(ask);\n    observer.observe(el);\n    if (port) observer.observe(port);\n    // In capture, the page is heard like any other frame.\n    window.addEventListener(\"scroll\", ask, { capture: true, passive: true });\n    window.addEventListener(\"resize\", ask);\n    return () => {\n      window.removeEventListener(\"scroll\", ask, { capture: true });\n      window.removeEventListener(\"resize\", ask);\n      observer.disconnect();\n      cancelAnimationFrame(frame);\n    };\n  }, [ref]);\n}\n\n/** From 0 to 1 between two moments, with a soft start and a soft landing. */\nexport function between(at: number, from: number, to: number): number {\n  const t = Math.max(0, Math.min(1, (at - from) / (to - from)));\n  return t * t * (3 - 2 * t);\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * True if the system asks for less motion, or if the element lives under a\n * `data-motion=\"reduce\"` container. Updates if either one changes.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-3": "#696970"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-3": "#696970"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-3": "#7e7e85"
+      }
+    }
+  },
+  "meta": {
+    "family": "sections",
+    "group": "On scroll",
+    "file": "packages/ui/sections/reading-light.tsx",
+    "export": "ReadingLight",
+    "line": "A sentence lights up as you read",
+    "when": "A manifesto, a promise, a sentence you want people to read slowly. One or two per page.",
+    "avoid": "An informational paragraph: holding the scroll for that is annoying. Beyond forty words, cut.",
+    "weight": {
+      "first": 1.6
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "text",
+        "type": "readonly (string | ReactNode)[]",
+        "required": true,
+        "description": "One or two sentences. Between two pieces of text, an element is a small scene that opens within the line when reading reaches it: an image, an SVG or a `span`, never a block."
+      },
+      {
+        "name": "edge",
+        "type": "number",
+        "required": false,
+        "default": "5",
+        "description": "Words lit at the same time, at the edge of the light. 1: one after the other."
+      },
+      {
+        "name": "pinned",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Keeps the text in the middle of the screen while reading. Otherwise it lights up as it rises."
+      },
+      {
+        "name": "length",
+        "type": "number",
+        "required": false,
+        "default": "1.2",
+        "description": "Scroll length when the text is held, in window heights."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [],
+    "usage": "<ReadingLight text={[\"A page is read\", <Scene key=\"s\" />, \"in one go.\"]} />",
+    "prompt": "Add ReadingLight (Sillage Research) to this React 19 and Tailwind v4 project. A sentence that lights up word by word at the pace of the scroll. Unlit, it can already be read.\nFile: packages/ui/sections/reading-light.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/reading-light\nImport: import { ReadingLight } from \"@/components/sillage/sections/reading-light\"\nProps: text: readonly (string | ReactNode)[]; edge?: number; pinned?: boolean; length?: number; className?: string\nChosen settings:\n{{reglages}}\nUse it when: A manifesto, a promise, a sentence you want people to read slowly. One or two per page.\nAvoid it when: An informational paragraph: holding the scroll for that is annoying. Beyond forty words, cut.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- edge: 5\n- pinned: true\n- length: 1.2"
+  }
+}

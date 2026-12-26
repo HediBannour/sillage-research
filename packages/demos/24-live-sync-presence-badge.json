@@ -1,0 +1,14 @@
+{
+  "title": "Live Sync & Presence Badge",
+  "group": "confiance",
+  "component": "presence-stack",
+  "line": "Qui est là, et si tout est enregistré",
+  "inspiration": "Figma et Linear : les présents et l'état de synchronisation.",
+  "why": [
+    "On sait si son travail est en sécurité sans chercher un bouton Enregistrer.",
+    "Hors ligne, le nombre de modifications gardées sur l'appareil est écrit.",
+    "Une personne et un agent se distinguent à la forme du portrait, sans lire."
+  ],
+  "use": "Un document ou un tableau modifié à plusieurs.",
+  "avoid": "Un outil utilisé seul : l'état d'enregistrement suffit, sans visages."
+}

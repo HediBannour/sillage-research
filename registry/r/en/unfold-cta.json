@@ -1,0 +1,158 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "unfold-cta",
+  "type": "registry:component",
+  "title": "Unfold CTA",
+  "description": "A button that unfolds into a field, right where you clicked. You change neither page nor train of thought.",
+  "categories": [
+    "cta",
+    "formulaire",
+    "clavier",
+    "attente"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/cta/unfold-cta.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/cta/unfold-cta.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type CSSProperties, type FormEvent, type KeyboardEvent } from \"react\";\nimport { flushSync } from \"react-dom\";\nimport { keepFocus } from \"@/lib/sillage/keep-focus\";\n\nexport interface UnfoldCtaProps extends Omit<ComponentProps<\"div\">, \"children\" | \"onSubmit\"> {\n  /** What the person gets: “Get access”. */\n  action: string;\n  /** Sends the address. The button waits for the promise to settle, and shows the failure if it is rejected. */\n  onSubmit: (email: string) => Promise<unknown>;\n  /** What reassures, under the button: how many messages, and when. */\n  note?: string;\n  /** Interface texts. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  field: \"Your email address\",\n  send: \"Send\",\n  sending: \"Sending\",\n  invalid: \"Something is missing in this address. Example: name@domain.com\",\n  failed: \"It did not go through. Your address is still here: try again.\",\n  done: \"Done. A message is on its way to\",\n};\n\n/** A button that unfolds into a field, right where you clicked. You change neither page nor train of thought. */\nexport function UnfoldCta({ action, onSubmit, note, labels, className = \"\", ...rest }: UnfoldCtaProps) {\n  const words = { ...LABELS, ...labels };\n  const id = useId();\n  const [phase, setPhase] = useState<\"shut\" | \"open\" | \"busy\" | \"done\">(\"shut\");\n  const [email, setEmail] = useState(\"\");\n  const [error, setError] = useState<\"invalid\" | \"failed\" | null>(null);\n  const [widths, setWidths] = useState<{ shut: number; send: number } | null>(null);\n  const field = useRef<HTMLInputElement>(null);\n  const button = useRef<HTMLButtonElement>(null);\n  const done = useRef<HTMLParagraphElement>(null);\n  const first = useRef<HTMLSpanElement>(null);\n  const second = useRef<HTMLSpanElement>(null);\n  const open = phase === \"open\" || phase === \"busy\";\n  const alive = useRef(true);\n  useEffect(() => {\n    alive.current = true;\n    return () => {\n      alive.current = false;\n    };\n  }, []);\n\n  // The same button goes from one word to the other: both widths are read from the text, fonts included.\n  useLayoutEffect(() => {\n    const [a, b] = [first.current, second.current];\n    if (!a || !b) return;\n    const measure = () => setWidths({ shut: Math.ceil(a.offsetWidth), send: Math.ceil(b.offsetWidth) });\n    const observer = new ResizeObserver(measure);\n    observer.observe(a);\n    observer.observe(b);\n    return () => observer.disconnect();\n  }, [phase === \"done\"]); // eslint-disable-line react-hooks/exhaustive-deps\n\n  const unfold = () => {\n    // The field opens right away, within the gesture: otherwise the phone keyboard would not come up.\n    flushSync(() => setPhase(\"open\"));\n    field.current?.focus({ preventScroll: true });\n  };\n  const fold = (event: KeyboardEvent) => {\n    if (event.key !== \"Escape\" || phase !== \"open\" || email) return;\n    setPhase(\"shut\");\n    setError(null);\n    button.current?.focus();\n  };\n  const send = (event: FormEvent) => {\n    event.preventDefault();\n    if (phase === \"shut\") return unfold();\n    if (phase === \"busy\") return;\n    const to = email.trim();\n    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(to)) {\n      setError(\"invalid\");\n      return field.current?.focus();\n    }\n    setError(null);\n    setPhase(\"busy\");\n    // A send that fails before it even promises also counts as a failure.\n    new Promise((sent) => sent(onSubmit(to))).then(\n      () => {\n        if (!alive.current) return;\n        setPhase(\"done\");\n        keepFocus(() => done.current);\n      },\n      () => {\n        if (!alive.current) return;\n        setPhase(\"open\");\n        setError(\"failed\");\n      },\n    );\n  };\n  return (\n    <div {...rest} className={`[:where(&)]:w-full [:where(&)]:max-w-md text-(--sr-ink) ${className}`}>\n      {phase === \"done\" ? (\n        <p ref={done} tabIndex={-1} role=\"status\" className=\"flex min-h-14 items-center gap-3 rounded-(--sr-radius-panel) bg-(--sr-good-wash) px-5 py-3 text-(--sr-good) outline-none [transition:opacity_var(--sr-dur-slow)] starting:opacity-0\">\n          <svg viewBox=\"0 0 20 20\" className=\"size-5 shrink-0\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\"><path pathLength=\"1\" d=\"m4 10.5 4 4 8-9\" className=\"[stroke-dasharray:1] [stroke-dashoffset:0] [transition:stroke-dashoffset_var(--sr-dur-slow)_var(--sr-ease-enter)_120ms] starting:[stroke-dashoffset:1]\" /></svg>\n          <span className=\"min-w-0 break-words\">{words.done} <bdi className=\"font-medium\">{email.trim()}</bdi></span>\n        </p>\n      ) : (\n        <form\n          noValidate\n          onSubmit={send}\n          onKeyDown={fold}\n          data-open={open}\n          style={widths ? ({ \"--shut\": `${widths.shut}px`, \"--send\": `${widths.send}px` } as CSSProperties) : undefined}\n          className=\"group/unfold relative h-14 w-(--shut,max-content) max-w-full rounded-(--sr-radius-panel) border border-transparent transition-[width,background-color,border-color] duration-(--sr-dur-slow) ease-(--sr-ease-enter) focus-within:data-[open=true]:border-(--sr-mark) data-[open=true]:w-full data-[open=true]:border-(--sr-edge) data-[open=true]:bg-(--sr-card)\"\n        >\n          <div inert={!open} className=\"absolute inset-y-0 start-0 end-[calc(var(--send,8rem)+4px)] grid content-center ps-5 opacity-0 transition-opacity duration-(--sr-dur-base) group-data-[open=true]/unfold:opacity-100 group-data-[open=true]/unfold:delay-(--sr-dur-quick)\">\n            {/* The field name stays above what you type: it does not vanish at the first letter. */}\n            <label htmlFor={id} className=\"text-(length:--sr-text-xs)/[1.4] leading-4 text-(--sr-ink-2)\">{words.field}</label>\n            <input\n              ref={field}\n              id={id}\n              type=\"email\"\n              name=\"email\"\n              autoComplete=\"email\"\n              inputMode=\"email\"\n              spellCheck={false}\n              value={email}\n              readOnly={phase === \"busy\"}\n              aria-invalid={error === \"invalid\" || undefined}\n              aria-describedby={error ? `${id}-error` : undefined}\n              onChange={(event) => {\n                setEmail(event.target.value);\n                setError(null);\n              }}\n              className=\"w-full bg-transparent text-(length:--sr-text-base)/[1.55] leading-6 outline-none\"\n            />\n          </div>\n          <button\n            ref={button}\n            type=\"submit\"\n            aria-expanded={phase === \"shut\" ? false : undefined}\n            aria-disabled={phase === \"busy\" || undefined}\n            className=\"absolute inset-y-0 end-0 w-full overflow-hidden rounded-(--sr-radius-panel) bg-(--sr-mark) font-medium text-(--sr-on-mark) outline-(--sr-mark) outline-offset-2 [transition:width_var(--sr-dur-slow)_var(--sr-ease-enter),inset_var(--sr-dur-slow)_var(--sr-ease-enter),background-color_var(--sr-dur-quick),scale_var(--sr-dur-tap)] group-data-[open=true]/unfold:inset-y-1 group-data-[open=true]/unfold:end-1 group-data-[open=true]/unfold:w-(--send) hover:bg-(--sr-mark-hover) focus-visible:outline-2 active:scale-(--sr-press) forced-colors:border\"\n          >\n            <span ref={first} aria-hidden={open || undefined} className={`absolute top-1/2 left-1/2 -translate-1/2 px-7 whitespace-nowrap transition-opacity duration-(--sr-dur-quick) ${open ? \"opacity-0\" : \"delay-(--sr-dur-quick)\"}`}>{action}</span>\n            <span ref={second} aria-hidden={!open || undefined} className={`absolute top-1/2 left-1/2 -translate-1/2 px-5 whitespace-nowrap transition-opacity duration-(--sr-dur-quick) ${open ? \"delay-(--sr-dur-quick)\" : \"opacity-0\"} ${phase === \"busy\" ? \"animate-pulse [animation-play-state:var(--sr-loop)]\" : \"\"}`}>{phase === \"busy\" ? words.sending : words.send}</span>\n          </button>\n        </form>\n      )}\n      <p id={`${id}-error`} role=\"alert\" className={error ? \"mt-2.5 text-(length:--sr-text-sm)/[1.45] text-(--sr-bad)\" : \"sr-only\"}>{error && words[error]}</p>\n      {note && phase !== \"done\" && !error && <p className=\"mt-2.5 text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2)\">{note}</p>}\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/keep-focus.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/keep-focus.ts",
+      "content": "/**\n * The pressed button may leave with what it changed, and the keyboard would fall back to the top of the page.\n * For half a second of frames, a lost focus returns to `target`. If the person put it elsewhere, it stays there.\n * One frame is not enough: after a wait, React may redraw later, and the parent later still.\n */\nexport function keepFocus(target: () => HTMLElement | null | undefined, frames = 30) {\n  requestAnimationFrame(() => {\n    if (document.activeElement === document.body) target()?.focus({ preventScroll: true });\n    if (frames > 1) keepFocus(target, frames - 1);\n  });\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-tap": "90ms",
+        "--sr-dur-quick": "150ms",
+        "--sr-dur-base": "230ms",
+        "--sr-dur-slow": "380ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-press": "0.97",
+        "--sr-loop": "running",
+        "--sr-card": "#f2f2f4",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-good": "#176b41",
+        "--sr-good-wash": "#e1f3e8",
+        "--sr-bad": "#b32d16"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-card": "#f2f2f4",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-good": "#176b41",
+        "--sr-good-wash": "#e1f3e8",
+        "--sr-bad": "#b32d16"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-card": "#111114",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-mark-hover": "#d2d2d8",
+        "--sr-on-mark": "#050505",
+        "--sr-good": "#63cf97",
+        "--sr-good-wash": "#10241a",
+        "--sr-bad": "#ff8a70"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms",
+          "--sr-dur-base": "100ms",
+          "--sr-dur-slow": "120ms",
+          "--sr-press": "1",
+          "--sr-loop": "paused"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms",
+        "--sr-dur-base": "100ms",
+        "--sr-dur-slow": "120ms",
+        "--sr-press": "1",
+        "--sr-loop": "paused"
+      }
+    }
+  },
+  "meta": {
+    "family": "cta",
+    "group": "In this page",
+    "file": "packages/ui/cta/unfold-cta.tsx",
+    "export": "UnfoldCta",
+    "line": "The button unfolds into a field, in place",
+    "when": "At the top of a page, when an address is enough to start: access, a sample issue, a release date.",
+    "avoid": "A form with several fields, or an action that asks for nothing: unfolding would add a gesture for no reason.",
+    "ux": {
+      "note": "The field name stays above what you type. Set in gray inside the field, it would vanish at the first letter, and you would have to remember it.",
+      "source": {
+        "label": "Nielsen Norman Group, “Placeholders in Form Fields Are Harmful”",
+        "href": "https://www.nngroup.com/articles/form-design-placeholders/"
+      }
+    },
+    "weight": {
+      "first": 2.1
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "action",
+        "type": "string",
+        "required": true,
+        "description": "What the person gets: “Get access”."
+      },
+      {
+        "name": "onSubmit",
+        "type": "(email: string) => Promise<unknown>",
+        "required": true,
+        "description": "Sends the address. The button waits for the promise to settle, and shows the failure if it is rejected."
+      },
+      {
+        "name": "note",
+        "type": "string",
+        "required": false,
+        "description": "What reassures, under the button: how many messages, and when."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Interface texts."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  field: \"Your email address\",\n  send: \"Send\",\n  sending: \"Sending\",\n  invalid: \"Something is missing in this address. Example: name@domain.com\",\n  failed: \"It did not go through. Your address is still here: try again.\",\n  done: \"Done. A message is on its way to\",\n};"
+      }
+    ],
+    "usage": "<UnfoldCta action=\"Get access\" onSubmit={join} />",
+    "prompt": "Add UnfoldCta (Sillage Research) to this React 19 and Tailwind v4 project. A button that unfolds into a field, right where you clicked. You change neither page nor train of thought.\nFile: packages/ui/cta/unfold-cta.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/unfold-cta\nImport: import { UnfoldCta } from \"@/components/sillage/cta/unfold-cta\"\nProps: action: string; onSubmit: (email: string) => Promise<unknown>; note?: string; labels?: Partial<typeof LABELS>; className?: string\nChosen settings:\n{{reglages}}\nUse it when: At the top of a page, when an address is enough to start: access, a sample issue, a release date.\nAvoid it when: A form with several fields, or an action that asks for nothing: unfolding would add a gesture for no reason.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- the original ones"
+  }
+}

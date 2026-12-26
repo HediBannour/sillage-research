@@ -1,0 +1,72 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "word-morph",
+  "type": "registry:component",
+  "title": "Word Morph",
+  "description": "One word becomes another. The letters they share slide to their new place, the others fade out or appear.",
+  "categories": [
+    "effects",
+    "css",
+    "texte",
+    "statut"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/effects/word-morph.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/effects/word-morph.tsx",
+      "content": "\"use client\";\n\nimport { useImperativeHandle, useLayoutEffect, useRef, type ComponentProps } from \"react\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\nimport { measureLetters, type Letter } from \"@/lib/sillage/letters\";\n\nexport interface WordMorphProps extends Omit<ComponentProps<\"span\">, \"children\"> {\n  /** The text shown. Changing it triggers the passage. */\n  text: string;\n  /**\n   * Duration of the passage, in milliseconds.\n   * @default 480\n   */\n  duration?: number;\n  className?: string;\n}\n\n/**\n * For each letter of the new text, the rank of the one in the old text that becomes it, or -1.\n * The longest common subsequence: the letters kept never cross.\n */\nexport function matchOf(before: readonly string[], after: readonly string[]): number[] {\n  const [n, m] = [before.length, after.length];\n  const best = Array.from({ length: n + 1 }, () => new Uint16Array(m + 1));\n  const at = (i: number, j: number) => best[i]?.[j] ?? 0;\n  const same = (i: number, j: number) => before[i]?.toLocaleLowerCase() === after[j]?.toLocaleLowerCase();\n  for (let i = n - 1; i >= 0; i--) for (let j = m - 1; j >= 0; j--) (best[i] as Uint16Array)[j] = same(i, j) ? at(i + 1, j + 1) + 1 : Math.max(at(i + 1, j), at(i, j + 1));\n  const from = new Array<number>(m).fill(-1);\n  for (let i = 0, j = 0; i < n && j < m; ) {\n    if (same(i, j)) from[j++] = i++;\n    else if (at(i + 1, j) >= at(i, j + 1)) i++;\n    else j++;\n  }\n  return from;\n}\n\nconst EASE = \"cubic-bezier(0.5, 0, 0.1, 1)\";\n\n/** One word becomes another. The letters they share slide to their new place, the others fade out or appear. */\nexport function WordMorph({ text, duration = 480, className = \"\", ref, ...rest }: WordMorphProps) {\n  const root = useRef<HTMLSpanElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLSpanElement, []);\n  const word = useRef<HTMLSpanElement>(null);\n  const stage = useRef<HTMLSpanElement>(null);\n  const reduced = useReducedMotion(root);\n  const last = useRef(text);\n\n  // The real text stays in place during the whole passage: it carries the layout, the reading and the selection. Only copies move.\n  useLayoutEffect(() => {\n    const [host, real, over] = [root.current, word.current, stage.current];\n    if (!host || !real || !over) return;\n    const end = () => {\n      over.replaceChildren();\n      real.style.removeProperty(\"color\");\n    };\n    const before = last.current;\n    last.current = text;\n    const node = real.firstChild;\n    if (before === text || reduced || !(node instanceof Text) || !before) return end();\n    // The old word, put back in its place for an instant to be measured as it is now: the font may have arrived, the window may have changed.\n    const measure = (value: string) => {\n      node.data = value;\n      return { letters: measureLetters(real, host), width: host.offsetWidth };\n    };\n    const past = measure(before);\n    const { letters, width } = measure(text);\n\n    // Interrupted, the passage starts again from the letters as they are on screen.\n    const frame = host.getBoundingClientRect();\n    const scale = frame.width / (width || 1) || 1;\n    const flying = [...over.querySelectorAll<HTMLElement>(\"[data-kept]\")].map((el): Letter => {\n      const r = el.getBoundingClientRect();\n      return { text: el.textContent ?? \"\", left: (r.left - frame.left) / scale, top: (r.top - frame.top) / scale, width: r.width / scale, height: r.height / scale };\n    });\n    const old = flying.length ? flying : past.letters;\n    over.replaceChildren();\n    const put = (l: Letter) => {\n      const el = document.createElement(\"span\");\n      el.textContent = l.text;\n      el.className = \"absolute whitespace-pre\";\n      el.style.cssText = `left:${l.left}px;top:${l.top}px;line-height:${l.height}px`;\n      over.append(el);\n      return el;\n    };\n    const from = matchOf(old.map((l) => l.text), letters.map((l) => l.text));\n    const kept = new Set(from);\n    const time = { duration, easing: EASE, fill: \"both\" } as const;\n    letters.forEach((l, i) => {\n      const was = old[from[i] ?? -1];\n      const el = put(l);\n      el.dataset.kept = \"\";\n      if (was) el.animate([{ translate: `${was.left - l.left}px ${was.top - l.top}px` }, { translate: \"0 0\" }], time);\n      else el.animate([{ opacity: 0, scale: 0.8, filter: \"blur(3px)\" }, { opacity: 0, scale: 0.8, filter: \"blur(3px)\", offset: 0.35 }, { opacity: 1, scale: 1, filter: \"blur(0)\" }], time);\n    });\n    old.forEach((l, i) => {\n      if (!kept.has(i)) put(l).animate([{ opacity: 1, scale: 1, filter: \"blur(0)\" }, { opacity: 0, scale: 0.8, filter: \"blur(3px)\" }], { ...time, duration: duration * 0.5 });\n    });\n    real.style.color = \"transparent\";\n    // In a sentence, what follows slides instead of jumping. Over several lines, the width does not change that way.\n    const flat = (list: Letter[]) => new Set(list.map((l) => Math.round(l.top))).size <= 1;\n    if (flat(past.letters) && flat(letters) && past.width !== width) host.animate([{ width: `${past.width}px` }, { width: `${width}px` }], { duration, easing: EASE });\n    const clock = host.animate([], { duration });\n    clock.onfinish = end;\n    return () => {\n      clock.onfinish = null;\n      clock.cancel();\n    };\n  }, [text, duration, reduced]);\n\n  return (\n    <span {...rest} ref={root} className={`[:where(&)]:relative inline-block ${className}`}>\n      <span ref={word}>{text}</span>\n      <span ref={stage} aria-hidden=\"true\" className=\"pointer-events-none absolute inset-0\" />\n    </span>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * True if the system asks for less motion, or if the element lives under a\n * `data-motion=\"reduce\"` container. Updates if either one changes.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/letters.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/letters.ts",
+      "content": "/** letters: where each letter of a text is really drawn. The browser knows it, kerning and line breaks included. */\n\nexport interface Letter {\n  text: string;\n  /** Position in the element, in pixels. */\n  left: number;\n  top: number;\n  width: number;\n  height: number;\n}\n\n/** Scripts whose letters join or recompose with each other: separating them would break the word. */\nconst JOINED = /[\\u0600-\\u08ff\\u0900-\\u0dff\\u0f00-\\u109f\\u1780-\\u18af\\ufb50-\\ufdff\\ufe70-\\ufeff]/;\n\n/** A text in whole letters: an accent, a flag or a composed emoji stays in one piece. A joined script is cut at words. */\nexport function lettersIn(text: string): string[] {\n  if (typeof Intl.Segmenter === \"undefined\") return JOINED.test(text) ? text.split(/(\\s+)/).filter(Boolean) : [...text];\n  return Array.from(new Intl.Segmenter(undefined, { granularity: JOINED.test(text) ? \"word\" : \"grapheme\" }).segment(text), (part) => part.segment);\n}\n\n/** Measures the visible letters of an element that only contains text. `box`: reference frame, the element itself by default. */\nexport function measureLetters(el: HTMLElement, box: Element = el): Letter[] {\n  const node = el.firstChild;\n  if (!(node instanceof Text)) return [];\n  const from = box.getBoundingClientRect();\n  // An enlarged or reduced ancestor would skew everything: back to the pixels of the element.\n  const scale = from.width / ((box as HTMLElement).offsetWidth || from.width) || 1;\n  const range = document.createRange();\n  let at = 0;\n  return lettersIn(node.data).flatMap((text) => {\n    range.setStart(node, at);\n    range.setEnd(node, (at += text.length));\n    if (!text.trim()) return [];\n    const rect = range.getClientRects()[0];\n    return rect ? [{ text, left: (rect.left - from.left) / scale, top: (rect.top - from.top) / scale, width: rect.width / scale, height: rect.height / scale }] : [];\n  });\n}\n"
+    }
+  ],
+  "meta": {
+    "family": "effects",
+    "group": "Text and numbers",
+    "file": "packages/ui/effects/word-morph.tsx",
+    "export": "WordMorph",
+    "line": "The shared letters slide",
+    "when": "A title that varies the same promise, or a label that changes state: Send, Sending, Sent.",
+    "avoid": "A whole paragraph: nobody reads letters that move. More than four words in a loop: nobody waits for the fifth.",
+    "weight": {
+      "first": 1.8
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true,
+        "description": "The text shown. Changing it triggers the passage."
+      },
+      {
+        "name": "duration",
+        "type": "number",
+        "required": false,
+        "default": "480",
+        "description": "Duration of the passage, in milliseconds."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [],
+    "usage": "<h1>A site that <WordMorph text={word} /></h1>",
+    "prompt": "Add WordMorph (Sillage Research) to this React 19 and Tailwind v4 project. One word becomes another. The letters they share slide to their new place, the others fade out or appear.\nFile: packages/ui/effects/word-morph.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/word-morph\nImport: import { WordMorph } from \"@/components/sillage/effects/word-morph\"\nProps: text: string; duration?: number; className?: string\nChosen settings:\n{{reglages}}\nUse it when: A title that varies the same promise, or a label that changes state: Send, Sending, Sent.\nAvoid it when: A whole paragraph: nobody reads letters that move. More than four words in a loop: nobody waits for the fifth.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- duration: 480"
+  }
+}

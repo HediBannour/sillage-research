@@ -1,0 +1,41 @@
+{
+  "title": "Semainier",
+  "line": "Sept tiroirs, et la place qu’il y reste",
+  "summary": "Page d’accueil d’un planificateur de semaine en forme de commode. On glisse une tâche pliée dans un tiroir, à la souris, au doigt ou au clavier ; il se remplit à l’échelle, et prévient quand il ne ferme plus.",
+  "group": "work",
+  "rank": 6,
+  "hero": "split",
+  "moods": [
+    "light",
+    "minimal"
+  ],
+  "inspired": {
+    "name": "Amie",
+    "href": "https://amie.so"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Une page qui parle comme quelqu’un",
+      "text": "Amie écrit sa page comme un document, en une colonne, avec des flèches et des mots surlignés à la main. Ici, le ton est le même, et le document est devenu une pile de linge à ranger."
+    },
+    {
+      "part": "demo",
+      "title": "Les tâches dans le calendrier",
+      "text": "Amie met les choses à faire et l’agenda au même endroit. Ici, une heure prend toujours la même largeur : la tâche entre dans le jour, ou elle dépasse."
+    },
+    {
+      "part": "extra",
+      "title": "Un peu de jeu avec les mots",
+      "text": "Une bande de sa page salue le lecteur en plusieurs langues. Ici, sept formes changent de pose pour montrer les cinq sens d’un même mot."
+    }
+  ],
+  "mood": "Rose dragée et sept laques vives, coins ronds, un bouquet posé sur le meuble. Une chambre rangée un dimanche.",
+  "motion": "Le linge saute d’un tiroir à l’autre, le tiroir s’ouvre à peine, et une fleur éclot pour chaque jour bien rempli.",
+  "niche": "Planification de la semaine",
+  "uses": [
+    "Un planificateur ou une liste de tâches",
+    "Une application pour la famille ou les petites équipes",
+    "Un produit qui rend visible la place qui reste"
+  ]
+}

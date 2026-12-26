@@ -1,0 +1,14 @@
+{
+  "title": "Streaming Citations Drawer",
+  "group": "agents",
+  "component": "streaming-citation",
+  "line": "La source, à l'endroit de l'affirmation",
+  "inspiration": "Perplexity et Claude : la réponse qui montre d'où elle vient.",
+  "why": [
+    "On vérifie une phrase sans quitter la phrase : la source s'ouvre à côté.",
+    "Le passage exact est cité, pas seulement l'adresse du site.",
+    "Ce qui n'a pas de source se voit aussi : l'absence est une information."
+  ],
+  "use": "Une réponse écrite par un modèle à partir de documents que l'on peut ouvrir.",
+  "avoid": "Une réponse sans document à l'appui : des numéros feraient croire à une preuve."
+}

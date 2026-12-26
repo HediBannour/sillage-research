@@ -1,0 +1,41 @@
+{
+  "title": "Gousset",
+  "line": "Une petite base par client",
+  "summary": "Page d’accueil d’une base de données qui en ouvre une par client. Le terminal imprime sur du papier à listing ; un curseur passe d’une poche à dix mille, toutes dans le même cadre.",
+  "group": "dev",
+  "rank": 7,
+  "hero": "terminal",
+  "moods": [
+    "light",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Turso",
+    "href": "https://turso.tech"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Le code en face de la promesse",
+      "text": "Turso met son exemple à côté du titre. Ici, trois commandes s’impriment ligne à ligne, avec leur réponse."
+    },
+    {
+      "part": "demo",
+      "title": "Un grand nombre que l’on voit",
+      "text": "Des millions de bases ne disent rien sans image. Ici, chaque base est une poche ; elles rétrécissent, aucune ne touche sa voisine."
+    },
+    {
+      "part": "features",
+      "title": "Un fichier, pas un serveur",
+      "text": "Turso part de SQLite et le dit. Ici, le poids d’une base vide est mesuré : 8 192 octets."
+    }
+  ],
+  "mood": "Papier à listing rayé de vert, caractères de cockpit, coutures en pointillés. L’informatique de bureau, sans nostalgie forcée.",
+  "motion": "La tête d’impression passe par à-coups. Le casier, lui, glisse d’une échelle à l’autre.",
+  "niche": "Base de données légère, une par client",
+  "uses": [
+    "Une base embarquée ou répartie",
+    "Un logiciel vendu à beaucoup de petits clients",
+    "Un outil en ligne de commande"
+  ]
+}

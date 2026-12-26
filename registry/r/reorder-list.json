@@ -1,0 +1,151 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "reorder-list",
+  "type": "registry:component",
+  "title": "Reorder List",
+  "description": "Une liste que l'on range à la main. La ligne tenue suit le doigt, les autres s'écartent pour lui faire la place.",
+  "categories": [
+    "interactions",
+    "geste",
+    "liste",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/reorder-list.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/reorder-list.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode } from \"react\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\nimport { concerns } from \"@/lib/sillage/inert-zone\";\nimport { scrollPort } from \"@/lib/sillage/scroll-port\";\n\nexport interface ReorderListProps<T extends { id: string }> extends Omit<ComponentProps<\"div\">, \"children\" | \"onChange\"> {\n  /** Les lignes, dans leur ordre actuel. */\n  items: readonly T[];\n  /** Appelé avec la liste dans son nouvel ordre, au relâcher. */\n  onChange: (items: T[]) => void;\n  /** Contenu d'une ligne. */\n  children: (item: T, index: number) => ReactNode;\n  /** Nom d'une ligne, pour la poignée et les annonces. */\n  nameOf: (item: T) => string;\n  /** Nom de la liste. */\n  label: string;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  move: (name: string) => `Déplacer ${name}`,\n  hint: \"Flèches haut et bas pour changer de rang.\",\n  moved: (name: string, rank: number, count: number) => `${name}, en position ${rank} sur ${count}`,\n};\n\n/** Bande, au bord du cadre qui défile, où la ligne tenue fait avancer la liste. */\nconst EDGE = 56;\n\ninterface Grip {\n  at: number;\n  y: number;\n  scroll: number;\n  tops: number[];\n  heights: number[];\n  port: HTMLElement | null;\n  frame: number;\n}\n\n/** Une liste que l'on range à la main. La ligne tenue suit le doigt, les autres s'écartent pour lui faire la place. */\nexport function ReorderList<T extends { id: string }>({ items, onChange, children, nameOf, label, labels, className = \"\", ...rest }: ReorderListProps<T>) {\n  const words = { ...LABELS, ...labels };\n  const hint = useId();\n  const list = useRef<HTMLUListElement>(null);\n  const reduced = useReducedMotion(list);\n  const [held, setHeld] = useState<{ from: number; to: number } | null>(null);\n  const [said, setSaid] = useState(\"\");\n  const grip = useRef<Grip | null>(null);\n  const before = useRef(new Map<string, number>());\n  const rows = () => [...(list.current?.children ?? [])] as HTMLElement[];\n  const order = items.map((item) => item.id).join(\"\\n\");\n\n  // Après un dépôt, chaque ligne glisse de l'endroit où l'œil l'a laissée à sa vraie place.\n  useLayoutEffect(() => {\n    for (const row of rows()) {\n      const was = before.current.get(row.dataset.id ?? \"\");\n      const now = row.getBoundingClientRect().top;\n      if (was !== undefined && Math.abs(was - now) > 1 && !reduced) row.animate([{ transform: `translateY(${was - now}px)` }, { transform: \"none\" }], { duration: 230, easing: \"cubic-bezier(0.16, 0.84, 0.32, 1)\" });\n    }\n    before.current.clear();\n  }, [order, held, reduced]);\n\n  const remember = () => rows().forEach((row) => before.current.set(row.dataset.id ?? \"\", row.getBoundingClientRect().top));\n  const place = (from: number, to: number) => {\n    const next = [...items];\n    next.splice(to, 0, ...next.splice(from, 1));\n    return next;\n  };\n  /** Rend chaque ligne à sa place. Sans dépôt, rien n'a changé. */\n  const letGo = () => {\n    if (!grip.current) return;\n    cancelAnimationFrame(grip.current.frame);\n    grip.current = null;\n    remember();\n    rows().forEach((row) => row.style.removeProperty(\"transform\"));\n    setHeld(null);\n  };\n  const settle = () => {\n    if (!grip.current) return;\n    letGo();\n    const item = held && items[held.from];\n    if (!held || !item || held.from === held.to) return;\n    onChange(place(held.from, held.to));\n    setSaid(words.moved(nameOf(item), held.to + 1, items.length));\n  };\n\n  const scrolled = (port: HTMLElement | null) => (port ? port.scrollTop : window.scrollY);\n  const follow = (from: number) => {\n    const g = grip.current;\n    if (!g) return;\n    const { tops, heights } = g;\n    const [top, height] = [tops[from] ?? 0, heights[from] ?? 0];\n    const end = (tops.at(-1) ?? 0) + (heights.at(-1) ?? 0) - height;\n    const shift = Math.max(-top + (tops[0] ?? 0), Math.min(end - top, g.at - g.y + scrolled(g.port) - g.scroll));\n    const middle = top + shift + height / 2;\n    // On change de rang quand le milieu de la ligne tenue passe le milieu de sa voisine.\n    let to = from;\n    tops.forEach((t, i) => {\n      const half = t + (heights[i] ?? 0) / 2;\n      if (i < from && middle < half) to = Math.min(to, i);\n      if (i > from && middle > half) to = Math.max(to, i);\n    });\n    rows().forEach((row, i) => {\n      const push = i === from ? shift : i > from && i <= to ? -height : i < from && i >= to ? height : 0;\n      row.style.transform = push ? `translateY(${push}px)` : \"\";\n    });\n    setHeld((h) => (h && h.to !== to ? { from, to } : h));\n  };\n  const grab = (e: PointerEvent<HTMLButtonElement>, from: number) => {\n    if (e.button !== 0 || !e.isPrimary || !list.current) return;\n    e.currentTarget.setPointerCapture(e.pointerId);\n    const port = scrollPort(list.current);\n    const all = rows();\n    const g: Grip = { at: e.clientY, y: e.clientY, scroll: scrolled(port), tops: all.map((r) => r.offsetTop), heights: all.map((r) => r.offsetHeight), port, frame: 0 };\n    grip.current = g;\n    setHeld({ from, to: from });\n    // Une liste plus longue que l'écran avance quand la ligne tenue touche un bord.\n    const drift = () => {\n      if (grip.current !== g) return;\n      const box = port?.getBoundingClientRect();\n      const [top, bottom] = [Math.max(0, box?.top ?? 0), Math.min(window.innerHeight, box?.bottom ?? window.innerHeight)];\n      const push = Math.max(0, g.at - (bottom - EDGE)) - Math.max(0, top + EDGE - g.at);\n      if (push && Math.abs(g.at - g.y) > 4) {\n        const was = scrolled(port);\n        (port ?? window).scrollBy({ top: Math.max(-14, Math.min(14, push * 0.25)), behavior: \"instant\" });\n        if (scrolled(port) !== was) follow(from);\n      }\n      g.frame = requestAnimationFrame(drift);\n    };\n    g.frame = requestAnimationFrame(drift);\n  };\n  const keys = (e: KeyboardEvent, at: number) => {\n    const to = { ArrowUp: at - 1, ArrowDown: at + 1, Home: 0, End: items.length - 1 }[e.key];\n    const item = items[at];\n    if (to === undefined || !item) return;\n    e.preventDefault();\n    if (to < 0 || to >= items.length || to === at) return;\n    remember();\n    onChange(place(at, to));\n    setSaid(words.moved(nameOf(item), to + 1, items.length));\n    const { id } = item;\n    requestAnimationFrame(() => rows().find((r) => r.dataset.id === id)?.querySelector<HTMLElement>(\"[data-handle]\")?.focus());\n  };\n\n  const latest = useRef(letGo);\n  useEffect(() => {\n    latest.current = letGo;\n  });\n  // Échap pendant le geste : tout revient, et la fenêtre autour reste ouverte.\n  const holding = held !== null;\n  useEffect(() => {\n    if (!holding) return;\n    const cancel = (e: globalThis.KeyboardEvent) => {\n      if (e.key !== \"Escape\" || !concerns(e, list.current)) return;\n      e.preventDefault();\n      e.stopPropagation();\n      latest.current();\n    };\n    document.addEventListener(\"keydown\", cancel, true);\n    return () => document.removeEventListener(\"keydown\", cancel, true);\n  }, [holding]);\n  // La liste a changé sous la main : les places relevées à la prise ne valent plus rien.\n  useEffect(() => () => latest.current(), [order]);\n\n  return (\n    <div {...rest} className={`text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`}>\n      <ul ref={list} aria-label={label} className=\"relative\">\n        {items.map((item, i) => (\n          <li\n            key={item.id}\n            data-id={item.id}\n            className={`relative flex items-center gap-2 border-b pe-3 ${held?.from === i ? \"z-10 rounded-(--sr-radius-control) border-transparent bg-(--sr-lift) shadow-(--sr-float)\" : `border-(--sr-rule) bg-(--sr-paper) ${held ? \"transition-transform duration-(--sr-dur-base) ease-(--sr-ease-enter)\" : \"\"}`}`}\n          >\n            <button\n              type=\"button\"\n              data-handle\n              aria-label={words.move(nameOf(item))}\n              aria-describedby={hint}\n              onPointerDown={(e) => grab(e, i)}\n              onPointerMove={(e) => {\n                if (!grip.current || !held) return;\n                grip.current.at = e.clientY;\n                follow(held.from);\n              }}\n              onPointerUp={settle}\n              onPointerCancel={letGo}\n              onKeyDown={(e) => keys(e, i)}\n              className=\"grid h-12 w-10 shrink-0 cursor-grab touch-none place-items-center rounded-(--sr-radius-control) text-(--sr-ink-3) outline-(--sr-mark) -outline-offset-2 hover:text-(--sr-ink) focus-visible:outline-2 active:cursor-grabbing\"\n            >\n              <svg viewBox=\"0 0 16 16\" className=\"size-4\" fill=\"currentColor\" aria-hidden=\"true\">{[4, 8, 12].flatMap((y) => [6, 10].map((x) => <circle key={`${x}${y}`} cx={x} cy={y} r=\"1.1\" />))}</svg>\n            </button>\n            <div className=\"min-w-0 flex-1 py-3\">{children(item, i)}</div>\n          </li>\n        ))}\n      </ul>\n      <span id={hint} hidden>{words.hint}</span>\n      <span role=\"status\" className=\"sr-only\">{said}</span>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * Vrai si le système demande moins de mouvement, ou si l'élément vit sous un\n * conteneur `data-motion=\"reduce\"`. Se met à jour si l'un des deux change.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/inert-zone.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/inert-zone.ts",
+      "content": "/** La zone inerte où se trouve un élément, ou `null`. Personne n'y touche, mais une page peut y faire jouer une pièce toute seule. */\nexport const inertZone = (node: EventTarget | null): Element | null => (node instanceof Element ? node.closest(\"[inert]\") : null);\n\n/** Vrai si cet évènement regarde cet élément. Rien ne passe d'une zone inerte à la page, ni de la page à elle. */\nexport const concerns = (event: Event, el: Element | null) => inertZone(event.target) === inertZone(el);\n"
+    },
+    {
+      "path": "packages/ui/lib/scroll-port.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/scroll-port.ts",
+      "content": "/**\n * Le cadre qui défile autour d'un élément. `null` : c'est la page.\n * Un `overflow` posé sur html ou body vaut pour la page entière, sauf si les deux en portent un.\n */\nexport function scrollPort(el: HTMLElement): HTMLElement | null {\n  const { body, documentElement: html } = document;\n  for (let port = el.parentElement; port && port !== html; port = port.parentElement) {\n    if (port === body && getComputedStyle(html).overflowY === \"visible\") return null;\n    if (/(auto|scroll)/.test(getComputedStyle(port).overflowY) && (port !== body || port.scrollHeight > port.clientHeight + 1)) return port;\n  }\n  return null;\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-control": "8px",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-paper": "#ffffff",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-paper": "#ffffff",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-paper": "#050505",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-mark": "#f5f5f7",
+        "--sr-float": "0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -16px rgb(0 0 0 / 0.9)"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Ranger et trier",
+    "file": "packages/ui/interactions/reorder-list.tsx",
+    "export": "ReorderList",
+    "line": "Les autres s'écartent, on pose",
+    "when": "Un ordre qui compte et que chacun choisit : des priorités, des chapitres, des colonnes.",
+    "avoid": "Une liste de plus de trente lignes : proposer « déplacer en tête ». Un ordre calculé, comme une date.",
+    "weight": {
+      "first": 2.5
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "items",
+        "type": "readonly T[]",
+        "required": true,
+        "description": "Les lignes, dans leur ordre actuel."
+      },
+      {
+        "name": "onChange",
+        "type": "(items: T[]) => void",
+        "required": true,
+        "description": "Appelé avec la liste dans son nouvel ordre, au relâcher."
+      },
+      {
+        "name": "children",
+        "type": "(item: T, index: number) => ReactNode",
+        "required": true,
+        "description": "Contenu d'une ligne."
+      },
+      {
+        "name": "nameOf",
+        "type": "(item: T) => string",
+        "required": true,
+        "description": "Nom d'une ligne, pour la poignée et les annonces."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Nom de la liste."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  move: (name: string) => `Déplacer ${name}`,\n  hint: \"Flèches haut et bas pour changer de rang.\",\n  moved: (name: string, rank: number, count: number) => `${name}, en position ${rank} sur ${count}`,\n};"
+      }
+    ],
+    "usage": "<ReorderList label=\"Chapitres\" items={chapters} onChange={setChapters} nameOf={(c) => c.title}>{(c) => c.title}</ReorderList>",
+    "prompt": "Ajoute ReorderList (Sillage Research) à ce projet React 19 et Tailwind v4. Une liste que l'on range à la main. La ligne tenue suit le doigt, les autres s'écartent pour lui faire la place.\nFichier : packages/ui/interactions/reorder-list.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/reorder-list\nImport : import { ReorderList } from \"@/components/sillage/interactions/reorder-list\"\nProps : items: readonly T[]; onChange: (items: T[]) => void; children: (item: T, index: number) => ReactNode; nameOf: (item: T) => string; label: string; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Un ordre qui compte et que chacun choisit : des priorités, des chapitres, des colonnes.\nÀ éviter : Une liste de plus de trente lignes : proposer « déplacer en tête ». Un ordre calculé, comme une date.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- ceux d'origine"
+  }
+}

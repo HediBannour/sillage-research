@@ -1,0 +1,69 @@
+/* skeleton-resolve — le contenu remplace son attente sans que rien ne saute. */
+:root {
+  --skeleton-resolve-in: var(--sr-dur-base, 230ms);
+  --skeleton-resolve-out: var(--sr-dur-quick, 150ms);
+  --skeleton-resolve-grace: 180ms; /* sous ce délai, le squelette n'apparaît jamais */
+  --skeleton-resolve-tint: var(--sr-lift, rgb(128 128 128 / 0.25));
+}
+.skeleton-resolve {
+  display: grid;
+}
+.skeleton-resolve > * {
+  grid-area: 1 / 1; /* même case : la hauteur est réservée d'emblée */
+}
+.skeleton-resolve > [data-skeleton] {
+  opacity: 1;
+  animation: skeleton-resolve-appear 1ms linear var(--skeleton-resolve-grace) backwards;
+  transition: opacity var(--skeleton-resolve-out) linear;
+}
+.skeleton-resolve > [data-skeleton] > * {
+  background: var(--skeleton-resolve-tint);
+  border-radius: 3px;
+  animation: skeleton-resolve-breathe 1.8s ease-in-out infinite alternate;
+}
+.skeleton-resolve > [data-content] {
+  opacity: 0;
+  visibility: hidden;
+}
+.skeleton-resolve[data-ready] > [data-skeleton] {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity var(--skeleton-resolve-out) linear, visibility 0s var(--skeleton-resolve-out);
+}
+.skeleton-resolve[data-ready] > [data-skeleton] > * {
+  animation-play-state: paused;
+}
+.skeleton-resolve[data-ready] > [data-content] {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity var(--skeleton-resolve-in) var(--sr-ease-enter, ease-out) 40ms;
+}
+@keyframes skeleton-resolve-appear {
+  from { opacity: 0; }
+}
+@keyframes skeleton-resolve-breathe {
+  to { opacity: 0.55; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-resolve > [data-skeleton] > * {
+    animation: none;
+  }
+}
+[data-motion="reduce"] .skeleton-resolve > [data-skeleton] > * {
+  animation: none;
+}
+
+/* HTML attendu :
+
+<!-- Poser data-ready quand les données sont là, et retirer aria-busy. -->
+<section class="skeleton-resolve" aria-busy="true">
+  <div data-skeleton aria-hidden="true">
+    <div style="width: 62%; height: 1.2em"></div>
+    <div style="width: 88%; height: 1em"></div>
+  </div>
+  <div data-content>
+    <h3>Analyse des 14 fichiers</h3>
+    <p>Deux requêtes sans index, une fuite d'écouteur.</p>
+  </div>
+</section>
+*/

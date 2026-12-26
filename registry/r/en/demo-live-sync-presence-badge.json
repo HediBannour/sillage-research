@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-live-sync-presence-badge",
+  "type": "registry:item",
+  "title": "Live Sync & Presence Badge",
+  "description": "Who is there, and whether everything is saved",
+  "categories": [
+    "demos",
+    "confiance"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/presence-stack"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Feedback, states and micro-trust",
+    "file": "packages/demos/24-live-sync-presence-badge.json",
+    "component": "presence-stack",
+    "inspiration": "Figma and Linear: who is present and the state of the sync.",
+    "why": [
+      "You know whether your work is safe without looking for a Save button.",
+      "Offline, the number of changes kept on the device is written.",
+      "A person and an agent differ by the shape of their portrait, without reading."
+    ],
+    "when": "A document or a table edited by several.",
+    "avoid": "A tool used alone: the saving state is enough, without faces.",
+    "prompt": "Recreate the “Live Sync & Presence Badge” gesture with the presence-stack component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/presence-stack\nWhy it works:\n- You know whether your work is safe without looking for a Save button.\n- Offline, the number of changes kept on the device is written.\n- A person and an agent differ by the shape of their portrait, without reading.\nUse it for: A document or a table edited by several.\nAvoid it for: A tool used alone: the saving state is enough, without faces.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

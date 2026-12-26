@@ -1,0 +1,16 @@
+{
+  "title": "Voice Glow Composer",
+  "summary": "Parler au lieu d'écrire, dans le même champ. La voix se voit pendant qu'on parle, et rien ne part avant relecture.",
+  "line": "Parler, relire, puis envoyer",
+  "group": "dialogue",
+  "rank": 15,
+  "span": 2,
+  "tags": ["micro", "formulaire", "clavier"],
+  "when": "Une demande longue à formuler, sur téléphone, ou les mains prises.",
+  "avoid": "Un champ court : un nom, une date. Un lieu public où l'on n'ose pas parler, si la voix est la seule entrée.",
+  "detail": "La voix ne part jamais seule. Terminer remet le texte dans le champ, où il se corrige ; sans service de transcription, l'enregistrement est joint et se réécoute. Le niveau est lissé et le bruit de fond écarté : un ventilateur ne fait rien trembler, et un silence se voit.",
+  "a11y": "L'écoute est annoncée. Échap abandonne et rend le micro. En mouvement réduit, le niveau s'écrit quatre fois par seconde, sans défiler. Un micro refusé laisse le champ utilisable, avec la raison écrite.",
+  "keyboard": [["Entrée", "Envoyer, ou terminer d'écouter"], ["Maj + Entrée", "Aller à la ligne"], ["Échap", "Abandonner l'enregistrement"]],
+  "usage": "<VoiceComposer transcribe={transcribe} onSend={send} />",
+  "mini": { "width": 660, "zoom": 1 }
+}

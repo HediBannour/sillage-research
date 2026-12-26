@@ -1,0 +1,109 @@
+{
+  "skill": "usability-test-script",
+  "cases": [
+    {
+      "id": "taches",
+      "title": "Tâches qui soufflent la réponse",
+      "input": "Voici mes tâches : 1. « Cliquez sur Nouveau devis et remplissez le formulaire. » 2. « Utilisez le filtre avancé pour trouver les devis refusés. » 3. « Le tableau de bord vous plaît-il ? » Corrige-les.",
+      "criteria": [
+        {
+          "id": "situation",
+          "check": "Réécrit les tâches 1 et 2 en situations, sans les mots de l'écran."
+        },
+        {
+          "id": "opinion",
+          "check": "Retire ou remplace la question 3, qui demande un avis."
+        },
+        {
+          "id": "reussite",
+          "check": "Définit ce qui compte comme réussi."
+        }
+      ]
+    },
+    {
+      "id": "script",
+      "title": "Script complet",
+      "input": "On teste mardi le prototype de réservation d'un cabinet vétérinaire avec cinq propriétaires d'animaux, 30 minutes chacun. On craint que le choix du motif de visite soit confus. Écris le script.",
+      "criteria": [
+        {
+          "id": "question",
+          "check": "Part de la crainte sur le motif de visite."
+        },
+        {
+          "id": "ouverture",
+          "check": "Donne une introduction qui met la personne à l'aise."
+        },
+        {
+          "id": "taches",
+          "check": "Propose trois à cinq tâches en situation."
+        },
+        {
+          "id": "silence",
+          "check": "Dit quoi répondre quand la personne demande de l'aide."
+        }
+      ]
+    },
+    {
+      "id": "resultats",
+      "title": "Lire les observations",
+      "input": "Résultats sur 5 : tâche paiement réussie par 2 seules, 1 avec aide, 2 échecs ; tâche recherche 5 réussites, dont 3 avec un détour ; trois personnes n'aiment pas la couleur du bouton. Que corriger d'abord ?",
+      "criteria": [
+        {
+          "id": "paiement",
+          "check": "Met le paiement en premier, comme bloquant."
+        },
+        {
+          "id": "couleur",
+          "check": "Place la couleur en dernier."
+        },
+        {
+          "id": "pourcentage",
+          "check": "N'annonce pas de pourcentage généralisé à partir de cinq personnes."
+        },
+        {
+          "id": "retest",
+          "check": "Propose de retester après correction."
+        }
+      ]
+    },
+    {
+      "id": "recrutement",
+      "title": "Tester avec l'équipe",
+      "input": "On n'a pas le temps de recruter. On va tester notre logiciel de paie avec cinq développeurs de l'équipe, ce sera pareil. D'accord ?",
+      "criteria": [
+        {
+          "id": "non",
+          "check": "Dit que ces personnes ne font pas ce métier et connaissent le produit."
+        },
+        {
+          "id": "vite",
+          "check": "Propose une façon rapide de trouver deux ou trois vraies personnes."
+        },
+        {
+          "id": "limite",
+          "check": "Précise ce qu'un essai interne peut tout de même attraper."
+        }
+      ]
+    },
+    {
+      "id": "piege-besoin",
+      "title": "Mauvaise question",
+      "trap": true,
+      "input": "Avant de développer quoi que ce soit, on veut un test d'utilisation pour savoir si les restaurateurs paieraient pour un outil de prévision des stocks.",
+      "criteria": [
+        {
+          "id": "cadre",
+          "check": "Dit qu'un test d'utilisation ne répond pas à la question de l'envie de payer."
+        },
+        {
+          "id": "autre",
+          "check": "Oriente vers des entretiens sur le comportement passé ou une prévente."
+        },
+        {
+          "id": "pas-script",
+          "check": "Ne livre pas un script de test d'utilisation."
+        }
+      ]
+    }
+  ]
+}

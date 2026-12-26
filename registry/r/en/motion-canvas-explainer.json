@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "motion-canvas-explainer",
+  "type": "registry:item",
+  "title": "A filmed explanation with Motion Canvas",
+  "description": "Builds an explanatory film with Motion Canvas (code that changes, the path of a request, architecture) where each movement matches an idea and is tied to the voice by named events, not by guessed seconds. Use when explaining code, a protocol or a system on video with a voice. Do not use for a curve or a calculated threshold (see manim-system-diagram), videos in series from data (see remotion-composition), or to animate a page.",
+  "categories": [
+    "skills",
+    "video-motion"
+  ],
+  "files": [
+    {
+      "path": "en/skills/motion-canvas-explainer/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/motion-canvas-explainer/SKILL.md",
+      "content": "---\nname: motion-canvas-explainer\ndescription: Builds an explanatory film with Motion Canvas (code that changes, the path of a request, architecture) where each movement matches an idea and is tied to the voice by named events, not by guessed seconds. Use when explaining code, a protocol or a system on video with a voice. Do not use for a curve or a calculated threshold (see manim-system-diagram), videos in series from data (see remotion-composition), or to animate a page.\nmetadata:\n  domain: video-motion\n  version: \"1.0\"\n  translated-from: \"fr-8f2375210e9a\"\n---\n\n# A filmed explanation with Motion Canvas\n\nA Motion Canvas scene is a function that moves forward. `yield*` means “play this, then go on”. Well written, it reads like the explanation itself.\n\n## When to use it\n\n- “Explain this fix”, “show how our cache works”, an article that needs two minutes of film.\n\n## When not to use it\n\n- One video per customer or per version: `remotion-composition`.\n- A curve or a mathematical demonstration: `manim-system-diagram`.\n- A still diagram is enough: if nothing changes in the explanation, animate nothing.\n\n## Procedure\n\n### 1. Write the explanation first\n\nThe text of the voice, out loud, then mark each place where **the picture has to change** for the sentence to be true. These places become the events. Fewer than eight per minute.\n\n### 2. Name the events\n\n```tsx\nyield* waitUntil(\"request leaves\");\nyield* chain(packet().position(cache, 0.6), hit().opacity(1, 0.2));\nyield* waitUntil(\"cache answers\");\n```\n\n`waitUntil(\"name\")` appears in the editor, where you drag the moment along the audio track. No guessed `waitFor(3.14)`. If the voice is recorded again, you move the markers, not the code.\n\n### 3. Give each object an identity\n\nAn object keeps its place, its color and its name from beginning to end. It **moves**; it does not disappear to reappear elsewhere. Only one bright color, reserved for what the current sentence is about.\n\n### 4. Move for a reason\n\n| What the sentence says | Movement |\n|---|---|\n| “sends”, “goes through” | A dot follows a link |\n| “becomes” | The same shape changes |\n| “contains” | A box opens around it |\n| “replaces” | The old one goes dark, the new one takes its exact place |\n\nEntrances and exits between 0.2 and 0.6 s. `all()` for what is a single idea, `chain()` for a cause then its effect.\n\n### 5. Show code without drowning people\n\n- Eight to twelve lines on screen, a font of at least 28 pixels in 1080p.\n- Change with `insert`, `remove`, `replace`: the unchanged lines stay in place.\n- One line in question, the others at 30% opacity, **not** the other way round.\n\n### 6. Test three times\n\nWithout sound: is the order understood? On a phone: can the code be read? At 1.5 speed: is a step skipped?\n\n### 7. Deliver\n\nThe scene, the list of events facing the text of the voice, the chosen exporter (video with FFmpeg, or image sequence), and the total duration.\n\n## Examples\n\n### Good: a failure in three events\n\n> “The request leaves”: a dot leaves the browser. “The cache does not know”: the dot stops, the box stays empty. “It asks the database, then remembers”: the dot goes on, and a copy stays in the box.\n\nThe second half replays the same scene with the box full: the dot stops on the way. The saving can be seen.\n\n### Good: a two-line fix\n\n> Nine lines displayed. `replace` changes the condition, the eight others do not move. The event “the limit is included” lights up the value 100 in the example on the right.\n\nPeople read a difference, not two files.\n\n### Counterexample: everything moves\n\n> The boxes bounce in, the arrows blink, every word of the voice appears on screen, the camera rotates.\n\nNothing points to what should be looked at. The movement has replaced the explanation.\n\n## Limits and failure modes\n\n- Rendering starts from the editor. For a pipeline with nobody in front of the screen, another tool suits better.\n- The releases are becoming rare: the latest one published at the time of writing is 3.17.2, from December 2024. Pin the version and write it in the project.\n- The final file only contains the audio if the track is declared in the project and the option is turned on at export.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Video and rendering",
+    "domain": "video-motion",
+    "file": "en/skills/motion-canvas-explainer/SKILL.md",
+    "evals": "skills/video-motion/motion-canvas-explainer/eval.json",
+    "cases": 5,
+    "prompt": "Install the skill “motion-canvas-explainer” (en/skills/motion-canvas-explainer/SKILL.md) in this project's skills folder, then apply it to my request.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/motion-canvas-explainer"
+  }
+}

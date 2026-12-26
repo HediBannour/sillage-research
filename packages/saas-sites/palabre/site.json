@@ -1,0 +1,41 @@
+{
+  "title": "Palabre",
+  "line": "La messagerie d’équipe où chaque canal est une branche",
+  "summary": "Page d’accueil d’une messagerie d’équipe. Un grand arbre tient l’écran : ses branches sont les canaux, ses feuilles les messages, ses fruits les réactions. On parle dans un canal, et l’arbre verdit de ce côté.",
+  "group": "collab",
+  "rank": 1,
+  "hero": "centered",
+  "moods": [
+    "light",
+    "minimal"
+  ],
+  "inspired": {
+    "name": "Slack",
+    "href": "https://slack.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Une phrase au milieu, l’outil dessous",
+      "text": "Slack centre un titre de deux lignes et deux boutons, puis montre sa vraie fenêtre. Ici, le titre est écrit dans la couronne, et la conversation loge dans le tronc."
+    },
+    {
+      "part": "demo",
+      "title": "Le premier message est pour vous",
+      "text": "Sa fenêtre s’ouvre sur un bonjour et des suggestions. Ici, un canal est déjà ouvert, un fil attend, et votre message devient une feuille."
+    },
+    {
+      "part": "proof",
+      "title": "Un moment calme après l’outil",
+      "text": "Une seule ligne de noms gris sépare la fenêtre des arguments. Ici, trois petites histoires font cette pause, et disent qu’elles sont inventées."
+    }
+  ],
+  "mood": "Une place de village en fin de journée : terre orange, feuillage profond, six personnes assises à l’ombre.",
+  "motion": "Une feuille s’envole quand un message part, un bras se lève quand quelqu’un parle. L’automne ne tombe que si on le demande.",
+  "niche": "Messagerie et canaux pour équipes",
+  "uses": [
+    "Une messagerie d’équipe",
+    "Un forum ou un espace d’entraide",
+    "Un outil qui range des conversations par sujet"
+  ]
+}

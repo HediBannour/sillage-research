@@ -1,0 +1,30 @@
+{
+  "title": "Lume",
+  "group": "canvas",
+  "rank": 8,
+  "package": "lume",
+  "released": "2025-06-10",
+  "license": "MIT",
+  "repo": "https://github.com/lume/lume",
+  "summary": "Des scènes 3D écrites en balises HTML, où du vrai contenu web peut prendre place.",
+  "line": "De la 3D écrite en balises",
+  "runs": "Navigateur",
+  "strengths": [
+    "Une carte reste du HTML : son texte se sélectionne et ses liens fonctionnent.",
+    "Le même arbre mêle CSS 3D et WebGL.",
+    "Une scène se lit comme une page, sans boucle de rendu à écrire."
+  ],
+  "limits": [
+    "En version alpha depuis des années : figez la version exacte.",
+    "Lume est sous licence MIT, mais il amène `element-behaviors`, sous LGPL-3.0. À lire avant de l'adopter dans un produit fermé.",
+    "Une installation neuve casse tant que `classy-solid` n'est pas bloqué en 0.4.3. Le dépôt le fait dans `pnpm-workspace.yaml`.",
+    "Le plus lourd de la liste, car il embarque Three.js. Ne le chargez que si la scène est visible."
+  ],
+  "fits": [
+    { "need": "volume", "best": true, "why": "Quand de vraies pages ou de vraies cartes doivent vivre dans l'espace." }
+  ],
+  "recipes": [
+    { "id": "card-space", "title": "De vraies cartes dans l'espace", "note": "Le texte reste sélectionnable et les liens restent des liens.", "file": "card-space.ts", "live": true },
+    { "id": "lit-solids", "title": "Une scène éclairée, écrite en balises", "note": "Volumes, lumières et caméra se lisent comme du HTML.", "file": "lit-solids.ts", "live": true }
+  ]
+}

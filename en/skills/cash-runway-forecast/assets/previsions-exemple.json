@@ -1,0 +1,17 @@
+{
+  "start": "2027-01-04",
+  "cash": 38000,
+  "floor": 22100,
+  "in": [
+    { "label": "Subscriptions by direct debit", "date": "2027-01-05", "amount": 9400, "every": "month", "sure": true, "fixed": true },
+    { "label": "Invoice 2026-118, customer A", "date": "2027-01-22", "amount": 18000, "sure": true },
+    { "label": "Invoice 2026-121, customer B", "date": "2027-02-12", "amount": 12000, "sure": true },
+    { "label": "Project signed in March?", "date": "2027-03-10", "amount": 15000 }
+  ],
+  "out": [
+    { "label": "Net salaries", "date": "2027-01-28", "amount": 14200, "every": "month" },
+    { "label": "Payroll contributions", "date": "2027-01-15", "amount": 7900, "every": "month" },
+    { "label": "Rent and software", "date": "2027-01-05", "amount": 2600, "every": "month" },
+    { "label": "VAT for the quarter", "date": "2027-01-24", "amount": 11300 }
+  ]
+}

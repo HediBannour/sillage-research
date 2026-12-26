@@ -1,0 +1,42 @@
+{
+  "title": "Reprise",
+  "line": "Une panne, et le code reprend au point près",
+  "summary": "Page d’accueil d’un moteur d’exécution durable. Une commande se brode en cinq motifs au point de croix ; on coupe le serveur quand on veut, l’aiguille répare la toile et repart de l’étape inachevée. Les compteurs disent combien de fois chaque étape a tourné.",
+  "group": "automation",
+  "rank": 10,
+  "hero": "split",
+  "moods": [
+    "light",
+    "editorial",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Inngest",
+    "href": "https://www.inngest.com"
+  },
+  "principles": [
+    {
+      "part": "demo",
+      "title": "Chaque étape a son reçu",
+      "text": "Inngest accroche à chaque étape de son code un état et une durée. Ici, chaque étape a son motif, et un compteur que l’on peut mettre en défaut."
+    },
+    {
+      "part": "hero",
+      "title": "Le titre à gauche, la preuve à droite",
+      "text": "Un titre massif fait face au code, sans rien entre les deux. Ici, l’ouvrage brodé remplace le code, et le bouton coupe vraiment."
+    },
+    {
+      "part": "extra",
+      "title": "La même chose, vue des deux côtés",
+      "text": "Un curseur compare chez elle le code d’avant et le code d’après. Ici, on retourne la toile : devant le résultat, derrière chaque fil et chaque nœud."
+    }
+  ],
+  "mood": "Toile de lin, fil cobalt, chiffres nets. Un marquoir d’écolière qui serait un journal d’exécution.",
+  "motion": "L’aiguille pose les points un à un. Une coupure ouvre la toile, la reprise se tisse, la couture repart.",
+  "niche": "Exécution durable de fonctions",
+  "uses": [
+    "Un moteur de flux ou de files",
+    "Un outil de paiement ou de commande où rien ne doit se perdre",
+    "Une page technique qui veut de la matière"
+  ]
+}

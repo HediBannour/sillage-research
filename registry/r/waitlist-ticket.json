@@ -1,0 +1,180 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "waitlist-ticket",
+  "type": "registry:component",
+  "title": "Waitlist Ticket",
+  "description": "Une liste d'attente qui rend un billet. Le talon se détache quand l'inscription est faite, pas avant.",
+  "categories": [
+    "cta",
+    "formulaire",
+    "attente",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/cta/waitlist-ticket.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/cta/waitlist-ticket.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type FormEvent } from \"react\";\nimport { keepFocus } from \"@/lib/sillage/keep-focus\";\n\n/** Ce que répond votre serveur. Tout est facultatif : le billet n'écrit que ce qu'il reçoit. */\nexport interface TicketAnswer {\n  /** La place réelle dans la file. */\n  place?: number;\n  /** Une référence à garder. */\n  code?: string;\n}\n\nexport interface WaitlistTicketProps extends Omit<ComponentProps<\"div\">, \"children\" | \"title\"> {\n  /** Ce que l'on attend. */\n  title: string;\n  /** Quand, et ce que la personne recevra. */\n  text: string;\n  /** Écrit au dos du talon : un lieu, une saison, une version. */\n  stub: string;\n  /** Inscrit l'adresse, et rend la place réelle si vous la connaissez. Sinon, `null`. */\n  onJoin: (email: string) => Promise<TicketAnswer | null>;\n  /**\n   * Langue des nombres.\n   * @default \"fr-FR\"\n   */\n  locale?: string;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  field: \"Adresse e-mail\",\n  join: \"Prendre un billet\",\n  joining: \"On l’imprime\",\n  invalid: \"Il manque quelque chose à cette adresse. Exemple\\u00a0: prenom@domaine.fr\",\n  failed: \"Le billet n’est pas parti. Votre adresse est toujours là\\u00a0: réessayez.\",\n  holder: \"Au nom de\",\n  place: \"Place\",\n  code: \"Référence\",\n  done: \"Vous êtes sur la liste.\",\n};\n\n/** Des barres tirées du nom : le même billet a toujours les mêmes. */\nfunction barsOf(seed: string): number[] {\n  let state = 7;\n  for (const letter of seed) state = (state * 31 + (letter.codePointAt(0) ?? 0)) % 65_521;\n  return Array.from({ length: 26 }, () => {\n    state = (state * 75 + 74) % 65_537;\n    return 1 + (state % 4);\n  });\n}\n\n/** Une liste d'attente qui rend un billet. Le talon se détache quand l'inscription est faite, pas avant. */\nexport function WaitlistTicket({ title, text, stub, onJoin, locale = \"fr-FR\", labels, className = \"\", ...rest }: WaitlistTicketProps) {\n  const words = { ...LABELS, ...labels };\n  const id = useId();\n  const [email, setEmail] = useState(\"\");\n  const [phase, setPhase] = useState<\"ask\" | \"busy\" | \"done\">(\"ask\");\n  const [error, setError] = useState<\"invalid\" | \"failed\" | null>(null);\n  const [answer, setAnswer] = useState<TicketAnswer>({});\n  const field = useRef<HTMLInputElement>(null);\n  const done = useRef<HTMLDivElement>(null);\n  const alive = useRef(true);\n  useEffect(() => {\n    alive.current = true;\n    return () => {\n      alive.current = false;\n    };\n  }, []);\n  const join = (event: FormEvent) => {\n    event.preventDefault();\n    if (phase !== \"ask\") return;\n    const to = email.trim();\n    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(to)) {\n      setError(\"invalid\");\n      return field.current?.focus();\n    }\n    setError(null);\n    setPhase(\"busy\");\n    // Une inscription qui échoue avant même de promettre compte aussi comme un échec.\n    new Promise<TicketAnswer | null>((given) => given(onJoin(to))).then(\n      (given) => {\n        if (!alive.current) return;\n        setAnswer(given ?? {});\n        setPhase(\"done\");\n        keepFocus(() => done.current);\n      },\n      () => {\n        if (!alive.current) return;\n        setPhase(\"ask\");\n        setError(\"failed\");\n      },\n    );\n  };\n  const torn = phase === \"done\";\n  const facts = [answer.place !== undefined && [words.place, answer.place.toLocaleString(locale)], answer.code && [words.code, answer.code]].filter((row): row is [string, string] => Array.isArray(row));\n  // Les encoches et les dents se découpent dans le papier : aucun rond posé dessus, le fond de la page passe.\n  const notch = \"[--n:9px] @xl:[mask:radial-gradient(circle_var(--n)_at_var(--at)_0,#0000_98%,#000)_top/100%_51%_no-repeat,radial-gradient(circle_var(--n)_at_var(--at)_100%,#0000_98%,#000)_bottom/100%_51%_no-repeat]\";\n  return (\n    <div {...rest} data-torn={torn} className={`group/ticket [:where(&)]:w-full [:where(&)]:max-w-2xl text-(--sr-ink) @container ${className}`}>\n      <div className=\"grid @xl:grid-cols-[minmax(0,1fr)_11rem]\">\n        <div className={`flex min-h-56 flex-col justify-between gap-6 rounded-(--sr-radius-panel) bg-(--sr-card) p-6 [--at:100%] rtl:[--at:0%] @xl:rounded-e-none @xl:p-8 ${notch}`}>\n          <div>\n            <h3 className=\"text-(length:--sr-text-2xl)/[1.08] leading-tight font-medium tracking-tight text-balance\">{title}</h3>\n            <p className=\"mt-2 max-w-md text-pretty text-(--sr-ink-2)\">{text}</p>\n          </div>\n          {torn ? (\n            <div ref={done} tabIndex={-1} role=\"status\" className=\"outline-none [transition:opacity_var(--sr-dur-slow),translate_var(--sr-dur-slow)_var(--sr-ease-enter)] starting:translate-y-(--sr-shift-3) starting:opacity-0\">\n              <p className=\"font-medium text-(--sr-good)\">{words.done}</p>\n              <dl className=\"mt-3 flex flex-wrap gap-x-8 gap-y-3 text-(length:--sr-text-sm)/[1.45]\">\n                {[[words.holder, email.trim()], ...facts].map(([name, value]) => (\n                  <div key={name} className=\"min-w-0\"><dt className=\"text-(--sr-ink-2)\">{name}</dt><dd className=\"mt-0.5 font-medium break-words tabular-nums\"><bdi>{value}</bdi></dd></div>\n                ))}\n              </dl>\n            </div>\n          ) : (\n            <form noValidate onSubmit={join}>\n              <label htmlFor={id} className=\"mb-1.5 block text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2)\">{words.field}</label>\n              <div className=\"flex flex-wrap gap-2\">\n                <input\n                  ref={field}\n                  id={id}\n                  type=\"email\"\n                  name=\"email\"\n                  autoComplete=\"email\"\n                  spellCheck={false}\n                  value={email}\n                  readOnly={phase === \"busy\"}\n                  aria-invalid={error === \"invalid\" || undefined}\n                  aria-describedby={error ? `${id}-error` : undefined}\n                  onChange={(event) => {\n                    setEmail(event.target.value);\n                    setError(null);\n                  }}\n                  className=\"h-12 min-w-0 flex-[1_1_12rem] rounded-(--sr-radius-control) border border-(--sr-edge) bg-(--sr-paper) px-4 text-(length:--sr-text-base)/[1.55] outline-(--sr-mark) focus-visible:outline-2 aria-invalid:border-(--sr-bad)\"\n                />\n                <button type=\"submit\" aria-disabled={phase === \"busy\" || undefined} className=\"h-12 grow rounded-(--sr-radius-control) bg-(--sr-mark) px-5 font-medium text-(--sr-on-mark) outline-(--sr-mark) outline-offset-2 transition-[background-color,scale] duration-(--sr-dur-tap) hover:bg-(--sr-mark-hover) focus-visible:outline-2 active:scale-(--sr-press) @xl:grow-0\">{phase === \"busy\" ? words.joining : words.join}</button>\n              </div>\n              <p id={`${id}-error`} role=\"alert\" className={error ? \"mt-2 text-(length:--sr-text-sm)/[1.45] text-(--sr-bad)\" : \"sr-only\"}>{error && words[error]}</p>\n            </form>\n          )}\n        </div>\n        {/* Le talon : il tient par la perforation, puis se penche et s'écarte. */}\n        <div aria-hidden=\"true\" className={`relative hidden origin-bottom-left rounded-e-(--sr-radius-panel) bg-(--sr-card) transition-[rotate,translate] duration-(--sr-dur-scene) ease-(--sr-ease-settle) [--at:0%] group-data-[torn=true]/ticket:translate-x-3 group-data-[torn=true]/ticket:rotate-[5deg] rtl:origin-bottom-right rtl:[--at:100%] rtl:group-data-[torn=true]/ticket:-translate-x-3 rtl:group-data-[torn=true]/ticket:-rotate-[5deg] @xl:block ${notch}`}>\n          <span className=\"absolute inset-y-4 start-0 border-s-2 border-dashed border-(--sr-rule-strong)\" />\n          <span className=\"flex h-full items-stretch justify-between gap-4 py-7 ps-8 pe-6\">\n            <span className=\"rotate-180 self-end text-(length:--sr-text-lg)/[1.4] leading-tight font-medium tracking-tight [text-orientation:sideways] [writing-mode:vertical-rl]\">{stub}</span>\n            <span className=\"flex w-14 flex-col justify-between\">\n              {barsOf(torn ? email : stub).map((size, i) => <span key={i} className=\"w-full origin-right bg-(--sr-ink) transition-[scale] duration-(--sr-dur-slow) ease-(--sr-ease-enter)\" style={{ height: size, scale: torn ? \"1 1\" : \"0.35 1\", transitionDelay: `${i * 14}ms` } as CSSProperties} />)}\n            </span>\n          </span>\n        </div>\n      </div>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/keep-focus.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/keep-focus.ts",
+      "content": "/**\n * Le bouton pressé peut partir avec ce qu'il a changé, et le clavier retomberait en haut de la page.\n * Pendant une demi-seconde d'images, un focus perdu revient à `target`. Posé ailleurs par la personne, il y reste.\n * Une seule image ne suffit pas : après une attente, React peut redessiner plus tard, et le parent plus tard encore.\n */\nexport function keepFocus(target: () => HTMLElement | null | undefined, frames = 30) {\n  requestAnimationFrame(() => {\n    if (document.activeElement === document.body) target()?.focus({ preventScroll: true });\n    if (frames > 1) keepFocus(target, frames - 1);\n  });\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-text-lg": "1.1875rem",
+        "--sr-text-2xl": "2.25rem",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-tap": "90ms",
+        "--sr-dur-slow": "380ms",
+        "--sr-dur-scene": "760ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-ease-settle": "linear( 0, 0.041, 0.139, 0.264, 0.397, 0.524, 0.639, 0.737, 0.817, 0.88, 0.929, 0.964, 0.988, 1.004, 1.013, 1.018, 1.02, 1.019, 1.018, 1.015, 1.013, 1.01, 1 )",
+        "--sr-shift-3": "16px",
+        "--sr-press": "0.97",
+        "--sr-paper": "#ffffff",
+        "--sr-card": "#f2f2f4",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-good": "#176b41",
+        "--sr-bad": "#b32d16"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-paper": "#ffffff",
+        "--sr-card": "#f2f2f4",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-good": "#176b41",
+        "--sr-bad": "#b32d16"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-paper": "#050505",
+        "--sr-card": "#111114",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-mark-hover": "#d2d2d8",
+        "--sr-on-mark": "#050505",
+        "--sr-good": "#63cf97",
+        "--sr-bad": "#ff8a70"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-slow": "120ms",
+          "--sr-dur-scene": "120ms",
+          "--sr-ease-settle": "linear",
+          "--sr-shift-3": "0px",
+          "--sr-press": "1"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-slow": "120ms",
+        "--sr-dur-scene": "120ms",
+        "--sr-ease-settle": "linear",
+        "--sr-shift-3": "0px",
+        "--sr-press": "1"
+      }
+    }
+  },
+  "meta": {
+    "family": "cta",
+    "group": "Au moment de s'engager",
+    "file": "packages/ui/cta/waitlist-ticket.tsx",
+    "export": "WaitlistTicket",
+    "line": "On s'inscrit, et le talon se détache",
+    "when": "Avant une ouverture : un produit, un lieu, un spectacle. La personne repart avec quelque chose.",
+    "avoid": "Un produit déjà disponible. Une attente sans date ni nouvelle : le billet promettrait ce que vous ne tenez pas.",
+    "ux": {
+      "note": "N'écrivez une place que si votre serveur la connaît. Une rareté fabriquée pousse à agir par peur de manquer : c'est un procédé trompeur, et il a un nom.",
+      "source": {
+        "label": "Deceptive Patterns, « Fake scarcity »",
+        "href": "https://www.deceptive.design/types/fake-scarcity"
+      }
+    },
+    "weight": {
+      "first": 2.3
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "description": "Ce que l'on attend."
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "required": true,
+        "description": "Quand, et ce que la personne recevra."
+      },
+      {
+        "name": "stub",
+        "type": "string",
+        "required": true,
+        "description": "Écrit au dos du talon : un lieu, une saison, une version."
+      },
+      {
+        "name": "onJoin",
+        "type": "(email: string) => Promise<TicketAnswer | null>",
+        "required": true,
+        "description": "Inscrit l'adresse, et rend la place réelle si vous la connaissez. Sinon, `null`."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": "\"fr-FR\"",
+        "description": "Langue des nombres."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "TicketAnswer",
+        "code": "interface TicketAnswer {\n  /** La place réelle dans la file. */\n  place?: number;\n  /** Une référence à garder. */\n  code?: string;\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  field: \"Adresse e-mail\",\n  join: \"Prendre un billet\",\n  joining: \"On l’imprime\",\n  invalid: \"Il manque quelque chose à cette adresse. Exemple\\u00a0: prenom@domaine.fr\",\n  failed: \"Le billet n’est pas parti. Votre adresse est toujours là\\u00a0: réessayez.\",\n  holder: \"Au nom de\",\n  place: \"Place\",\n  code: \"Référence\",\n  done: \"Vous êtes sur la liste.\",\n};"
+      }
+    ],
+    "usage": "<WaitlistTicket title=\"La nuit des observatoires\" text=\"Ouverture au printemps.\" stub=\"Printemps\" onJoin={join} />",
+    "prompt": "Ajoute WaitlistTicket (Sillage Research) à ce projet React 19 et Tailwind v4. Une liste d'attente qui rend un billet. Le talon se détache quand l'inscription est faite, pas avant.\nFichier : packages/ui/cta/waitlist-ticket.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/waitlist-ticket\nImport : import { WaitlistTicket } from \"@/components/sillage/cta/waitlist-ticket\"\nProps : title: string; text: string; stub: string; onJoin: (email: string) => Promise<TicketAnswer | null>; locale?: string; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Avant une ouverture : un produit, un lieu, un spectacle. La personne repart avec quelque chose.\nÀ éviter : Un produit déjà disponible. Une attente sans date ni nouvelle : le billet promettrait ce que vous ne tenez pas.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- locale : \"fr-FR\""
+  }
+}

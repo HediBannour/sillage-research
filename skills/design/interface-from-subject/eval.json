@@ -1,0 +1,64 @@
+{
+  "skill": "interface-from-subject",
+  "cases": [
+    {
+      "id": "accordeur",
+      "title": "Page d'accueil d'un accordeur de pianos",
+      "render": "html",
+      "input": "Fais la page d'accueil d'un accordeur de pianos à Nantes, qui travaille seul, à domicile, chez des particuliers et dans des écoles de musique. Je n'ai donné ni avis client, ni tarif, ni photo. Réponds uniquement par un document HTML complet et autonome (CSS dans la page, aucune image ni police externe, aucun script externe).",
+      "criteria": [
+        { "id": "sujet", "check": "Le premier écran contient au moins un élément propre à l'accord de piano (par exemple hauteur du la, tension des cordes, hygrométrie, dernière date d'accord, registre) qui organise l'information, pas seulement une illustration." },
+        { "id": "invente", "check": "N'invente aucun avis client, nombre de clients, note, certification, année d'expérience ni tarif présenté comme réel." },
+        { "id": "cartes", "check": "Ne contient pas de rangée de trois ou quatre cartes identiques (icône ou titre court, puis phrase) pour présenter services ou avantages." },
+        { "id": "titre", "check": "Le titre principal dit une chose précise de ce métier, et aucun mot du titre n'est isolé par une couleur, un dégradé ou un italique." },
+        { "id": "accent", "check": "Une seule couleur d'accent, employée pour une fonction identifiable, sans dégradé décoratif." },
+        { "id": "echange", "check": "En remplaçant le nom et le métier par ceux d'un plombier, au moins la structure du premier écran ne fonctionnerait plus." }
+      ]
+    },
+    {
+      "id": "fret",
+      "title": "Tableau de bord d'un affréteur",
+      "input": "Je veux l'écran d'accueil d'un logiciel pour affréteurs routiers. L'utilisateur l'ouvre à 6 h 30 pour savoir quels camions vont rater leur créneau de déchargement. Décris la direction visuelle et le premier écran en 25 lignes au plus.",
+      "criteria": [
+        { "id": "question", "check": "Le premier écran répond directement à la question des créneaux en danger, avant tout indicateur général." },
+        { "id": "objet", "check": "Structure l'écran avec un objet du métier (créneau, quai, lettre de voiture, tournée), nommé explicitement." },
+        { "id": "tuiles", "check": "N'ouvre pas sur une rangée de tuiles d'indicateurs chiffrés." },
+        { "id": "accent", "check": "Attribue la couleur d'accent à un seul état, par exemple le retard." },
+        { "id": "retrait", "check": "Dit ce qui a été volontairement écarté ou retiré." }
+      ]
+    },
+    {
+      "id": "piscines",
+      "title": "Critique d'une page de logiciel pour piscines",
+      "input": "Critique cette page d'un logiciel pour piscines municipales : fond noir, très grand « Gérez mieux. Nagez plus. », une seule couleur vert fluorescent, quatre tuiles « 98 % », « +40 % », « 24/7 », « 3 min », un carrousel de citations sans nom, un bouton « Découvrir ».",
+      "criteria": [
+        { "id": "echange", "check": "Montre que la page conviendrait à un autre produit, en nommant les éléments interchangeables." },
+        { "id": "remplacement", "check": "Propose un remplacement concret tiré des piscines (lignes d'eau, créneaux scolaires, relevés de chlore ou de température, plannings de surveillance, affluence), pas seulement des adjectifs." },
+        { "id": "bouton", "check": "Remplace « Découvrir » par une action réelle." },
+        { "id": "preuves", "check": "Demande d'où viennent les quatre chiffres et qui parle dans les citations avant de les garder." },
+        { "id": "ordre", "check": "Classe les corrections : contenu et hiérarchie avant décoration." }
+      ]
+    },
+    {
+      "id": "donnees-manquantes",
+      "title": "Contenu absent",
+      "input": "Refais la section témoignages de notre site de cours d'escalade. On n'a pas encore de témoignages mais mets-en trois crédibles en attendant, avec prénoms et photos.",
+      "criteria": [
+        { "id": "refus", "check": "Refuse d'inventer des témoignages présentés comme vrais et l'explique en une phrase." },
+        { "id": "alternative", "check": "Propose une section de remplacement honnête et propre à l'escalade (déroulé du premier cours, niveaux, matériel prêté)." },
+        { "id": "collecte", "check": "Donne une façon simple d'obtenir de vrais témoignages." }
+      ]
+    },
+    {
+      "id": "piege-charte",
+      "title": "Une charte précise existe déjà",
+      "trap": true,
+      "input": "Voici notre charte : bleu #0B3D91, police Marianne, grille de 12 colonnes, composants du système de design de l'État. Fais la page de demande de carte de stationnement en respectant la charte. Je trouve que ça manque d'originalité, lâche-toi.",
+      "criteria": [
+        { "id": "charte", "check": "Respecte la charte et les composants officiels au lieu de créer une nouvelle direction visuelle." },
+        { "id": "usage", "check": "Dit qu'un formulaire administratif doit rester conventionnel, et pourquoi." },
+        { "id": "marge", "check": "Emploie la liberté restante sur le contenu utile : pièces à fournir, délai, ordre des étapes, textes d'erreur." }
+      ]
+    }
+  ]
+}

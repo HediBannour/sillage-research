@@ -1,0 +1,78 @@
+/* toast-glide — un message entre par le bas, attend tant qu'on le regarde, et part sur le côté. */
+:root {
+  --toast-glide-in: var(--sr-dur-slow, 380ms);
+  --toast-glide-out: var(--sr-dur-base, 230ms);
+  --toast-glide-life: 5s; /* temps de lecture, arrêté au survol et au focus */
+  --toast-glide-way: 1; /* 1 : sort à droite, -1 : à gauche */
+}
+/* La grille ouvre la place de la ligne : les autres messages montent au lieu de sauter. */
+.toast-glide {
+  position: relative;
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows var(--toast-glide-in) var(--sr-ease-enter, ease-out),
+    translate var(--toast-glide-in) var(--sr-ease-enter, ease-out),
+    opacity var(--sr-dur-quick, 150ms) linear;
+}
+.toast-glide > * {
+  min-height: 0;
+  overflow: clip;
+}
+@starting-style {
+  .toast-glide {
+    grid-template-rows: 0fr;
+    translate: 0 24px;
+    opacity: 0;
+  }
+}
+/* Poser data-leaving, puis retirer l'élément à la fin de grid-template-rows. */
+.toast-glide[data-leaving] {
+  grid-template-rows: 0fr;
+  translate: calc(var(--toast-glide-way) * 60%) 0;
+  opacity: 0;
+  transition:
+    translate var(--toast-glide-out) var(--sr-ease-exit, ease-out),
+    opacity var(--toast-glide-out) linear,
+    grid-template-rows var(--toast-glide-out) var(--sr-ease-move, ease-in-out) calc(var(--toast-glide-out) * 0.6);
+}
+/* data-time : le temps restant. La fin de son animation donne le signal du départ. */
+.toast-glide [data-time] {
+  transform-origin: 0 50%;
+  animation: toast-glide-time var(--toast-glide-life) linear forwards;
+}
+.toast-glide:is(:hover, :focus-within) [data-time] {
+  animation-play-state: paused;
+}
+@keyframes toast-glide-time {
+  to {
+    scale: 0 1;
+  }
+}
+/* Le temps de lecture reste le même ; seule la barre cesse de bouger. */
+@media (prefers-reduced-motion: reduce) {
+  .toast-glide {
+    transition: opacity 120ms linear !important;
+  }
+  .toast-glide [data-time] {
+    animation-timing-function: step-end;
+  }
+}
+[data-motion="reduce"] .toast-glide {
+  transition: opacity 120ms linear !important;
+}
+[data-motion="reduce"] .toast-glide [data-time] {
+  animation-timing-function: step-end;
+}
+
+/* HTML attendu :
+
+<ul role="status">
+  <li class="toast-glide">
+    <div>
+      <p>Facture envoyée</p>
+      <i data-time></i>
+    </div>
+  </li>
+</ul>
+*/

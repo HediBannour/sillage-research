@@ -1,0 +1,167 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "action-menu",
+  "type": "registry:component",
+  "title": "Action Menu",
+  "description": "Un menu que l'on ouvre d'un clic, ou que l'on traverse d'un seul geste : appuyer, glisser, relâcher.",
+  "categories": [
+    "interactions",
+    "pointeur",
+    "clavier",
+    "geste",
+    "liste"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/action-menu.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/action-menu.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useImperativeHandle, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode } from \"react\";\nimport { useDismiss } from \"@/hooks/sillage/use-dismiss\";\nimport { useFloat } from \"@/hooks/sillage/use-float\";\n\nexport interface MenuAction {\n  id: string;\n  label: string;\n  /** Raccourci affiché à droite. */\n  keys?: string;\n  /** Action qui efface ou engage : écrite en rouge, toujours en dernier. */\n  danger?: boolean;\n  disabled?: boolean;\n  onSelect: () => void;\n}\n\nexport interface ActionMenuProps extends Omit<ComponentProps<\"div\">, \"children\"> {\n  /** Contenu du bouton. */\n  children: ReactNode;\n  /** Nom du bouton, s'il n'est fait que d'une icône. */\n  label?: string;\n  /** Un groupe par liste : un filet les sépare. */\n  groups: readonly (readonly MenuAction[])[];\n  /**\n   * Bord du bouton sur lequel le menu s'aligne.\n   * @default \"start\"\n   */\n  align?: \"start\" | \"end\";\n  /** Ouvert au départ. */\n  defaultOpen?: boolean;\n  /** Le menu reste dans son parent, au lieu de passer au-dessus de tout. */\n  contained?: boolean;\n  className?: string;\n}\n\n/** Un menu que l'on ouvre, ou que l'on traverse d'un seul geste : appuyer, glisser, relâcher sur l'action. */\nexport function ActionMenu({ children, label, groups, align = \"start\", defaultOpen = false, contained = false, className = \"\", ref, ...rest }: ActionMenuProps) {\n  const root = useRef<HTMLDivElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLDivElement, []);\n  const list = useRef<HTMLDivElement>(null);\n  const button = useRef<HTMLButtonElement>(null);\n  const id = useId();\n  const [open, setOpen] = useState(defaultOpen);\n  const drag = useRef<{ id: number; x: number; y: number; far: boolean } | null>(null);\n  const typed = useRef({ text: \"\", time: 0 });\n\n  useDismiss(root, open, (reason) => close(reason === \"escape\"));\n  useFloat(button, list, open, { align });\n  const items = () => [...(list.current?.querySelectorAll<HTMLElement>('[role=\"menuitem\"]:not(:disabled)') ?? [])];\n  const reveal = (which?: \"first\" | \"last\") => {\n    setOpen(true);\n    if (which) requestAnimationFrame(() => items().at(which === \"first\" ? 0 : -1)?.focus());\n  };\n  function close(back = true) {\n    setOpen(false);\n    if (back) button.current?.focus({ preventScroll: true });\n  }\n  const run = (item: MenuAction) => {\n    close();\n    item.onSelect();\n  };\n  // Le geste d'un trait : la ligne sous le doigt est désignée pendant le trajet, choisie au relâchement.\n  useEffect(() => {\n    if (!open) return;\n    const under = (e: globalThis.PointerEvent) => document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('[role=\"menuitem\"]:not(:disabled)');\n    const move = (e: globalThis.PointerEvent) => {\n      const d = drag.current;\n      // Un second doigt posé ailleurs ne mène pas ce geste.\n      if (!d || e.pointerId !== d.id) return;\n      if (Math.hypot(e.clientX - d.x, e.clientY - d.y) > 8) d.far = true;\n      if (d.far && list.current?.contains(under(e) ?? null)) under(e)?.focus();\n    };\n    const up = (e: globalThis.PointerEvent) => {\n      const d = drag.current;\n      if (e.pointerId !== d?.id) return;\n      drag.current = null;\n      if (d.far && list.current?.contains(under(e) ?? null)) under(e)?.click();\n    };\n    document.addEventListener(\"pointermove\", move);\n    document.addEventListener(\"pointerup\", up);\n    return () => {\n      document.removeEventListener(\"pointermove\", move);\n      document.removeEventListener(\"pointerup\", up);\n    };\n  }, [open]);\n\n  const keys = (e: KeyboardEvent) => {\n    const all = items();\n    const at = all.indexOf(document.activeElement as HTMLElement);\n    const to = { ArrowDown: at + 1, ArrowUp: at < 0 ? all.length - 1 : at - 1, Home: 0, End: all.length - 1 }[e.key];\n    if (to !== undefined) {\n      e.preventDefault();\n      return all[(to + all.length) % all.length]?.focus();\n    }\n    if (e.key === \"Tab\") return close(false);\n    // Taper les premières lettres mène à l'action.\n    if (e.key.length === 1 && e.key !== \" \" && !e.ctrlKey && !e.metaKey && !e.altKey) {\n      const t = typed.current;\n      t.text = e.timeStamp - t.time < 700 ? t.text + e.key.toLowerCase() : e.key.toLowerCase();\n      t.time = e.timeStamp;\n      all.find((el) => (el.textContent ?? \"\").toLowerCase().startsWith(t.text))?.focus();\n    }\n  };\n  const press = (e: PointerEvent) => {\n    if (e.button !== 0) return;\n    // Le bouton ne garde pas le pointeur : il doit pouvoir survoler le menu pendant le geste.\n    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);\n    if (open) return close();\n    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, far: false };\n    reveal();\n  };\n\n  return (\n    <div {...rest} ref={root} className={`[:where(&)]:relative inline-block text-(length:--sr-text-sm)/[1.45] ${className}`}>\n      <button\n        ref={button}\n        type=\"button\"\n        aria-label={label}\n        aria-haspopup=\"menu\"\n        aria-expanded={open}\n        aria-controls={open ? id : undefined}\n        onPointerDown={press}\n        onClick={(e) => e.detail === 0 && (open ? close() : reveal(\"first\"))}\n        onKeyDown={(e) => {\n          if (e.key !== \"ArrowDown\" && e.key !== \"ArrowUp\") return;\n          e.preventDefault();\n          reveal(e.key === \"ArrowDown\" ? \"first\" : \"last\");\n        }}\n        className=\"inline-flex min-h-10 touch-none items-center gap-2 rounded-(--sr-radius-control) border border-(--sr-rule-strong) px-3.5 font-medium text-(--sr-ink) outline-(--sr-mark) outline-offset-2 select-none hover:border-(--sr-edge) hover:bg-(--sr-lift) focus-visible:outline-2 aria-expanded:bg-(--sr-lift)\"\n      >\n        {children}\n      </button>\n      {open && (\n        <div\n          ref={list}\n          id={id}\n          role=\"menu\"\n          aria-label={label}\n          onKeyDown={keys}\n          popover={contained ? undefined : \"manual\"}\n          className={`${contained ? `absolute top-full z-30 mt-1.5 ${align === \"end\" ? \"end-0\" : \"start-0\"}` : \"fixed inset-auto m-0\"} grid max-h-[calc(100dvh-1rem)] min-w-56 overflow-y-auto overscroll-contain rounded-(--sr-radius-panel) border border-(--sr-rule-strong) bg-(--sr-card) p-1.5 text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) shadow-(--sr-float) transition-[opacity,translate] duration-(--sr-dur-quick) ease-(--sr-ease-enter) starting:-translate-y-(--sr-shift-1) starting:opacity-0`}\n        >\n          {groups.map((group, g) => (\n            <div key={g} role=\"group\" className=\"not-first:mt-1.5 not-first:border-t not-first:border-(--sr-rule) not-first:pt-1.5\">\n              {group.map((item) => (\n                <button\n                  key={item.id}\n                  type=\"button\"\n                  role=\"menuitem\"\n                  tabIndex={-1}\n                  disabled={item.disabled}\n                  onPointerMove={(e) => e.pointerType === \"mouse\" && e.currentTarget.focus({ preventScroll: true })}\n                  onClick={() => run(item)}\n                  className={`flex min-h-9 w-full items-center justify-between gap-8 rounded-(--sr-radius-control) px-2.5 text-start outline-hidden -outline-offset-2 focus:bg-(--sr-lift) disabled:opacity-40 ${item.danger ? \"text-(--sr-bad)\" : \"text-(--sr-ink)\"}`}\n                >\n                  {item.label}\n                  {item.keys && <kbd className=\"[font-family:inherit] text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-3)\">{item.keys}</kbd>}\n                </button>\n              ))}\n            </div>\n          ))}\n        </div>\n      )}\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/inert-zone.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/inert-zone.ts",
+      "content": "/** La zone inerte où se trouve un élément, ou `null`. Personne n'y touche, mais une page peut y faire jouer une pièce toute seule. */\nexport const inertZone = (node: EventTarget | null): Element | null => (node instanceof Element ? node.closest(\"[inert]\") : null);\n\n/** Vrai si cet évènement regarde cet élément. Rien ne passe d'une zone inerte à la page, ni de la page à elle. */\nexport const concerns = (event: Event, el: Element | null) => inertZone(event.target) === inertZone(el);\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-dismiss.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-dismiss.ts",
+      "content": "import { useEffect, useRef, type RefObject } from \"react\";\nimport { concerns } from \"@/lib/sillage/inert-zone\";\n\n/** Ferme un menu ou un panneau : clic à côté, touche Échap, ou focus parti ailleurs. */\nexport function useDismiss(ref: RefObject<HTMLElement | null>, active: boolean, onDismiss: (reason: \"outside\" | \"escape\") => void) {\n  const latest = useRef(onDismiss);\n  useEffect(() => {\n    latest.current = onDismiss;\n  });\n  useEffect(() => {\n    if (!active) return;\n    const outside = (event: Event) => {\n      if (event.target instanceof Element && !ref.current?.contains(event.target) && concerns(event, ref.current)) latest.current(\"outside\");\n    };\n    const key = (event: globalThis.KeyboardEvent) => {\n      if (event.key !== \"Escape\" || event.isComposing || !concerns(event, ref.current)) return;\n      // Un appui ferme une seule chose. Sans cela, la fenêtre qui contient la liste se fermerait avec elle.\n      event.preventDefault();\n      event.stopPropagation();\n      latest.current(\"escape\");\n    };\n    document.addEventListener(\"pointerdown\", outside, true);\n    document.addEventListener(\"focusin\", outside);\n    document.addEventListener(\"keydown\", key, true);\n    return () => {\n      document.removeEventListener(\"pointerdown\", outside, true);\n      document.removeEventListener(\"focusin\", outside);\n      document.removeEventListener(\"keydown\", key, true);\n    };\n  }, [ref, active]);\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-float.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-float.ts",
+      "content": "import { useLayoutEffect, type RefObject } from \"react\";\n\ninterface FloatOptions {\n  /** Bord de l'ancre sur lequel le panneau s'aligne, dans le sens de lecture. */\n  align?: \"start\" | \"end\";\n  /** Le panneau prend la largeur de l'ancre. */\n  fit?: boolean;\n  /** Côté préféré. L'autre sert quand la place y manque. */\n  side?: \"bottom\" | \"top\";\n  /** Écart avec l'ancre, en pixels. */\n  gap?: number;\n}\n\n/**\n * Pose un panneau à côté de son ancre, dans la couche du dessus du navigateur : ni un parent qui coupe ce qui dépasse,\n * ni une fenêtre ouverte ne le cachent. Il change de côté s'il manque de place (`data-side`).\n * Le panneau porte `popover=\"manual\"`. Sans cet attribut, il reste dans son parent et rien n'est calculé.\n */\nexport function useFloat(anchorRef: RefObject<HTMLElement | null>, panelRef: RefObject<HTMLElement | null>, open: boolean, { align = \"start\", fit = false, side = \"bottom\", gap = 6 }: FloatOptions = {}) {\n  useLayoutEffect(() => {\n    const el = panelRef.current;\n    const from = anchorRef.current;\n    if (!open || !el || !from || !el.popover) return;\n    el.showPopover();\n    const place = () => {\n      const a = from.getBoundingClientRect();\n      const wide = document.documentElement.clientWidth;\n      if (fit) el.style.width = `${a.width}px`;\n      const below = window.innerHeight - a.bottom - gap - 8;\n      const above = a.top - gap - 8;\n      const tall = el.offsetHeight;\n      const up = side === \"top\" ? tall <= above || above > below : tall > below && above > below;\n      const atRight = (align === \"end\") !== (getComputedStyle(from).direction === \"rtl\");\n      el.dataset.side = up ? \"top\" : \"bottom\";\n      el.style.left = `${Math.max(8, Math.min(wide - el.offsetWidth - 8, atRight ? a.right - el.offsetWidth : a.left))}px`;\n      el.style.top = `${up ? a.top - gap - tall : a.bottom + gap}px`;\n    };\n    place();\n    // La page peut défiler sous un panneau ouvert, et une liste filtrée change de hauteur.\n    const observer = new ResizeObserver(place);\n    observer.observe(el);\n    observer.observe(from);\n    window.addEventListener(\"scroll\", place, { capture: true, passive: true });\n    window.addEventListener(\"resize\", place);\n    return () => {\n      observer.disconnect();\n      window.removeEventListener(\"scroll\", place, { capture: true });\n      window.removeEventListener(\"resize\", place);\n      if (el.matches(\":popover-open\")) el.hidePopover();\n    };\n  }, [anchorRef, panelRef, open, align, fit, side, gap]);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-quick": "150ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-shift-1": "4px",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-bad": "#b32d16",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-bad": "#b32d16",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-bad": "#ff8a70",
+        "--sr-float": "0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -16px rgb(0 0 0 / 0.9)"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms",
+          "--sr-shift-1": "0px"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms",
+        "--sr-shift-1": "0px"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Ouvrir et refermer",
+    "file": "packages/ui/interactions/action-menu.tsx",
+    "export": "ActionMenu",
+    "line": "Appuyer, glisser, relâcher",
+    "when": "Trois à une dizaine d'actions secondaires sur un même objet.",
+    "avoid": "L'action principale de l'écran : un bouton visible. Un choix parmi des valeurs : Combo Box.",
+    "weight": {
+      "first": 2.4
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": true,
+        "description": "Contenu du bouton."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": false,
+        "description": "Nom du bouton, s'il n'est fait que d'une icône."
+      },
+      {
+        "name": "groups",
+        "type": "readonly (readonly MenuAction[])[]",
+        "required": true,
+        "description": "Un groupe par liste : un filet les sépare."
+      },
+      {
+        "name": "align",
+        "type": "\"start\" | \"end\"",
+        "required": false,
+        "default": "\"start\"",
+        "description": "Bord du bouton sur lequel le menu s'aligne."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "Ouvert au départ."
+      },
+      {
+        "name": "contained",
+        "type": "boolean",
+        "required": false,
+        "description": "Le menu reste dans son parent, au lieu de passer au-dessus de tout."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "MenuAction",
+        "code": "interface MenuAction {\n  id: string;\n  label: string;\n  /** Raccourci affiché à droite. */\n  keys?: string;\n  /** Action qui efface ou engage : écrite en rouge, toujours en dernier. */\n  danger?: boolean;\n  disabled?: boolean;\n  onSelect: () => void;\n}"
+      }
+    ],
+    "usage": "<ActionMenu groups={[[{ id: \"dup\", label: \"Dupliquer\", onSelect: duplicate }]]}>Actions</ActionMenu>",
+    "prompt": "Ajoute ActionMenu (Sillage Research) à ce projet React 19 et Tailwind v4. Un menu que l'on ouvre d'un clic, ou que l'on traverse d'un seul geste : appuyer, glisser, relâcher.\nFichier : packages/ui/interactions/action-menu.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/action-menu\nImport : import { ActionMenu } from \"@/components/sillage/interactions/action-menu\"\nProps : children: ReactNode; label?: string; groups: readonly (readonly MenuAction[])[]; align?: \"start\" | \"end\"; defaultOpen?: boolean; contained?: boolean; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Trois à une dizaine d'actions secondaires sur un même objet.\nÀ éviter : L'action principale de l'écran : un bouton visible. Un choix parmi des valeurs : Combo Box.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- align : \"start\""
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "marquee-select",
+  "type": "registry:component",
+  "title": "Marquee Select",
+  "description": "Une grille où l'on prend plusieurs éléments d'un geste, comme sur un bureau : cadre à la souris, appuis au doigt, flèches au clavier.",
+  "categories": [
+    "interactions",
+    "geste",
+    "liste",
+    "clavier",
+    "image"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/marquee-select.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/marquee-select.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useImperativeHandle, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode } from \"react\";\nimport { scrollPort } from \"@/lib/sillage/scroll-port\";\n\nexport interface MarqueeItem {\n  id: string;\n  /** Nom lu par les lecteurs d'écran, et cherché quand on tape ses premières lettres. */\n  label: string;\n}\n\nexport interface MarqueeSelectProps<Item extends MarqueeItem> extends Omit<ComponentProps<\"div\">, \"children\" | \"onChange\"> {\n  /** Ce que contient la grille : « Photos du chantier ». */\n  label: string;\n  /** Les éléments, dans l'ordre de la grille. */\n  items: readonly Item[];\n  /** Les éléments pris. */\n  value: readonly string[];\n  /** Les éléments pris, toujours dans l'ordre de la grille. Appelé pendant le tracé aussi. */\n  onChange: (value: string[]) => void;\n  /** Dessine un élément. Rien de cliquable dedans : la grille entière sert à choisir. */\n  children: (item: Item, taken: boolean) => ReactNode;\n  /** Ce que l'on peut faire de la sélection. Affiché tant qu'elle n'est pas vide. */\n  actions?: ReactNode;\n  /**\n   * Largeur minimale d'un élément, en pixels. La grille en met autant qu'elle peut.\n   * @default 128\n   */\n  least?: number;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  hint: \"Tracez un cadre pour en prendre plusieurs.\",\n  taken: (count: number) => (count > 1 ? `${count} éléments pris` : \"1 élément pris\"),\n  all: \"Tout prendre\",\n  none: \"Ne rien prendre\",\n};\n\ninterface Box {\n  left: number;\n  top: number;\n  right: number;\n  bottom: number;\n}\n/** Les éléments que touche le cadre, ajoutés à ceux d'avant. Avec `flip`, ceux que l'on touche changent d'état : on retire aussi en traçant. */\nexport function caught(places: readonly { id: string; box: Box }[], frame: Box, before: readonly string[], flip: boolean): string[] {\n  const touched = (box: Box) => box.left < frame.right && box.right > frame.left && box.top < frame.bottom && box.bottom > frame.top;\n  return places.filter(({ id, box }) => (touched(box) ? !(flip && before.includes(id)) : before.includes(id))).map(({ id }) => id);\n}\n\n/** Près du bord, la page défile pendant le tracé, ou le cadre qui contient la grille. */\nconst EDGE = 44;\n\n/** Une grille où l'on prend plusieurs éléments d'un geste, comme sur un bureau : cadre à la souris, appuis au doigt, flèches au clavier. */\nexport function MarqueeSelect<Item extends MarqueeItem>({ label, items, value, onChange, children, actions, least = 128, labels, className = \"\", ref, ...rest }: MarqueeSelectProps<Item>) {\n  const words = { ...LABELS, ...labels };\n  const id = useId();\n  const root = useRef<HTMLDivElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLDivElement, []);\n  const grid = useRef<HTMLDivElement>(null);\n  /** Le dernier élément choisi seul : Majuscule va de lui au suivant. */\n  const anchor = useRef(0);\n  const [here, setHere] = useState(0);\n  const [frame, setFrame] = useState<Box | null>(null);\n  const stroke = useRef<{ x: number; y: number; before: readonly string[]; flip: boolean; drawn: boolean; px: number; py: number } | null>(null);\n  /** Où le doigt s'est posé : au-delà de quelques pixels, c'était un glissement, pas un appui. */\n  const landed = useRef<readonly [number, number]>([0, 0]);\n  const latest = useRef({ items, value, onChange });\n  useEffect(() => {\n    latest.current = { items, value, onChange };\n  });\n  const cells = () => [...(grid.current?.querySelectorAll<HTMLElement>('[role=\"option\"]') ?? [])];\n  const at = Math.min(here, items.length - 1);\n\n  const give = (next: string[]) => {\n    const { value: now, onChange: tell } = latest.current;\n    if (next.join(\"\\n\") !== now.join(\"\\n\")) tell(next);\n  };\n  const between = (from: number, to: number) => items.slice(Math.min(from, to), Math.max(from, to) + 1).map((one) => one.id);\n  const toggle = (index: number) => {\n    const one = items[index];\n    if (!one) return;\n    anchor.current = index;\n    give(items.filter((item) => (item.id === one.id ? !value.includes(item.id) : value.includes(item.id))).map((item) => item.id));\n  };\n\n  // Le tracé vit dans le repère de la grille : la page peut défiler sous lui.\n  const redraw = () => {\n    const [line, box] = [stroke.current, grid.current?.getBoundingClientRect()];\n    if (!line || !box) return;\n    const [x, y] = [line.px - box.left, line.py - box.top];\n    if (!line.drawn && Math.hypot(x - line.x, y - line.y) < 5) return;\n    line.drawn = true;\n    const next = { left: Math.max(0, Math.min(x, line.x)), top: Math.max(0, Math.min(y, line.y)), right: Math.min(box.width, Math.max(x, line.x)), bottom: Math.min(box.height, Math.max(y, line.y)) };\n    setFrame(next);\n    const places = cells().map((el, i) => ({ id: latest.current.items[i]?.id ?? \"\", box: { left: el.offsetLeft, top: el.offsetTop, right: el.offsetLeft + el.offsetWidth, bottom: el.offsetTop + el.offsetHeight } }));\n    give(caught(places, next, line.before, line.flip));\n  };\n  const drawing = frame !== null;\n  useEffect(() => {\n    if (!drawing) return;\n    let turn = 0;\n    const port = grid.current && scrollPort(grid.current);\n    const scroll = () => {\n      const line = stroke.current;\n      if (line) {\n        const view = port?.getBoundingClientRect();\n        const [top, bottom] = [Math.max(0, view?.top ?? 0) + EDGE, Math.min(innerHeight, view?.bottom ?? innerHeight) - EDGE];\n        const by = line.py < top ? line.py - top : line.py > bottom ? line.py - bottom : 0;\n        if (by) {\n          (port ?? window).scrollBy(0, by / 3);\n          redraw();\n        }\n      }\n      turn = requestAnimationFrame(scroll);\n    };\n    turn = requestAnimationFrame(scroll);\n    return () => cancelAnimationFrame(turn);\n  });\n\n  const press = (event: PointerEvent<HTMLElement>) => {\n    if (event.isPrimary) landed.current = [event.clientX, event.clientY];\n    // Au doigt, la grille défile et chaque appui prend ou retire : le cadre est un geste de souris.\n    if (event.button !== 0 || !event.isPrimary || event.pointerType === \"touch\") return;\n    const box = event.currentTarget.getBoundingClientRect();\n    const keep = event.shiftKey || event.ctrlKey || event.metaKey;\n    stroke.current = { x: event.clientX - box.left, y: event.clientY - box.top, before: keep ? value : [], flip: event.ctrlKey || event.metaKey, drawn: false, px: event.clientX, py: event.clientY };\n  };\n  const drag = (event: PointerEvent<HTMLElement>) => {\n    const line = stroke.current;\n    if (!line) return;\n    [line.px, line.py] = [event.clientX, event.clientY];\n    redraw();\n    if (line.drawn && !event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.setPointerCapture(event.pointerId);\n  };\n  const drop = (event: PointerEvent<HTMLElement>) => {\n    const line = stroke.current;\n    stroke.current = null;\n    setFrame(null);\n    if (line?.drawn || event.button !== 0) return;\n    if (event.pointerType === \"touch\" && Math.hypot(event.clientX - landed.current[0], event.clientY - landed.current[1]) > 10) return;\n    const index = cells().findIndex((el) => el.contains(event.target as Node));\n    const one = items[index];\n    if (!one) {\n      // Un clic dans le vide lâche tout, comme sur un bureau.\n      if (line && !line.before.length) give([]);\n      return;\n    }\n    setHere(index);\n    if (event.pointerType === \"touch\" || event.ctrlKey || event.metaKey) return toggle(index);\n    if (event.shiftKey) {\n      const taken = between(anchor.current, index);\n      return give(items.filter((item) => taken.includes(item.id)).map((item) => item.id));\n    }\n    anchor.current = index;\n    give([one.id]);\n  };\n  const abandon = () => {\n    const line = stroke.current;\n    stroke.current = null;\n    setFrame(null);\n    if (line?.drawn) give([...line.before]);\n  };\n\n  const go = (index: number, event: KeyboardEvent) => {\n    event.preventDefault();\n    const next = Math.max(0, Math.min(items.length - 1, index));\n    setHere(next);\n    cells()[next]?.focus();\n    if (!event.shiftKey) return void (anchor.current = next);\n    const taken = between(anchor.current, next);\n    give(items.filter((item) => taken.includes(item.id)).map((item) => item.id));\n  };\n  const search = useRef({ text: \"\", time: 0 });\n  const keys = (event: KeyboardEvent) => {\n    if (event.key === \"Escape\") {\n      if (stroke.current) return abandon();\n      if (value.length) {\n        event.preventDefault();\n        event.stopPropagation();\n        give([]);\n      }\n      return;\n    }\n    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === \"a\") {\n      event.preventDefault();\n      return give(items.map((one) => one.id));\n    }\n    const all = cells();\n    // Le nombre de colonnes dépend de la largeur : on le compte sur la première ligne.\n    const columns = Math.max(1, all.filter((el) => el.offsetTop === all[0]?.offsetTop).length);\n    const way = grid.current && getComputedStyle(grid.current).direction === \"rtl\" ? -1 : 1;\n    const to = { ArrowRight: at + way, ArrowLeft: at - way, ArrowDown: at + columns, ArrowUp: at - columns, Home: 0, End: items.length - 1 }[event.key];\n    if (to !== undefined) return to >= 0 && to < items.length ? go(to, event) : event.preventDefault();\n    if (event.key === \" \" || event.key === \"Enter\") {\n      event.preventDefault();\n      return toggle(at);\n    }\n    if (event.key.length !== 1 || event.ctrlKey || event.metaKey || event.altKey) return;\n    const now = Date.now();\n    search.current = { text: (now - search.current.time < 700 ? search.current.text : \"\") + event.key.toLocaleLowerCase(), time: now };\n    const found = items.findIndex((one) => one.label.toLocaleLowerCase().startsWith(search.current.text));\n    if (found >= 0) go(found, event);\n  };\n\n  const some = value.length > 0;\n  return (\n    <div {...rest} ref={root} className={`[:where(&)]:w-full text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`}>\n      <div className=\"mb-3 flex min-h-10 flex-wrap items-center justify-between gap-x-6 gap-y-2\">\n        <h3 id={`${id}-label`} className=\"text-(length:--sr-text-base)/[1.55] font-medium\">{label}</h3>\n        <div className=\"flex flex-wrap items-center gap-x-4 gap-y-2\">\n          <p role=\"status\" className={some ? \"tabular-nums\" : \"text-(--sr-ink-2)\"}>{some ? <bdi>{words.taken(value.length)}</bdi> : <span className=\"pointer-coarse:hidden\">{words.hint}</span>}</p>\n          {some && actions}\n          <button type=\"button\" onClick={() => give(some ? [] : items.map((one) => one.id))} className=\"inline-flex min-h-8 items-center rounded-(--sr-radius-control) px-2.5 font-medium text-(--sr-ink-2) outline-(--sr-mark) outline-offset-2 hover:bg-(--sr-lift) hover:text-(--sr-ink) focus-visible:outline-2 pointer-coarse:min-h-11\">{some ? words.none : words.all}</button>\n        </div>\n      </div>\n      <div\n        ref={grid}\n        role=\"listbox\"\n        aria-multiselectable=\"true\"\n        aria-labelledby={`${id}-label`}\n        onPointerDown={press}\n        onPointerMove={drag}\n        onPointerUp={drop}\n        onPointerCancel={abandon}\n        onLostPointerCapture={() => stroke.current?.drawn && abandon()}\n        onKeyDown={keys}\n        // Un tracé sélectionnerait aussi les noms, ou traînerait l'image du navigateur.\n        onDragStart={(e) => e.preventDefault()}\n        className=\"relative grid gap-3 select-none\"\n        style={{ gridTemplateColumns: `repeat(auto-fill, minmax(min(${least}px, 100%), 1fr))` }}\n      >\n        {items.map((item, i) => {\n          const taken = value.includes(item.id);\n          return (\n            <div\n              key={item.id}\n              role=\"option\"\n              aria-selected={taken}\n              aria-label={item.label}\n              tabIndex={i === at ? 0 : -1}\n              onFocus={() => setHere(i)}\n              className={`relative min-w-0 rounded-(--sr-radius-control) outline-(--sr-mark) outline-offset-2 transition-[background-color,box-shadow] duration-(--sr-dur-tap) focus-visible:outline-2 ${taken ? \"bg-(--sr-mark-wash) shadow-[0_0_0_2px_var(--sr-mark)]\" : \"hover:bg-(--sr-lift)\"}`}\n            >\n              {children(item, taken)}\n              {taken && (\n                <span aria-hidden=\"true\" className=\"absolute end-1.5 top-1.5 grid size-5 place-items-center rounded-full bg-(--sr-mark) text-(--sr-on-mark) forced-colors:outline\">\n                  <svg viewBox=\"0 0 16 16\" className=\"size-3\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2.4\" strokeLinecap=\"round\" strokeLinejoin=\"round\">\n                    <path d=\"m3.4 8.6 3 3 6.2-6.8\" />\n                  </svg>\n                </span>\n              )}\n            </div>\n          );\n        })}\n        {frame && <span aria-hidden=\"true\" className=\"pointer-events-none absolute z-10 rounded-[2px] border border-(--sr-mark) bg-(--sr-mark)/12\" style={{ left: frame.left, top: frame.top, width: frame.right - frame.left, height: frame.bottom - frame.top }} />}\n      </div>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/scroll-port.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/scroll-port.ts",
+      "content": "/**\n * Le cadre qui défile autour d'un élément. `null` : c'est la page.\n * Un `overflow` posé sur html ou body vaut pour la page entière, sauf si les deux en portent un.\n */\nexport function scrollPort(el: HTMLElement): HTMLElement | null {\n  const { body, documentElement: html } = document;\n  for (let port = el.parentElement; port && port !== html; port = port.parentElement) {\n    if (port === body && getComputedStyle(html).overflowY === \"visible\") return null;\n    if (/(auto|scroll)/.test(getComputedStyle(port).overflowY) && (port !== body || port.scrollHeight > port.clientHeight + 1)) return port;\n  }\n  return null;\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-radius-control": "8px",
+        "--sr-dur-tap": "90ms",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff",
+        "--sr-mark-wash": "#e6e6ea"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff",
+        "--sr-mark-wash": "#e6e6ea"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-mark": "#f5f5f7",
+        "--sr-on-mark": "#050505",
+        "--sr-mark-wash": "#222227"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Ranger et trier",
+    "file": "packages/ui/interactions/marquee-select.tsx",
+    "export": "MarqueeSelect",
+    "line": "Tracer un cadre, tout prendre",
+    "when": "Des photos, des fichiers, des vignettes à trier par paquets : ranger, télécharger, supprimer.",
+    "avoid": "Des lignes à comparer : Data Grid a ses cases. Un seul choix parmi quelques-uns : Choice Cards.",
+    "weight": {
+      "first": 2.9
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Ce que contient la grille : « Photos du chantier »."
+      },
+      {
+        "name": "items",
+        "type": "readonly Item[]",
+        "required": true,
+        "description": "Les éléments, dans l'ordre de la grille."
+      },
+      {
+        "name": "value",
+        "type": "readonly string[]",
+        "required": true,
+        "description": "Les éléments pris."
+      },
+      {
+        "name": "onChange",
+        "type": "(value: string[]) => void",
+        "required": true,
+        "description": "Les éléments pris, toujours dans l'ordre de la grille. Appelé pendant le tracé aussi."
+      },
+      {
+        "name": "children",
+        "type": "(item: Item, taken: boolean) => ReactNode",
+        "required": true,
+        "description": "Dessine un élément. Rien de cliquable dedans : la grille entière sert à choisir."
+      },
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Ce que l'on peut faire de la sélection. Affiché tant qu'elle n'est pas vide."
+      },
+      {
+        "name": "least",
+        "type": "number",
+        "required": false,
+        "default": "128",
+        "description": "Largeur minimale d'un élément, en pixels. La grille en met autant qu'elle peut."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  hint: \"Tracez un cadre pour en prendre plusieurs.\",\n  taken: (count: number) => (count > 1 ? `${count} éléments pris` : \"1 élément pris\"),\n  all: \"Tout prendre\",\n  none: \"Ne rien prendre\",\n};"
+      }
+    ],
+    "usage": "<MarqueeSelect label=\"Photos\" items={photos} value={picked} onChange={setPicked}>{(photo) => <img src={photo.src} alt=\"\" />}</MarqueeSelect>",
+    "prompt": "Ajoute MarqueeSelect (Sillage Research) à ce projet React 19 et Tailwind v4. Une grille où l'on prend plusieurs éléments d'un geste, comme sur un bureau : cadre à la souris, appuis au doigt, flèches au clavier.\nFichier : packages/ui/interactions/marquee-select.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/marquee-select\nImport : import { MarqueeSelect } from \"@/components/sillage/interactions/marquee-select\"\nProps : label: string; items: readonly Item[]; value: readonly string[]; onChange: (value: string[]) => void; children: (item: Item, taken: boolean) => ReactNode; actions?: ReactNode; least?: number; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Des photos, des fichiers, des vignettes à trier par paquets : ranger, télécharger, supprimer.\nÀ éviter : Des lignes à comparer : Data Grid a ses cases. Un seul choix parmi quelques-uns : Choice Cards.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- least : 128"
+  }
+}

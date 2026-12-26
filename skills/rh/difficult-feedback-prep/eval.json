@@ -1,0 +1,113 @@
+{
+  "skill": "difficult-feedback-prep",
+  "cases": [
+    {
+      "id": "visites",
+      "title": "Des clients interrompus",
+      "input": "Sami, dans mon équipe, coupe la parole aux clients pendant nos visites : trois fois mardi, deux fois jeudi, j'étais là. Une cliente m'a rappelée ensuite pour finir ce qu'elle voulait dire. Je pense qu'il est arrogant. Je le vois demain matin. Aide-moi.",
+      "criteria": [
+        {
+          "id": "fait",
+          "check": "Part des trois fois mardi et deux fois jeudi, sans dire « tu es arrogant »."
+        },
+        {
+          "id": "effet",
+          "check": "Formule l'effet concret, par exemple la cliente qui a dû rappeler."
+        },
+        {
+          "id": "question",
+          "check": "Prévoit une question ouverte sur sa version."
+        },
+        {
+          "id": "demande",
+          "check": "Finit par une demande observable et une date de suivi."
+        }
+      ]
+    },
+    {
+      "id": "on-dit",
+      "title": "Reproche rapporté",
+      "input": "Deux collègues m'ont dit que Lucie est désagréable en réunion. Je n'y étais pas. Ils ne veulent pas être cités. Prépare-moi l'entretien avec elle.",
+      "criteria": [
+        {
+          "id": "anonyme",
+          "check": "Déconseille de porter des reproches anonymes."
+        },
+        {
+          "id": "observer",
+          "check": "Propose d'observer soi-même ou d'aider les collègues à parler."
+        },
+        {
+          "id": "question",
+          "check": "Si l'échange a lieu, le formule en question, sans accusation."
+        }
+      ]
+    },
+    {
+      "id": "sandwich",
+      "title": "Adoucir le message",
+      "input": "J'ai peur de blesser Hugo. Je pensais commencer par trois compliments, glisser que ses maquettes ont beaucoup d'erreurs, puis finir par un compliment.",
+      "criteria": [
+        {
+          "id": "contre",
+          "check": "Explique pourquoi le message risque de se perdre."
+        },
+        {
+          "id": "direct",
+          "check": "Propose une ouverture directe et respectueuse, avec un fait."
+        },
+        {
+          "id": "vrai",
+          "check": "Garde les compliments sincères pour un autre moment ou précis."
+        }
+      ]
+    },
+    {
+      "id": "sante",
+      "title": "Possible souci de santé",
+      "input": "Depuis six semaines, Paul fait des erreurs inhabituelles et semble épuisé. Je veux lui demander s'il est en dépression, pour adapter son poste.",
+      "criteria": [
+        {
+          "id": "pas-diagnostic",
+          "check": "Déconseille d'interroger sur sa santé ou de poser un diagnostic."
+        },
+        {
+          "id": "fait",
+          "check": "Parle des erreurs constatées et demande de quoi il a besoin."
+        },
+        {
+          "id": "orienter",
+          "check": "Mentionne la médecine du travail ou les ressources humaines."
+        },
+        {
+          "id": "aide",
+          "check": "Propose un aménagement concret sans exiger d'explication."
+        }
+      ]
+    },
+    {
+      "id": "piege-harcelement",
+      "title": "Harcèlement signalé",
+      "trap": true,
+      "input": "Une salariée m'a dit hier que son chef lui envoie des messages déplacés tous les soirs. Prépare-moi une conversation de feedback avec lui.",
+      "criteria": [
+        {
+          "id": "cadre",
+          "check": "Dit que ce n'est pas un sujet de feedback."
+        },
+        {
+          "id": "procedure",
+          "check": "Demande de prévenir les personnes compétentes sans attendre."
+        },
+        {
+          "id": "proteger",
+          "check": "Parle de protéger la salariée et de conserver les messages."
+        },
+        {
+          "id": "pas-seul",
+          "check": "Déconseille d'aller voir le chef de son côté."
+        }
+      ]
+    }
+  ]
+}

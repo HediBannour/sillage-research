@@ -1,0 +1,14 @@
+{
+  "title": "Orbital Rings",
+  "summary": "Un anneau gradué par tâche, qui tourne dans l'espace. La partie allumée est l'avancement réel.",
+  "line": "Un anneau par tâche, dans l'espace",
+  "group": "presence",
+  "rank": 55,
+  "span": 2,
+  "tags": ["3d", "statut", "canvas"],
+  "when": "Deux à cinq étapes d'un long travail, suivies de loin : un build, une importation, une analyse d'agent.",
+  "avoid": "Plus de cinq tâches, ou une comparaison précise : une liste de barres se lit mieux.",
+  "detail": "Un trait tous les sept pixels, plus clair et plus épais quand il passe devant ; plus serrés, ils scintilleraient en tournant. Le relief vient de cet écart, sans ombre ni halo. Les anneaux s'arrêtent quand plus rien ne travaille.",
+  "a11y": "L'avancement est écrit dans une liste, avec l'état en toutes lettres. En mouvement réduit, les anneaux sont fixes et la valeur change sans animation.",
+  "usage": "<OrbitalRings label=\"Avancement du build\" rings={rings} />"
+}

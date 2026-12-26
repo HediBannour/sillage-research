@@ -1,0 +1,14 @@
+{
+  "title": "Spring Sheet Drawer",
+  "group": "navigation",
+  "component": "sheet-drawer",
+  "line": "Un panneau que l'on lance, pas que l'on ouvre",
+  "inspiration": "Plans d'Apple et iOS : la feuille à plusieurs hauteurs, tirée du pouce.",
+  "why": [
+    "Le contenu d'origine reste visible derrière : on n'a pas quitté sa page.",
+    "L'élan du doigt décide du cran, donc un petit geste vif suffit.",
+    "Trois hauteurs utiles au lieu d'un ouvert ou fermé : aperçu, lecture, plein."
+  ],
+  "use": "Un détail à consulter en gardant le fond sous les yeux, surtout sur téléphone.",
+  "avoid": "Un formulaire long ou une décision grave : une page ou un dialogue sont plus sûrs."
+}

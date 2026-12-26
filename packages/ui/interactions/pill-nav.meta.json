@@ -1,0 +1,16 @@
+{
+  "title": "Fluid Pill Nav",
+  "summary": "Une navigation dont la surbrillance glisse, avec un panneau qui change de taille au lieu de se rouvrir.",
+  "line": "La surbrillance glisse, le panneau suit",
+  "group": "orientation",
+  "rank": 5,
+  "span": 2,
+  "tags": ["navigation", "pointeur", "clavier"],
+  "when": "Trois à six entrées principales, dont certaines ouvrent un panneau.",
+  "avoid": "Plus de six entrées, ou une navigation à trois niveaux : une barre latérale se lit mieux.",
+  "detail": "Entre deux entrées, un seul panneau reste ouvert et prend la taille du suivant. Son contenu entre du côté d'où vient le pointeur. Sortir ferme après 160 ms : on peut couper l'angle.",
+  "a11y": "Chaque entrée à panneau est un bouton qui annonce s'il est ouvert. Échap ferme et rend le focus. Rien ne dépend du survol.",
+  "keyboard": [["Tab", "Passer d'une entrée à l'autre"], ["Entrée", "Ouvrir le panneau"], ["Échap", "Fermer, focus rendu"]],
+  "usage": "<PillNav items={items} value=\"home\" />",
+  "mini": { "width": 520, "zoom": 0.86 }
+}

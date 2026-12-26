@@ -1,0 +1,15 @@
+{
+  "title": "Image Cropper",
+  "summary": "Cadrer une photo dans une forme imposée : la glisser, la grossir, la tourner, et voir ce qu'elle donne à sa vraie taille.",
+  "line": "Ce qu'on garde, ce qu'on laisse",
+  "group": "champs",
+  "rank": 59,
+  "tags": ["formulaire", "image", "geste", "clavier"],
+  "when": "Une photo de profil, de produit ou de couverture doit entrer dans une forme que vous avez choisie.",
+  "avoid": "Montrer une photo en grand : Media Lightbox. Recevoir des fichiers sans les retoucher : Magnetic Dropzone.",
+  "detail": "Ce qui dépasse du cadre reste visible, assombri : on voit ce que l'on laisse. Et l'aperçu est à la taille où la photo sera vue, car un visage parfait à 300 pixels n'est plus rien à 24.",
+  "a11y": "La photo se déplace aux flèches et se grossit au curseur, sans aucun glissement obligatoire. Une photo trop petite est signalée avant l'envoi. Un échec garde le cadrage.",
+  "keyboard": [["Flèches", "Déplacer la photo"], ["+ −", "Grossir ou réduire"], ["Maj + flèches", "Déplacer cinq fois plus"]],
+  "usage": "<ImageCropper src={file} label=\"Photo de profil\" round seen={[48, 24]} onDone={(photo) => upload(photo)} />",
+  "mini": { "width": 330, "zoom": 0.62 }
+}

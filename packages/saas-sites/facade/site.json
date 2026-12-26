@@ -1,0 +1,41 @@
+{
+  "title": "Façade",
+  "line": "Derrière, votre tableau ; devant, leur portail",
+  "summary": "Page d’accueil d’un créateur de portails. Un immeuble en coupe : à gauche la charpente et ses valeurs brutes, à droite la façade et ses fenêtres. On change qui regarde, les volets suivent la règle.",
+  "group": "automation",
+  "rank": 6,
+  "hero": "compare",
+  "moods": [
+    "light",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Softr",
+    "href": "https://www.softr.io"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Les écrans posés sur un socle commun",
+      "text": "Softr dessine ses interfaces au-dessus d’une même fondation : données, personnes, droits. Ici, la fondation est une vraie charpente, et la ligne de coupe se tire."
+    },
+    {
+      "part": "features",
+      "title": "Le portail se montre, il ne se décrit pas",
+      "text": "Ses onglets ouvrent un vrai portail client. Ici, chaque onglet contient un morceau qui marche, de la règle jusqu’à ce qui est envoyé."
+    },
+    {
+      "part": "plans",
+      "title": "Comparer deux façons de faire, pas deux marques",
+      "text": "Un tableau oppose construire vite et exploiter proprement. Ici, la colonne d’en face décrit un cas courant et ne nomme personne."
+    }
+  ],
+  "mood": "Ocre, bois clair, zinc. Une élévation d’architecte sur laquelle il ferait bon vivre.",
+  "motion": "Les volets s’ouvrent et se ferment en cascade. La coupe suit la main, et quelqu’un arrive devant la porte.",
+  "niche": "Portails clients sur vos données",
+  "uses": [
+    "Un créateur de portails ou d’espaces clients",
+    "Un outil où les droits d’accès font la différence",
+    "Une page de type avant et après"
+  ]
+}

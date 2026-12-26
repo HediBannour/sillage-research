@@ -1,0 +1,35 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "set-workspace",
+  "type": "registry:block",
+  "title": "Un espace de travail",
+  "description": "Des fichiers, des colonnes, des raccourcis, et le droit de revenir en arrière.",
+  "categories": [
+    "sets"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/file-tree",
+    "HediBannour/sillage-research/split-view",
+    "HediBannour/sillage-research/command-palette",
+    "HediBannour/sillage-research/kanban-board",
+    "HediBannour/sillage-research/marquee-select",
+    "HediBannour/sillage-research/undo-bar"
+  ],
+  "docs": "6 pièces installées dans components/sillage. Chacune a son exemple sur sa fiche.",
+  "meta": {
+    "family": "sets",
+    "file": "sillage.config.json",
+    "line": "Des fichiers, des colonnes, des raccourcis, et le droit de revenir en arrière.",
+    "pieces": [
+      "file-tree",
+      "split-view",
+      "command-palette",
+      "kanban-board",
+      "marquee-select",
+      "undo-bar"
+    ],
+    "when": "Un écran qui réunit 6 pièces faites pour aller ensemble.",
+    "prompt": "Construis cet écran avec 6 pièces de Sillage Research (licence MIT), dans ce projet React 19 et Tailwind v4 : un espace de travail. Des fichiers, des colonnes, des raccourcis, et le droit de revenir en arrière.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/set-workspace\n- FileTree, import { FileTree } from \"@/components/sillage/interactions/file-tree\". Une arborescence de fichiers. Replier un dossier ne perd pas le fichier ouvert : le dossier le signale à sa place.\n- SplitView, import { SplitView } from \"@/components/sillage/interactions/split-view\". Deux panneaux et une poignée : elle accroche le milieu, et replie le panneau qu'on pousse trop loin.\n- CommandPalette, import { CommandPalette } from \"@/components/sillage/interactions/command-palette\". Chercher une page ou lancer une action sans quitter le clavier, accents et fautes d'ordre compris.\n- KanbanBoard, import { KanbanBoard } from \"@/components/sillage/interactions/kanban-board\". Des cartes que l'on fait avancer de colonne en colonne. Une colonne limitée montre ses places libres, et refuse avant que l'on lâche.\n- MarqueeSelect, import { MarqueeSelect } from \"@/components/sillage/interactions/marquee-select\". Une grille où l'on prend plusieurs éléments d'un geste, comme sur un bureau : cadre à la souris, appuis au doigt, flèches au clavier.\n- UndoBar, import { UndoBar } from \"@/components/sillage/interactions/undo-bar\". La ligne retirée laisse place, au même endroit, à « Annuler ». Un trait montre le temps qui reste.\nDécide d'abord ce que la personne vient faire sur cet écran, et mets-le en premier. Remplace les données d'exemple par celles du projet, sans inventer ni nom ni chiffre. Vérifie l'écran à 320 px, au clavier, en clair et en sombre.",
+    "defaults": "- ceux d'origine"
+  }
+}

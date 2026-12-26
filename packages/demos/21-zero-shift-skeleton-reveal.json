@@ -1,0 +1,14 @@
+{
+  "title": "Zero-Shift Skeleton Reveal",
+  "group": "confiance",
+  "component": "skeleton-reveal",
+  "line": "L'attente a déjà la taille du contenu",
+  "inspiration": "YouTube et X : la page dessinée avant d'être remplie.",
+  "why": [
+    "Rien ne saute : le contenu prend exactement la place annoncée.",
+    "Une réponse en moins de 180 ms ne montre aucune barre, donc pas de clignotement.",
+    "C'est le vrai composant repeint en barres : il n'y a pas de double à tenir à jour."
+  ],
+  "use": "Une liste ou une fiche dont on connaît la forme avant les données.",
+  "avoid": "Un contenu dont on ne peut pas prévoir la forme : la promesse serait fausse."
+}

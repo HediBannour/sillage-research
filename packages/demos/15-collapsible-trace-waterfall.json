@@ -1,0 +1,14 @@
+{
+  "title": "Collapsible Trace Waterfall",
+  "group": "agents",
+  "component": "trace-waterfall",
+  "line": "Où est passé le temps, d'un coup d'œil",
+  "inspiration": "affectUI et LangSmith : la cascade des appels d'un agent.",
+  "why": [
+    "La longueur dit la durée : l'étape lente se repère sans lire un chiffre.",
+    "Le chemin critique isole les étapes que l'on attendait vraiment : accélérer les autres ne servirait à rien.",
+    "Un échec se voit au nom, au signe et au mot, jamais à la seule couleur."
+  ],
+  "use": "Comprendre une exécution lente, chère ou ratée.",
+  "avoid": "Montrer à un client ce que fait l'agent : Progressive Reasoning Steps est plus lisible."
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-scroll-scrubbing-story",
+  "type": "registry:item",
+  "title": "Scroll-Scrubbing Story Section",
+  "description": "Scrolling moves the scene forward",
+  "categories": [
+    "demos",
+    "narration"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/scroll-story"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Data, media and storytelling",
+    "file": "packages/demos/30-scroll-scrubbing-story.json",
+    "component": "scroll-story",
+    "inspiration": "Apple's product pages: the object that comes apart under your finger.",
+    "why": [
+      "The scene stays in place, the eye does not have to find it again between two explanations.",
+      "You move at your own pace and you can go back.",
+      "Buttons lead to each moment, without scrolling through everything."
+    ],
+    "when": "Something that works in three to five moments, where seeing how one leads to the next helps to understand.",
+    "avoid": "A pitch made of sentences: holding back the scroll would be annoying.",
+    "prompt": "Recreate the “Scroll-Scrubbing Story Section” gesture with the scroll-story component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/scroll-story\nWhy it works:\n- The scene stays in place, the eye does not have to find it again between two explanations.\n- You move at your own pace and you can go back.\n- Buttons lead to each moment, without scrolling through everything.\nUse it for: Something that works in three to five moments, where seeing how one leads to the next helps to understand.\nAvoid it for: A pitch made of sentences: holding back the scroll would be annoying.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

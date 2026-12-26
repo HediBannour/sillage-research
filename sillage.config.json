@@ -1,0 +1,314 @@
+{
+  "name": "sillage-research",
+  "title": "Sillage Research",
+  "summary": "L'alternative 100 % gratuite et open source aux bibliothèques d'interface payantes : composants React, effets WebGL, transitions CSS, pages entières, kits SaaS et skills pour agents. Licence MIT, serveur MCP intégré.",
+  "githubRepo": "HediBannour/sillage-research",
+  "site": "https://sillageresearch.com",
+  "agentLogos": true,
+  "publisher": {
+    "anonymous": true,
+    "name": "",
+    "address": "",
+    "contact": "",
+    "host": "Cloudflare, Inc., 101 Townsend St., San Francisco, CA 94107, USA"
+  },
+  "categories": {
+    "saas": {
+      "label": "100 SaaS Sites",
+      "line": "Cent sites d'éditeurs de logiciels, du hero au pied de page. Chacun part d'une référence du métier, et dit ce qu'il en a retenu."
+    },
+    "pages": {
+      "label": "Futuristic Pages",
+      "line": "Des pages web entières, chacune avec sa niche et sa direction artistique. À parcourir en plein écran, à copier en un fichier."
+    },
+    "sections": {
+      "label": "Web Sections",
+      "line": "Des morceaux de page entiers, qui répondent au défilement, au survol et au doigt. Et de quoi montrer des projets."
+    },
+    "cta": {
+      "label": "CTA Gallery",
+      "line": "Des appels à l'action, du premier écran au bas de page. Chacun dit pourquoi il aide à décider, et ce qu'il ne faut pas lui faire dire."
+    },
+    "demos": {
+      "label": "UI/UX Demos",
+      "line": "Des gestes d'interface à essayer, chacun avec ce qui le rend bon et ce qui le rendrait mauvais."
+    },
+    "effects": {
+      "label": "Effects & 3D Shaders",
+      "line": "Lumière, matière et volume, calculés à l'écran. Chaque effet se met en pause hors champ."
+    },
+    "transitions": {
+      "label": "Transitions CSS",
+      "line": "Du CSS seul, un fichier par transition. Chacune répond à une question que l'écran se pose."
+    },
+    "agent-ui": {
+      "label": "Agent UI",
+      "line": "Ce qu'un agent fait, ce qu'il demande, et d'où il tient ce qu'il dit."
+    },
+    "charts": {
+      "label": "Charts & Data",
+      "line": "Des chiffres lisibles sur fond noir, sans bibliothèque de graphiques."
+    },
+    "interactions": {
+      "label": "Interactions & Primitives",
+      "line": "Les gestes de tous les jours, au doigt, à la souris et au clavier."
+    },
+    "kits": {
+      "label": "SaaS Kits",
+      "line": "Des applications complètes, montées avec les composants du dépôt. À lancer, puis à remplir."
+    },
+    "engines": {
+      "label": "Motion & Render Engines",
+      "line": "Les moteurs open source qui valent le détour, leurs recettes, et quand ne pas les prendre."
+    },
+    "skills": {
+      "label": "Skills",
+      "line": "Des méthodes de travail pour agents, chacune avec ses cas d'évaluation."
+    }
+  },
+  "domains": {
+    "design": "Design et motion",
+    "video-motion": "Vidéo et rendu",
+    "dev": "Développement",
+    "marketing": "Marketing",
+    "produit": "Produit",
+    "ventes": "Ventes",
+    "finance": "Données et finance",
+    "ops": "Opérations",
+    "rh": "Ressources humaines",
+    "juridique": "Juridique",
+    "support": "Support"
+  },
+  "tags": {
+    "shader": "Shader",
+    "canvas": "Canvas",
+    "css": "CSS seul",
+    "svg": "SVG",
+    "pointeur": "Pointeur",
+    "clavier": "Clavier",
+    "micro": "Micro",
+    "attente": "Attente",
+    "formulaire": "Formulaire",
+    "navigation": "Navigation",
+    "mesure": "Mesure",
+    "accord": "Accord humain",
+    "texte": "Texte",
+    "image": "Image",
+    "3d": "3D",
+    "geste": "Geste",
+    "liste": "Liste",
+    "defilement": "Défilement",
+    "son": "Son",
+    "statut": "Statut"
+  },
+  "sets": [
+    {
+      "name": "assistant",
+      "title": "Un assistant qui agit",
+      "line": "La conversation, ses outils, et l'accord avant chaque action.",
+      "pieces": ["message-thread", "agent-composer", "prompt-suggestions", "tool-call-card", "question-card", "approval-card", "streaming-citation", "answer-feedback", "memory-list"]
+    },
+    {
+      "name": "agent-ops",
+      "title": "Une régie d'agents",
+      "line": "Ce qui vous attend, qui travaille, ce que ça coûte.",
+      "pieces": ["agent-inbox", "agent-tree", "trace-waterfall", "log-stream", "run-budget"]
+    },
+    {
+      "name": "dashboard",
+      "title": "Un tableau de bord",
+      "line": "Les chiffres d'abord, la période à choisir, le détail en tableau.",
+      "pieces": ["stat-strip", "calendar-picker", "line-chart", "bar-chart", "data-grid"]
+    },
+    {
+      "name": "form",
+      "title": "Un formulaire complet",
+      "line": "Des champs qui attendent que l'on ait fini, un envoi qui dit où il en est.",
+      "pieces": ["text-field", "choice-list", "calendar-picker", "magnetic-dropzone", "state-button"]
+    },
+    {
+      "name": "onboarding",
+      "title": "Un premier jour",
+      "line": "Entrer, faire les premières choses utiles, et ne jamais tomber sur une page muette.",
+      "pieces": ["sign-in", "setup-checklist", "empty-state", "notice-banner", "consent-banner"]
+    },
+    {
+      "name": "profile",
+      "title": "Un profil et une marque",
+      "line": "Une photo bien cadrée, un nom corrigé sur place, une couleur qui reste lisible.",
+      "pieces": ["image-cropper", "inline-edit", "color-picker", "toggle-switch", "theme-switcher"]
+    },
+    {
+      "name": "workspace",
+      "title": "Un espace de travail",
+      "line": "Des fichiers, des colonnes, des raccourcis, et le droit de revenir en arrière.",
+      "pieces": ["file-tree", "split-view", "command-palette", "kanban-board", "marquee-select", "undo-bar"]
+    },
+    {
+      "name": "launch",
+      "title": "Une page de lancement",
+      "line": "Un effet, une démonstration au défilement, un prix clair.",
+      "pieces": ["aurora-ribbon-shader", "scroll-story", "bento-grid", "before-after", "pricing-switcher"]
+    },
+    {
+      "name": "product-page",
+      "title": "Une page qui aide à décider",
+      "line": "Un lieu, l'objet démonté, son écran, puis un essai qui dit sa date de fin.",
+      "pieces": ["depth-hero", "exploded-view", "screen-showcase", "trial-cta", "sticky-cta", "curtain-reveal"]
+    },
+    {
+      "name": "portfolio",
+      "title": "Un portfolio en mouvement",
+      "line": "Un showreel par chapitres, des projets que l'on parcourt, un mur entier.",
+      "pieces": ["reel-player", "project-index", "reel-wall", "project-deck", "reading-light", "grain-veil"]
+    }
+  ],
+  "heroes": {
+    "centered": "Centré",
+    "split": "En deux colonnes",
+    "product": "Le produit d'abord",
+    "editorial": "Éditorial",
+    "bento": "Bento",
+    "terminal": "Terminal",
+    "shader": "Scène animée",
+    "compare": "Comparatif"
+  },
+  "moods": {
+    "dark": "Dark",
+    "light": "Light",
+    "editorial": "Editorial",
+    "technical": "Technical",
+    "minimal": "Minimal",
+    "futuristic": "Futuristic"
+  },
+  "groups": {
+    "saas": {
+      "dev": "Outils de développement et cloud",
+      "ai": "IA, agents et modèles",
+      "design": "Design, création et prototypage",
+      "work": "Productivité, documents et agenda",
+      "finance": "Finance, banque et dépenses",
+      "sales": "Vente, relation client et croissance",
+      "data": "Données, mesure et outils internes",
+      "automation": "Automatisation, sans code et opérations",
+      "collab": "Collaboration, audio et vidéo",
+      "commerce": "Commerce, création et marques"
+    },
+    "pages": {
+      "tech": "Tech et IA",
+      "hardware": "Objets",
+      "creative": "Création",
+      "industry": "Finance, santé et mobilité",
+      "commerce": "Commerce et culture",
+      "stories": "Récits"
+    },
+    "sections": {
+      "defilement": "Au défilement",
+      "pointeur": "Au survol et au doigt",
+      "showreel": "Showreels et projets"
+    },
+    "cta": {
+      "page": "Dans la page",
+      "engagement": "Au moment de s'engager"
+    },
+    "effects": {
+      "matiere": "Lumière et matière",
+      "texture": "Grain et dégradés",
+      "champ": "Fonds et champs",
+      "presence": "Agents et voix",
+      "passage": "Images et passages",
+      "lettre": "Texte et chiffres"
+    },
+    "transitions": {
+      "entree": "Entrées",
+      "sortie": "Sorties",
+      "morph": "Changements d'état",
+      "survol": "Survol",
+      "defilement": "Défilement",
+      "geste": "Gestes"
+    },
+    "agent-ui": {
+      "dialogue": "Parler avec l'agent",
+      "travail": "Voir ce qu'il fait",
+      "controle": "Garder la main"
+    },
+    "charts": {
+      "comparer": "Comparer et répartir",
+      "suivre": "Suivre dans le temps",
+      "point": "Faire le point"
+    },
+    "interactions": {
+      "champs": "Remplir un champ",
+      "choix": "Choisir et régler",
+      "orientation": "S'orienter",
+      "ouverture": "Ouvrir et refermer",
+      "retour": "Dire ce qui se passe",
+      "accueil": "Accueillir",
+      "rangement": "Ranger et trier",
+      "vitrine": "Montrer et convaincre"
+    },
+    "demos": {
+      "navigation": "Navigation et transitions ancrées",
+      "saisie": "Sélection et saisie tactile",
+      "agents": "Interfaces IA et agents",
+      "confiance": "Feedback, états et micro-confiance",
+      "narration": "Data, média et narration"
+    },
+    "engines": {
+      "interface": "Interface et interpolation",
+      "canvas": "Canvas, vecteurs et 3D",
+      "video": "Vidéo et export",
+      "agents": "Agent UI"
+    }
+  },
+  "engineNeeds": {
+    "interface": {
+      "label": "Animer une interface",
+      "first": "Une apparition, un survol ou un tiroir se font en CSS, sans rien charger.",
+      "href": "/transitions"
+    },
+    "valeur": {
+      "label": "Faire glisser un nombre",
+      "first": "Un nombre qui change rarement se fait avec une transition CSS sur ses chiffres.",
+      "href": "/transitions/digit-roll"
+    },
+    "dessin": {
+      "label": "Dessiner et déformer",
+      "first": "Un seul tracé qui se dessine tient en trois lignes de CSS.",
+      "href": "/transitions/check-draw"
+    },
+    "editeur": {
+      "label": "Manipuler des objets",
+      "first": "Réordonner une liste ne demande pas de canvas.",
+      "href": "/interactions/reorder-list"
+    },
+    "volume": {
+      "label": "Composer en 3D",
+      "first": "Pour présenter un seul objet, Three.js et un fichier glTF suffisent.",
+      "href": "/guides/blender"
+    },
+    "fichier": {
+      "label": "Jouer un fichier After Effects",
+      "first": "Une icône qui change d'état se fait en CSS.",
+      "href": "/transitions/icon-morph"
+    },
+    "film": {
+      "label": "Produire des vidéos",
+      "first": "Pour montrer un produit une seule fois, un enregistrement d'écran bien coupé suffit."
+    },
+    "schema": {
+      "label": "Expliquer un système",
+      "first": "Un schéma que l'on parcourt au défilement se lit au rythme de chacun.",
+      "href": "/interactions/scroll-story"
+    },
+    "gif": {
+      "label": "Exporter un GIF",
+      "first": "Un MP4 pèse presque toujours moins. Gardez le GIF pour les endroits qui n'acceptent que lui."
+    },
+    "agent": {
+      "label": "Montrer un agent au travail",
+      "first": "Notre famille Agent UI couvre déjà ces états, sans dépendance.",
+      "href": "/agent-ui"
+    }
+  }
+}

@@ -1,0 +1,46 @@
+/* scale-settle — a dropped object comes down from the hand to the surface, and settles there. */
+:root {
+  --scale-settle-duration: var(--sr-dur-slow, 380ms);
+  --scale-settle-lift: 1.06; /* size in hand. Never smaller than 1: it is put down, not inflated */
+  --scale-settle-tilt: 1.5deg;
+  --scale-settle-mark: var(--sr-ink-2, #888); /* outline that marks the spot, then fades */
+}
+.scale-settle {
+  animation:
+    scale-settle-land var(--scale-settle-duration) var(--sr-ease-settle, ease-out),
+    scale-settle-mark calc(var(--scale-settle-duration) * 3) linear;
+}
+@keyframes scale-settle-land {
+  from {
+    scale: var(--scale-settle-lift);
+    rotate: var(--scale-settle-tilt);
+  }
+}
+@keyframes scale-settle-mark {
+  from,
+  35% {
+    outline: 1px solid var(--scale-settle-mark);
+    outline-offset: 0;
+  }
+  to {
+    outline: 1px solid transparent;
+    outline-offset: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .scale-settle {
+    animation: scale-settle-mark 1.2s linear;
+  }
+}
+[data-motion="reduce"] .scale-settle {
+  animation: scale-settle-mark 1.2s linear;
+}
+
+/* Expected HTML:
+
+<ul>
+  <li>Review the mockup</li>
+  <!-- Add the class when the card is dropped. -->
+  <li class="scale-settle">Order the paper</li>
+</ul>
+*/

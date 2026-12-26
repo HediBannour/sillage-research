@@ -1,0 +1,26 @@
+{
+  "title": "Copy Agent Prompt Button",
+  "summary": "Copie un prompt complet pour un agent, avec les réglages affichés à l'écran, et le montre avant.",
+  "tags": [
+    "texte"
+  ],
+  "when": "Une documentation ou un catalogue dont les lecteurs travaillent avec un agent de code.",
+  "avoid": "Copier une simple commande : un bouton de copie ordinaire suffit.",
+  "detail": "Le prompt est calculé au moment du clic, il reflète donc les réglages du moment. Si le navigateur refuse le presse-papiers, le texte s'ouvre déjà sélectionné au lieu d'échouer en silence.",
+  "a11y": "Le changement de libellé est annoncé. L'aperçu est une vraie boîte de dialogue, fermable avec Échap.",
+  "keyboard": [
+    [
+      "Entrée",
+      "Copier"
+    ],
+    [
+      "Échap",
+      "Fermer l'aperçu"
+    ]
+  ],
+  "usage": "<CopyAgentPromptButton prompt={() => buildAgentPrompt({ task, install, usage, rules, files })} />",
+  "line": "Un prompt complet, en un clic",
+  "group": "retour",
+  "rank": 80,
+  "span": 2
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-snap-range-slider",
+  "type": "registry:item",
+  "title": "Snap Range Slider",
+  "description": "Le curseur s'arrête sur les valeurs qui comptent",
+  "categories": [
+    "demos",
+    "saisie"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/snap-range-slider"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Sélection et saisie tactile",
+    "file": "packages/demos/08-snap-range-slider.json",
+    "component": "snap-range-slider",
+    "inspiration": "Stripe et Apple Santé : des repères qui aimantent sans enfermer.",
+    "why": [
+      "Les valeurs courantes attirent le doigt : on tombe juste sans viser.",
+      "Entre deux repères, la valeur reste libre.",
+      "La valeur s'écrit en clair au-dessus de la règle et change pendant le geste."
+    ],
+    "when": "Un budget, une durée, une plage : des valeurs que l'on ajuste en regardant le résultat.",
+    "avoid": "Un montant exact à saisir : un champ de texte est plus rapide.",
+    "prompt": "Reproduis le geste « Snap Range Slider » avec le composant snap-range-slider de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/snap-range-slider\nPourquoi il fonctionne :\n- Les valeurs courantes attirent le doigt : on tombe juste sans viser.\n- Entre deux repères, la valeur reste libre.\n- La valeur s'écrit en clair au-dessus de la règle et change pendant le geste.\nÀ utiliser : Un budget, une durée, une plage : des valeurs que l'on ajuste en regardant le résultat.\nÀ éviter : Un montant exact à saisir : un champ de texte est plus rapide.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

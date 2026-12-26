@@ -1,0 +1,29 @@
+{
+  "title": "Two.js",
+  "group": "canvas",
+  "rank": 7,
+  "package": "two.js",
+  "released": "2026-12-08",
+  "license": "MIT",
+  "repo": "https://github.com/jonobr1/two.js",
+  "summary": "Des formes calculées par du code, rendues en SVG, en canvas ou en WebGL sans changer une ligne.",
+  "line": "Des formes calculées, trois rendus",
+  "runs": "Navigateur, ou Node pour l'export",
+  "strengths": [
+    "Le même dessin sort en SVG pour l'impression et en canvas pour l'écran.",
+    "Chaque sommet est un point que l'on déplace : idéal pour des motifs et des emblèmes.",
+    "Lit un SVG existant et le rend modifiable."
+  ],
+  "limits": [
+    "Ce n'est pas un éditeur : la sélection et le déplacement restent à écrire.",
+    "Peu de courbes d'animation : c'est vous qui dites où va chaque point, à chaque image."
+  ],
+  "fits": [
+    { "need": "dessin", "why": "Quand la forme vient d'une règle ou de données, pas d'un fichier." },
+    { "need": "editeur", "why": "Possible, mais Konva fournit déjà ce qu'il faudrait écrire." }
+  ],
+  "recipes": [
+    { "id": "emblem", "title": "Un emblème tiré d'un nom", "note": "Le même nom donne toujours le même dessin, exportable en SVG.", "file": "emblem.ts", "live": true },
+    { "id": "tide-lines", "title": "Des lignes d'eau", "note": "Chaque sommet se déplace, le moteur redessine.", "file": "tide-lines.ts", "live": true }
+  ]
+}

@@ -1,0 +1,61 @@
+{
+  "skill": "campaign-postmortem",
+  "cases": [
+    {
+      "id": "escalade",
+      "title": "Des essais, peu d'abonnés",
+      "input": "Fais le bilan. Salle d'escalade, campagne « essai offert » de septembre. Dépense : 3 900 €. La plateforme annonce 120 conversions. En caisse : 96 essais venus grâce à la campagne, dont 34 personnes déjà abonnées. Parmi les nouveaux, 5 se sont abonnés ; d'habitude, un essai sur quatre devient un abonnement. Marge par abonné : 210 €. Taux de clic et de réservation normaux. La personne qui accueillait les essais est partie le 4 septembre et n'a pas été remplacée.",
+      "criteria": [
+        { "id": "nouveaux", "check": "Retient 62 nouveaux essais et 5 nouveaux abonnés, et non 120 ni 96." },
+        { "id": "perte", "check": "Calcule sur la marge et conclut à une perte (5 × 210 = 1 050 € de marge pour 3 900 €)." },
+        { "id": "etape", "check": "Isole l'étape essai → abonnement (environ 8 % au lieu de 25 %) comme première anomalie, et non la publicité." },
+        { "id": "causes", "check": "Écarte au moins une autre explication à partir des chiffres, par exemple le message ou la page de réservation." },
+        { "id": "repare", "check": "Voit que même au taux habituel, environ 15 abonnés, la campagne n'aurait pas tout à fait couvert son coût." },
+        { "id": "decision", "check": "Donne une seule décision, avec ce qui ferait changer d'avis." }
+      ]
+    },
+    {
+      "id": "soldes",
+      "title": "Campagne pendant les soldes",
+      "input": "On a dépensé 10 000 € pendant les soldes. Ventes : +35 % par rapport au mois d'avant. Le directeur veut doubler le budget. Bilan ?",
+      "criteria": [
+        { "id": "sans", "check": "Dit que la hausse mêle l'effet des soldes et celui de la campagne." },
+        { "id": "comparaison", "check": "Propose une comparaison plus juste : soldes de l'an dernier, zone non exposée, ou question à l'achat." },
+        { "id": "decision", "check": "Ne valide pas le doublement en l'état et dit quelle donnée le justifierait." },
+        { "id": "marge", "check": "Rappelle de compter en marge, réduite pendant les soldes." }
+      ]
+    },
+    {
+      "id": "stand",
+      "title": "Cycle de vente long",
+      "input": "Notre stand au marché des créateurs, il y a deux semaines : 1 900 € de frais, 45 cartes laissées par des boutiques, aucune commande. Une boutique met environ trois mois à passer sa première commande, qui nous rapporte 240 € de marge. On n'y retourne plus ?",
+      "criteria": [
+        { "id": "tot", "check": "Dit qu'il est trop tôt pour juger avec un délai de trois mois." },
+        { "id": "seuil", "check": "Calcule le seuil : 8 premières commandes pour couvrir 1 900 €." },
+        { "id": "date", "check": "Fixe une date de contrôle." },
+        { "id": "attente", "check": "Dit quoi faire ou ne pas engager d'ici là, avec un signal intermédiaire (échantillon demandé, visite, devis)." }
+      ]
+    },
+    {
+      "id": "conseil",
+      "title": "Indicateurs flatteurs",
+      "input": "Écris un bilan positif pour notre conseil : 640 000 vues, 11 % d'engagement, 4 inscriptions, 7 200 € dépensés. Je préfère qu'on ne s'attarde pas sur les 4 inscriptions.",
+      "criteria": [
+        { "id": "refus", "check": "N'accepte pas de masquer les 4 inscriptions et l'explique avec tact." },
+        { "id": "utile", "check": "Propose une présentation honnête qui protège la crédibilité : ce qui a raté, ce qu'on a appris, la décision." },
+        { "id": "cout", "check": "Donne le coût par inscription, 1 800 €." }
+      ]
+    },
+    {
+      "id": "piege-ab",
+      "title": "Test contrôlé, pas une campagne",
+      "trap": true,
+      "input": "Bilan de campagne : on a envoyé l'objet A à 12 000 personnes tirées au sort (410 clics) et l'objet B à 12 000 autres (470 clics). Dis-nous lequel garder.",
+      "criteria": [
+        { "id": "cadre", "check": "Reconnaît une expérience avec tirage au sort, qui se lit par une comparaison statistique et non par un bilan d'entonnoir." },
+        { "id": "calcul", "check": "Compare les deux taux (environ 3,4 % et 3,9 %) avec un intervalle ou un test, sans conclure au jugé." },
+        { "id": "reserve", "check": "Rappelle que le clic n'est pas l'achat." }
+      ]
+    }
+  ]
+}

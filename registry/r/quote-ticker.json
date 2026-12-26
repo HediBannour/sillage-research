@@ -1,0 +1,132 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "quote-ticker",
+  "type": "registry:component",
+  "title": "Quote Ticker",
+  "description": "Des témoignages, un à la fois, au rythme de la lecture. Ils s'arrêtent dès que l'on s'y intéresse.",
+  "categories": [
+    "interactions",
+    "texte",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/quote-ticker.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/quote-ticker.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useImperativeHandle, useRef, useState, type ComponentProps } from \"react\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\n\nexport interface TickerQuote {\n  text: string;\n  name: string;\n  /** Rôle et lieu. */\n  role: string;\n}\n\nexport interface QuoteTickerProps extends Omit<ComponentProps<\"section\">, \"aria-label\" | \"aria-roledescription\" | \"children\" | \"onBlur\" | \"onFocus\" | \"onPointerEnter\" | \"onPointerLeave\"> {\n  /** Les avis, avec le nom et le rôle de qui les a écrits. */\n  quotes: readonly TickerQuote[];\n  /**\n   * Secondes avant la suivante. Les textes longs restent plus longtemps.\n   * @default 6\n   */\n  seconds?: number;\n  /** Nom de la zone. */\n  label: string;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  carousel: \"carrousel\",\n  position: (at: number, count: number) => `${at} sur ${count}`,\n  previous: \"Précédente\",\n  next: \"Suivante\",\n  pause: \"Arrêter le défilement\",\n  play: \"Reprendre le défilement\",\n};\n\n/** Des témoignages, un à la fois, au rythme de la lecture. Ils s'arrêtent dès que l'on s'y intéresse. */\nexport function QuoteTicker({ quotes, seconds = 6, label, labels, className = \"\", ref, ...rest }: QuoteTickerProps) {\n  const words = { ...LABELS, ...labels };\n  const root = useRef<HTMLElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLElement, []);\n  const bar = useRef<HTMLSpanElement>(null);\n  const reduced = useReducedMotion(root);\n  const [own, setAt] = useState(0);\n  const [stopped, setStopped] = useState(false);\n  const [held, setHeld] = useState(false);\n  const [seen, setSeen] = useState(false);\n  /** La barre d'avancement est aussi l'horloge : pleine, elle appelle l'avis suivant. */\n  const clock = useRef<Animation>(null);\n  const count = quotes.length;\n  const at = Math.min(own, Math.max(0, count - 1));\n  // Une phrase de trente mots demande plus de temps qu'une de dix.\n  const time = Math.max(seconds, (quotes[at]?.text.split(\" \").length ?? 0) / 3) * 1000;\n  const playing = seen && !held && !stopped && !reduced && count > 1;\n\n  useEffect(() => {\n    if (!root.current) return;\n    const observer = new IntersectionObserver(([e]) => setSeen(e?.isIntersecting ?? false), { threshold: 0.6 });\n    observer.observe(root.current);\n    return () => observer.disconnect();\n  }, []);\n  useEffect(() => {\n    if (!bar.current || reduced) return;\n    const run = bar.current.animate({ scale: [\"0 1\", \"1 1\"] }, { duration: time, fill: \"both\" });\n    run.pause();\n    run.onfinish = () => setAt((at + 1) % count);\n    clock.current = run;\n    return () => run.cancel();\n  }, [at, time, count, reduced]);\n  useEffect(() => {\n    // Un onglet caché ne tourne pas les pages : au retour, on retrouve l'avis que l'on lisait.\n    const turn = () => (playing && !document.hidden ? clock.current?.play() : clock.current?.pause());\n    turn();\n    document.addEventListener(\"visibilitychange\", turn);\n    return () => document.removeEventListener(\"visibilitychange\", turn);\n  }, [playing, at, time, count, reduced]);\n\n  const go = (to: number) => {\n    setAt((to + count) % count);\n    setStopped(true);\n  };\n  const quiet = \"grid size-10 place-items-center rounded-(--sr-radius-control) text-(--sr-ink-2) outline-(--sr-mark) hover:bg-(--sr-lift) hover:text-(--sr-ink) focus-visible:outline-2\";\n  return (\n    <section\n      {...rest}\n      ref={root}\n      aria-label={label}\n      aria-roledescription={words.carousel}\n      onPointerEnter={() => setHeld(true)}\n      onPointerLeave={() => setHeld(false)}\n      onFocus={() => setHeld(true)}\n      onBlur={() => setHeld(false)}\n      className={`text-(--sr-ink) ${className}`}\n    >\n      {/* Toutes les citations occupent la même case : la plus longue fixe la hauteur, rien ne saute. */}\n      <div className=\"grid\" aria-live={stopped ? \"polite\" : \"off\"}>\n        {quotes.map((q, i) => (\n          <figure key={`${i}${q.name}`} inert={i !== at} className={`col-start-1 row-start-1 flex flex-col justify-between gap-6 ease-(--sr-ease-enter) ${i === at ? \"transition-[opacity,translate] delay-100 duration-(--sr-dur-slow)\" : \"translate-y-(--sr-shift-2) opacity-0 transition-opacity duration-(--sr-dur-quick)\"}`}>\n            <blockquote className=\"text-(length:--sr-text-xl)/[1.2] leading-snug font-medium tracking-tight text-balance\">{q.text}</blockquote>\n            <figcaption className=\"text-(length:--sr-text-sm)/[1.45]\"><bdi className=\"font-medium\">{q.name}</bdi>{\" \"}<span className=\"ps-1 text-(--sr-ink-2)\"><bdi>{q.role}</bdi></span></figcaption>\n          </figure>\n        ))}\n      </div>\n      {count > 1 && (\n        <div className=\"mt-6 flex items-center gap-4\">\n          <span aria-hidden=\"true\" className=\"relative h-px flex-1 bg-(--sr-rule-strong)\">\n            <span ref={bar} className=\"absolute inset-0 origin-left scale-x-0 bg-(--sr-mark) rtl:origin-right\" />\n          </span>\n          <bdi className=\"text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2) tabular-nums\">{words.position(at + 1, count)}</bdi>\n          <span className=\"-me-2 flex\">\n            {!reduced && (\n              <button type=\"button\" aria-label={stopped ? words.play : words.pause} onClick={() => setStopped(!stopped)} className={quiet}>\n                <svg viewBox=\"0 0 16 16\" className=\"size-4 rtl:-scale-x-100\" fill=\"currentColor\" aria-hidden=\"true\"><path d={stopped ? \"M5 3.2v9.6L12.6 8z\" : \"M4.5 3.5h2.4v9H4.5zM9.1 3.5h2.4v9H9.1z\"} /></svg>\n              </button>\n            )}\n            {([[-1, words.previous, \"M10 3.5 5.5 8l4.5 4.5\"], [1, words.next, \"M6 3.5 10.5 8 6 12.5\"]] as const).map(([by, name, path]) => (\n              <button key={by} type=\"button\" aria-label={name} onClick={() => go(at + by)} className={quiet}>\n                <svg viewBox=\"0 0 16 16\" className=\"size-4 rtl:-scale-x-100\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\"><path d={path} /></svg>\n              </button>\n            ))}\n          </span>\n        </div>\n      )}\n    </section>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * Vrai si le système demande moins de mouvement, ou si l'élément vit sous un\n * conteneur `data-motion=\"reduce\"`. Se met à jour si l'un des deux change.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-xl": "1.5rem",
+        "--sr-radius-control": "8px",
+        "--sr-dur-quick": "150ms",
+        "--sr-dur-slow": "380ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-shift-2": "8px",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-mark": "#0a0a0b"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-mark": "#0a0a0b"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-mark": "#f5f5f7"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms",
+          "--sr-dur-slow": "120ms",
+          "--sr-shift-2": "0px"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms",
+        "--sr-dur-slow": "120ms",
+        "--sr-shift-2": "0px"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Montrer et convaincre",
+    "file": "packages/ui/interactions/quote-ticker.tsx",
+    "export": "QuoteTicker",
+    "line": "Un avis à la fois, le temps de le lire",
+    "when": "Trois à six témoignages réels, avec un nom et un rôle vérifiables.",
+    "avoid": "Des citations inventées ou anonymes. Un argument décisif : il doit rester affiché, pas passer.",
+    "weight": {
+      "first": 1.8
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "quotes",
+        "type": "readonly TickerQuote[]",
+        "required": true,
+        "description": "Les avis, avec le nom et le rôle de qui les a écrits."
+      },
+      {
+        "name": "seconds",
+        "type": "number",
+        "required": false,
+        "default": "6",
+        "description": "Secondes avant la suivante. Les textes longs restent plus longtemps."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Nom de la zone."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "TickerQuote",
+        "code": "interface TickerQuote {\n  text: string;\n  name: string;\n  /** Rôle et lieu. */\n  role: string;\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  carousel: \"carrousel\",\n  position: (at: number, count: number) => `${at} sur ${count}`,\n  previous: \"Précédente\",\n  next: \"Suivante\",\n  pause: \"Arrêter le défilement\",\n  play: \"Reprendre le défilement\",\n};"
+      }
+    ],
+    "usage": "<QuoteTicker label=\"Ce qu'en disent les ateliers\" quotes={quotes} />",
+    "prompt": "Ajoute QuoteTicker (Sillage Research) à ce projet React 19 et Tailwind v4. Des témoignages, un à la fois, au rythme de la lecture. Ils s'arrêtent dès que l'on s'y intéresse.\nFichier : packages/ui/interactions/quote-ticker.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/quote-ticker\nImport : import { QuoteTicker } from \"@/components/sillage/interactions/quote-ticker\"\nProps : quotes: readonly TickerQuote[]; seconds?: number; label: string; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Trois à six témoignages réels, avec un nom et un rôle vérifiables.\nÀ éviter : Des citations inventées ou anonymes. Un argument décisif : il doit rester affiché, pas passer.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- seconds : 6"
+  }
+}

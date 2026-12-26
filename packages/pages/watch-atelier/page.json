@@ -1,0 +1,30 @@
+{
+  "title": "Mechanical Watch Atelier",
+  "line": "Une montre qui s'ouvre au défilement, mobile par mobile, et bat à l'heure de l'appareil",
+  "summary": "La page d'un atelier d'horlogerie. Un mouvement mécanique complet est modelé en code, éclairé comme sur un établi, puis démonté et observé au rythme de la lecture.",
+  "group": "hardware",
+  "rank": 1,
+  "niche": "Horlogerie indépendante",
+  "direction": "Un établi vert sous une lampe d'atelier. Laiton, acier brossé et rubis, en lumière rasante. Une seule police à fort contraste, posée à gauche, et la montre toujours entière à droite.",
+  "craft": [
+    "Le mouvement respecte de vrais rapports : 80 dents sur 10, puis 75 sur 10, font soixante tours d'un côté pour un seul de l'autre.",
+    "Les cinq battements par seconde se voient sur l'aiguille et s'entendent, sur demande, dans un tic synthétisé.",
+    "Le métal n'a aucune image : une texture d'anisotropie calculée donne au soleillage ses deux éventails de lumière.",
+    "Un curseur déplace la lampe de l'établi, et les côtes de Genève s'éveillent l'une après l'autre."
+  ],
+  "change": [
+    "Le nom de la marque, les cinq titres et l'adresse de rendez-vous.",
+    "Le tableau des caractéristiques, avec les vraies valeurs de votre calibre.",
+    "La couleur du tapis et du cadran, dans PALETTE et dans les matériaux."
+  ],
+  "palette": [
+    { "role": "Tapis", "value": "#0f3d2e" },
+    { "role": "Fond profond", "value": "#092a1f" },
+    { "role": "Texte", "value": "#e6ecdf" },
+    { "role": "Texte discret", "value": "#a9bfae" },
+    { "role": "Laiton", "value": "#d9b36a" },
+    { "role": "Rubis", "value": "#e0466a" }
+  ],
+  "fonts": [{ "family": "Bodoni Moda Variable", "role": "Titres et texte" }],
+  "sources": []
+}

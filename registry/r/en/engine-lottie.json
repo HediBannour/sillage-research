@@ -1,0 +1,54 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "engine-lottie",
+  "type": "registry:item",
+  "title": "Lottie Web",
+  "description": "The player for animations exported from After Effects, as vectors you drive from code.",
+  "categories": [
+    "engines",
+    "canvas"
+  ],
+  "dependencies": [
+    "lottie-web"
+  ],
+  "files": [
+    {
+      "path": "packages/motion-hub/lottie/wait-then-check.ts",
+      "type": "registry:file",
+      "target": "sillage/recipes/lottie/wait-then-check.ts",
+      "content": "import check from \"./check.json\";\n\n/** A single file, two moments: a loop for as long as the wait lasts, then the check mark when it is really finished. */\nexport async function mount(host: HTMLElement, { still = false } = {}): Promise<() => void> {\n  // The “light” version only contains the SVG renderer: that is enough, and half the weight of the full player.\n  const { default: lottie } = await import(\"lottie-web/build/player/lottie_light\");\n  host.innerHTML = `<div style=\"display:grid;gap:1.25rem;justify-items:center;margin:auto\"><div data-icon style=\"width:7.5rem;height:7.5rem\"></div><p role=\"status\">Sending the file…</p><button type=\"button\" style=\"min-height:2.5rem;padding-inline:1rem;border:1px solid color-mix(in oklab,currentColor 25%,transparent);border-radius:8px;font-size:.875rem;font-weight:500;color:inherit\">The server answers</button></div>`;\n  const player = lottie.loadAnimation({ container: host.querySelector(\"[data-icon]\") as HTMLElement, renderer: \"svg\", loop: true, autoplay: false, animationData: structuredClone(check) });\n  const say = host.querySelector(\"p\") as HTMLElement;\n  const button = host.querySelector(\"button\") as HTMLButtonElement;\n  const wait = () => {\n    player.loop = true;\n    say.textContent = \"Sending the file…\";\n    button.textContent = \"The server answers\";\n    if (still) player.goToAndStop(0, true);\n    else player.playSegments([0, 50], true);\n  };\n  const finish = () => {\n    player.loop = false;\n    say.textContent = \"File received.\";\n    button.textContent = \"Start over\";\n    // Without “true”, the segment waits for the current turn to end: the ring does not jump.\n    if (still) player.goToAndStop(99, true);\n    else player.playSegments([50, 99], false);\n  };\n  let done = false;\n  button.onclick = () => {\n    done = !done;\n    if (done) finish();\n    else wait();\n  };\n  wait();\n  return () => {\n    player.destroy();\n    host.replaceChildren();\n  };\n}\n"
+    },
+    {
+      "path": "packages/motion-hub/lottie/check.json",
+      "type": "registry:file",
+      "target": "sillage/recipes/lottie/check.json",
+      "content": "{\"v\":\"5.9.0\",\"fr\":60,\"ip\":0,\"op\":100,\"w\":120,\"h\":120,\"nm\":\"sillage-check\",\"ddd\":0,\"assets\":[],\"layers\":[{\"ddd\":0,\"ind\":1,\"ty\":4,\"nm\":\"check\",\"sr\":1,\"ks\":{\"o\":{\"a\":0,\"k\":100},\"r\":{\"a\":0,\"k\":0},\"p\":{\"a\":0,\"k\":[60,60,0]},\"a\":{\"a\":0,\"k\":[0,0,0]},\"s\":{\"a\":0,\"k\":[100,100,100]}},\"shapes\":[{\"ty\":\"gr\",\"nm\":\"g\",\"it\":[{\"ty\":\"sh\",\"nm\":\"p\",\"ks\":{\"a\":0,\"k\":{\"i\":[[0,0],[0,0],[0,0]],\"o\":[[0,0],[0,0],[0,0]],\"v\":[[-17,1],[-5,13],[18,-13]],\"c\":false}}},{\"ty\":\"tm\",\"nm\":\"t\",\"s\":{\"a\":0,\"k\":0},\"e\":{\"a\":1,\"k\":[{\"t\":60,\"s\":[0],\"i\":{\"x\":[0.2],\"y\":[1]},\"o\":{\"x\":[0.4],\"y\":[0]}},{\"t\":84,\"s\":[100]}]},\"o\":{\"a\":0,\"k\":0},\"m\":1},{\"ty\":\"st\",\"nm\":\"s\",\"c\":{\"a\":0,\"k\":[0.96,0.96,0.97,1]},\"o\":{\"a\":0,\"k\":100},\"w\":{\"a\":0,\"k\":5},\"lc\":2,\"lj\":2},{\"ty\":\"tr\",\"p\":{\"a\":0,\"k\":[0,0]},\"a\":{\"a\":0,\"k\":[0,0]},\"s\":{\"a\":0,\"k\":[100,100]},\"r\":{\"a\":0,\"k\":0},\"o\":{\"a\":0,\"k\":100}}]}],\"ip\":0,\"op\":100,\"st\":0},{\"ddd\":0,\"ind\":2,\"ty\":4,\"nm\":\"ring\",\"sr\":1,\"ks\":{\"o\":{\"a\":0,\"k\":100},\"r\":{\"a\":1,\"k\":[{\"t\":0,\"s\":[-90],\"i\":{\"x\":[0.6],\"y\":[0.6]},\"o\":{\"x\":[0.4],\"y\":[0.4]}},{\"t\":50,\"s\":[270]},{\"t\":70,\"s\":[270]}]},\"p\":{\"a\":0,\"k\":[60,60,0]},\"a\":{\"a\":0,\"k\":[0,0,0]},\"s\":{\"a\":1,\"k\":[{\"t\":70,\"s\":[100,100,100],\"i\":{\"x\":[0.2,0.2,0.2],\"y\":[1,1,1]},\"o\":{\"x\":[0.4,0.4,0.4],\"y\":[0,0,0]}},{\"t\":80,\"s\":[107,107,100],\"i\":{\"x\":[0.2,0.2,0.2],\"y\":[1,1,1]},\"o\":{\"x\":[0.4,0.4,0.4],\"y\":[0,0,0]}},{\"t\":92,\"s\":[100,100,100]}]}},\"shapes\":[{\"ty\":\"gr\",\"nm\":\"g\",\"it\":[{\"ty\":\"el\",\"nm\":\"e\",\"p\":{\"a\":0,\"k\":[0,0]},\"s\":{\"a\":0,\"k\":[88,88]}},{\"ty\":\"tm\",\"nm\":\"t\",\"s\":{\"a\":0,\"k\":0},\"e\":{\"a\":1,\"k\":[{\"t\":50,\"s\":[24],\"i\":{\"x\":[0.2],\"y\":[1]},\"o\":{\"x\":[0.4],\"y\":[0]}},{\"t\":70,\"s\":[100]}]},\"o\":{\"a\":0,\"k\":0},\"m\":1},{\"ty\":\"st\",\"nm\":\"s\",\"c\":{\"a\":0,\"k\":[0.96,0.96,0.97,1]},\"o\":{\"a\":0,\"k\":100},\"w\":{\"a\":0,\"k\":5},\"lc\":2,\"lj\":2},{\"ty\":\"tr\",\"p\":{\"a\":0,\"k\":[0,0]},\"a\":{\"a\":0,\"k\":[0,0]},\"s\":{\"a\":0,\"k\":[100,100]},\"r\":{\"a\":0,\"k\":0},\"o\":{\"a\":0,\"k\":100}}]}],\"ip\":0,\"op\":100,\"st\":0},{\"ddd\":0,\"ind\":3,\"ty\":4,\"nm\":\"track\",\"sr\":1,\"ks\":{\"o\":{\"a\":0,\"k\":16},\"r\":{\"a\":0,\"k\":0},\"p\":{\"a\":0,\"k\":[60,60,0]},\"a\":{\"a\":0,\"k\":[0,0,0]},\"s\":{\"a\":0,\"k\":[100,100,100]}},\"shapes\":[{\"ty\":\"gr\",\"nm\":\"g\",\"it\":[{\"ty\":\"el\",\"nm\":\"e\",\"p\":{\"a\":0,\"k\":[0,0]},\"s\":{\"a\":0,\"k\":[88,88]}},{\"ty\":\"st\",\"nm\":\"s\",\"c\":{\"a\":0,\"k\":[0.96,0.96,0.97,1]},\"o\":{\"a\":0,\"k\":100},\"w\":{\"a\":0,\"k\":5},\"lc\":2,\"lj\":2},{\"ty\":\"tr\",\"p\":{\"a\":0,\"k\":[0,0]},\"a\":{\"a\":0,\"k\":[0,0]},\"s\":{\"a\":0,\"k\":[100,100]},\"r\":{\"a\":0,\"k\":0},\"o\":{\"a\":0,\"k\":100}}]}],\"ip\":0,\"op\":100,\"st\":0}]}\n"
+    },
+    {
+      "path": "packages/motion-hub/lottie/scrub-by-hand.ts",
+      "type": "registry:file",
+      "target": "sillage/recipes/lottie/scrub-by-hand.ts",
+      "content": "import check from \"./check.json\";\n\n/** The animation follows a slider, frame by frame. The same principle serves scrolling or a gesture. */\nexport async function mount(host: HTMLElement): Promise<() => void> {\n  const { default: lottie } = await import(\"lottie-web/build/player/lottie_light\");\n  host.innerHTML = `<div style=\"display:grid;gap:1.5rem;justify-items:center;width:min(24rem,100%);margin:auto\"><div data-icon style=\"width:9rem;height:9rem\"></div>\n    <label style=\"display:grid;gap:.6rem;width:100%;font-size:.875rem\"><span style=\"display:flex;justify-content:space-between\">Frame <output style=\"font-variant-numeric:tabular-nums\">66</output></span><input type=\"range\" min=\"0\" max=\"99\" value=\"66\" style=\"width:100%;accent-color:currentColor\"></label></div>`;\n  const player = lottie.loadAnimation({ container: host.querySelector(\"[data-icon]\") as HTMLElement, renderer: \"svg\", loop: false, autoplay: false, animationData: structuredClone(check) });\n  const knob = host.querySelector(\"input\") as HTMLInputElement;\n  const show = () => {\n    player.goToAndStop(Number(knob.value), true);\n    (host.querySelector(\"output\") as HTMLOutputElement).value = knob.value;\n  };\n  knob.oninput = show;\n  show();\n  return () => {\n    player.destroy();\n    host.replaceChildren();\n  };\n}\n"
+    }
+  ],
+  "meta": {
+    "family": "engines",
+    "group": "Canvas, vectors and 3D",
+    "file": "packages/motion-hub/lottie/fiche.json",
+    "homepage": "https://github.com/airbnb/lottie-web",
+    "license": "MIT",
+    "version": "5.13.0",
+    "line": "Play an After Effects animation",
+    "limits": [
+      "The player weighs more than most of the animations it plays. For a check mark, CSS is enough.",
+      "Not every After Effects effect gets through. Test the export before promising.",
+      "A Lottie file found online has its own license, separate from the player's."
+    ],
+    "recipes": [
+      "Wait, then check",
+      "Frame by frame, by hand"
+    ],
+    "prompt": "Use Lottie Web (MIT, https://github.com/airbnb/lottie-web) in this project. The player for animations exported from After Effects, as vectors you drive from code.\nInstall: npm install lottie-web@5.13.0. Load it on demand with import(), never in the first file of the page.\nGood to know:\n- The player weighs more than most of the animations it plays. For a check mark, CSS is enough.\n- Not every After Effects effect gets through. Test the export before promising.\n- A Lottie file found online has its own license, separate from the player's.\nStarting recipe: {{recette}}\nRespect prefers-reduced-motion and stop every loop when the element leaves the screen.",
+    "defaults": "Wait, then check (packages/motion-hub/lottie/wait-then-check.ts)"
+  }
+}

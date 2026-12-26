@@ -1,0 +1,151 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "swipe-row",
+  "type": "registry:component",
+  "title": "Swipe Row",
+  "description": "A line you push to act. The action names itself before it goes, and nothing goes before the finger lifts.",
+  "categories": [
+    "interactions",
+    "geste",
+    "liste",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/swipe-row.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/swipe-row.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useImperativeHandle, useRef, type ComponentProps, type PointerEvent, type ReactNode } from \"react\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\nimport { spring } from \"@/lib/sillage/spring\";\n\nexport interface SwipeAction {\n  label: string;\n  /** @default \"plain\" */\n  tone?: \"plain\" | \"good\" | \"bad\";\n  onAct: () => void;\n}\n\nexport interface SwipeRowProps extends Omit<ComponentProps<\"div\">, \"children\"> {\n  children: ReactNode;\n  /** Slide toward the end of the row: the most frequent action. */\n  forward?: SwipeAction;\n  /** Slide toward the start of the row. */\n  back?: SwipeAction;\n  /**\n   * Share of the row to cross to act on release.\n   * @default 0.4\n   */\n  reach?: number;\n  className?: string;\n}\n\n/** A line you push to act. The action names itself before it goes, and nothing goes before the finger lifts. */\nexport function SwipeRow({ children, forward, back, reach = 0.4, className = \"\", ref, ...rest }: SwipeRowProps) {\n  const root = useRef<HTMLDivElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLDivElement, []);\n  const sheet = useRef<HTMLDivElement>(null);\n  const reduced = useReducedMotion(root);\n  const grip = useRef<{ x: number; y: number; axis: \"x\" | \"y\" | null; last: number; time: number; speed: number } | null>(null);\n  const slid = useRef(false);\n  const at = useRef(0);\n  const stop = useRef(() => {});\n  /** The chosen action, for the time the row takes to finish leaving. */\n  const owed = useRef<SwipeAction | null>(null);\n  useEffect(() => {\n    const settle = () => {\n      owed.current?.onAct();\n      owed.current = null;\n    };\n    return () => {\n      stop.current();\n      settle();\n    };\n  }, []);\n\n  const paint = (x: number) => {\n    at.current = x;\n    const el = root.current;\n    if (!el || !sheet.current) return;\n    const way = getComputedStyle(el).direction === \"rtl\" ? -1 : 1;\n    const armed = Math.abs(x) > el.clientWidth * reach;\n    sheet.current.style.transform = x ? `translateX(${x.toFixed(1)}px)` : \"\";\n    // Crossing the threshold is felt: the label grows, and the phone vibrates once.\n    if (armed && el.dataset.armed !== \"true\" && grip.current) navigator.vibrate?.(8);\n    el.dataset.armed = String(armed);\n    el.dataset.side = x * way > 0 ? \"forward\" : x ? \"back\" : \"\";\n  };\n  const actionAt = (x: number) => {\n    const way = root.current && getComputedStyle(root.current).direction === \"rtl\" ? -1 : 1;\n    return x * way > 0 ? forward : back;\n  };\n  const go = (to: number, velocity: number, done?: () => void) => {\n    stop.current();\n    if (reduced) {\n      paint(to);\n      return done?.();\n    }\n    stop.current = spring({ from: at.current, to, velocity, stiffness: to ? 220 : 380, damping: to ? 1 : 0.82, onFrame: paint, onRest: done });\n  };\n\n  const grab = (e: PointerEvent<HTMLDivElement>) => {\n    // A field or a slider keeps its own gesture. A link or a button is pushed with the row.\n    if (e.button !== 0 || !e.isPrimary || owed.current || (e.target instanceof Element && e.target.closest(\"input, textarea, select, [contenteditable], [role=slider]\"))) return;\n    stop.current();\n    slid.current = false;\n    grip.current = { x: e.clientX - at.current, y: e.clientY, axis: null, last: at.current, time: e.timeStamp, speed: 0 };\n  };\n  const pull = (e: PointerEvent<HTMLDivElement>) => {\n    const g = grip.current;\n    if (!g) return;\n    // Released outside the row, before being held: the gesture is over.\n    if (e.buttons === 0) return drop();\n    const dx = e.clientX - g.x;\n    if (!g.axis) {\n      const moved = dx - at.current;\n      if (Math.hypot(moved, e.clientY - g.y) < 6) return;\n      g.axis = Math.abs(moved) > Math.abs(e.clientY - g.y) ? \"x\" : \"y\";\n      if (g.axis === \"x\") {\n        slid.current = true;\n        e.currentTarget.setPointerCapture(e.pointerId);\n      }\n    }\n    if (g.axis === \"y\") return;\n    // Without an action on this side, the row resists.\n    const x = actionAt(dx) ? dx : dx * 0.16;\n    g.speed = g.speed * 0.4 + ((x - g.last) / Math.max(1, e.timeStamp - g.time)) * 600;\n    g.last = x;\n    g.time = e.timeStamp;\n    paint(x);\n  };\n  /** `kept`: the finger was lifted on its own. A gesture taken back by the system launches nothing. */\n  const drop = (kept = false) => {\n    const g = grip.current;\n    grip.current = null;\n    const el = root.current;\n    if (!g || !el) return;\n    const action = actionAt(at.current);\n    const passed = Math.abs(at.current + g.speed * 0.12) > el.clientWidth * reach && Math.sign(g.speed || at.current) === Math.sign(at.current);\n    if (g.axis !== \"x\" || !kept || !action || !passed) {\n      if (at.current) go(0, g.axis === \"x\" ? g.speed : 0);\n      return;\n    }\n    owed.current = action;\n    go(Math.sign(at.current) * (el.clientWidth + 24), g.speed, () => {\n      owed.current = null;\n      action.onAct();\n      paint(0);\n    });\n  };\n\n  const label = (action: SwipeAction | undefined, side: \"forward\" | \"back\") =>\n    action && (\n      <span\n        aria-hidden=\"true\"\n        className={`absolute inset-0 hidden items-center px-5 text-(length:--sr-text-sm)/[1.45] font-medium transition-colors duration-(--sr-dur-quick) ${side === \"back\" ? \"justify-end\" : \"\"} ${side === \"forward\" ? \"group-data-[side=forward]/swipe:flex\" : \"group-data-[side=back]/swipe:flex\"} bg-(--sr-lift) text-(--sr-ink-2) ${action.tone === \"bad\" ? \"group-data-[armed=true]/swipe:bg-(--sr-bad)\" : action.tone === \"good\" ? \"group-data-[armed=true]/swipe:bg-(--sr-good)\" : \"group-data-[armed=true]/swipe:bg-(--sr-mark)\"} group-data-[armed=true]/swipe:text-(--sr-on-mark) forced-colors:group-data-[armed=true]/swipe:bg-[Highlight] forced-colors:group-data-[armed=true]/swipe:text-[HighlightText]`}\n      >\n        <span className=\"origin-center transition-[scale] duration-(--sr-dur-base) ease-(--sr-ease-settle) group-data-[armed=true]/swipe:scale-110\">{action.label}</span>\n      </span>\n    );\n  return (\n    <div {...rest} ref={root} className={`group/swipe [:where(&)]:relative overflow-hidden ${className}`}>\n      {label(forward, \"forward\")}\n      {label(back, \"back\")}\n      <div\n        ref={sheet}\n        onPointerDown={grab}\n        onPointerMove={pull}\n        onPointerUp={() => drop(true)}\n        onPointerCancel={() => drop()}\n        // A pushed link does not open, and the browser does not drag it in our place.\n        onDragStart={(e) => e.preventDefault()}\n        onClickCapture={(e) => {\n          // A keyboard click (detail 0) has nothing to do with the gesture before.\n          if (!slid.current || e.detail === 0) return;\n          slid.current = false;\n          e.preventDefault();\n          e.stopPropagation();\n        }}\n        className=\"relative flex touch-pan-y items-center gap-4 bg-(--sr-surface) select-none\"\n      >\n        <div className=\"min-w-0 flex-1\">{children}</div>\n        {/* The same actions, as buttons: with the keyboard, with the mouse, and for those who do not swipe. */}\n        <div className=\"flex shrink-0 gap-1 pe-3 opacity-0 transition-opacity duration-(--sr-dur-quick) group-focus-within/swipe:opacity-100 group-hover/swipe:opacity-100 pointer-coarse:sr-only\">\n          {[forward, back].map((action) => action && (\n            <button key={action.label} type=\"button\" onClick={action.onAct} className={`min-h-8 rounded-(--sr-radius-control) px-2.5 text-(length:--sr-text-sm)/[1.45] font-medium outline-(--sr-mark) focus-visible:outline-2 ${action.tone === \"bad\" ? \"text-(--sr-bad) hover:bg-(--sr-bad-wash)\" : \"text-(--sr-ink-2) hover:bg-(--sr-lift) hover:text-(--sr-ink)\"}`}>{action.label}</button>\n          ))}\n        </div>\n      </div>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * True if the system asks for less motion, or if the element lives under a\n * `data-motion=\"reduce\"` container. Updates if either one changes.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/spring.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/spring.ts",
+      "content": "/**\n * spring: a spring calculated frame by frame, which starts with the momentum of the finger.\n * A CSS curve always starts from a standstill; here, letting go fast and letting go slowly give two different movements.\n */\nexport interface SpringOptions {\n  from: number;\n  to: number;\n  /** Momentum at the start, in units per second. */\n  velocity?: number;\n  /** The stiffer it is, the faster it goes. 320 by default. */\n  stiffness?: number;\n  /** 1: no bounce. 0.8: a slight overshoot. */\n  damping?: number;\n  onFrame: (value: number) => void;\n  onRest?: () => void;\n}\n\n/** Launches the spring. The function returned stops it where it is. */\nexport function spring({ from, to, velocity = 0, stiffness = 320, damping = 0.86, onFrame, onRest }: SpringOptions): () => void {\n  let value = from;\n  let speed = velocity;\n  let last = 0;\n  let frame = 0;\n  const drag = 2 * damping * Math.sqrt(stiffness);\n  const tick = (now: number) => {\n    // Short, fixed steps: the movement is the same at 60 and at 120 frames per second.\n    let left = Math.min(last ? (now - last) / 1000 : 1 / 60, 0.05);\n    last = now;\n    for (; left > 0; left -= 1 / 240) {\n      speed += (stiffness * (to - value) - drag * speed) / 240;\n      value += speed / 240;\n    }\n    if (Math.abs(to - value) < 0.4 && Math.abs(speed) < 12) {\n      onFrame(to);\n      onRest?.();\n      return;\n    }\n    onFrame(value);\n    frame = requestAnimationFrame(tick);\n  };\n  frame = requestAnimationFrame(tick);\n  return () => cancelAnimationFrame(frame);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-control": "8px",
+        "--sr-dur-quick": "150ms",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-settle": "linear( 0, 0.041, 0.139, 0.264, 0.397, 0.524, 0.639, 0.737, 0.817, 0.88, 0.929, 0.964, 0.988, 1.004, 1.013, 1.018, 1.02, 1.019, 1.018, 1.015, 1.013, 1.01, 1 )",
+        "--sr-surface": "#fafafb",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff",
+        "--sr-good": "#176b41",
+        "--sr-bad": "#b32d16",
+        "--sr-bad-wash": "#fce8e3"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-surface": "#fafafb",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff",
+        "--sr-good": "#176b41",
+        "--sr-bad": "#b32d16",
+        "--sr-bad-wash": "#fce8e3"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-surface": "#0b0b0d",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-mark": "#f5f5f7",
+        "--sr-on-mark": "#050505",
+        "--sr-good": "#63cf97",
+        "--sr-bad": "#ff8a70",
+        "--sr-bad-wash": "#2d1510"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms",
+          "--sr-dur-base": "100ms",
+          "--sr-ease-settle": "linear"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms",
+        "--sr-dur-base": "100ms",
+        "--sr-ease-settle": "linear"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Sort and arrange",
+    "file": "packages/ui/interactions/swipe-row.tsx",
+    "export": "SwipeRow",
+    "line": "Pushing the line is acting",
+    "when": "Sort a list quickly on a phone: archive, mark as done, remove.",
+    "avoid": "An action that cannot be undone. A line that already scrolls sideways.",
+    "weight": {
+      "first": 2.1
+    },
+    "needs": [
+      {
+        "what": "Vibration",
+        "since": "Android",
+        "without": "The threshold is seen, not felt."
+      }
+    ],
+    "props": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": true,
+        "description": "The content."
+      },
+      {
+        "name": "forward",
+        "type": "SwipeAction",
+        "required": false,
+        "description": "Slide toward the end of the row: the most frequent action."
+      },
+      {
+        "name": "back",
+        "type": "SwipeAction",
+        "required": false,
+        "description": "Slide toward the start of the row."
+      },
+      {
+        "name": "reach",
+        "type": "number",
+        "required": false,
+        "default": "0.4",
+        "description": "Share of the row to cross to act on release."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "SwipeAction",
+        "code": "interface SwipeAction {\n  label: string;\n  /** @default \"plain\" */\n  tone?: \"plain\" | \"good\" | \"bad\";\n  onAct: () => void;\n}"
+      }
+    ],
+    "usage": "<SwipeRow forward={{ label: \"Done\", tone: \"good\", onAct: done }}>Read the quote again</SwipeRow>",
+    "prompt": "Add SwipeRow (Sillage Research) to this React 19 and Tailwind v4 project. A line you push to act. The action names itself before it goes, and nothing goes before the finger lifts.\nFile: packages/ui/interactions/swipe-row.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/swipe-row\nImport: import { SwipeRow } from \"@/components/sillage/interactions/swipe-row\"\nProps: children: ReactNode; forward?: SwipeAction; back?: SwipeAction; reach?: number; className?: string\nChosen settings:\n{{reglages}}\nUse it when: Sort a list quickly on a phone: archive, mark as done, remove.\nAvoid it when: An action that cannot be undone. A line that already scrolls sideways.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- reach: 0.4"
+  }
+}

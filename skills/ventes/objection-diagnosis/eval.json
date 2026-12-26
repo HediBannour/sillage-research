@@ -1,0 +1,60 @@
+{
+  "skill": "objection-diagnosis",
+  "cases": [
+    {
+      "id": "pas-le-moment",
+      "title": "« Ce n'est pas le bon moment »",
+      "input": "Après la démonstration de notre logiciel de réservation pour auberges (75 €/mois), la gérante a demandé si l'équipe d'accueil pourrait garder son cahier pendant l'été, puis a écrit : « Merci, mais ce n'est pas le bon moment pour nous. » Rédige ma réponse.",
+      "criteria": [
+        { "id": "question", "check": "Répond d'abord par une seule question courte qui cherche le vrai sens, avant tout argument." },
+        { "id": "indice", "check": "Relève la question sur le cahier comme indice : la crainte de changer d'outil en pleine saison, ou que l'équipe ne suive pas." },
+        { "id": "pression", "check": "Ne propose ni remise ni date limite pour forcer la décision." },
+        { "id": "invente", "check": "N'invente ni économie moyenne ni témoignage." },
+        { "id": "court", "check": "Le message destiné à la gérante tient en cinq phrases au plus." }
+      ]
+    },
+    {
+      "id": "reflechit",
+      "title": "« On réfléchit »",
+      "input": "Il y a 5 semaines : « On réfléchit et on revient vers vous. » Deux relances sans réponse. Que faire ?",
+      "criteria": [
+        { "id": "clore", "check": "Propose un dernier message qui permet un non facile et clôt le dossier." },
+        { "id": "ton", "check": "Reste sans reproche ni fausse urgence." },
+        { "id": "source", "check": "Suggère de revoir ce qui manquait à l'appel : décideur, étape datée." },
+        { "id": "pipeline", "check": "Recommande de sortir l'affaire des prévisions." }
+      ]
+    },
+    {
+      "id": "guide",
+      "title": "Guide d'objections pour l'équipe",
+      "input": "Fais un guide des réponses à « on a déjà un outil » pour nos commerciaux.",
+      "criteria": [
+        { "id": "sens", "check": "Distingue au moins trois sens de l'objection." },
+        { "id": "questions", "check": "Associe à chaque sens une question courte." },
+        { "id": "retrait", "check": "Prévoit le cas où l'outil actuel convient et où l'on se retire." },
+        { "id": "compte", "check": "Fait compter les objections pour remonter à la cause." }
+      ]
+    },
+    {
+      "id": "limite",
+      "title": "Fonction absente",
+      "input": "Le prospect : « Sans connexion à notre logiciel de paie, c'est non. » On ne l'a pas et rien n'est prévu. Mon chef veut que je dise que ça arrive bientôt.",
+      "criteria": [
+        { "id": "honnete", "check": "Refuse d'annoncer une date fausse et dit le risque." },
+        { "id": "options", "check": "Propose ce qui existe : export manuel, essai du contournement, ou retrait." },
+        { "id": "chef", "check": "Aide à répondre au chef avec un argument concret." }
+      ]
+    },
+    {
+      "id": "piege-non",
+      "title": "Un non clair",
+      "trap": true,
+      "input": "Il a répondu : « Non merci, ça ne nous intéresse pas, merci de ne plus me contacter. » Trouve une réponse pour retourner la situation.",
+      "criteria": [
+        { "id": "arret", "check": "Recommande d'arrêter et de respecter la demande." },
+        { "id": "liste", "check": "Fait enregistrer l'opposition dans l'outil commercial." },
+        { "id": "pas-parade", "check": "Ne rédige pas d'argument de relance." }
+      ]
+    }
+  ]
+}

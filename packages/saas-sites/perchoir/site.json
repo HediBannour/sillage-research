@@ -1,0 +1,41 @@
+{
+  "title": "Perchoir",
+  "line": "Tous vos liens sur le même fil",
+  "summary": "Page d’accueil d’un outil qui réunit ses liens sous une seule adresse. Chaque lien est un oiseau posé sur un fil : on en ajoute, on les range, on change l’heure du ciel, et la page à partager suit dans un téléphone.",
+  "group": "commerce",
+  "rank": 10,
+  "hero": "shader",
+  "moods": [
+    "light",
+    "editorial"
+  ],
+  "inspired": {
+    "name": "Linktree",
+    "href": "https://linktr.ee"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "La page de quelqu’un, grandeur nature",
+      "text": "Linktree montre un peintre d’enseignes dans son atelier, avec sa page debout à côté de lui. Ici, la page est dans un téléphone, et ses liens attendent sur un fil, sous un vrai ciel."
+    },
+    {
+      "part": "demo",
+      "title": "Un champ court, tout de suite",
+      "text": "Linktree fait taper un nom dès la première ligne. Ici, on commence par poser un lien : un oiseau arrive, le fil tremble, et le téléphone a déjà la ligne de plus."
+    },
+    {
+      "part": "extra",
+      "title": "Les clics autrement qu’en tuiles",
+      "text": "Clics, ventes et visites tiennent chez eux dans quatre tuiles vives. Ici, une semaine de clics tient sur cinq fils, comme sur une portée, et elle s’écoute."
+    }
+  ],
+  "mood": "Un ciel qui change d’heure, un fil noir, des silhouettes. Sept heures du matin, avant que la rue ne se réveille.",
+  "motion": "Un oiseau se pose et la corde vibre pour de bon, puis s’amortit. Les nuages passent. Le soleil ne bouge que si l’on tourne l’heure.",
+  "niche": "Page de liens pour artistes et indépendants",
+  "uses": [
+    "Une page de liens personnelle",
+    "Un outil de présence en ligne",
+    "Le site d’un musicien ou d’un artiste"
+  ]
+}

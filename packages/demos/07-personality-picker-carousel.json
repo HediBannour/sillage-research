@@ -1,0 +1,14 @@
+{
+  "title": "Personality Picker Carousel",
+  "group": "saisie",
+  "component": "picker-carousel",
+  "line": "Choisir en faisant glisser, un par cran",
+  "inspiration": "Bevel, repéré dans l'index open-ui de 21ar : le choix d'un personnage par balayage.",
+  "why": [
+    "Le choix est au centre et en grand : il n'y a rien à cocher ni à confirmer.",
+    "Les voisins dépassent sur les côtés, donc on sait qu'il en reste.",
+    "L'élan s'arrête toujours sur une option, jamais entre deux."
+  ],
+  "use": "Trois à huit options qui se distinguent par leur aspect ou leur ton.",
+  "avoid": "Une longue liste, ou des options à comparer point par point."
+}

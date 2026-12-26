@@ -1,0 +1,15 @@
+{
+  "title": "Inline Undo",
+  "summary": "La ligne retirée laisse place, au même endroit, à « Annuler ». Un trait montre le temps qui reste.",
+  "line": "On retire, on peut encore dire non",
+  "group": "retour",
+  "rank": 55,
+  "tags": ["liste", "statut"],
+  "when": "Archiver, retirer, marquer comme fait : une action fréquente, et réversible pendant quelques secondes.",
+  "avoid": "Une suppression définitive de données importantes : demander avant, avec le nom de ce qui part.",
+  "detail": "La ligne garde sa hauteur pendant le délai : rien ne saute sous le doigt de quelqu'un qui trie vite. Le temps s'arrête quand on survole le message, donc hésiter ne coûte rien. Quitter la page exécute ce qui était annoncé ; si le serveur refuse, la ligne revient.",
+  "a11y": "Le message est annoncé et le focus va sur « Annuler ». Tant que le focus y reste, le délai attend. Échap accepte tout de suite. Revenir en arrière rend le focus à la ligne.",
+  "keyboard": [["Entrée", "Annuler"], ["Échap", "Accepter sans attendre"]],
+  "usage": "<UndoBar message=\"Conversation archivée\" onCommit={archive}>\n  {(remove) => <Row onArchive={remove} />}\n</UndoBar>",
+  "mini": { "width": 330, "zoom": 1 }
+}

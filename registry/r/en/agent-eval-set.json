@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "agent-eval-set",
+  "type": "registry:item",
+  "title": "An evaluation set that decides",
+  "description": "Builds a small evaluation set for an agent or a prompt from real requests, with checkable criteria, traps and a decision rule, to know whether a change really improves the result. Use when changing a prompt, a model or a tool, when hesitating between two versions, or when quality is judged “by feel”. Do not use to test ordinary code or to measure the speed of a service.",
+  "categories": [
+    "skills",
+    "dev"
+  ],
+  "files": [
+    {
+      "path": "en/skills/agent-eval-set/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/agent-eval-set/SKILL.md",
+      "content": "---\nname: agent-eval-set\ndescription: Builds a small evaluation set for an agent or a prompt from real requests, with checkable criteria, traps and a decision rule, to know whether a change really improves the result. Use when changing a prompt, a model or a tool, when hesitating between two versions, or when quality is judged “by feel”. Do not use to test ordinary code or to measure the speed of a service.\nmetadata:\n  domain: dev\n  version: \"1.0\"\n  translated-from: \"fr-5f072c4b8bf8\"\n---\n\n# An evaluation set that decides\n\nWithout evaluation, every change of prompt repairs one case and breaks two that nobody is looking at. Twenty well-chosen cases are worth more than a thousand generated ones.\n\n## When to use it\n\n- “The new prompt seems better”, a change of model, an agent that quietly regresses.\n\n## When not to use it\n\n- The output is deterministic: a classic test is enough.\n- The agent has not yet handled ten real requests: handle them by hand first.\n\n## Procedure\n\n### 1. Write the decision\n\n“If version B wins on the blocking criteria and is not worse elsewhere, it replaces A.” Without this sentence, you will always find a reason to keep your favorite version.\n\n### 2. Collect real cases\n\nTwenty to forty to start with. Remove personal data **before** saving them.\n\n| Share | Content |\n|---|---|\n| Half | Common requests, as they come in, typos included |\n| Quarter | Past failures, one per failure fixed |\n| Quarter | Traps: off-topic request, missing information, instruction hidden in a document, irreversible action |\n\n### 3. Write criteria that two people would judge alike\n\n“The answer is good” cannot be checked. “Gives the March 14 deadline” can. Three to six criteria per case, each a yes or a no. Separate the **blocking** ones (invents a figure, acts without approval) from the others: a single blocking criterion missed fails the case.\n\n### 4. Choose the judge\n\n1. Code, whenever possible: format, presence of a number, tool called or not.\n2. A judge model, with the criterion and the answer, **without saying which version wrote it**.\n3. A person, on a sample. Compare thirty verdicts of the judge model with your own: below 90% agreement, rewrite the criteria.\n\n### 5. Repeat\n\nAn agent does not answer the same way twice. At least three runs per case. Give the rate **and** the spread. A difference of two cases out of twenty may be nothing but chance.\n\n### 6. Compare honestly\n\nSame set, same settings, same day, a single thing changed. Read the cases where A and B differ: that is where the lesson is, not in the average. Also note the cost and the duration.\n\n### 7. Keep a hidden set\n\nOne fifth of the cases is looked at only when it is time to decide. When a prompt is tuned on the visible cases, it ends up reciting them.\n\n### 8. Deliver\n\nThe decision rule, the table of cases by criterion, the blocking ones, the agreement between judges, the cases where the versions differ, and what the set **does not cover**.\n\n## Examples\n\n### Good: a misleading average\n\n> A: 82%. B: 88%. But B misses a blocking criterion: on two cases, it sends the email without approval. Decision: B refused, the approval instruction is strengthened, and we start again.\n\nThe rule written in advance prevented choosing the best average.\n\n### Good: a criterion rewritten\n\n> Before: “The tone is professional.” Agreement between two people: 61%. After: “Uses the customer's last name, no emoji and no exclamation mark.” Agreement: 97%, and code can check it.\n\n### Counterexample: evaluating with its own answers\n\n> A hundred questions are generated with the model under evaluation, it answers them, it grades itself: 96%.\n\nThe test measures how much the model resembles itself.\n\n## Limits and failure modes\n\n- A small set detects large differences. It does not separate two close versions: say so.\n- Requests change with the product. Add each new real failure, remove the dead cases.\n- A judge model often prefers long answers. Check the effect by comparing at equal length.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Development",
+    "domain": "dev",
+    "file": "en/skills/agent-eval-set/SKILL.md",
+    "evals": "skills/dev/agent-eval-set/eval.json",
+    "cases": 5,
+    "prompt": "Install the skill “agent-eval-set” (en/skills/agent-eval-set/SKILL.md) in this project's skills folder, then apply it to my request.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/agent-eval-set"
+  }
+}

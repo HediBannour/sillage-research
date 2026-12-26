@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "button-shimmer",
+  "type": "registry:item",
+  "title": "Button shimmer",
+  "description": "Lequel de ces boutons est le bon ?",
+  "categories": [
+    "transitions",
+    "css",
+    "pointeur"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/button-shimmer/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/button-shimmer.css",
+      "content": "/* button-shimmer — un reflet traverse le bouton une fois, quand le pointeur arrive. */\n:root {\n  --button-shimmer-duration: 700ms;\n  --button-shimmer-angle: 105deg;\n  --button-shimmer-light: color-mix(in oklab, var(--sr-on-veil, white) 28%, transparent);\n}\n.button-shimmer {\n  position: relative;\n  overflow: clip;\n  isolation: isolate;\n}\n.button-shimmer::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  translate: -100% 0;\n  mix-blend-mode: plus-lighter; /* de la lumière s'ajoute : un bouton clair s'éclaire, il ne s'assombrit pas */\n  background: linear-gradient(var(--button-shimmer-angle), transparent 25%, var(--button-shimmer-light) 50%, transparent 75%);\n}\n/* Au repos, le reflet est hors du bouton. Quitter le bouton l'y renvoie sans le rejouer. */\n.button-shimmer:is(:focus-visible, [data-on])::after {\n  animation: button-shimmer-pass var(--button-shimmer-duration) var(--sr-ease-move, ease-in-out);\n}\n@media (hover: hover) {\n  .button-shimmer:hover::after {\n    animation: button-shimmer-pass var(--button-shimmer-duration) var(--sr-ease-move, ease-in-out);\n  }\n}\n.button-shimmer:disabled::after {\n  display: none;\n}\n@keyframes button-shimmer-pass {\n  to {\n    translate: 100% 0;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .button-shimmer::after {\n    display: none;\n  }\n}\n[data-motion=\"reduce\"] .button-shimmer::after {\n  display: none;\n}\n\n/* HTML attendu :\n\n<button class=\"button-shimmer\" type=\"button\">Réserver ma place</button>\n*/\n"
+    }
+  ],
+  "docs": "Un fichier CSS, à importer une fois : sillage/transitions/button-shimmer.css. Le HTML attendu est à la fin.",
+  "meta": {
+    "family": "transitions",
+    "group": "Survol",
+    "file": "craft/transitions/button-shimmer/transition.css",
+    "line": "Un reflet passe, une seule fois",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--button-shimmer-duration",
+        "value": "700ms",
+        "description": ""
+      },
+      {
+        "name": "--button-shimmer-angle",
+        "value": "105deg",
+        "description": ""
+      },
+      {
+        "name": "--button-shimmer-light",
+        "value": "color-mix(in oklab, var(--sr-on-veil, white) 28%, transparent)",
+        "description": ""
+      }
+    ],
+    "usage": "<button class=\"button-shimmer\" type=\"button\">Réserver ma place</button>",
+    "prompt": "Applique la transition « Button shimmer » de Sillage Research à l'élément concerné. Elle répond à cette question : Lequel de ces boutons est le bon ?\nFichier : craft/transitions/button-shimmer/transition.css\nInstallation : npx shadcn@latest add HediBannour/sillage-research/button-shimmer\nVariables : --button-shimmer-duration, --button-shimmer-angle, --button-shimmer-light\nRéglages choisis :\n{{reglages}}\nGarde le bloc prefers-reduced-motion.",
+    "defaults": "- --button-shimmer-duration : 700ms\n- --button-shimmer-angle : 105deg\n- --button-shimmer-light : color-mix(in oklab, var(--sr-on-veil, white) 28%, transparent)"
+  }
+}

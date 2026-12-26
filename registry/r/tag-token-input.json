@@ -1,0 +1,204 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tag-token-input",
+  "type": "registry:component",
+  "title": "Tag Token Input",
+  "description": "Un champ qui range ce qu'on tape en éléments, découpe une liste collée et refuse les doublons sans rien perdre.",
+  "categories": [
+    "interactions",
+    "formulaire",
+    "clavier",
+    "texte"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/tag-token-input.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/tag-token-input.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useRef, useState, type ClipboardEvent, type ComponentProps, type KeyboardEvent } from \"react\";\nimport { useFloat } from \"@/hooks/sillage/use-float\";\nimport { composing } from \"@/lib/sillage/keys\";\n\nexport interface TagTokenInputProps extends Omit<ComponentProps<\"div\">, \"children\" | \"id\" | \"onChange\"> {\n  /** Les étiquettes, dans l'ordre. */\n  value: readonly string[];\n  /** Appelé avec la liste après un ajout ou un retrait. */\n  onChange: (value: string[]) => void;\n  /** Nom du champ, visible. */\n  label: string;\n  placeholder?: string;\n  /** Propositions, montrées quand la frappe leur ressemble. */\n  suggestions?: readonly string[];\n  /** Renvoie ce qui ne va pas, ou rien si la valeur convient. */\n  validate?: (token: string) => string | undefined;\n  /** Nombre maximal d'éléments. */\n  limit?: number;\n  /** Identifiant du champ de saisie. */\n  id?: string;\n  /** Nom du champ dans un formulaire : chaque élément part sous ce nom. */\n  name?: string;\n  /** Au moins un élément. */\n  required?: boolean;\n  disabled?: boolean;\n  /** La liste reste dans son parent, au lieu de passer au-dessus de tout. */\n  contained?: boolean;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  remove: (token: string) => `Retirer ${token}`,\n  removeHint: (token: string) => `Retirer ${token}\\u00a0: Retour arrière`,\n  twice: \"Déjà dans la liste\",\n  full: \"La liste est complète\",\n  added: (count: number) => `${count} ajoutés`,\n};\n/** Ce qui sépare deux éléments, à la frappe comme au collage. */\nconst BREAK = /[,;\\n\\t]+/;\nconst flat = (text: string) => text.normalize(\"NFD\").replace(/\\p{M}/gu, \"\").toLowerCase().trim();\n\n/** Un champ qui range ce qu'on y tape en éléments. Une liste collée est découpée d'un coup. */\nexport function TagTokenInput({ value, onChange, label, placeholder, suggestions = [], validate, limit = Infinity, id, name, required = false, disabled = false, contained = false, labels, className = \"\", ...rest }: TagTokenInputProps) {\n  const words = { ...LABELS, ...labels };\n  const own = useId();\n  const input = useRef<HTMLInputElement>(null);\n  const field = useRef<HTMLDivElement>(null);\n  const list = useRef<HTMLUListElement>(null);\n  const flash = useRef(0);\n  useEffect(() => () => clearTimeout(flash.current), []);\n  const [text, setText] = useState(\"\");\n  const [note, setNote] = useState(\"\");\n  const [armed, setArmed] = useState<number | null>(null);\n  const [again, setAgain] = useState<string | null>(null);\n  const [pick, setPick] = useState(-1);\n  const near = text.trim() ? suggestions.filter((s) => flat(s).includes(flat(text)) && !value.some((v) => flat(v) === flat(s))).slice(0, 5) : [];\n  useFloat(field, list, near.length > 0, { fit: true });\n\n  /** Ajoute ce qui convient, laisse dans le champ ce qui ne va pas : rien n'est jeté en silence. */\n  const add = (parts: string[]) => {\n    const next = [...value];\n    const refused: string[] = [];\n    let why = \"\";\n    for (const part of parts.map((p) => p.trim()).filter(Boolean)) {\n      const twin = next.find((v) => flat(v) === flat(part));\n      const wrong = twin ? words.twice : next.length >= limit ? words.full : validate?.(part);\n      if (twin) {\n        setAgain(twin);\n        clearTimeout(flash.current);\n        flash.current = window.setTimeout(() => setAgain(null), 500);\n      }\n      if (wrong) {\n        why = wrong;\n        if (!twin) refused.push(part);\n      } else next.push(part);\n    }\n    const count = next.length - value.length;\n    if (count) onChange(next);\n    setText(refused.join(\", \"));\n    setNote(why || (count > 1 ? words.added(count) : \"\"));\n    setPick(-1);\n  };\n  const remove = (index: number) => {\n    onChange(value.filter((_, i) => i !== index));\n    setArmed(null);\n    setNote(\"\");\n    input.current?.focus();\n  };\n  const paste = (e: ClipboardEvent<HTMLInputElement>) => {\n    const pasted = e.clipboardData.getData(\"text\");\n    if (!BREAK.test(pasted.trim())) return;\n    e.preventDefault();\n    // La liste collée prend la place du texte sélectionné, comme dans n'importe quel champ.\n    const { selectionStart, selectionEnd } = e.currentTarget;\n    add((text.slice(0, selectionStart ?? text.length) + pasted + text.slice(selectionEnd ?? text.length)).split(BREAK));\n  };\n  const keys = (e: KeyboardEvent) => {\n    if (composing(e)) return;\n    if (e.key === \"ArrowDown\" && near.length) setPick((pick + 1) % near.length);\n    else if (e.key === \"ArrowUp\" && near.length) setPick((pick - 1 + near.length) % near.length);\n    // Champ vide, Entrée revient au formulaire.\n    else if ((e.key === \"Enter\" && text.trim()) || e.key === \",\" || (e.key === \"Tab\" && text.trim() && near[pick])) add([near[pick] ?? text]);\n    else if (e.key === \"Escape\" && (text || armed !== null)) {\n      e.stopPropagation();\n      setText(\"\");\n      setPick(-1);\n      setArmed(null);\n    } else if (text === \"\" && e.key === \"Backspace\" && value.length) {\n      // Premier appui : le dernier élément se désigne. Second appui : il part.\n      if (armed === null) setArmed(value.length - 1);\n      else remove(armed);\n    } else if (text === \"\" && e.key === \"ArrowLeft\" && value.length) setArmed(Math.max(0, (armed ?? value.length) - 1));\n    else if (text === \"\" && e.key === \"ArrowRight\" && armed !== null) setArmed(armed + 1 < value.length ? armed + 1 : null);\n    else {\n      if (armed !== null) setArmed(null);\n      return;\n    }\n    e.preventDefault();\n  };\n\n  return (\n    <div {...rest} className={`[:where(&)]:relative ${className}`}>\n      <label htmlFor={id ?? own} className=\"mb-2 block text-(length:--sr-text-sm)/[1.45] font-medium\">{label}</label>\n      <div ref={field} onPointerDown={(e) => e.target === e.currentTarget && (e.preventDefault(), input.current?.focus())} className=\"flex min-h-12 cursor-text flex-wrap items-center gap-1.5 rounded-(--sr-radius-control) border border-(--sr-edge) bg-(--sr-card) p-1.5 outline-(--sr-mark) outline-offset-2 has-[input:focus-visible]:outline-2 has-[input:disabled]:opacity-50\">\n        {value.map((token, i) => (\n          <span\n            key={token}\n            className={`flex min-h-8 max-w-full items-center gap-0.5 rounded-[calc(var(--sr-radius-control)-3px)] ps-2.5 text-(length:--sr-text-sm)/[1.45] [transition:background-color_var(--sr-dur-quick),scale_var(--sr-dur-base)_var(--sr-ease-settle),opacity_var(--sr-dur-quick)] starting:scale-90 starting:opacity-0 ${armed === i ? \"bg-(--sr-mark) text-(--sr-on-mark) outline-2 -outline-offset-2 outline-transparent\" : \"bg-(--sr-lift)\"} ${again === token ? \"scale-108\" : \"\"}`}\n          >\n            <span className=\"truncate\">{token}</span>\n            {name && <input type=\"hidden\" name={name} value={token} disabled={disabled} />}\n            <button type=\"button\" tabIndex={-1} disabled={disabled} aria-label={words.remove(token)} onClick={() => remove(i)} className=\"grid size-7 shrink-0 place-items-center opacity-60 hover:opacity-100\">\n              <svg viewBox=\"0 0 12 12\" className=\"size-3\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" aria-hidden=\"true\"><path d=\"M3 3l6 6M9 3l-6 6\" /></svg>\n            </button>\n          </span>\n        ))}\n        <input\n          ref={input}\n          id={id ?? own}\n          required={required && value.length === 0}\n          disabled={disabled}\n          value={text}\n          role=\"combobox\"\n          aria-expanded={near.length > 0}\n          aria-controls={near.length ? `${own}-list` : undefined}\n          aria-autocomplete=\"list\"\n          aria-activedescendant={near[pick] ? `${own}-${pick}` : undefined}\n          aria-describedby={`${own}-note`}\n          autoComplete=\"off\"\n          enterKeyHint=\"done\"\n          placeholder={value.length === 0 ? placeholder : undefined}\n          onChange={(e) => {\n            const next = e.target.value;\n            setNote(\"\");\n            setPick(-1);\n            if (BREAK.test(next)) add(next.split(BREAK));\n            else setText(next);\n          }}\n          onPaste={paste}\n          onKeyDown={keys}\n          onBlur={() => {\n            setArmed(null);\n            if (text.trim()) add([text]);\n          }}\n          className=\"min-w-28 flex-1 bg-transparent px-1.5 py-1 text-(length:--sr-text-sm)/[1.45] outline-none placeholder:text-(--sr-ink-3) pointer-coarse:text-(length:--sr-text-base)/[1.55]\"\n        />\n      </div>\n      {near.length > 0 && (\n        <ul ref={list} id={`${own}-list`} role=\"listbox\" aria-label={label} popover={contained ? undefined : \"manual\"} className={`${contained ? \"absolute inset-x-0 top-[calc(100%-1.25rem)] z-30\" : \"fixed inset-auto m-0\"} rounded-(--sr-radius-panel) border border-(--sr-rule-strong) bg-(--sr-card) p-1 text-(--sr-ink) shadow-(--sr-float)`}>\n          {near.map((s, i) => (\n            <li key={s} id={`${own}-${i}`} role=\"option\" aria-selected={i === pick} onPointerDown={(e) => { e.preventDefault(); add([s]); }} onPointerEnter={() => setPick(i)} className=\"flex min-h-9 cursor-default items-center rounded-(--sr-radius-control) px-3 text-(length:--sr-text-sm)/[1.45] -outline-offset-2 outline-transparent aria-selected:bg-(--sr-lift) aria-selected:outline-2\">\n              {s}\n            </li>\n          ))}\n        </ul>\n      )}\n      <p id={`${own}-note`} aria-live=\"polite\" className=\"mt-1.5 min-h-5 text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-2)\">{armed !== null ? words.removeHint(value[armed] ?? \"\") : note}</p>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-float.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-float.ts",
+      "content": "import { useLayoutEffect, type RefObject } from \"react\";\n\ninterface FloatOptions {\n  /** Bord de l'ancre sur lequel le panneau s'aligne, dans le sens de lecture. */\n  align?: \"start\" | \"end\";\n  /** Le panneau prend la largeur de l'ancre. */\n  fit?: boolean;\n  /** Côté préféré. L'autre sert quand la place y manque. */\n  side?: \"bottom\" | \"top\";\n  /** Écart avec l'ancre, en pixels. */\n  gap?: number;\n}\n\n/**\n * Pose un panneau à côté de son ancre, dans la couche du dessus du navigateur : ni un parent qui coupe ce qui dépasse,\n * ni une fenêtre ouverte ne le cachent. Il change de côté s'il manque de place (`data-side`).\n * Le panneau porte `popover=\"manual\"`. Sans cet attribut, il reste dans son parent et rien n'est calculé.\n */\nexport function useFloat(anchorRef: RefObject<HTMLElement | null>, panelRef: RefObject<HTMLElement | null>, open: boolean, { align = \"start\", fit = false, side = \"bottom\", gap = 6 }: FloatOptions = {}) {\n  useLayoutEffect(() => {\n    const el = panelRef.current;\n    const from = anchorRef.current;\n    if (!open || !el || !from || !el.popover) return;\n    el.showPopover();\n    const place = () => {\n      const a = from.getBoundingClientRect();\n      const wide = document.documentElement.clientWidth;\n      if (fit) el.style.width = `${a.width}px`;\n      const below = window.innerHeight - a.bottom - gap - 8;\n      const above = a.top - gap - 8;\n      const tall = el.offsetHeight;\n      const up = side === \"top\" ? tall <= above || above > below : tall > below && above > below;\n      const atRight = (align === \"end\") !== (getComputedStyle(from).direction === \"rtl\");\n      el.dataset.side = up ? \"top\" : \"bottom\";\n      el.style.left = `${Math.max(8, Math.min(wide - el.offsetWidth - 8, atRight ? a.right - el.offsetWidth : a.left))}px`;\n      el.style.top = `${up ? a.top - gap - tall : a.bottom + gap}px`;\n    };\n    place();\n    // La page peut défiler sous un panneau ouvert, et une liste filtrée change de hauteur.\n    const observer = new ResizeObserver(place);\n    observer.observe(el);\n    observer.observe(from);\n    window.addEventListener(\"scroll\", place, { capture: true, passive: true });\n    window.addEventListener(\"resize\", place);\n    return () => {\n      observer.disconnect();\n      window.removeEventListener(\"scroll\", place, { capture: true });\n      window.removeEventListener(\"resize\", place);\n      if (el.matches(\":popover-open\")) el.hidePopover();\n    };\n  }, [anchorRef, panelRef, open, align, fit, side, gap]);\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/keys.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/keys.ts",
+      "content": "/**\n * Vrai pendant une composition (japonais, chinois, accent mort) : Entrée y choisit un caractère, elle ne valide rien.\n * Safari ne le signale que par le code 229.\n */\nexport const composing = (event: { nativeEvent: { isComposing: boolean; keyCode: number } }) => event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229;\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-quick": "150ms",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-settle": "linear( 0, 0.041, 0.139, 0.264, 0.397, 0.524, 0.639, 0.737, 0.817, 0.88, 0.929, 0.964, 0.988, 1.004, 1.013, 1.018, 1.02, 1.019, 1.018, 1.015, 1.013, 1.01, 1 )",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-on-mark": "#050505",
+        "--sr-float": "0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -16px rgb(0 0 0 / 0.9)"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms",
+          "--sr-dur-base": "100ms",
+          "--sr-ease-settle": "linear"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms",
+        "--sr-dur-base": "100ms",
+        "--sr-ease-settle": "linear"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Remplir un champ",
+    "file": "packages/ui/interactions/tag-token-input.tsx",
+    "export": "TagTokenInput",
+    "line": "Collez une liste, elle se découpe",
+    "when": "Des destinataires, des mots-clés, des références : plusieurs valeurs courtes, souvent copiées d'ailleurs.",
+    "avoid": "Un choix fermé de cinq options : des puces à cocher demandent moins d'effort.",
+    "weight": {
+      "first": 2.7
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "value",
+        "type": "readonly string[]",
+        "required": true,
+        "description": "Les étiquettes, dans l'ordre."
+      },
+      {
+        "name": "onChange",
+        "type": "(value: string[]) => void",
+        "required": true,
+        "description": "Appelé avec la liste après un ajout ou un retrait."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Nom du champ, visible."
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "description": "Texte montré tant que rien n'est saisi."
+      },
+      {
+        "name": "suggestions",
+        "type": "readonly string[]",
+        "required": false,
+        "description": "Propositions, montrées quand la frappe leur ressemble."
+      },
+      {
+        "name": "validate",
+        "type": "(token: string) => string | undefined",
+        "required": false,
+        "description": "Renvoie ce qui ne va pas, ou rien si la valeur convient."
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "required": false,
+        "description": "Nombre maximal d'éléments."
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "description": "Identifiant du champ de saisie."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "Nom du champ dans un formulaire : chaque élément part sous ce nom."
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "required": false,
+        "description": "Au moins un élément."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": "Visible, mais sans effet."
+      },
+      {
+        "name": "contained",
+        "type": "boolean",
+        "required": false,
+        "description": "La liste reste dans son parent, au lieu de passer au-dessus de tout."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  remove: (token: string) => `Retirer ${token}`,\n  removeHint: (token: string) => `Retirer ${token}\\u00a0: Retour arrière`,\n  twice: \"Déjà dans la liste\",\n  full: \"La liste est complète\",\n  added: (count: number) => `${count} ajoutés`,\n};"
+      }
+    ],
+    "usage": "<TagTokenInput label=\"Destinataires\" value={people} onChange={setPeople} />",
+    "prompt": "Ajoute TagTokenInput (Sillage Research) à ce projet React 19 et Tailwind v4. Un champ qui range ce qu'on tape en éléments, découpe une liste collée et refuse les doublons sans rien perdre.\nFichier : packages/ui/interactions/tag-token-input.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/tag-token-input\nImport : import { TagTokenInput } from \"@/components/sillage/interactions/tag-token-input\"\nProps : value: readonly string[]; onChange: (value: string[]) => void; label: string; placeholder?: string; suggestions?: readonly string[]; validate?: (token: string) => string | undefined; limit?: number; id?: string; name?: string; required?: boolean; disabled?: boolean; contained?: boolean; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Des destinataires, des mots-clés, des références : plusieurs valeurs courtes, souvent copiées d'ailleurs.\nÀ éviter : Un choix fermé de cinq options : des puces à cocher demandent moins d'effort.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- ceux d'origine"
+  }
+}

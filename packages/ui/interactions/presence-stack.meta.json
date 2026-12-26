@@ -1,0 +1,14 @@
+{
+  "title": "Live Sync & Presence",
+  "summary": "Qui est là, ce que chacun fait, et si le travail est enregistré. Hors ligne, les modifications gardées sont comptées. Après un échec, on relance d'ici.",
+  "line": "Qui est là, et est-ce enregistré ?",
+  "group": "retour",
+  "rank": 60,
+  "tags": ["statut"],
+  "when": "Un document ou un tableau modifié à plusieurs, personnes et agents compris.",
+  "avoid": "Un outil que l'on utilise seul : montrer sa propre présence n'apprend rien.",
+  "detail": "Un agent a un portrait carré, une personne un portrait rond : on les distingue sans lire. Le temps s'écrit en minutes entières, car une seconde qui défile attire l'œil pour rien.",
+  "a11y": "Chaque portrait se lit avec son nom et son activité, au survol comme au clavier. L'état d'enregistrement est annoncé quand il change, avec un signe et un mot.",
+  "usage": "<PresenceStack people={present} sync=\"saved\" savedAt={savedAt} />",
+  "mini": { "width": 400, "zoom": 0.86 }
+}

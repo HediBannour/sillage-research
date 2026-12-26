@@ -1,0 +1,16 @@
+{
+  "title": "Activity Heatmap",
+  "summary": "Une année d'activité, un carré par jour. L'intensité suit les habitudes, pas le record.",
+  "line": "Une année entière, jour par jour",
+  "group": "suivre",
+  "rank": 28,
+  "span": 2,
+  "tags": ["mesure", "pointeur", "clavier"],
+  "when": "Montrer une régularité : des livraisons, des connexions, des séances.",
+  "avoid": "Comparer des quantités précises : Bar Chart. Moins de deux mois de données.",
+  "detail": "Les quatre teintes suivent les quarts des jours actifs. Avec des seuils fixes, une seule journée exceptionnelle rendrait toute l'année pâle.",
+  "a11y": "Une grille parcourue aux flèches : un jour, ou une semaine. Chaque case donne la date complète et le nombre.",
+  "keyboard": [["↑ ↓", "Jour précédent, suivant"], ["← →", "Semaine précédente, suivante"], ["Début, Fin", "Premier, dernier jour"]],
+  "usage": "<ActivityHeatmap title=\"Livraisons\" data={days} unit={[\"livraison\", \"livraisons\"]} />",
+  "mini": { "width": 690, "zoom": 1 }
+}

@@ -1,0 +1,42 @@
+{
+  "title": "Belvédère",
+  "line": "Un navigateur dont chaque espace a sa lumière",
+  "summary": "Page d’accueil d’un navigateur à espaces, face à un paysage calculé en direct. Choisir un espace change l’heure du jour, les onglets et les couleurs de toute la page ; la vue se coupe en deux et le partage se tire à la main.",
+  "group": "work",
+  "rank": 10,
+  "hero": "centered",
+  "moods": [
+    "dark",
+    "light",
+    "futuristic"
+  ],
+  "inspired": {
+    "name": "Dia",
+    "href": "https://www.diabrowser.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Un paysage derrière la fenêtre",
+      "text": "La page d’adieu d’Arc, qui renvoie vers Dia, pose le navigateur sur des paysages doux. Ici, le paysage est calculé, et c’est lui qui dit dans quel espace on se trouve."
+    },
+    {
+      "part": "demo",
+      "title": "Une couleur par profil",
+      "text": "Les espaces d’Arc deviennent des profils, chacun avec sa couleur, réglée par une pastille et un bouton. Ici, quatre heures du jour font ce travail, et la page entière suit."
+    },
+    {
+      "part": "faq",
+      "title": "Ce que l’on emporte avec soi",
+      "text": "La page rassure sur ce qui reste d’Arc : onglets épinglés, barre latérale, aperçu. Ici, les réponses disent ce qui suit la personne, et ce qui reste chez elle."
+    }
+  ],
+  "mood": "Une terrasse en montagne, du couchant à midi, une rambarde et une longue-vue. Le navigateur est posé entre les deux.",
+  "motion": "Le jour tourne en une seconde et demie. Les brumes glissent, les étoiles respirent, le reste attend la main.",
+  "niche": "Navigateur et espaces de travail",
+  "uses": [
+    "Un navigateur ou un client de bureau",
+    "Un produit à plusieurs contextes ou profils",
+    "Une station de montagne ou un lieu avec vue"
+  ]
+}

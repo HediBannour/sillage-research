@@ -1,0 +1,41 @@
+{
+  "title": "Vigie",
+  "line": "Depuis le nid-de-pie, huit bouées et une panne",
+  "summary": "Page d’accueil d’un service de surveillance et d’astreinte. On est dans le nid-de-pie, la mer tourne autour ; un service tombe, sa bouée passe au rouge, et l’on suit minute par minute qui est appelé et ce que lisent les clients.",
+  "group": "data",
+  "rank": 10,
+  "hero": "centered",
+  "moods": [
+    "dark",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Better Stack",
+    "href": "https://betterstack.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Un horizon dans la nuit",
+      "text": "Better Stack pose son titre sur un bleu nuit que barre un arc de lumière. Ici, l’arc est devenu la mer, vue de haut, et l’on peut tourner la tête."
+    },
+    {
+      "part": "demo",
+      "title": "L’alerte et la page publique, à la même heure",
+      "text": "Better Stack présente ensemble la surveillance, l’astreinte et la page d’état. Ici, une seule horloge fait avancer les trois."
+    },
+    {
+      "part": "features",
+      "title": "Des morceaux de produit en mosaïque",
+      "text": "Après sa nuit, Better Stack montre un fragment de chaque écran dans une mosaïque. Le tour de veille, la page des clients et le récit de la panne ont ici leur case."
+    }
+  ],
+  "mood": "Bleu de quart, lueur d’avant l’aube, bois du nid-de-pie. Un vert qui rassure, un rouge qui ne sert qu’une fois.",
+  "motion": "La houle est continue, le reste attend. Quand un service tombe, le regard tourne vers lui et une fusée monte.",
+  "niche": "Surveillance et astreinte",
+  "uses": [
+    "Un service de surveillance ou d’alerte",
+    "Une page d’état publique",
+    "Un produit qui raconte une chronologie"
+  ]
+}

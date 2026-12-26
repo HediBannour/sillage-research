@@ -1,0 +1,375 @@
+{
+  "Albert Sans Variable": {
+    "title": "Albert Sans",
+    "package": "@fontsource-variable/albert-sans",
+    "version": "5.3.1",
+    "copyright": "Copyright 2021 The Albert Sans Project Authors (https://github.com/usted/Albert-Sans)",
+    "faces": [
+      {
+        "file": "albert-sans-latin-wght-normal.woff2",
+        "sheet": "index.css",
+        "weight": "100 900"
+      }
+    ]
+  },
+  "Anybody Variable": {
+    "title": "Anybody",
+    "package": "@fontsource-variable/anybody",
+    "version": "5.3.1",
+    "copyright": "Copyright 2020 The Anybody Project Authors (https://github.com/Etcetera-Type-Co/Anybody)",
+    "faces": [
+      {
+        "file": "anybody-latin-wdth-italic.woff2",
+        "sheet": "wdth-italic.css",
+        "weight": "100 900",
+        "stretch": "50% 150%",
+        "style": "italic"
+      }
+    ]
+  },
+  "Archivo Variable": {
+    "title": "Archivo",
+    "package": "@fontsource-variable/archivo",
+    "version": "5.3.1",
+    "copyright": "Copyright 2020 The Archivo Project Authors (https://github.com/Omnibus-Type/Archivo)",
+    "faces": [
+      {
+        "file": "archivo-latin-wght-normal.woff2",
+        "sheet": "index.css",
+        "weight": "100 900"
+      }
+    ]
+  },
+  "Atkinson Hyperlegible Next Variable": {
+    "title": "Atkinson Hyperlegible Next",
+    "package": "@fontsource-variable/atkinson-hyperlegible-next",
+    "version": "5.3.1",
+    "copyright": "Copyright 2020-2024 The Atkinson Hyperlegible Next Project Authors (https://github.com/googlefonts/atkinson-hyperlegible-next)",
+    "faces": [
+      {
+        "file": "atkinson-hyperlegible-next-latin-wght-normal.woff2",
+        "sheet": "index.css",
+        "weight": "200 800"
+      }
+    ]
+  },
+  "B612": {
+    "title": "B612",
+    "package": "@fontsource/b612",
+    "version": "5.3.1",
+    "copyright": "Copyright 2012 The B612 Project Authors (https://github.com/polarsys/b612)",
+    "faces": [
+      {
+        "file": "b612-latin-400-normal.woff2",
+        "sheet": "index.css",
+        "weight": "400"
+      },
+      {
+        "file": "b612-latin-700-normal.woff2",
+        "sheet": "700.css",
+        "weight": "700"
+      }
+    ]
+  },
+  "B612 Mono": {
+    "title": "B612 Mono",
+    "package": "@fontsource/b612-mono",
+    "version": "5.3.1",
+    "copyright": "Copyright 2012 The B612 Project Authors (https://github.com/polarsys/b612)",
+    "faces": [
+      {
+        "file": "b612-mono-latin-400-normal.woff2",
+        "sheet": "index.css",
+        "weight": "400"
+      }
+    ]
+  },
+  "Barlow Semi Condensed": {
+    "title": "Barlow Semi Condensed",
+    "package": "@fontsource/barlow-semi-condensed",
+    "version": "5.3.1",
+    "copyright": "Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)",
+    "faces": [
+      {
+        "file": "barlow-semi-condensed-latin-400-normal.woff2",
+        "sheet": "index.css",
+        "weight": "400"
+      },
+      {
+        "file": "barlow-semi-condensed-latin-600-normal.woff2",
+        "sheet": "600.css",
+        "weight": "600"
+      }
+    ]
+  },
+  "Big Shoulders Variable": {
+    "title": "Big Shoulders",
+    "package": "@fontsource-variable/big-shoulders",
+    "version": "5.3.1",
+    "copyright": "Copyright 2019 The Big Shoulders Project Authors (https://github.com/xotypeco/big_shoulders)",
+    "faces": [
+      {
+        "file": "big-shoulders-latin-wght-normal.woff2",
+        "sheet": "index.css",
+        "weight": "100 900"
+      }
+    ]
+  },
+  "Bodoni Moda Variable": {
+    "title": "Bodoni Moda",
+    "package": "@fontsource-variable/bodoni-moda",
+    "version": "5.3.1",
+    "copyright": "Copyright 2020 The Bodoni Moda Project Authors (https://github.com/indestructible-type/Bodoni)",
+    "faces": [
+      {
+        "file": "bodoni-moda-latin-opsz-normal.woff2",
+        "sheet": "opsz.css",
+        "weight": "400 900"
+      }
+    ]
+  },
+  "Bricolage Grotesque Variable": {
+    "title": "Bricolage Grotesque",
+    "package": "@fontsource-variable/bricolage-grotesque",
+    "version": "5.3.2",
+    "copyright": "Copyright 2022 The Bricolage Grotesque Project Authors (https://github.com/ateliertriay/bricolage)",
+    "faces": [
+      {
+        "file": "bricolage-grotesque-latin-wdth-normal.woff2",
+        "sheet": "wdth.css",
+        "weight": "200 800",
+        "stretch": "75% 100%"
+      }
+    ]
+  },
+  "Chivo Mono Variable": {
+    "title": "Chivo Mono",
+    "package": "@fontsource-variable/chivo-mono",
+    "version": "5.3.1",
+    "copyright": "Copyright 2018 The Chivo Project Authors (https://github.com/Omnibus-Type/Chivo)",
+    "faces": [
+      {
+        "file": "chivo-mono-latin-wght-normal.woff2",
+        "sheet": "index.css",
+        "weight": "100 900"
+      }
+    ]
+  },
+  "Commit Mono": {
+    "title": "Commit Mono",
+    "package": "@fontsource/commit-mono",
+    "version": "5.3.1",
+    "copyright": "Copyright Eigil Nikolajsen",
+    "bundled": true,
+    "faces": [
+      {
+        "file": "commit-mono-latin-400-normal.woff2",
+        "sheet": "index.css",
+        "weight": "400"
+      }
+    ]
+  },
+  "Dela Gothic One": {
+    "title": "Dela Gothic One",
+    "package": "@fontsource/dela-gothic-one",
+    "version": "5.3.1",
+    "copyright": "Copyright 2020 The Dela Gothic Project Authors (https://github.com/syakuzen/DelaGothic)",
+    "faces": [
+      {
+        "file": "dela-gothic-one-latin-400-normal.woff2",
+        "sheet": "index.css",
+        "weight": "400"
+      }
+    ]
+  },
+  "EB Garamond Variable": {
+    "title": "EB Garamond",
+    "package": "@fontsource-variable/eb-garamond",
+    "version": "5.3.1",
+    "copyright": "Copyright 2017 The EB Garamond Project Authors (https://github.com/octaviopardo/EBGaramond12)",
+    "faces": [
+      {
+        "file": "eb-garamond-latin-wght-italic.woff2",
+        "sheet": "wght-italic.css",
+        "weight": "400 800",
+        "style": "italic"
+      },
+      {
+        "file": "eb-garamond-latin-wght-normal.woff2",
+        "sheet": "index.css",
+        "weight": "400 800"
+      }
+    ]
+  },
+  "Familjen Grotesk Variable": {
+    "title": "Familjen Grotesk",
+    "package": "@fontsource-variable/familjen-grotesk",
+    "version": "5.3.1",
+    "copyright": "Copyright 2021 The Familjen Grotesk Project Authors (https://github.com/Familjen-Sthlm/Familjen-Grotesk)",
+    "faces": [
+      {
+        "file": "familjen-grotesk-latin-wght-normal.woff2",
+        "sheet": "index.css",
+        "weight": "400 700"
+      }
+    ]
+  },
+  "Gabarito Variable": {
+    "title": "Gabarito",
+    "package": "@fontsource-variable/gabarito",
+    "version": "5.3.1",
+    "copyright": "Copyright 2023 The Gabarito Project Authors (https://github.com/naipefoundry/gabarito)",
+    "faces": [
+      {
+        "file": "gabarito-latin-wght-normal.woff2",
+        "sheet": "index.css",
+        "weight": "400 900"
+      }
+    ]
+  },
+  "Instrument Sans Variable": {
+    "title": "Instrument Sans",
+    "package": "@fontsource-variable/instrument-sans",
+    "version": "5.3.1",
+    "copyright": "Copyright 2022 The Instrument Sans Project Authors (https://github.com/Instrument/instrument-sans)",
+    "faces": [
+      {
+        "file": "instrument-sans-latin-wdth-normal.woff2",
+        "sheet": "wdth.css",
+        "weight": "400 700",
+        "stretch": "75% 100%"
+      }
+    ]
+  },
+  "Jost Variable": {
+    "title": "Jost",
+    "package": "@fontsource-variable/jost",
+    "version": "5.3.1",
+    "copyright": "Copyright 2020 The Jost Project Authors (https://github.com/indestructible-type/Jost)",
+    "faces": [
+      {
+        "file": "jost-latin-wght-normal.woff2",
+        "sheet": "index.css",
+        "weight": "100 900"
+      }
+    ]
+  },
+  "Libre Caslon Condensed Variable": {
+    "title": "Libre Caslon Condensed",
+    "package": "@fontsource-variable/libre-caslon-condensed",
+    "version": "5.3.2",
+    "copyright": "Copyright 2020 The Libre Caslon Condensed Project Authors (https://github.com/ertekinno/libre-caslon-condensed)",
+    "faces": [
+      {
+        "file": "libre-caslon-condensed-latin-wght-normal.woff2",
+        "sheet": "index.css",
+        "weight": "400 700"
+      }
+    ]
+  },
+  "Martian Mono Variable": {
+    "title": "Martian Mono",
+    "package": "@fontsource-variable/martian-mono",
+    "version": "5.3.1",
+    "copyright": "Copyright 2020 The Martian Mono Project Authors (https://github.com/evilmartians/mono)",
+    "faces": [
+      {
+        "file": "martian-mono-latin-wdth-normal.woff2",
+        "sheet": "wdth.css",
+        "weight": "100 800",
+        "stretch": "75% 112.5%"
+      }
+    ]
+  },
+  "Michroma": {
+    "title": "Michroma",
+    "package": "@fontsource/michroma",
+    "version": "5.3.1",
+    "copyright": "Copyright 2011 The Michroma Project Authors (https://github.com/googlefonts/Michroma-font)",
+    "faces": [
+      {
+        "file": "michroma-latin-400-normal.woff2",
+        "sheet": "index.css",
+        "weight": "400"
+      }
+    ]
+  },
+  "Newsreader Variable": {
+    "title": "Newsreader",
+    "package": "@fontsource-variable/newsreader",
+    "version": "5.3.1",
+    "copyright": "Copyright 2020 The Newsreader Project Authors (http://github.com/productiontype/Newsreader)",
+    "faces": [
+      {
+        "file": "newsreader-latin-wght-normal.woff2",
+        "sheet": "index.css",
+        "weight": "200 800"
+      }
+    ]
+  },
+  "Public Sans Variable": {
+    "title": "Public Sans",
+    "package": "@fontsource-variable/public-sans",
+    "version": "5.3.1",
+    "copyright": "Copyright 2015 The Public Sans Project Authors (https://github.com/uswds/public-sans)",
+    "faces": [
+      {
+        "file": "public-sans-latin-wght-normal.woff2",
+        "sheet": "index.css",
+        "weight": "100 900"
+      }
+    ]
+  },
+  "Saira Variable": {
+    "title": "Saira",
+    "package": "@fontsource-variable/saira",
+    "version": "5.3.1",
+    "copyright": "Copyright 2020 The Saira Project Authors (https://github.com/Omnibus-Type/Saira)",
+    "faces": [
+      {
+        "file": "saira-latin-wght-normal.woff2",
+        "sheet": "index.css",
+        "weight": "100 900"
+      }
+    ]
+  },
+  "Six Caps": {
+    "title": "Six Caps",
+    "package": "@fontsource/six-caps",
+    "version": "5.3.1",
+    "copyright": "Copyright (c) 2010 by vernon adams (vern@newtypography.co.uk) with Reserved Font Names 'Six Caps'. All rights reserved.",
+    "faces": [
+      {
+        "file": "six-caps-latin-400-normal.woff2",
+        "sheet": "index.css",
+        "weight": "400"
+      }
+    ]
+  },
+  "Syne Variable": {
+    "title": "Syne",
+    "package": "@fontsource-variable/syne",
+    "version": "5.3.1",
+    "copyright": "Copyright 2019 The Syne Project Authors (https://gitlab.com/bonjour-monde/fonderie/syne-typeface)",
+    "faces": [
+      {
+        "file": "syne-latin-wght-normal.woff2",
+        "sheet": "index.css",
+        "weight": "400 800"
+      }
+    ]
+  },
+  "Unbounded Variable": {
+    "title": "Unbounded",
+    "package": "@fontsource-variable/unbounded",
+    "version": "5.3.1",
+    "copyright": "Copyright 2022 The Unbounded Project Authors (https://github.com/googlefonts/unbounded)",
+    "faces": [
+      {
+        "file": "unbounded-latin-wght-normal.woff2",
+        "sheet": "index.css",
+        "weight": "200 900"
+      }
+    ]
+  }
+}

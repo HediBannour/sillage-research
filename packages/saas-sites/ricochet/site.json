@@ -1,0 +1,41 @@
+{
+  "title": "Ricochet",
+  "line": "Quand ceci arrive, le reste suit de rebond en rebond",
+  "summary": "Page d’accueil d’un outil qui relie des logiciels entre eux. La phrase « Quand…, alors…, et… » se compose avec de vrais menus ; on lance, une pierre plate ricoche sur le lac et chaque rond déclenche l’action suivante.",
+  "group": "automation",
+  "rank": 1,
+  "hero": "split",
+  "moods": [
+    "light",
+    "minimal"
+  ],
+  "inspired": {
+    "name": "Zapier",
+    "href": "https://zapier.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "La promesse en très grand, une seule couleur",
+      "text": "Zapier écrit son titre dans une grotesque noire énorme et ne garde qu’un orange sur du blanc cassé. Ici, un brun de pierre sur un bleu de lac, et rien d’autre."
+    },
+    {
+      "part": "demo",
+      "title": "Une automatisation se lit comme une phrase",
+      "text": "Ses exemples se comprennent sans schéma : un courriel marqué d’une étoile devient un brouillon de réponse. Ici, la phrase est le réglage, et le lac l’exécute."
+    },
+    {
+      "part": "features",
+      "title": "Trois étapes, trois images",
+      "text": "Texte d’un côté, produit de l’autre, trois fois de suite. Ici, chaque rangée montre le vrai morceau dont elle parle."
+    }
+  ],
+  "mood": "Un lac de sérigraphie, six encres à plat, une pierre brune. Le calme d’une fin d’après-midi, avec un petit geste d’enfant.",
+  "motion": "La pierre vole, touche, repart ; les ronds s’élargissent et se croisent. Si la condition n’est pas remplie, elle coule.",
+  "niche": "Automatisation entre logiciels",
+  "uses": [
+    "Un outil qui relie des services",
+    "Un éditeur de règles ou d’alertes",
+    "Un produit dont l’usage tient en une phrase"
+  ]
+}

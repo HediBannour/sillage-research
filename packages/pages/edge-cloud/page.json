@@ -1,0 +1,32 @@
+{
+  "title": "Developer Cloud Edge",
+  "line": "Un hébergeur au bord du réseau, dont la carte du monde est dessinée en millisecondes",
+  "summary": "Une page d'hébergeur bleu de plan, où le monde n'est plus mesuré en kilomètres mais en temps. La carte est une projection azimutale équidistante : tous les points d'un même cercle sont à la même attente du centre. On touche un endroit, et la planète se redessine autour de lui.",
+  "group": "tech",
+  "rank": 3,
+  "niche": "Hébergement et calcul au plus près des visiteurs",
+  "direction": "Plan de géomètre : bleu franc, traits blancs au pixel, un seul jaune pour ce qui part de vous.",
+  "craft": [
+    "Une carte calculée au pixel dans un nuanceur, sans image ni tuile : on peut la centrer sur n'importe quel point et elle glisse jusque-là.",
+    "Des durées vraies : la distance sur la sphère, divisée par la vitesse de la lumière dans le verre d'une fibre.",
+    "Quarante villes qui ouvrent une à une, leurs cellules calculées au plus proche, et la part des terres servies en moins de vingt millisecondes.",
+    "Une vague de déploiement qui avance à vitesse constante et allume chaque nom au moment où elle l'atteint."
+  ],
+  "change": [
+    "Vos villes : la liste `CITIES`, dans l'ordre où elles ouvrent. Au-delà de quarante, changer aussi la taille du tableau dans le nuanceur.",
+    "Le point de départ : `PARIS`, et les six boutons de `CHOICES`.",
+    "Les couleurs, à deux endroits : la constante `PALETTE` et les quatre couleurs en tête du nuanceur.",
+    "L'attente retenue pour la part des terres : le `20` donné à `shareWithin`."
+  ],
+  "palette": [
+    { "role": "Papier", "value": "#0d2fbf" },
+    { "role": "Mers", "value": "#0a2394" },
+    { "role": "Traits et texte", "value": "#f3f6ff" },
+    { "role": "Vous", "value": "#ffe45c" }
+  ],
+  "fonts": [{ "family": "Saira Variable", "role": "Tout le texte, du titre aux noms de villes" }],
+  "sources": [
+    { "label": "Projection azimutale équidistante, USGS Professional Paper 1395, page 191", "href": "https://pubs.usgs.gov/pp/1395/report.pdf" },
+    { "label": "Contours des terres : Natural Earth, domaine public", "href": "https://www.naturalearthdata.com/about/terms-of-use/" }
+  ]
+}

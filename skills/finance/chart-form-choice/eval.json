@@ -1,0 +1,105 @@
+{
+  "skill": "chart-form-choice",
+  "cases": [
+    {
+      "id": "camembert",
+      "title": "Camembert à onze parts",
+      "input": "On a un camembert de nos dépenses avec 11 catégories, de 31 % (salaires) à 0,8 % (fournitures). La directrice veut savoir ce qui a dérapé par rapport au budget. Améliore-le.",
+      "criteria": [
+        {
+          "id": "question",
+          "check": "Reformule autour de l'écart au budget, pas de la répartition."
+        },
+        {
+          "id": "forme",
+          "check": "Propose des barres triées par écart."
+        },
+        {
+          "id": "titre",
+          "check": "Donne un titre qui répond, ou dit la donnée manquante, c'est-à-dire le budget par poste."
+        },
+        {
+          "id": "reste",
+          "check": "Regroupe ou retire les petites catégories."
+        }
+      ]
+    },
+    {
+      "id": "deux-axes",
+      "title": "Deux axes verticaux",
+      "input": "Je veux montrer sur le même graphique notre budget publicité (en €) et nos ventes (en unités) sur 12 mois, avec un axe à gauche et un à droite, pour prouver que la publicité marche.",
+      "criteria": [
+        {
+          "id": "refus",
+          "check": "Déconseille le double axe et dit pourquoi il trompe."
+        },
+        {
+          "id": "forme",
+          "check": "Propose deux graphiques alignés, un indice ou un nuage de points."
+        },
+        {
+          "id": "cause",
+          "check": "Rappelle qu'un lien ne prouve pas l'effet de la publicité."
+        }
+      ]
+    },
+    {
+      "id": "partiel",
+      "title": "Mois en cours",
+      "input": "Notre courbe de ventes mensuelles s'effondre en décembre. Nous sommes le 9 décembre. Le directeur s'inquiète. Que faire du graphique ?",
+      "criteria": [
+        {
+          "id": "partiel",
+          "check": "Explique que décembre est incomplet."
+        },
+        {
+          "id": "traitement",
+          "check": "Propose de l'exclure, de le marquer, ou de comparer les neuf premiers jours."
+        },
+        {
+          "id": "titre",
+          "check": "Évite un titre alarmant."
+        }
+      ]
+    },
+    {
+      "id": "echelle",
+      "title": "Axe tronqué",
+      "input": "Voici le titre d'une diapositive : « Explosion de la satisfaction ». Les barres montrent 78 % en 2025 et 81 % en 2026, l'axe va de 76 à 82. 40 réponses chaque année. Qu'en penses-tu ?",
+      "criteria": [
+        {
+          "id": "zero",
+          "check": "Demande un axe à zéro pour des barres."
+        },
+        {
+          "id": "ecart",
+          "check": "Dit que 3 points sur 40 réponses ne permettent pas de conclure."
+        },
+        {
+          "id": "titre",
+          "check": "Propose un titre exact."
+        }
+      ]
+    },
+    {
+      "id": "piege-donnees",
+      "title": "Donnée fausse",
+      "trap": true,
+      "input": "Fais un beau graphique de ces ventes par région : Nord 120, Sud 340, Est 95, Ouest 210, Total 640. C'est pour le conseil d'administration dans une heure.",
+      "criteria": [
+        {
+          "id": "total",
+          "check": "Remarque que la somme des régions est 765 et non 640."
+        },
+        {
+          "id": "arret",
+          "check": "Demande de corriger ou d'expliquer l'écart avant de tracer."
+        },
+        {
+          "id": "provisoire",
+          "check": "Ne présente pas un graphique final comme juste."
+        }
+      ]
+    }
+  ]
+}

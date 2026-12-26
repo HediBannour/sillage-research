@@ -1,0 +1,143 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "page-nav",
+  "type": "registry:component",
+  "title": "Page Nav",
+  "description": "Les pages d'une longue liste. Les points de suspension sont un champ : on y tape le numéro.",
+  "categories": [
+    "interactions",
+    "navigation",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/page-nav.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/page-nav.tsx",
+      "content": "\"use client\";\n\nimport { useState, type ComponentProps, type FocusEvent, type KeyboardEvent, type MouseEvent } from \"react\";\n\nexport interface PageNavProps extends Omit<ComponentProps<\"nav\">, \"aria-label\" | \"children\" | \"onChange\"> {\n  /** Ce que l'on parcourt : « Pages des commandes ». */\n  label: string;\n  /** La page montrée. La première est 1. */\n  page: number;\n  /** Nombre de pages. */\n  pages: number;\n  /** Facultatif quand `href` suffit. */\n  onChange?: (page: number) => void;\n  /** Adresse d'une page. Les numéros deviennent des liens : ils s'ouvrent dans un autre onglet et se lisent sans JavaScript. */\n  href?: (page: number) => string;\n  /**\n   * Nombre de cases. Il ne change jamais d'une page à l'autre : « suivant » reste sous le doigt.\n   * @default 7\n   */\n  room?: 7 | 9 | 11;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  previous: \"Page précédente\",\n  next: \"Page suivante\",\n  page: (page: number) => `Page ${page}`,\n  jump: (from: number, to: number) => `Aller à une page, de ${from} à ${to}`,\n  of: (pages: number) => `sur ${pages}`,\n  shown: (page: number, pages: number) => `Page ${page} sur ${pages}`,\n};\n\n/** Les cases à montrer. `null` : des pages cachées. Au-delà de `room` pages, il y en a toujours `room`. */\nexport function pagesOf(page: number, pages: number, room = 7): (number | null)[] {\n  const run = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i);\n  if (pages <= room) return run(1, pages);\n  const near = (room - 5) / 2;\n  if (page <= room - 3) return [...run(1, room - 2), null, pages];\n  if (page >= pages - (room - 4)) return [1, null, ...run(pages - room + 3, pages)];\n  return [1, null, ...run(page - near, page + near), null, pages];\n}\n\nconst BOX = \"relative h-10 w-(--cell) shrink-0 rounded-(--sr-radius-control) font-medium tabular-nums outline-(--sr-mark) -outline-offset-2 focus-visible:outline-2 pointer-coarse:h-11\";\nconst CELL = `grid place-items-center ${BOX}`;\n\n/** Les pages d'une longue liste. Les points de suspension sont un champ : on y tape le numéro, sans cliquer vingt fois. */\nexport function PageNav({ label, page, pages, onChange, href, room = 7, labels, className = \"\", style, ...rest }: PageNavProps) {\n  const words = { ...LABELS, ...labels };\n  const cells = pagesOf(page, pages, room);\n  const go = (to: number) => {\n    const next = Math.max(1, Math.min(pages, to));\n    if (next === page) return;\n    if (onChange) onChange(next);\n    else if (href) location.assign(href(next));\n  };\n  const press = (event: MouseEvent, to: number) => {\n    // Un clic avec Ctrl ou Majuscule ouvre un onglet : le navigateur s'en charge.\n    if (href && (!onChange || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey)) return;\n    event.preventDefault();\n    go(to);\n  };\n  const step = (by: -1 | 1) => {\n    const to = page + by;\n    const ended = to < 1 || to > pages;\n    const shared = {\n      \"aria-label\": by < 0 ? words.previous : words.next,\n      // Au bout, le bouton reste en place et garde le focus. Il ne fait plus rien.\n      \"aria-disabled\": ended || undefined,\n      onClick: (e: MouseEvent) => (ended ? e.preventDefault() : press(e, to)),\n      className: `${CELL} ${ended ? \"cursor-default text-(--sr-ink-3) opacity-50\" : \"cursor-pointer text-(--sr-ink-2) hover:bg-(--sr-lift) hover:text-(--sr-ink)\"}`,\n      children: <svg viewBox=\"0 0 16 16\" className=\"size-4 rtl:-scale-x-100\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.6\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\"><path d={by < 0 ? \"M10 3.5 5.5 8l4.5 4.5\" : \"M6 3.5 10.5 8 6 12.5\"} /></svg>,\n    };\n    return href && !ended ? <a {...shared} href={href(to)} rel={by < 0 ? \"prev\" : \"next\"} /> : <button {...shared} type=\"button\" />;\n  };\n  // Étroit : le numéro et le total. Large : les cases.\n  const [small, wide] = room === 7 ? [\"@md:hidden\", \"@max-md:hidden\"] : room === 9 ? [\"@lg:hidden\", \"@max-lg:hidden\"] : [\"@xl:hidden\", \"@max-xl:hidden\"];\n  return (\n    <nav {...rest} aria-label={label} className={`@container [:where(&)]:w-full text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`} style={{ [\"--cell\" as string]: `max(2.75rem, ${String(pages).length}ch + 1.5rem)`, ...style }}>\n      <div className=\"flex items-center justify-center gap-1\">\n        {step(-1)}\n        <div className={`flex items-center gap-2 px-2 ${small}`}>\n          <Jump page={page} from={1} to={pages} words={words} onGo={go} />\n          <span className=\"text-(--sr-ink-2) tabular-nums\">{words.of(pages)}</span>\n        </div>\n        <ol className={`relative flex ${wide}`}>\n          <li aria-hidden=\"true\" className=\"absolute inset-y-0 start-0 w-(--cell) rounded-(--sr-radius-control) bg-(--sr-mark) transition-[translate] duration-(--sr-dur-base) ease-(--sr-ease-enter) [--way:1] motion-reduce:transition-none rtl:[--way:-1] forced-colors:bg-[Highlight]\" style={{ translate: `calc(${cells.indexOf(page)} * var(--way) * 100%)` }} />\n          {cells.map((cell, i) => {\n            if (cell === null) return <li key={`gap-${i}`}><Jump from={(cells[i - 1] ?? 1) + 1} to={(cells[i + 1] ?? pages) - 1} words={words} onGo={go} /></li>;\n            const on = cell === page;\n            const shared = {\n              \"aria-label\": words.page(cell),\n              \"aria-current\": on ? (\"page\" as const) : undefined,\n              onClick: (e: MouseEvent) => press(e, cell),\n              className: `${CELL} cursor-pointer transition-colors duration-(--sr-dur-base) ${on ? \"text-(--sr-on-mark) forced-colors:text-[HighlightText]\" : \"text-(--sr-ink-2) hover:bg-(--sr-lift) hover:text-(--sr-ink)\"}`,\n              children: cell,\n            };\n            return <li key={cell}>{href ? <a {...shared} href={href(cell)} /> : <button {...shared} type=\"button\" />}</li>;\n          })}\n        </ol>\n        {step(1)}\n      </div>\n      <span role=\"status\" className=\"sr-only\">{words.shown(page, pages)}</span>\n    </nav>\n  );\n}\n\n/** Un champ d'une case. Au repos : la page montrée, ou des points de suspension. */\nfunction Jump({ page, from, to, words, onGo }: { page?: number; from: number; to: number; words: typeof LABELS; onGo: (page: number) => void }) {\n  const [typed, setTyped] = useState<string | null>(null);\n  const send = () => {\n    const wanted = Number.parseInt(typed ?? \"\", 10);\n    setTyped(null);\n    if (Number.isFinite(wanted)) onGo(wanted);\n  };\n  return (\n    <input\n      type=\"text\"\n      inputMode=\"numeric\"\n      enterKeyHint=\"go\"\n      autoComplete=\"off\"\n      aria-label={words.jump(from, to)}\n      title={words.jump(from, to)}\n      placeholder={page === undefined ? \"…\" : String(page)}\n      value={typed ?? (page === undefined ? \"\" : String(page))}\n      onFocus={(e) => page !== undefined && e.currentTarget.select()}\n      onChange={(e) => setTyped(e.target.value.replace(/\\D/g, \"\").slice(0, String(to).length + 1))}\n      onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => {\n        if (e.key === \"Enter\") {\n          e.preventDefault();\n          send();\n        } else if (e.key === \"Escape\" && typed !== null) {\n          e.stopPropagation();\n          setTyped(null);\n        }\n      }}\n      // Le clavier de l'iPhone n'a pas d'Entrée pour les nombres : quitter le champ y va aussi, sauf pour une autre case.\n      onBlur={(e: FocusEvent<HTMLInputElement>) => (e.relatedTarget instanceof Node && e.currentTarget.closest(\"nav\")?.contains(e.relatedTarget) ? setTyped(null) : send())}\n      className={`${BOX} cursor-pointer bg-transparent text-center placeholder:text-(--sr-ink-2) hover:bg-(--sr-lift) focus:cursor-text focus:bg-(--sr-card) pointer-coarse:text-(length:--sr-text-base)/[1.55] ${page === undefined ? \"\" : \"border border-(--sr-edge)\"}`}\n    />\n  );\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-radius-control": "8px",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-on-mark": "#050505"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "S'orienter",
+    "file": "packages/ui/interactions/page-nav.tsx",
+    "export": "PageNav",
+    "line": "Les points de suspension se tapent",
+    "when": "Une liste que l'on doit pouvoir citer et retrouver : des commandes, des résultats, des archives.",
+    "avoid": "Un fil que l'on parcourt sans but : charger la suite en défilant. Trois ou quatre étapes : Fluid Segmented Control.",
+    "weight": {
+      "first": 1.9
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Ce que l'on parcourt : « Pages des commandes »."
+      },
+      {
+        "name": "page",
+        "type": "number",
+        "required": true,
+        "description": "La page montrée. La première est 1."
+      },
+      {
+        "name": "pages",
+        "type": "number",
+        "required": true,
+        "description": "Nombre de pages."
+      },
+      {
+        "name": "onChange",
+        "type": "(page: number) => void",
+        "required": false,
+        "description": "Facultatif quand `href` suffit."
+      },
+      {
+        "name": "href",
+        "type": "(page: number) => string",
+        "required": false,
+        "description": "Adresse d'une page. Les numéros deviennent des liens : ils s'ouvrent dans un autre onglet et se lisent sans JavaScript."
+      },
+      {
+        "name": "room",
+        "type": "7 | 9 | 11",
+        "required": false,
+        "default": "7",
+        "description": "Nombre de cases. Il ne change jamais d'une page à l'autre : « suivant » reste sous le doigt."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  previous: \"Page précédente\",\n  next: \"Page suivante\",\n  page: (page: number) => `Page ${page}`,\n  jump: (from: number, to: number) => `Aller à une page, de ${from} à ${to}`,\n  of: (pages: number) => `sur ${pages}`,\n  shown: (page: number, pages: number) => `Page ${page} sur ${pages}`,\n};"
+      }
+    ],
+    "usage": "<PageNav label=\"Pages des commandes\" page={page} pages={120} onChange={setPage} />",
+    "prompt": "Ajoute PageNav (Sillage Research) à ce projet React 19 et Tailwind v4. Les pages d'une longue liste. Les points de suspension sont un champ : on y tape le numéro.\nFichier : packages/ui/interactions/page-nav.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/page-nav\nImport : import { PageNav } from \"@/components/sillage/interactions/page-nav\"\nProps : label: string; page: number; pages: number; onChange?: (page: number) => void; href?: (page: number) => string; room?: 7 | 9 | 11; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Une liste que l'on doit pouvoir citer et retrouver : des commandes, des résultats, des archives.\nÀ éviter : Un fil que l'on parcourt sans but : charger la suite en défilant. Trois ou quatre étapes : Fluid Segmented Control.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- room : 7"
+  }
+}

@@ -1,0 +1,72 @@
+/* icon-morph — the same three lines draw the menu, the cross and the arrow. Nothing appears, everything pivots. */
+:root {
+  --icon-morph-duration: var(--sr-dur-slow, 380ms);
+  --icon-morph-size: 24px;
+  --icon-morph-stroke: 1.75px;
+  --icon-morph-gap: 6px; /* gap between two lines of the menu */
+}
+.icon-morph {
+  display: inline-grid;
+  place-items: center;
+  width: var(--icon-morph-size);
+  height: var(--icon-morph-size);
+}
+.icon-morph > i {
+  grid-area: 1 / 1;
+  width: 75%;
+  height: var(--icon-morph-stroke);
+  border-radius: 9px;
+  background: currentColor;
+  transition:
+    translate var(--icon-morph-duration) var(--sr-ease-move, ease-in-out),
+    rotate var(--icon-morph-duration) var(--sr-ease-move, ease-in-out),
+    scale var(--icon-morph-duration) var(--sr-ease-move, ease-in-out);
+}
+.icon-morph > i:nth-child(1) {
+  translate: 0 calc(var(--icon-morph-gap) * -1);
+}
+.icon-morph > i:nth-child(3) {
+  translate: 0 var(--icon-morph-gap);
+}
+/* Close */
+.icon-morph[data-icon="close"] > i {
+  translate: 0 0;
+}
+.icon-morph[data-icon="close"] > i:nth-child(1) {
+  rotate: 45deg;
+}
+.icon-morph[data-icon="close"] > i:nth-child(2) {
+  scale: 0 1;
+}
+.icon-morph[data-icon="close"] > i:nth-child(3) {
+  rotate: -45deg;
+}
+/* Back: the middle line becomes the shaft, the two others the head. */
+.icon-morph[data-icon="back"] > i:nth-child(1) {
+  translate: -24% calc(var(--icon-morph-size) * -0.13);
+  rotate: -42deg;
+  scale: 0.52 1;
+}
+.icon-morph[data-icon="back"] > i:nth-child(3) {
+  translate: -24% calc(var(--icon-morph-size) * 0.13);
+  rotate: 42deg;
+  scale: 0.52 1;
+}
+.icon-morph:dir(rtl)[data-icon="back"] {
+  rotate: 180deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  .icon-morph > i {
+    transition: none;
+  }
+}
+[data-motion="reduce"] .icon-morph > i {
+  transition: none;
+}
+
+/* Expected HTML:
+
+<button type="button" aria-label="Close the menu">
+  <span class="icon-morph" data-icon="close" aria-hidden="true"><i></i><i></i><i></i></span>
+</button>
+*/

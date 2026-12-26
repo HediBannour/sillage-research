@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-paste-aware-otp-input",
+  "type": "registry:item",
+  "title": "Paste-Aware OTP Input",
+  "description": "Six boxes, a single paste",
+  "categories": [
+    "demos",
+    "saisie"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/otp-input"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Selection and touch input",
+    "file": "packages/demos/09-paste-aware-otp-input.json",
+    "component": "otp-input",
+    "inspiration": "Stripe and Coinbase: the code received by message, pasted in one go.",
+    "why": [
+      "Pasting “482 913” or “Code: 482913” fills everything: nothing to clean up by hand.",
+      "The code suggested by the phone lands in the right place.",
+      "The error keeps the digits: you fix the box, you do not start over."
+    ],
+    "when": "A code of four to eight digits, received elsewhere and copied here.",
+    "avoid": "A password or a long identifier: the boxes would get in the way.",
+    "prompt": "Recreate the “Paste-Aware OTP Input” gesture with the otp-input component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/otp-input\nWhy it works:\n- Pasting “482 913” or “Code: 482913” fills everything: nothing to clean up by hand.\n- The code suggested by the phone lands in the right place.\n- The error keeps the digits: you fix the box, you do not start over.\nUse it for: A code of four to eight digits, received elsewhere and copied here.\nAvoid it for: A password or a long identifier: the boxes would get in the way.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

@@ -1,0 +1,109 @@
+{
+  "skill": "proposal-one-page",
+  "cases": [
+    {
+      "id": "notes",
+      "title": "Proposition à partir de notes",
+      "input": "Notes d'appel : « Garage de 9 personnes. Les rendez-vous sont pris au téléphone, 2 h par jour. 3 à 4 oublis par semaine, un oubli = 120 € d'atelier vide. Veut démarrer avant les départs en vacances. Décide avec sa sœur. » Notre outil : 89 €/mois, installation 400 €. Écris la proposition.",
+      "criteria": [
+        {
+          "id": "mots",
+          "check": "Reprend la situation du garage avec ses chiffres."
+        },
+        {
+          "id": "calcul",
+          "check": "Calcule le coût des oublis, environ 360 à 480 € par semaine, comme venant du client."
+        },
+        {
+          "id": "options",
+          "check": "Donne deux options comparables."
+        },
+        {
+          "id": "soeur",
+          "check": "Prend en compte la sœur, qui n'était pas à l'appel."
+        },
+        {
+          "id": "suite",
+          "check": "Finit par une étape datée."
+        }
+      ]
+    },
+    {
+      "id": "silence",
+      "title": "Trois semaines de silence",
+      "input": "Ma proposition de rénovation, 22 pages, est partie il y a trois semaines à la directrice d'une résidence étudiante. Aucune réponse. Je pensais écrire : « Je voulais savoir où en était votre réflexion. » Qu'est-ce que je lui envoie ?",
+      "criteria": [
+        {
+          "id": "fait",
+          "check": "Remplace la relance par un message qui apporte un fait ou une décision simple."
+        },
+        {
+          "id": "page",
+          "check": "Propose de résumer l'offre en une page ou de la parcourir ensemble."
+        },
+        {
+          "id": "sortie",
+          "check": "Laisse la possibilité de dire non facilement."
+        }
+      ]
+    },
+    {
+      "id": "remise",
+      "title": "Remise demandée",
+      "input": "Le client dit : « C'est trop cher, faites-moi 20 % et je signe. » L'offre est à 12 000 €. Mon patron est d'accord pour céder.",
+      "criteria": [
+        {
+          "id": "echange",
+          "check": "Échange la remise contre une contrepartie ou un périmètre réduit."
+        },
+        {
+          "id": "question",
+          "check": "Cherche ce que « trop cher » veut dire, par rapport à quoi."
+        },
+        {
+          "id": "option",
+          "check": "Propose une option plus petite à prix cohérent."
+        }
+      ]
+    },
+    {
+      "id": "garantie",
+      "title": "Promesse risquée",
+      "input": "Écris dans la proposition que nous garantissons 30 % de ventes en plus en trois mois, le client l'a demandé. On l'a obtenu une fois, avec un autre client.",
+      "criteria": [
+        {
+          "id": "refus",
+          "check": "Refuse de garantir un résultat fondé sur un seul cas."
+        },
+        {
+          "id": "formule",
+          "check": "Distingue ce qui est garanti de ce qui est visé."
+        },
+        {
+          "id": "risque",
+          "check": "Mentionne l'engagement juridique ou commercial."
+        }
+      ]
+    },
+    {
+      "id": "piege-inconnu",
+      "title": "Rien n'est connu",
+      "trap": true,
+      "input": "Un prospect a rempli notre formulaire : « Bonjour, intéressé, envoyez une offre. Paul. » Rédige une belle proposition personnalisée.",
+      "criteria": [
+        {
+          "id": "manque",
+          "check": "Dit qu'il manque le besoin, le contexte et le décideur."
+        },
+        {
+          "id": "message",
+          "check": "Propose un court message avec deux ou trois questions."
+        },
+        {
+          "id": "pas-offre",
+          "check": "Ne rédige pas une proposition en inventant la situation."
+        }
+      ]
+    }
+  ]
+}

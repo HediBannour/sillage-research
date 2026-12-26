@@ -1,0 +1,60 @@
+/* sticky-reveal — the title goes under the bar, and the bar takes it over. */
+:root {
+  --sticky-reveal-bar: 48px; /* height of the bar */
+}
+.sticky-reveal {
+  timeline-scope: --sticky-reveal;
+}
+/* The large title is the source: the bar follows its exit, to the pixel. */
+.sticky-reveal [data-title] {
+  view-timeline: --sticky-reveal block;
+  view-timeline-inset: var(--sticky-reveal-bar) 0px;
+}
+.sticky-reveal > [data-bar] {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  height: var(--sticky-reveal-bar);
+  overflow: clip;
+}
+/* Without scroll-driven animation, the bar always shows the title: nothing is missing. */
+@supports (animation-timeline: view()) {
+  .sticky-reveal > [data-bar] > [data-again] {
+    animation: sticky-reveal-in linear both;
+    animation-timeline: --sticky-reveal;
+    animation-range: exit 20% exit 100%;
+  }
+  .sticky-reveal > [data-bar] {
+    animation: sticky-reveal-edge linear both;
+    animation-timeline: --sticky-reveal;
+    animation-range: exit 60% exit 100%;
+  }
+}
+@keyframes sticky-reveal-in {
+  from {
+    opacity: 0;
+    translate: 0 70%;
+  }
+}
+@keyframes sticky-reveal-edge {
+  from {
+    border-color: transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sticky-reveal > [data-bar] > [data-again] {
+    translate: none !important;
+  }
+}
+[data-motion="reduce"] .sticky-reveal > [data-bar] > [data-again] {
+  translate: none !important;
+}
+
+/* Expected HTML:
+
+<article class="sticky-reveal">
+  <header data-bar><span data-again aria-hidden="true">Lease agreement</span></header>
+  <h1 data-title>Lease agreement</h1>
+  <p>…</p>
+</article>
+*/

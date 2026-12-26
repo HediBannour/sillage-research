@@ -1,0 +1,54 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toast-glide",
+  "type": "registry:item",
+  "title": "Toast glide",
+  "description": "Did it work?",
+  "categories": [
+    "transitions",
+    "css",
+    "attente",
+    "statut"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/toast-glide/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/toast-glide.css",
+      "content": "/* toast-glide — a message comes in from the bottom, waits as long as someone looks at it, and leaves sideways. */\n:root {\n  --toast-glide-in: var(--sr-dur-slow, 380ms);\n  --toast-glide-out: var(--sr-dur-base, 230ms);\n  --toast-glide-life: 5s; /* reading time, stopped on hover and on focus */\n  --toast-glide-way: 1; /* 1: leaves to the right, -1: to the left */\n}\n/* The grid opens the space of the line: the other messages rise instead of jumping. */\n.toast-glide {\n  position: relative;\n  display: grid;\n  grid-template-rows: 1fr;\n  transition:\n    grid-template-rows var(--toast-glide-in) var(--sr-ease-enter, ease-out),\n    translate var(--toast-glide-in) var(--sr-ease-enter, ease-out),\n    opacity var(--sr-dur-quick, 150ms) linear;\n}\n.toast-glide > * {\n  min-height: 0;\n  overflow: clip;\n}\n@starting-style {\n  .toast-glide {\n    grid-template-rows: 0fr;\n    translate: 0 24px;\n    opacity: 0;\n  }\n}\n/* Set data-leaving, then remove the element at the end of grid-template-rows. */\n.toast-glide[data-leaving] {\n  grid-template-rows: 0fr;\n  translate: calc(var(--toast-glide-way) * 60%) 0;\n  opacity: 0;\n  transition:\n    translate var(--toast-glide-out) var(--sr-ease-exit, ease-out),\n    opacity var(--toast-glide-out) linear,\n    grid-template-rows var(--toast-glide-out) var(--sr-ease-move, ease-in-out) calc(var(--toast-glide-out) * 0.6);\n}\n/* data-time: the time left. The end of its animation gives the signal to leave. */\n.toast-glide [data-time] {\n  transform-origin: 0 50%;\n  animation: toast-glide-time var(--toast-glide-life) linear forwards;\n}\n.toast-glide:is(:hover, :focus-within) [data-time] {\n  animation-play-state: paused;\n}\n@keyframes toast-glide-time {\n  to {\n    scale: 0 1;\n  }\n}\n/* The reading time stays the same; only the bar stops moving. */\n@media (prefers-reduced-motion: reduce) {\n  .toast-glide {\n    transition: opacity 120ms linear !important;\n  }\n  .toast-glide [data-time] {\n    animation-timing-function: step-end;\n  }\n}\n[data-motion=\"reduce\"] .toast-glide {\n  transition: opacity 120ms linear !important;\n}\n[data-motion=\"reduce\"] .toast-glide [data-time] {\n  animation-timing-function: step-end;\n}\n\n/* Expected HTML:\n\n<ul role=\"status\">\n  <li class=\"toast-glide\">\n    <div>\n      <p>Invoice sent</p>\n      <i data-time></i>\n    </div>\n  </li>\n</ul>\n*/\n"
+    }
+  ],
+  "docs": "One CSS file, to import once: sillage/transitions/toast-glide.css. The expected HTML is at the end.",
+  "meta": {
+    "family": "transitions",
+    "group": "Exits",
+    "file": "craft/transitions/toast-glide/transition.css",
+    "line": "The message waits until it has been read",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--toast-glide-in",
+        "value": "var(--sr-dur-slow, 380ms)",
+        "description": ""
+      },
+      {
+        "name": "--toast-glide-out",
+        "value": "var(--sr-dur-base, 230ms)",
+        "description": ""
+      },
+      {
+        "name": "--toast-glide-life",
+        "value": "5s",
+        "description": "reading time, stopped on hover and on focus"
+      },
+      {
+        "name": "--toast-glide-way",
+        "value": "1",
+        "description": "1: leaves to the right, -1: to the left"
+      }
+    ],
+    "usage": "<ul role=\"status\">\n  <li class=\"toast-glide\">\n    <div>\n      <p>Invoice sent</p>\n      <i data-time></i>\n    </div>\n  </li>\n</ul>",
+    "prompt": "Apply the Sillage Research transition “Toast glide” to the element concerned. It answers this question: Did it work?\nFile: craft/transitions/toast-glide/transition.css\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/toast-glide\nVariables: --toast-glide-in, --toast-glide-out, --toast-glide-life, --toast-glide-way\nChosen settings:\n{{reglages}}\nKeep the prefers-reduced-motion block.",
+    "defaults": "- --toast-glide-in: var(--sr-dur-slow, 380ms)\n- --toast-glide-out: var(--sr-dur-base, 230ms)\n- --toast-glide-life: 5s\n- --toast-glide-way: 1"
+  }
+}

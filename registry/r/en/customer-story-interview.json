@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "customer-story-interview",
+  "type": "registry:item",
+  "title": "A customer's true story",
+  "description": "Prepares the interview of a happy customer, then draws a verifiable case study from it, with the situation before, the moment of the choice, a measured result, a reservation and a written agreement to publish. Use when you want a testimonial, a case study or a quote for the site. Do not use to discover a need among prospects, or to write a review in place of a customer.",
+  "categories": [
+    "skills",
+    "marketing"
+  ],
+  "files": [
+    {
+      "path": "en/skills/customer-story-interview/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/customer-story-interview/SKILL.md",
+      "content": "---\nname: customer-story-interview\ndescription: Prepares the interview of a happy customer, then draws a verifiable case study from it, with the situation before, the moment of the choice, a measured result, a reservation and a written agreement to publish. Use when you want a testimonial, a case study or a quote for the site. Do not use to discover a need among prospects, or to write a review in place of a customer.\nmetadata:\n  domain: marketing\n  version: \"1.0\"\n  translated-from: \"fr-7c18c510be39\"\n---\n\n# A customer's true story\n\n“Very satisfied, responsive team” has never convinced anyone. What convinces: someone like me had my problem, nearly chose something else, and here is what changed, reservation included.\n\n## When to use it\n\n- “We could do with testimonials”, a customer has just renewed or said thank you.\n\n## When not to use it\n\n- Understanding why people change tools: `switch-interview`.\n- Answering a published review: `public-review-reply`.\n- No customer has obtained a result yet: wait. **A fictional review is never written.**\n\n## Procedure\n\n### 1. Choose the person\n\nNot the biggest name: the one whose situation resembles that of the next customers. They have an observable result, and they have used the product for at least three months.\n\n### 2. Ask clearly\n\nDuration (25 minutes), intended use, review before publication, right to refuse or withdraw. Get the company's consent too, not only the person's.\n\n### 3. Look for the figures before the call\n\nWhat the product already knows: start date, volumes. Arrive with “You went from 40 to 95 shipments a week, is that right?” instead of “Do you have any figures?”.\n\n### 4. Ask ten questions, in this order\n\n1. What was going on the day you started looking?\n2. How did you do it before? How long did it take, with whom?\n3. What else did you try or consider?\n4. What nearly made you give up?\n5. Who had to be convinced, and with what?\n6. Tell me about the first week.\n7. When did you know that it was working?\n8. What has changed that can be counted?\n9. What still does not work well?\n10. What would you say to someone in your situation?\n\nStay silent after each answer. Ask “for example?” as soon as an adjective arrives.\n\n### 5. Check the result\n\nFor each figure: measured how, over what period, compared with what? “Twice as fast” becomes “from 40 to 18 minutes, timed on ten files in May”. What is not measured remains an impression, written as such.\n\n### 6. Write short\n\n- **Title**: the change, with its figure and its context.\n- **Before**, in one scene.\n- **The choice**, with the alternative ruled out.\n- **After**, the figure and how it was measured.\n- **The reservation**, as it is. It is what makes the rest credible.\n- Exact quotations. We cut with […], we do not rewrite.\n\n### 7. Have it approved, then archive\n\nSend the **final** text, wait for written consent. Keep the consent, the date and the extent: site, advertising, logo, duration. Plan to check again in a year.\n\n### 8. Deliver\n\nThe adapted questions, or the case study, the list of claims with their source, what remains to be approved, and the email asking for consent.\n\n## Examples\n\n### Good: a scene and a figure\n\n> “On Fridays, I would stay until 8 p.m. for the schedules.” Alternative: a shared spreadsheet, abandoned after two weeks. After: 25 minutes on Thursdays, recorded for six weeks. Reservation: “The mobile app is still slow.” Written consent of June 4, for the site only.\n\n### Good: giving up the figure\n\n> “We must have gained 30%.” Nobody measured. Published: “I couldn't give you a figure, but I no longer stay on Friday evenings.”\n\nTrue, and stronger than the percentage.\n\n### Counterexample: fabricated praise\n\n> “A revolutionary solution that has transformed our company!” Marie D., director.\n\nNobody talks like that. An invented review is also a misleading commercial practice.\n\n## Limits and failure modes\n\n- A happy customer is not an average customer. Do not present their result as the norm.\n- A discount in exchange for a testimonial must be disclosed.\n- Some sectors (health, finance) regulate testimonials: check first.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Marketing",
+    "domain": "marketing",
+    "file": "en/skills/customer-story-interview/SKILL.md",
+    "evals": "skills/marketing/customer-story-interview/eval.json",
+    "cases": 5,
+    "prompt": "Install the skill “customer-story-interview” (en/skills/customer-story-interview/SKILL.md) in this project's skills folder, then apply it to my request.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/customer-story-interview"
+  }
+}

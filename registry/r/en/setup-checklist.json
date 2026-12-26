@@ -1,0 +1,151 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "setup-checklist",
+  "type": "registry:component",
+  "title": "Setup Checklist",
+  "description": "The first steps in a product: one step open at a time, ticked by what is actually done.",
+  "categories": [
+    "interactions",
+    "liste",
+    "attente",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/setup-checklist.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/setup-checklist.tsx",
+      "content": "\"use client\";\n\nimport { useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from \"react\";\n\nexport interface SetupStep {\n  id: string;\n  /** A verb and its object: “Connect your payments”. */\n  title: string;\n  /** What the step unlocks, in one sentence. */\n  why?: ReactNode;\n  /** True as soon as it is done, according to your data. No one ticks it by hand. */\n  done: boolean;\n  /** What to do. With `href`, it is a link. */\n  action?: { label: string; href?: string; onClick?: () => void };\n  /** How long it takes, if that reassures: “2 min”. */\n  takes?: string;\n  /** Can be skipped. Once skipped, it leaves the total. */\n  optional?: boolean;\n  skipped?: boolean;\n}\n\nexport interface SetupChecklistProps extends Omit<ComponentProps<\"section\">, \"aria-labelledby\" | \"children\"> {\n  /** Title: “Get started with Caldera”. */\n  label: string;\n  /** Five steps at most, the most useful first. */\n  steps: readonly SetupStep[];\n  /** Skips an optional step, or takes it back. */\n  onSkip?: (id: string, skipped: boolean) => void;\n  /** What comes next, shown once everything is done. */\n  children?: ReactNode;\n  /** Puts the finished list away, for good. Without this function, it stays. */\n  onClose?: () => void;\n  /** Interface texts. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  progress: (done: number, total: number) => `${done} of ${total}`,\n  done: \"done\",\n  skipped: \"skipped\",\n  optional: \"optional\",\n  skip: \"Skip this step\",\n  resume: \"Take this step back\",\n  finished: \"Everything is ready.\",\n  close: \"Put this list away\",\n};\n\nconst FOCUS = \"outline-(--sr-mark) outline-offset-2 focus-visible:outline-2\";\nconst BUTTON = `inline-flex min-h-10 items-center rounded-(--sr-radius-control) px-4 font-medium pointer-coarse:min-h-11 ${FOCUS}`;\n\n/** The first steps, ticked by what is actually done. The next step opens by itself. */\nexport function SetupChecklist({ label, steps, onSkip, children, onClose, labels, className = \"\", ref, ...rest }: SetupChecklistProps) {\n  const words = { ...LABELS, ...labels };\n  const id = useId();\n  const root = useRef<HTMLElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLElement, []);\n  const counted = steps.filter((step) => step.done || !step.skipped);\n  const done = counted.filter((step) => step.done).length;\n  const finished = steps.length > 0 && done === counted.length;\n  const next = steps.find((step) => !step.done && !step.skipped)?.id ?? null;\n  /** The step opened by hand. It stays open as long as it does not move forward: a step done by a colleague does not close what you are reading. */\n  const [held, setHeld] = useState<{ id: string | null; state: string } | null>(null);\n  const stateOf = (which: string | null) => {\n    const step = steps.find((one) => one.id === which);\n    return step ? `${step.done}${step.skipped ?? false}` : \"\";\n  };\n  const open = held && stateOf(held.id) === held.state ? held.id : next;\n\n  // The pressed button just left with its step: the focus moves to the next one, or to the end.\n  const focus = useRef<Element | null>(null);\n  useLayoutEffect(() => {\n    const was = focus.current;\n    if (!was || (was.isConnected && !was.closest(\"[inert]\"))) return;\n    focus.current = null;\n    const rows = [...(root.current?.querySelectorAll<HTMLElement>(\"[data-step]\") ?? [])];\n    (rows.find((row) => row.dataset.step === open) ?? root.current?.querySelector<HTMLElement>(\"[data-end]\"))?.focus({ preventScroll: true });\n  }, [open]);\n\n  return (\n    <section {...rest} ref={root} aria-labelledby={`${id}-label`} className={`[:where(&)]:w-full rounded-(--sr-radius-panel) border border-(--sr-rule-strong) bg-(--sr-surface) p-5 text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`}>\n      <div className=\"flex flex-wrap items-baseline justify-between gap-x-4\">\n        <h3 id={`${id}-label`} className=\"text-(length:--sr-text-base)/[1.55] font-medium text-balance\">{label}</h3>\n        <p role=\"status\" className=\"text-(--sr-ink-2) tabular-nums\"><bdi>{words.progress(done, counted.length)}</bdi></p>\n      </div>\n      <div aria-hidden=\"true\" className=\"mt-3 mb-2 flex gap-1\">\n        {counted.map((step, i) => (\n          <span key={step.id} className={`h-1 flex-1 rounded-full transition-colors duration-(--sr-dur-slow) ${i < done ? \"bg-(--sr-mark)\" : \"bg-(--sr-rule-strong)\"}`} />\n        ))}\n      </div>\n\n      <ol onFocus={(e) => (focus.current = e.target)} onBlur={() => (focus.current = null)} className=\"divide-y divide-(--sr-rule)\">\n        {steps.map((step) => {\n          const shown = open === step.id;\n          const past = step.done || step.skipped;\n          const aside = step.done ? \"\" : step.skipped ? words.skipped : [step.optional && words.optional, step.takes].filter(Boolean).join(\", \");\n          return (\n            <li key={step.id}>\n              <h4>\n                <button\n                  type=\"button\"\n                  data-step={step.id}\n                  aria-expanded={shown}\n                  aria-controls={`${id}-${step.id}`}\n                  onClick={() => setHeld({ id: shown ? null : step.id, state: shown ? \"\" : stateOf(step.id) })}\n                  className=\"group/head flex min-h-12 w-full items-center gap-3 rounded-(--sr-radius-control) py-2.5 text-start outline-(--sr-mark) -outline-offset-2 focus-visible:outline-2\"\n                >\n                  {/* The tick is drawn when the step gets done. Already done on load, it is simply there. */}\n                  <span aria-hidden=\"true\" className={`grid size-5 shrink-0 place-items-center rounded-full border transition-colors duration-(--sr-dur-base) ${step.done ? \"border-(--sr-mark) bg-(--sr-mark) text-(--sr-on-mark)\" : step.id === next ? \"border-(--sr-mark)\" : \"border-(--sr-edge) text-(--sr-ink-2)\"}`}>\n                    <svg viewBox=\"0 0 16 16\" className=\"size-3.5\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2\" strokeLinecap=\"round\" strokeLinejoin=\"round\">\n                      <path pathLength={1} strokeDasharray=\"1 2\" d={step.skipped && !step.done ? \"M4.5 8h7\" : \"m3.5 8.4 3 3 6-6.6\"} className={`transition-[stroke-dashoffset] duration-(--sr-dur-slow) ease-(--sr-ease-enter) ${past ? \"[stroke-dashoffset:0]\" : \"[stroke-dashoffset:1.2]\"}`} />\n                    </svg>\n                  </span>\n                  <span className={`min-w-0 flex-1 text-pretty decoration-(--sr-edge) underline-offset-4 group-hover/head:underline ${past ? \"text-(--sr-ink-2)\" : \"font-medium\"}`}>\n                    {step.title}\n                    {step.done && <span className=\"sr-only\">, {words.done}</span>}\n                  </span>\n                  {aside && <bdi className=\"shrink-0 text-(--sr-ink-2)\">{aside}</bdi>}\n                </button>\n              </h4>\n              <div id={`${id}-${step.id}`} inert={!shown} className={`grid [transition:grid-template-rows_var(--sr-dur-slow)_var(--sr-ease-enter),opacity_var(--sr-dur-base)] ${shown ? \"grid-rows-[1fr]\" : \"grid-rows-[0fr] opacity-0\"}`}>\n                <div className=\"min-h-0 overflow-hidden ps-8 pe-1\">\n                  {step.why && <div className=\"max-w-prose text-pretty text-(--sr-ink-2)\">{step.why}</div>}\n                  <div className=\"flex flex-wrap gap-2 pt-3 pb-4 empty:p-1.5\">\n                    {step.action && !past && (step.action.href ? <a href={step.action.href} onClick={step.action.onClick} className={`${BUTTON} bg-(--sr-mark) text-(--sr-on-mark) hover:bg-(--sr-mark-hover)`}>{step.action.label}</a> : <button type=\"button\" onClick={step.action.onClick} className={`${BUTTON} bg-(--sr-mark) text-(--sr-on-mark) hover:bg-(--sr-mark-hover)`}>{step.action.label}</button>)}\n                    {step.optional && !step.done && onSkip && (\n                      <button type=\"button\" onClick={() => onSkip(step.id, !step.skipped)} className={`${BUTTON} text-(--sr-ink-2) hover:bg-(--sr-lift) hover:text-(--sr-ink)`}>{step.skipped ? words.resume : words.skip}</button>\n                    )}\n                  </div>\n                </div>\n              </div>\n            </li>\n          );\n        })}\n      </ol>\n\n      <div role=\"status\" data-end=\"\" tabIndex={-1} className=\"outline-(--sr-mark) outline-offset-4 empty:sr-only focus-visible:outline-2\">\n        {finished && (\n          <div className=\"mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 border-t border-(--sr-rule) pt-4 [transition:opacity_var(--sr-dur-slow)] starting:opacity-0\">\n            <div className=\"min-w-0 flex-1 basis-48\">\n              <p className=\"font-medium\">{words.finished}</p>\n              {children && <div className=\"text-pretty text-(--sr-ink-2)\">{children}</div>}\n            </div>\n            {onClose && <button type=\"button\" onClick={onClose} className={`${BUTTON} border border-(--sr-edge) hover:bg-(--sr-lift)`}>{words.close}</button>}\n          </div>\n        )}\n      </div>\n    </section>\n  );\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-base": "230ms",
+        "--sr-dur-slow": "380ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-surface": "#fafafb",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-surface": "#fafafb",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-surface": "#0b0b0d",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-mark-hover": "#d2d2d8",
+        "--sr-on-mark": "#050505"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms",
+          "--sr-dur-slow": "120ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms",
+        "--sr-dur-slow": "120ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Welcoming people",
+    "file": "packages/ui/interactions/setup-checklist.tsx",
+    "export": "SetupChecklist",
+    "line": "Ticks itself when it is true",
+    "when": "The product is no use until three to five things are in place: some data, a payment, a team.",
+    "avoid": "Showing where the buttons are: a clear page does without it. Steps to follow in order, with none to skip: a multi-page form.",
+    "weight": {
+      "first": 2
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Title: “Get started with Caldera”."
+      },
+      {
+        "name": "steps",
+        "type": "readonly SetupStep[]",
+        "required": true,
+        "description": "Five steps at most, the most useful first."
+      },
+      {
+        "name": "onSkip",
+        "type": "(id: string, skipped: boolean) => void",
+        "required": false,
+        "description": "Skips an optional step, or takes it back."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "What comes next, shown once everything is done."
+      },
+      {
+        "name": "onClose",
+        "type": "() => void",
+        "required": false,
+        "description": "Puts the finished list away, for good. Without this function, it stays."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Interface texts."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "SetupStep",
+        "code": "interface SetupStep {\n  id: string;\n  /** A verb and its object: “Connect your payments”. */\n  title: string;\n  /** What the step unlocks, in one sentence. */\n  why?: ReactNode;\n  /** True as soon as it is done, according to your data. No one ticks it by hand. */\n  done: boolean;\n  /** What to do. With `href`, it is a link. */\n  action?: { label: string; href?: string; onClick?: () => void };\n  /** How long it takes, if that reassures: “2 min”. */\n  takes?: string;\n  /** Can be skipped. Once skipped, it leaves the total. */\n  optional?: boolean;\n  skipped?: boolean;\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  progress: (done: number, total: number) => `${done} of ${total}`,\n  done: \"done\",\n  skipped: \"skipped\",\n  optional: \"optional\",\n  skip: \"Skip this step\",\n  resume: \"Take this step back\",\n  finished: \"Everything is ready.\",\n  close: \"Put this list away\",\n};"
+      }
+    ],
+    "usage": "<SetupChecklist label=\"Get started with Caldera\" steps={steps} onSkip={skip} onClose={hide} />",
+    "prompt": "Add SetupChecklist (Sillage Research) to this React 19 and Tailwind v4 project. The first steps in a product: one step open at a time, ticked by what is actually done.\nFile: packages/ui/interactions/setup-checklist.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/setup-checklist\nImport: import { SetupChecklist } from \"@/components/sillage/interactions/setup-checklist\"\nProps: label: string; steps: readonly SetupStep[]; onSkip?: (id: string, skipped: boolean) => void; children?: ReactNode; onClose?: () => void; labels?: Partial<typeof LABELS>; className?: string\nChosen settings:\n{{reglages}}\nUse it when: The product is no use until three to five things are in place: some data, a payment, a team.\nAvoid it when: Showing where the buttons are: a clear page does without it. Steps to follow in order, with none to skip: a multi-page form.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- the original ones"
+  }
+}

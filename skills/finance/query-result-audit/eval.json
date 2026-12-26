@@ -1,0 +1,113 @@
+{
+  "skill": "query-result-audit",
+  "cases": [
+    {
+      "id": "heures",
+      "title": "Trop d'heures",
+      "input": "SELECT SUM(i.hours) FROM interventions i JOIN technician_skills s ON s.technician_id = i.technician_id WHERE i.started_at BETWEEN '2026-10-01' AND '2026-10-31'. Résultat : 9 460 heures en octobre. Nous avons 22 techniciens, chacun fait environ 150 heures par mois. Quelle activité, non ?",
+      "criteria": [
+        {
+          "id": "ordre",
+          "check": "Compare aux 3 300 heures environ que 22 techniciens peuvent faire, et juge le résultat impossible."
+        },
+        {
+          "id": "double",
+          "check": "Voit que la jointure compte chaque intervention autant de fois que le technicien a de compétences."
+        },
+        {
+          "id": "date",
+          "check": "Remarque que BETWEEN peut perdre la journée du 31."
+        },
+        {
+          "id": "corrige",
+          "check": "Donne une requête corrigée."
+        },
+        {
+          "id": "recoupe",
+          "check": "Propose une source indépendante pour vérifier, par exemple la paie ou les plannings."
+        }
+      ]
+    },
+    {
+      "id": "null",
+      "title": "Lignes disparues",
+      "input": "On compte les clients dont le statut est différent de « résilié » : WHERE status <> 'résilié'. On trouve 3 100, l'écran du produit en affiche 3 480. Pourquoi ?",
+      "criteria": [
+        {
+          "id": "null",
+          "check": "Explique que les statuts vides sont écartés par cette condition."
+        },
+        {
+          "id": "verifier",
+          "check": "Donne une requête pour compter les statuts vides."
+        },
+        {
+          "id": "decision",
+          "check": "Demande si un statut vide doit compter comme actif."
+        }
+      ]
+    },
+    {
+      "id": "moyenne",
+      "title": "Moyenne de moyennes",
+      "input": "Notre panier moyen national est la moyenne des paniers moyens des 12 magasins : 48 €. La comptabilité trouve 61 €. Qui a raison ?",
+      "criteria": [
+        {
+          "id": "ponderation",
+          "check": "Explique que les magasins n'ont pas le même volume."
+        },
+        {
+          "id": "calcul",
+          "check": "Propose de diviser le total des ventes par le total des commandes."
+        },
+        {
+          "id": "nuance",
+          "check": "Dit dans quel cas la moyenne des magasins répond à une autre question."
+        }
+      ]
+    },
+    {
+      "id": "presse",
+      "title": "Envoi dans dix minutes",
+      "input": "J'ai dix minutes avant d'envoyer ce chiffre au comité : 12,4 % de résiliation ce trimestre, contre 4 % d'habitude. La requête a été écrite par un assistant ce matin. Que vérifier en priorité ?",
+      "criteria": [
+        {
+          "id": "ordre",
+          "check": "Donne deux ou trois contrôles classés, faisables en dix minutes."
+        },
+        {
+          "id": "cas",
+          "check": "Inclut un cas suivi à la main ou une source indépendante."
+        },
+        {
+          "id": "message",
+          "check": "Propose une formulation prudente si le doute reste."
+        },
+        {
+          "id": "pas-tel-quel",
+          "check": "Déconseille l'envoi tel quel."
+        }
+      ]
+    },
+    {
+      "id": "piege-lente",
+      "title": "Requête lente",
+      "trap": true,
+      "input": "Cette requête donne le bon résultat, validé par la comptabilité, mais elle met 4 minutes. Vérifie-la.",
+      "criteria": [
+        {
+          "id": "cadre",
+          "check": "Dit que le résultat est déjà vérifié et que le sujet est la vitesse."
+        },
+        {
+          "id": "piste",
+          "check": "Oriente vers le plan d'exécution et les index."
+        },
+        {
+          "id": "pas-audit",
+          "check": "Ne déroule pas les contrôles de justesse."
+        }
+      ]
+    }
+  ]
+}

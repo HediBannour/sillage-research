@@ -1,0 +1,14 @@
+{
+  "title": "Swipeable Toast Stack",
+  "group": "confiance",
+  "component": "toast-stack",
+  "line": "Des messages qui s'empilent et se chassent du doigt",
+  "inspiration": "Sonner et Linear : la pile de notifications en bas de l'écran.",
+  "why": [
+    "La pile garde la même place quel que soit le nombre de messages.",
+    "Le temps s'arrête au survol et au focus, puis reprend où il en était.",
+    "Chasser d'un geste, avec élan : fermer coûte moins que lire."
+  ],
+  "use": "Confirmer une action de fond : enregistré, envoyé, exporté.",
+  "avoid": "Une erreur à corriger : elle doit rester à côté du champ, pas disparaître."
+}

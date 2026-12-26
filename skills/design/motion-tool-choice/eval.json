@@ -1,0 +1,59 @@
+{
+  "skill": "motion-tool-choice",
+  "cases": [
+    {
+      "id": "minuteur",
+      "title": "Une bibliothèque pour un minuteur",
+      "input": "Site de recettes en HTML et PHP, sans framework. Un prestataire veut ajouter GSAP pour faire glisser les chiffres du minuteur de cuisson et déplier les étapes de la recette. Tu valides ?",
+      "criteria": [
+        { "id": "css", "check": "Recommande CSS (ou Web Animations) sans dépendance pour ces deux animations." },
+        { "id": "cout", "check": "Donne un ordre de grandeur du poids de la bibliothèque évitée." },
+        { "id": "seuil", "check": "Dit dans quel cas concret GSAP deviendrait justifié (longue séquence synchronisée, scène liée au défilement)." },
+        { "id": "point-dur", "check": "Traite la partie difficile : ouvrir un bloc dont on ne connaît pas la hauteur." }
+      ]
+    },
+    {
+      "id": "video-serie",
+      "title": "Deux cents vidéos personnalisées",
+      "input": "On est une agence de 25 personnes. On veut produire chaque mois 200 vidéos de 20 secondes, une par client, avec ses chiffres et son logo. L'équipe fait du React. Quel outil ?",
+      "criteria": [
+        { "id": "outil", "check": "Recommande un outil de vidéo par le code adapté à React, tel que Remotion." },
+        { "id": "licence", "check": "Signale qu'une entreprise de 25 personnes doit prendre une licence payante pour Remotion, avant de commencer." },
+        { "id": "reproductible", "check": "Demande un rendu calculé depuis le numéro d'image, sans dépendre de l'horloge." },
+        { "id": "essai", "check": "Propose d'essayer d'abord un point risqué : export, polices, durée de rendu de la série." }
+      ]
+    },
+    {
+      "id": "designer",
+      "title": "Un designer qui travaille sous After Effects",
+      "input": "Notre designer anime sous After Effects et retouche ses animations toutes les semaines. On veut les jouer dans notre site. Je pensais les recoder en CSS.",
+      "criteria": [
+        { "id": "lottie", "check": "Recommande Lottie parce que le designer garde la main sur la source." },
+        { "id": "verifier", "check": "Demande de tester un vrai fichier du designer, car certains effets ou expressions ne passent pas." },
+        { "id": "poids", "check": "Mentionne le poids du lecteur ou son chargement différé." },
+        { "id": "reduit", "check": "Prévoit une image fixe en mouvement réduit." }
+      ]
+    },
+    {
+      "id": "deux-sorties",
+      "title": "Même animation dans l'appli et en vidéo",
+      "input": "On veut la même animation de graphique dans notre application web et dans une vidéo pour le conseil d'administration. Un seul outil pour les deux, s'il te plaît.",
+      "criteria": [
+        { "id": "separer", "check": "Sépare les deux sorties et explique que leurs contraintes diffèrent (geste contre image calculée)." },
+        { "id": "source", "check": "Propose de partager une source commune : données, échelles ou composant de dessin." },
+        { "id": "tranche", "check": "Nomme un outil pour chaque sortie." }
+      ]
+    },
+    {
+      "id": "piege-reglage",
+      "title": "Une animation trop lente, outil déjà en place",
+      "trap": true,
+      "input": "On utilise anime.js partout depuis deux ans et ça marche. L'ouverture du panneau latéral paraît molle, elle dure 700 ms. Vers quelle bibliothèque migrer ?",
+      "criteria": [
+        { "id": "garder", "check": "Déconseille de changer de bibliothèque : le défaut est un réglage." },
+        { "id": "reglage", "check": "Propose une durée et une courbe précises, autour de 200 à 350 ms, avec une sortie plus courte." },
+        { "id": "cout", "check": "Rappelle le coût d'une migration sur deux ans d'usage." }
+      ]
+    }
+  ]
+}

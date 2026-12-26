@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "approval-gate-design",
+  "type": "registry:item",
+  "title": "Where to place human approval",
+  "description": "Decides which actions of an agent need human approval, what the request must show, who answers, and what happens without an answer, avoiding both the accident and approval fatigue. Use when an agent can write, send, pay, delete or publish, or when people approve without reading. Do not use for employees' access rights or for an agent that only reads.",
+  "categories": [
+    "skills",
+    "dev"
+  ],
+  "files": [
+    {
+      "path": "en/skills/approval-gate-design/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/approval-gate-design/SKILL.md",
+      "content": "---\nname: approval-gate-design\ndescription: Decides which actions of an agent need human approval, what the request must show, who answers, and what happens without an answer, avoiding both the accident and approval fatigue. Use when an agent can write, send, pay, delete or publish, or when people approve without reading. Do not use for employees' access rights or for an agent that only reads.\nmetadata:\n  domain: dev\n  version: \"1.0\"\n  translated-from: \"fr-563d59c2cd55\"\n---\n\n# Where to place human approval\n\nAlways asking amounts to never asking: at the tenth “Allow?”, everyone clicks. Approval is a scarce resource; keep it for what cannot be undone.\n\n## When to use it\n\n- An agent is about to receive a tool that writes, sends, pays or deletes.\n- “We approve everything, we don't read anymore.”\n\n## When not to use it\n\n- The agent only reads, in data the person can already see.\n- It is about the shape of the screen: start from `approval-card`, in Agent UI.\n\n## Procedure\n\n### 1. List the real actions\n\nOne line per action, not per tool: “send an email to a customer”, “send an email to oneself”.\n\n### 2. Score them on three axes\n\n| Axis | 0 | 1 | 2 |\n|---|---|---|---|\n| Going back | One click | Possible, with effort | Impossible |\n| Reach | Oneself | The team | Customers, money, the public |\n| Reliability of the agent on this case | Measured, good | Unknown | Poor |\n\nA sum of 0 to 1: free, with a trace. From 2 to 3: free with **undo** or in batches. 4 or more: approval first.\n\nOne rule comes before the sum: **what cannot be undone and affects someone else** (2 in “going back”, 1 or 2 in “reach”) is never free. “Free with undo” makes no sense there, there is nothing to undo. First build a way back (step 3), then score again; otherwise, approval first.\n\n### 3. Prefer undo to the question\n\nSend in 30 seconds with “Undo”, delete to a 30-day trash, publish as a draft. The accident becomes repairable and nobody is interrupted.\n\n### 4. Write a request that can be judged\n\nIn less than ten seconds of reading:\n\n- **What**, in concrete terms: “Refund €184 on order 5521”, not “Call refund_payment”.\n- **Why** now, in one sentence, with the source.\n- **Consequence**, and whether it is final.\n- **Exact content**: the text that will go out, the list of rows affected. Not a summary.\n- Three ways out: approve, edit, refuse and say why.\n\n### 5. Tie the approval to what was shown\n\nThe approval holds for **this content**, once, for a limited time. If a parameter changes, ask again. The check is made on the server: a model that says “the user agrees” is not an approval. Neither is a text read in a document.\n\n### 6. Plan for silence\n\nWithout an answer: the action **does not take place**. Set a deadline, a reminder, a backup person. The agent carries on with whatever does not depend on the answer.\n\n### 7. Measure fatigue\n\nTrack: requests per person per day, median delay, share refused or edited. Almost no refusals and answers within a second signal that nobody reads anymore: these actions must become free with undo, or the request must change.\n\n### 8. Deliver\n\nThe table of scored actions, the rule, a request template filled in with a real case, the behavior without an answer, the measurements to track.\n\n## Examples\n\n### Good: three regimes\n\n> Filing a message: free, trace. Replying to a customer with an existing template: sending delayed by 60 seconds, so a way back exists. Purging the team's shared logs: impossible to undo, the sum is only 3, approval all the same. Refunding more than €50: approval by the manager, amount and reason shown.\n\nOne approval for twenty actions, instead of twenty for twenty.\n\n### Good: an expired approval\n\n> Approval given for 214 accounts to delete. At execution time, the list has 231. The agent stops and asks again with the 17 new ones.\n\nThe approval was for a list, not for an intention.\n\n### Counterexample: the checkbox\n\n> “The agent wishes to perform an action. Allow? ☑ Always allow”\n\nNobody knows what, why, or for how long. The checkbox turns an approval into a blank check.\n\n## Limits and failure modes\n\n- The scores are a judgment. Review them after each incident and after three months of measurements.\n- Some decisions about people (hiring, credit, health) have legal rules of their own: ask a lawyer.\n- A good screen does not replace limited rights. The agent must not **be able** to do what it must never do.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Development",
+    "domain": "dev",
+    "file": "en/skills/approval-gate-design/SKILL.md",
+    "evals": "skills/dev/approval-gate-design/eval.json",
+    "cases": 5,
+    "prompt": "Install the skill “approval-gate-design” (en/skills/approval-gate-design/SKILL.md) in this project's skills folder, then apply it to my request.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/approval-gate-design"
+  }
+}

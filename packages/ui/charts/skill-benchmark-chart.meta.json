@@ -1,0 +1,26 @@
+{
+  "title": "Skill Benchmark Chart",
+  "summary": "La même tâche avec et sans skill : chaque score part de son point de départ, reculs compris.",
+  "tags": [
+    "mesure"
+  ],
+  "when": "Décider si un skill, un prompt ou un modèle mérite d'être adopté, preuves à l'appui.",
+  "avoid": "Comparer des tâches ou des critères différents entre les deux essais : l'écart ne voudrait plus rien dire.",
+  "detail": "La provenance est obligatoire : sans la propriété source, le composant ne compile pas. Les reculs s'affichent avec le même poids que les progrès.",
+  "a11y": "Les scores sont écrits en toutes lettres à côté du tracé. La bascule est un vrai groupe de boutons radio, le total est annoncé quand il change.",
+  "keyboard": [
+    [
+      "← →",
+      "Basculer sans et avec skill"
+    ],
+    [
+      "Entrée",
+      "Ouvrir une ligne, si elle est cliquable"
+    ]
+  ],
+  "usage": "<SkillBenchmarkChart title=\"Critères satisfaits\" data={results} view={view} onViewChange={setView} note=\"Claude Haiku 5.5, 21 décembre 2026, 1 essai par cas, juge à l'aveugle\" />",
+  "line": "Avant et après, sur la même échelle",
+  "group": "comparer",
+  "rank": 10,
+  "span": 2
+}

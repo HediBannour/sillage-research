@@ -1,0 +1,15 @@
+{
+  "title": "Sign In",
+  "summary": "Entrer sans mot de passe : une adresse, un code reçu, ou la clé d'accès de l'appareil. La page ne dit jamais si un compte existe.",
+  "line": "Une adresse, un code, rien à retenir",
+  "group": "accueil",
+  "rank": 35,
+  "tags": ["formulaire", "clavier", "attente"],
+  "when": "L'entrée d'une application, pour un compte existant comme pour un nouveau : c'est le même geste.",
+  "avoid": "Confirmer un paiement ou une action sensible : redemander un code à ce moment-là, avec OTP Input. Votre fournisseur d'identité a déjà sa page : envoyez-y directement.",
+  "detail": "Que l'adresse soit connue ou non, la phrase est la même : « Si un compte existe, un code vient de partir ». Personne ne peut savoir qui est client chez vous en essayant des adresses.",
+  "a11y": "Le focus suit l'étape demandée. Un refus est annoncé et le code reste sélectionné, prêt à être retapé. Le compte à rebours n'est pas lu à chaque seconde.",
+  "keyboard": [["Entrée", "Demander le code, puis entrer"], ["Tab", "Vers la clé d'accès et les entrées d'entreprise"]],
+  "usage": "<SignIn title=\"Entrer chez Caldera\" onEmail={sendCode} onCode={verify} onPasskey={usePasskey} />",
+  "mini": { "width": 352, "zoom": 0.86 }
+}

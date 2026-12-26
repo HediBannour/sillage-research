@@ -1,0 +1,41 @@
+{
+  "title": "Raffinerie",
+  "line": "Onze lignes sales, une tour, une table propre",
+  "summary": "Page d’accueil d’un outil qui nettoie les tables d’une base. La table brute entre à gauche, une tour à cinq vannes juge chaque ligne, la table propre sort à droite, et chaque refus garde sa raison.",
+  "group": "data",
+  "rank": 5,
+  "hero": "compare",
+  "moods": [
+    "light",
+    "technical"
+  ],
+  "inspired": {
+    "name": "dbt Labs",
+    "href": "https://www.getdbt.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Une seule couleur, pour agir",
+      "text": "dbt Labs reste blanc et garde l’orange pour les boutons. Ici, tout est gris d’usine ; l’orange dit ce qui se touche et ce qui est refusé."
+    },
+    {
+      "part": "demo",
+      "title": "La requête à côté de son résultat",
+      "text": "dbt Labs montre un éditeur, puis la table qu’il produit. Ici, l’avant et l’après se font face, et la tour entre les deux travaille sous vos yeux."
+    },
+    {
+      "part": "extra",
+      "title": "Le plan de ce qui dépend de quoi",
+      "text": "dbt Labs met en avant un plan interactif des dépendances. Ici, quatorze cuves et leurs tuyaux : on en touche une, et tout ce qui coule d’elle s’allume."
+    }
+  ],
+  "mood": "Tôle claire, encre de machine, orange brûlé. Une usine un lundi matin, propre et bien étiquetée.",
+  "motion": "Les lignes montent une par une et s’arrêtent à la vanne qui les refuse. Le mouvement est le contrôle, pas un décor.",
+  "niche": "Transformation et contrôle de données",
+  "uses": [
+    "Un outil de qualité ou de préparation des données",
+    "Une chaîne de traitement à étapes",
+    "Un avant et après qui se vérifie"
+  ]
+}

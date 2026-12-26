@@ -1,0 +1,33 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "set-agent-ops",
+  "type": "registry:block",
+  "title": "Une régie d'agents",
+  "description": "Ce qui vous attend, qui travaille, ce que ça coûte.",
+  "categories": [
+    "sets"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/agent-inbox",
+    "HediBannour/sillage-research/agent-tree",
+    "HediBannour/sillage-research/trace-waterfall",
+    "HediBannour/sillage-research/log-stream",
+    "HediBannour/sillage-research/run-budget"
+  ],
+  "docs": "5 pièces installées dans components/sillage. Chacune a son exemple sur sa fiche.",
+  "meta": {
+    "family": "sets",
+    "file": "sillage.config.json",
+    "line": "Ce qui vous attend, qui travaille, ce que ça coûte.",
+    "pieces": [
+      "agent-inbox",
+      "agent-tree",
+      "trace-waterfall",
+      "log-stream",
+      "run-budget"
+    ],
+    "when": "Un écran qui réunit 5 pièces faites pour aller ensemble.",
+    "prompt": "Construis cet écran avec 5 pièces de Sillage Research (licence MIT), dans ce projet React 19 et Tailwind v4 : une régie d'agents. Ce qui vous attend, qui travaille, ce que ça coûte.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/set-agent-ops\n- AgentInbox, import { AgentInbox } from \"@/components/sillage/agent-ui/agent-inbox\". Les messages de plusieurs agents, ceux qui les bloquent d'abord. On répond sans ouvrir la conversation.\n- AgentTree, import { AgentTree } from \"@/components/sillage/agent-ui/agent-tree\". Un agent et ceux à qui il délègue : qui travaille, qui a fini, qui attend une réponse.\n- TraceWaterfall, import { TraceWaterfall } from \"@/components/sillage/agent-ui/trace-waterfall\". Le déroulé d'une exécution d'agent, étape par étape, avec le chemin qui a réellement fixé la durée.\n- LogStream, import { LogStream } from \"@/components/sillage/agent-ui/log-stream\". Un journal qui défile tout seul, et qui s'arrête net dès que l'on remonte lire.\n- RunBudget, import { RunBudget } from \"@/components/sillage/agent-ui/run-budget\". Ce qu'un agent a le droit de dépenser, ce qu'il a dépensé, et où il finira à ce rythme.\nDécide d'abord ce que la personne vient faire sur cet écran, et mets-le en premier. Remplace les données d'exemple par celles du projet, sans inventer ni nom ni chiffre. Vérifie l'écran à 320 px, au clavier, en clair et en sombre.",
+    "defaults": "- ceux d'origine"
+  }
+}

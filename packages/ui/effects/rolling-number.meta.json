@@ -1,0 +1,20 @@
+{
+  "title": "Rolling Number",
+  "summary": "Un nombre dont les chiffres roulent dans le sens du changement, les unités d'abord. Le reste glisse pour faire la place.",
+  "line": "Il monte, il roule vers le haut",
+  "group": "lettre",
+  "rank": 22,
+  "tags": [
+    "css",
+    "texte",
+    "mesure"
+  ],
+  "when": "Un total, un solde, un compteur : un nombre que la personne surveille ou vient de modifier.",
+  "avoid": "Un nombre qui change plusieurs fois par seconde : il devient illisible. Au chargement de la page : rien n'a changé, rien ne roule.",
+  "detail": "De 9 à 0, un nombre qui monte passe la dizaine, il ne revient pas en arrière par 8, 7, 6. Interrompu en route, chaque chiffre repart de l'endroit exact où il est. Une fois posé, il ne reste qu'un nœud par chiffre.",
+  "a11y": "La valeur est lue en clair, d'un seul tenant. L'annoncer à chaque changement est un choix, éteint par défaut. Écritures arabe et indienne comprises.",
+  "usage": "<RollingNumber value={total} format={{ style: \"currency\", currency: \"EUR\" }} />",
+  "mini": {
+    "width": 320
+  }
+}

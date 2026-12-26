@@ -1,0 +1,15 @@
+{
+  "title": "Share Bar",
+  "summary": "Un tout et ses parts, sur une barre. Pour les comparer, chaque part descend sur sa ligne sans changer de longueur.",
+  "line": "Les parts descendent se comparer",
+  "group": "comparer",
+  "rank": 9,
+  "tags": ["mesure", "geste"],
+  "when": "Montrer comment un budget, un temps ou un trafic se partage entre deux et une dizaine de postes.",
+  "avoid": "Une composition qui change de mois en mois : Stacked Bar Chart. Une seule part face à une limite : Gauge Meter ou Bullet Chart.",
+  "detail": "Un camembert demande de comparer des angles, ce que l'œil fait mal. Ici les parts partent du même bord. Les pourcentages arrondis font toujours 100 : trois tiers donnent 34, 33 et 33, jamais 99.",
+  "a11y": "Noms, parts et quantités sont écrits dans une liste : la barre ne dit rien de plus. Une part minuscule est écrite « < 1 % », jamais « 0 % ».",
+  "keyboard": [["← →", "Ensemble, comparer"]],
+  "usage": "<ShareBar title=\"Dépenses de novembre\" data={expenses} format={euros} />",
+  "mini": { "width": 360, "zoom": 0.9 }
+}

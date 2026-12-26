@@ -1,0 +1,15 @@
+{
+  "title": "Exploded View",
+  "summary": "Un objet qui se démonte au défilement : ses couches s'écartent, et chacune se nomme quand vient son tour.",
+  "line": "Un objet se démonte, couche par couche",
+  "group": "defilement",
+  "rank": 20,
+  "span": 2,
+  "tags": ["defilement", "3d", "css"],
+  "when": "Expliquer de quoi une chose est faite : une carte, un écran, un appareil, une architecture logicielle.",
+  "avoid": "Des couches qui n'ont pas de dessous ni de dessus. Pour de simples étapes, Scroll-Scrubbing Story convient mieux.",
+  "detail": "À la fin, tout se referme. On garde en tête l'objet entier, pas ses morceaux. La couche nommée sort un peu du rang, les autres perdent leur couleur : l'œil n'a pas à chercher.",
+  "a11y": "Les couches forment une liste ordonnée, chacune avec son titre et son texte, tous présents dans la page. En mouvement réduit, l'objet est montré ouvert et tout se lit d'un coup.",
+  "usage": "<ExplodedView title=\"Une carte, couche par couche\" layers={layers} />",
+  "mini": {"fill": true, "zoom": 0.62}
+}

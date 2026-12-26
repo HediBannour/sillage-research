@@ -1,0 +1,14 @@
+{
+  "title": "Human-in-the-Loop Approval Gate",
+  "group": "agents",
+  "component": "approval-card",
+  "line": "L'agent s'arrête et dit ce qu'il va faire",
+  "inspiration": "affectUI et Claude Code : l'accord demandé avant une action qui engage.",
+  "why": [
+    "La conséquence est écrite en clair avant le bouton : ce qui change, où, et si l'on peut revenir.",
+    "Refuser permet de dire pourquoi, l'agent repart avec une consigne.",
+    "Une action irréversible demande un appui maintenu : un clic égaré n'approuve rien."
+  ],
+  "use": "Un envoi, une suppression, une dépense, un déploiement.",
+  "avoid": "Chaque lecture de fichier : à force de valider, on ne lit plus."
+}

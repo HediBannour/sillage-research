@@ -1,0 +1,125 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "file-tree",
+  "type": "registry:component",
+  "title": "File Tree",
+  "description": "A tree of files. Folding a folder does not lose the open file: the folder signals it in its place.",
+  "categories": [
+    "interactions",
+    "liste",
+    "navigation",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/file-tree.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/file-tree.tsx",
+      "content": "\"use client\";\n\nimport { useImperativeHandle, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from \"react\";\n\nexport interface FileNode {\n  name: string;\n  /** Present for a folder, even an empty one. */\n  children?: readonly FileNode[];\n  /** Detail at the end of the row: a size, a state. */\n  note?: string;\n}\n\nexport interface FileTreeProps extends Omit<ComponentProps<\"div\">, \"aria-label\" | \"children\" | \"onChange\" | \"role\"> {\n  /** The files and folders at the root. */\n  nodes: readonly FileNode[];\n  /** Path of the open file, “src/app.tsx”. */\n  value?: string;\n  /** Called with the path of the chosen file. */\n  onChange?: (path: string) => void;\n  /** Folders open at the start. By default, all of them, even those that arrive later. */\n  defaultOpen?: readonly string[];\n  /** Name of the tree. */\n  label: string;\n  className?: string;\n}\n\ninterface Row {\n  node: FileNode;\n  path: string;\n  level: number;\n  open: boolean;\n  position: number;\n  size: number;\n}\n\n/** Arranges paths into a tree: folders first, then files, in alphabetical order. */\nexport function treeOf(paths: readonly string[]): FileNode[] {\n  const root = new Map<string, string[]>();\n  for (const path of paths) {\n    const [head = \"\", ...rest] = path.split(\"/\");\n    root.set(head, [...(root.get(head) ?? []), ...(rest.length ? [rest.join(\"/\")] : [])]);\n  }\n  return [...root]\n    .map(([name, inside]) => (inside.length ? { name, children: treeOf(inside) } : { name }))\n    .sort((a, b) => Number(\"children\" in b) - Number(\"children\" in a) || a.name.localeCompare(b.name));\n}\n\n/** A file tree. Folding a folder keeps the open row in sight, on the folder that contains it. */\nexport function FileTree({ nodes, value, onChange, defaultOpen, label, className = \"\", ref, ...rest }: FileTreeProps) {\n  const root = useRef<HTMLDivElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLDivElement, []);\n  /** What the person opened or closed themselves. The rest follows the starting setting. */\n  const [touched, setTouched] = useState<Readonly<Record<string, boolean>>>({});\n  const isOpen = (path: string) => touched[path] ?? defaultOpen?.includes(path) ?? true;\n  const [focus, setFocus] = useState<string | null>(null);\n\n  const list = (level: number, inside: readonly FileNode[], base: string): Row[] =>\n    inside.flatMap((node, i) => {\n      const path = base + node.name;\n      const shown = node.children !== undefined && isOpen(path);\n      return [{ node, path, level, open: shown, position: i + 1, size: inside.length }, ...(shown ? list(level + 1, node.children ?? [], `${path}/`) : [])];\n    });\n  const rows = list(1, nodes, \"\");\n  // A file open in a folded folder: the nearest visible folder signals it.\n  const marked = value && (rows.findLast((r) => value === r.path || value.startsWith(`${r.path}/`))?.path ?? null);\n  const stop = rows.some((r) => r.path === focus) ? focus : (marked ?? rows[0]?.path);\n\n  const toggle = (path: string) => setTouched((all) => ({ ...all, [path]: !isOpen(path) }));\n  const act = (row: Row) => (row.node.children ? toggle(row.path) : onChange?.(row.path));\n  const go = (path: string | undefined) => {\n    if (!path) return;\n    setFocus(path);\n    root.current?.querySelector<HTMLElement>(`[data-path=\"${CSS.escape(path)}\"]`)?.focus();\n  };\n  const keys = (e: KeyboardEvent, row: Row, at: number) => {\n    const folder = row.node.children !== undefined;\n    const parent = row.path.slice(0, Math.max(0, row.path.lastIndexOf(\"/\")));\n    // In Arabic, the folder opens to the left: the two arrows swap roles.\n    const rtl = getComputedStyle(e.currentTarget).direction === \"rtl\";\n    const [inward, outward] = rtl ? [\"ArrowLeft\", \"ArrowRight\"] : [\"ArrowRight\", \"ArrowLeft\"];\n    if (e.key === \"ArrowDown\") go(rows[at + 1]?.path);\n    else if (e.key === \"ArrowUp\") go(rows[at - 1]?.path);\n    else if (e.key === \"Home\") go(rows[0]?.path);\n    else if (e.key === \"End\") go(rows.at(-1)?.path);\n    else if (e.key === inward && folder) {\n      if (row.open) go(rows[at + 1]?.path);\n      else toggle(row.path);\n    } else if (e.key === outward) {\n      if (row.open) toggle(row.path);\n      else go(parent || undefined);\n    } else if (e.key === \"Enter\" || e.key === \" \") act(row);\n    else if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) go([...rows.slice(at + 1), ...rows.slice(0, at)].find((r) => r.node.name.toLowerCase().startsWith(e.key.toLowerCase()))?.path);\n    else return;\n    e.preventDefault();\n  };\n\n  return (\n    <div {...rest} ref={root} role=\"tree\" aria-label={label} className={`text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`}>\n      {rows.map((row, at) => (\n        <div\n          key={row.path}\n          role=\"treeitem\"\n          data-path={row.path}\n          aria-level={row.level}\n          aria-posinset={row.position}\n          aria-setsize={row.size}\n          aria-expanded={row.node.children ? row.open : undefined}\n          aria-selected={row.path === value}\n          tabIndex={row.path === stop ? 0 : -1}\n          onClick={() => {\n            setFocus(row.path);\n            act(row);\n          }}\n          onKeyDown={(e) => keys(e, row, at)}\n          className={`relative flex min-h-8 cursor-pointer items-center gap-2 rounded-(--sr-radius-control) pe-2.5 outline-(--sr-mark) -outline-offset-2 select-none hover:bg-(--sr-lift) focus-visible:outline-2 ${row.path === marked ? \"bg-(--sr-lift) text-(--sr-ink) forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]\" : \"text-(--sr-ink-2)\"}`}\n          style={{ paddingInlineStart: `${row.level * 16 - 6}px` }}\n        >\n          {/* One thin line per level: the eye finds the parent folder without counting spaces. */}\n          {Array.from({ length: row.level - 1 }, (_, i) => <span key={i} aria-hidden=\"true\" className=\"absolute inset-y-0 w-px bg-(--sr-rule)\" style={{ insetInlineStart: `${i * 16 + 18}px` }} />)}\n          <Glyph folder={row.node.children !== undefined} open={row.open} />\n          <bdi className={`min-w-0 flex-1 truncate ${row.node.children ? \"text-(--sr-ink)\" : \"\"}`}>{row.node.name}</bdi>\n          {row.node.note && <span className=\"shrink-0 text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-3)\">{row.node.note}</span>}\n        </div>\n      ))}\n    </div>\n  );\n}\n\nconst Glyph = ({ folder, open }: { folder: boolean; open: boolean }): ReactNode => (\n  <svg viewBox=\"0 0 16 16\" className=\"size-4 shrink-0 text-(--sr-ink-3)\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.4\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n    {folder ? <path d=\"M6 3.5 10.5 8 6 12.5\" className={`origin-center transition-[rotate] duration-(--sr-dur-quick) ease-(--sr-ease-enter) ${open ? \"rotate-90\" : \"rtl:rotate-180\"}`} /> : <path d=\"M4 2.5h5L12 5.5v8H4zM9 2.5v3h3\" />}\n  </svg>\n);\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-control": "8px",
+        "--sr-dur-quick": "150ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-mark": "#0a0a0b"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-mark": "#0a0a0b"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-mark": "#f5f5f7"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Find your way",
+    "file": "packages/ui/interactions/file-tree.tsx",
+    "export": "FileTree",
+    "line": "Folded, it still says where you are",
+    "when": "Show or browse files, sections, nested folders.",
+    "avoid": "A two-level hierarchy: a list with headings reads better.",
+    "weight": {
+      "first": 1.6
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "nodes",
+        "type": "readonly FileNode[]",
+        "required": true,
+        "description": "The files and folders at the root."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": false,
+        "description": "Path of the open file, “src/app.tsx”."
+      },
+      {
+        "name": "onChange",
+        "type": "(path: string) => void",
+        "required": false,
+        "description": "Called with the path of the chosen file."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "readonly string[]",
+        "required": false,
+        "description": "Folders open at the start. By default, all of them, even those that arrive later."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Name of the tree."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "FileNode",
+        "code": "interface FileNode {\n  name: string;\n  /** Present for a folder, even an empty one. */\n  children?: readonly FileNode[];\n  /** Detail at the end of the row: a size, a state. */\n  note?: string;\n}"
+      }
+    ],
+    "usage": "<FileTree label=\"Files\" nodes={treeOf(paths)} value={file} onChange={setFile} />",
+    "prompt": "Add FileTree (Sillage Research) to this React 19 and Tailwind v4 project. A tree of files. Folding a folder does not lose the open file: the folder signals it in its place.\nFile: packages/ui/interactions/file-tree.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/file-tree\nImport: import { FileTree } from \"@/components/sillage/interactions/file-tree\"\nProps: nodes: readonly FileNode[]; value?: string; onChange?: (path: string) => void; defaultOpen?: readonly string[]; label: string; className?: string\nChosen settings:\n{{reglages}}\nUse it when: Show or browse files, sections, nested folders.\nAvoid it when: A two-level hierarchy: a list with headings reads better.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- the original ones"
+  }
+}

@@ -1,0 +1,70 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sheet-recede",
+  "type": "registry:item",
+  "title": "Sheet recede",
+  "description": "Ai-je quitté la page, ou suis-je toujours dessus ?",
+  "categories": [
+    "transitions",
+    "css",
+    "navigation",
+    "clavier"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/sheet-recede/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/sheet-recede.css",
+      "content": "/* sheet-recede — un panneau latéral prend la main, la page recule d'un pas. */\n:root {\n  --sheet-recede-in: var(--sr-dur-slow, 380ms);\n  --sheet-recede-out: calc(var(--sr-dur-slow, 380ms) * 0.65);\n  --sheet-recede-depth: 0.982;\n  --sheet-recede-veil: rgb(0 0 0 / 0.6);\n  --sheet-recede-travel: 1; /* 0 en mouvement réduit : le panneau se fond sur place */\n  --sheet-recede-side: 1; /* 1 : bord de fin, -1 : bord de début */\n}\n.sheet-recede {\n  position: fixed;\n  inset: 0 0 0 auto;\n  height: 100dvh;\n  max-height: none;\n  margin: 0;\n  translate: calc(100% * var(--sheet-recede-side) * var(--sheet-recede-travel)) 0;\n  opacity: var(--sheet-recede-travel);\n  transition:\n    translate var(--sheet-recede-out) var(--sr-ease-exit, ease-out),\n    opacity var(--sheet-recede-out) linear,\n    overlay var(--sheet-recede-out) allow-discrete,\n    display var(--sheet-recede-out) allow-discrete;\n}\n.sheet-recede:dir(rtl) {\n  inset: 0 auto 0 0;\n  --sheet-recede-side: -1;\n}\n.sheet-recede[open] {\n  translate: 0 0;\n  opacity: 1;\n  transition-duration: var(--sheet-recede-in);\n  transition-timing-function: var(--sr-ease-enter, ease-out);\n}\n@starting-style {\n  .sheet-recede[open] {\n    translate: calc(100% * var(--sheet-recede-side) * var(--sheet-recede-travel)) 0;\n    opacity: var(--sheet-recede-travel);\n  }\n}\n.sheet-recede::backdrop {\n  background: var(--sheet-recede-veil);\n  opacity: 0;\n  transition:\n    opacity var(--sheet-recede-out) linear,\n    overlay var(--sheet-recede-out) allow-discrete,\n    display var(--sheet-recede-out) allow-discrete;\n}\n.sheet-recede[open]::backdrop {\n  opacity: 1;\n  transition-duration: var(--sheet-recede-in);\n}\n@starting-style {\n  .sheet-recede[open]::backdrop {\n    opacity: 0;\n  }\n}\n/* La page : un recul de 1,8 %, assez pour sentir la profondeur, trop peu pour gêner la lecture. */\n.sheet-recede-page {\n  transition: scale var(--sheet-recede-out) var(--sr-ease-move, ease-in-out);\n}\n:root:has(.sheet-recede[open]) .sheet-recede-page {\n  scale: var(--sheet-recede-depth);\n  transition-duration: var(--sheet-recede-in);\n}\n@media (prefers-reduced-motion: reduce) {\n  :root {\n    --sheet-recede-travel: 0;\n    --sheet-recede-depth: 1;\n  }\n}\n[data-motion=\"reduce\"] :is(.sheet-recede, .sheet-recede-page) {\n  --sheet-recede-travel: 0;\n  --sheet-recede-depth: 1;\n}\n\n/* HTML attendu :\n\n<main class=\"sheet-recede-page\">…</main>\n\n<!-- Ouvrir avec dialog.showModal(), fermer avec dialog.close(). -->\n<dialog class=\"sheet-recede\" aria-labelledby=\"filters\">\n  <h2 id=\"filters\">Filtres</h2>\n  <form method=\"dialog\"><button>Fermer</button></form>\n</dialog>\n*/\n"
+    }
+  ],
+  "docs": "Un fichier CSS, à importer une fois : sillage/transitions/sheet-recede.css. Le HTML attendu est à la fin.",
+  "meta": {
+    "family": "transitions",
+    "group": "Sorties",
+    "file": "craft/transitions/sheet-recede/transition.css",
+    "line": "La page cède le passage",
+    "needs": [
+      {
+        "what": "Sortie jouée au-dessus de la page",
+        "since": "Chrome et Edge 117",
+        "without": "Elle se joue aussi, mais passe sous un élément posé plus haut."
+      }
+    ],
+    "variables": [
+      {
+        "name": "--sheet-recede-in",
+        "value": "var(--sr-dur-slow, 380ms)",
+        "description": ""
+      },
+      {
+        "name": "--sheet-recede-out",
+        "value": "calc(var(--sr-dur-slow, 380ms) * 0.65)",
+        "description": ""
+      },
+      {
+        "name": "--sheet-recede-depth",
+        "value": "0.982",
+        "description": ""
+      },
+      {
+        "name": "--sheet-recede-veil",
+        "value": "rgb(0 0 0 / 0.6)",
+        "description": ""
+      },
+      {
+        "name": "--sheet-recede-travel",
+        "value": "1",
+        "description": "0 en mouvement réduit : le panneau se fond sur place"
+      },
+      {
+        "name": "--sheet-recede-side",
+        "value": "1",
+        "description": "1 : bord de fin, -1 : bord de début"
+      }
+    ],
+    "usage": "<main class=\"sheet-recede-page\">…</main>\n\n<!-- Ouvrir avec dialog.showModal(), fermer avec dialog.close(). -->\n<dialog class=\"sheet-recede\" aria-labelledby=\"filters\">\n  <h2 id=\"filters\">Filtres</h2>\n  <form method=\"dialog\"><button>Fermer</button></form>\n</dialog>",
+    "prompt": "Applique la transition « Sheet recede » de Sillage Research à l'élément concerné. Elle répond à cette question : Ai-je quitté la page, ou suis-je toujours dessus ?\nFichier : craft/transitions/sheet-recede/transition.css\nInstallation : npx shadcn@latest add HediBannour/sillage-research/sheet-recede\nVariables : --sheet-recede-in, --sheet-recede-out, --sheet-recede-depth, --sheet-recede-veil, --sheet-recede-travel, --sheet-recede-side\nRéglages choisis :\n{{reglages}}\nGarde le bloc prefers-reduced-motion.",
+    "defaults": "- --sheet-recede-in : var(--sr-dur-slow, 380ms)\n- --sheet-recede-out : calc(var(--sr-dur-slow, 380ms) * 0.65)\n- --sheet-recede-depth : 0.982\n- --sheet-recede-veil : rgb(0 0 0 / 0.6)\n- --sheet-recede-travel : 1\n- --sheet-recede-side : 1"
+  }
+}

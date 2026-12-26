@@ -1,0 +1,14 @@
+{
+  "title": "Reading Light",
+  "summary": "Une phrase qui s'éclaire mot à mot au rythme du défilement. Éteinte, elle se lit déjà.",
+  "line": "Une phrase s'éclaire à mesure qu'on lit",
+  "group": "defilement",
+  "rank": 50,
+  "tags": ["defilement", "texte"],
+  "when": "Un manifeste, une promesse, une phrase que l'on veut faire lire lentement. Une ou deux par page.",
+  "avoid": "Un paragraphe d'information : retenir le défilement pour cela agace. Au-delà de quarante mots, coupez.",
+  "detail": "Un mot éteint n'est pas transparent : il prend l'encre la plus pâle qui reste lisible, 4,5:1. Qui défile vite, ou ne défile pas, lit quand même tout. De petites scènes peuvent s'ouvrir dans la ligne.",
+  "a11y": "Un seul paragraphe pour un lecteur d'écran. En mouvement réduit, tout est éclairé et la page n'est pas retenue.",
+  "usage": "<ReadingLight text={[\"Une page se lit\", <Scene key=\"s\" />, \"d’une traite.\"]} />",
+  "mini": {"fill": true}
+}

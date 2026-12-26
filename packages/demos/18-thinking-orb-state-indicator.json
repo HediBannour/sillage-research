@@ -1,0 +1,14 @@
+{
+  "title": "Thinking Orb State Indicator",
+  "group": "agents",
+  "component": "thinking-orb",
+  "line": "Cinq états, une seule forme",
+  "inspiration": "Libraries.dev et Siri : une présence qui change de comportement.",
+  "why": [
+    "Au repos, à l'écoute, en réflexion, fini, en erreur : chaque état a son mouvement, pas seulement sa couleur.",
+    "L'état est aussi écrit, donc lu par un lecteur d'écran.",
+    "Toujours au même endroit : on apprend à le regarder du coin de l'œil."
+  ],
+  "use": "Un assistant présent à l'écran pendant toute la conversation.",
+  "avoid": "Une attente dont on connaît la durée : une barre de progression informe mieux."
+}

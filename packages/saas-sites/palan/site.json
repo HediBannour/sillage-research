@@ -1,0 +1,41 @@
+{
+  "title": "Palan",
+  "line": "Un lanceur qui calcule, et hisse le résultat",
+  "summary": "Page d’accueil d’un lanceur de commandes. La ligne du haut lit vraiment les calculs, les unités, les heures et les couleurs ; à la touche Entrée, un palan exact au brin près soulève la réponse.",
+  "group": "work",
+  "rank": 2,
+  "hero": "product",
+  "moods": [
+    "dark",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Raycast",
+    "href": "https://www.raycast.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Une phrase courte, une grande forme",
+      "text": "Raycast ouvre sur quatre mots centrés et de larges lames rouges, avec un seul bouton. Ici, quatre mots aussi, et la grande forme travaille : c’est elle qui lève la caisse."
+    },
+    {
+      "part": "demo",
+      "title": "Le raccourci avant la liste",
+      "text": "Ses titres parlent de chemin court et de gestes, pas de fonctions. Ici, on tape, la réponse est déjà là, et la liste ne vient qu’ensuite."
+    },
+    {
+      "part": "extra",
+      "title": "Ce n’est pas une question de temps gagné",
+      "text": "Un de ses titres le dit en toutes lettres. Ici, la poulie l’explique : l’effort se divise par le nombre de brins, le travail reste le même."
+    }
+  ],
+  "mood": "Anthracite d’atelier et bleu de glace, de la corde, des roues, des étiquettes qui pendent à une poutre.",
+  "motion": "La corde ne ment pas : elle file de ce qu’il faut pour que la caisse monte, et chaque roue tourne à sa vitesse.",
+  "niche": "Lanceur de commandes et calculs rapides",
+  "uses": [
+    "Un lanceur ou une palette de commandes",
+    "Un outil de bureau pour gens pressés",
+    "Un convertisseur ou une calculatrice en langage courant"
+  ]
+}

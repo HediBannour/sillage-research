@@ -1,0 +1,150 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "agent-tree",
+  "type": "registry:component",
+  "title": "Agent Tree",
+  "description": "An agent and the ones it delegates to: who is working, who is done, who is waiting for an answer.",
+  "categories": [
+    "agent-ui",
+    "clavier",
+    "attente"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/agent-ui/agent-tree.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/agent-ui/agent-tree.tsx",
+      "content": "\"use client\";\n\nimport { useMemo, useRef, useState, type ComponentProps, type KeyboardEvent } from \"react\";\n\nexport type AgentStatus = \"waiting\" | \"working\" | \"blocked\" | \"done\" | \"failed\";\n\nexport interface AgentNode {\n  id: string;\n  /** Role of the agent: “Proofreading”, “Tests”. */\n  name: string;\n  status: AgentStatus;\n  /** What it is doing now, or what it delivered. */\n  activity?: string;\n  /** Free measure aligned at the end: “41 s”, “12K tokens”. */\n  metric?: string;\n  children?: AgentNode[];\n}\n\nexport interface AgentTreeProps extends Omit<ComponentProps<\"div\">, \"children\" | \"onChange\"> {\n  /** Main agent and those it delegates to, on as many levels as needed. */\n  root: AgentNode;\n  /** Selected agent. */\n  value?: string;\n  /** Called on click or with Enter. */\n  onChange?: (id: string) => void;\n  /** Name of the tree, for screen readers. */\n  label: string;\n  /** Interface texts. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  waiting: \"Waiting\",\n  working: \"Working\",\n  blocked: \"Blocked\",\n  done: \"Done\",\n  failed: \"Failed\",\n  /** Summary of a branch that is folded or running. */\n  progress: (done: number, total: number) => `${done} of ${total} done`,\n  attention: (count: number) => (count === 1 ? \"1 agent is waiting for you\" : `${count} agents are waiting for you`),\n  show: \"Show\",\n};\n\ninterface Row {\n  node: AgentNode;\n  depth: number;\n  parent: string | null;\n  last: boolean;\n  /** For each ancestor, must its line go on? */\n  rails: boolean[];\n}\n\nfunction flatten(node: AgentNode, closed: Set<string>, depth = 0, parent: string | null = null, last = true, rails: boolean[] = []): Row[] {\n  const row: Row = { node, depth, parent, last, rails };\n  if (closed.has(node.id)) return [row];\n  const kids = node.children ?? [];\n  const next = depth === 0 ? [] : [...rails, !last];\n  return [row, ...kids.flatMap((kid, i) => flatten(kid, closed, depth + 1, node.id, i === kids.length - 1, next))];\n}\nconst everyone = (node: AgentNode): AgentNode[] => [node, ...(node.children ?? []).flatMap(everyone)];\n\n/** Who is working, who is waiting, who is blocked: an agent's delegation, live and navigable with the keyboard. */\nexport function AgentTree({ root, value, onChange, label, labels, className = \"\", ...rest }: AgentTreeProps) {\n  const text = { ...LABELS, ...labels };\n  const [closed, setClosed] = useState<Set<string>>(new Set());\n  const [cursor, setCursor] = useState(root.id);\n  const list = useRef<HTMLUListElement>(null);\n  const rows = useMemo(() => flatten(root, closed), [root, closed]);\n  const blocked = useMemo(() => everyone(root).filter((n) => n.status === \"blocked\"), [root]);\n  const active = rows.some((r) => r.node.id === cursor) ? cursor : root.id;\n\n  const focus = (id: string) => {\n    setCursor(id);\n    requestAnimationFrame(() => list.current?.querySelector<HTMLElement>(`[data-id=\"${CSS.escape(id)}\"]`)?.focus());\n  };\n  const toggle = (id: string, close: boolean) =>\n    setClosed((all) => {\n      const next = new Set(all);\n      if (close) next.add(id);\n      else next.delete(id);\n      return next;\n    });\n  const reveal = (id: string) => {\n    setClosed(new Set());\n    focus(id);\n  };\n\n  const onKeyDown = (event: KeyboardEvent) => {\n    const at = rows.findIndex((r) => r.node.id === active);\n    const row = rows[at];\n    if (!row) return;\n    const kids = row.node.children ?? [];\n    const rtl = list.current ? getComputedStyle(list.current).direction === \"rtl\" : false;\n    const open = rtl ? \"ArrowLeft\" : \"ArrowRight\";\n    const close = rtl ? \"ArrowRight\" : \"ArrowLeft\";\n    let target: string | undefined;\n    if (event.key === \"ArrowDown\") target = rows[at + 1]?.node.id;\n    else if (event.key === \"ArrowUp\") target = rows[at - 1]?.node.id;\n    else if (event.key === \"Home\") target = rows[0]?.node.id;\n    else if (event.key === \"End\") target = rows.at(-1)?.node.id;\n    else if (event.key === open && kids.length > 0) {\n      if (closed.has(row.node.id)) toggle(row.node.id, false);\n      else target = kids[0]?.id;\n    } else if (event.key === close) {\n      if (kids.length > 0 && !closed.has(row.node.id)) toggle(row.node.id, true);\n      else target = row.parent ?? undefined;\n    } else if (event.key === \"Enter\" || event.key === \" \") onChange?.(row.node.id);\n    else return;\n    event.preventDefault();\n    if (target) focus(target);\n  };\n\n  return (\n    <div {...rest} className={`@container text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`}>\n      {blocked[0] && (\n        <div role=\"status\" className=\"mb-2 flex items-center justify-between gap-4 rounded-(--sr-radius-control) bg-(--sr-warn-wash) px-3 py-2 text-(--sr-warn)\">\n          <bdi className=\"font-medium\">{text.attention(blocked.length)}</bdi>\n          <button\n            type=\"button\"\n            onClick={() => reveal(blocked[0]?.id ?? root.id)}\n            className=\"min-h-6 rounded-(--sr-radius-inner) font-medium underline underline-offset-3 outline-(--sr-mark) outline-offset-2 focus-visible:outline-2\"\n          >\n            {text.show}\n          </button>\n        </div>\n      )}\n      <ul ref={list} role=\"tree\" aria-label={label} onKeyDown={onKeyDown}>\n        {rows.map(({ node, depth, last, rails }) => {\n          const kids = node.children ?? [];\n          const isClosed = closed.has(node.id);\n          const team = everyone(node).slice(1);\n          return (\n            <li\n              key={node.id}\n              role=\"treeitem\"\n              data-id={node.id}\n              aria-level={depth + 1}\n              aria-expanded={kids.length > 0 ? !isClosed : undefined}\n              aria-selected={node.id === value}\n              tabIndex={node.id === active ? 0 : -1}\n              onClick={() => {\n                setCursor(node.id);\n                onChange?.(node.id);\n              }}\n              className=\"flex min-h-11 cursor-pointer items-stretch rounded-(--sr-radius-control) pe-3 -outline-offset-2 outline-(--sr-mark) hover:bg-(--sr-lift) focus-visible:outline-2 aria-selected:bg-(--sr-mark-wash) forced-colors:aria-selected:outline-2\"\n            >\n              {rails.map((on, i) => (\n                <span key={i} aria-hidden=\"true\" className={`ms-[1.1rem] w-3.5 shrink-0 ${on ? \"border-s border-(--sr-edge)\" : \"\"}`} />\n              ))}\n              {depth > 0 && (\n                <span aria-hidden=\"true\" className=\"relative ms-[1.1rem] w-3.5 shrink-0\">\n                  <span className={`absolute start-0 top-0 border-s border-(--sr-edge) ${last ? \"h-1/2\" : \"h-full\"}`} />\n                  <span className=\"absolute start-0 top-1/2 w-2.5 border-t border-(--sr-edge)\" />\n                </span>\n              )}\n              <span className=\"flex min-w-0 flex-1 items-center gap-2.5 py-1.5 ps-2.5\">\n                <Mark status={node.status} />\n                <span className=\"min-w-0 flex-1\">\n                  <bdi className=\"font-medium\">{node.name}</bdi>\n                  <span className=\"sr-only\">, {text[node.status]}</span>\n                  <span className={`ms-2 @max-md:ms-0 @max-md:block ${node.status === \"failed\" ? \"text-(--sr-bad)\" : node.status === \"blocked\" ? \"text-(--sr-warn)\" : \"text-(--sr-ink-2)\"}`}>\n                    <bdi>{node.activity ?? text[node.status]}</bdi>\n                  </span>\n                </span>\n                {team.length > 0 && (\n                  <button\n                    type=\"button\"\n                    tabIndex={-1}\n                    aria-hidden=\"true\"\n                    onClick={(e) => {\n                      e.stopPropagation();\n                      toggle(node.id, !isClosed);\n                    }}\n                    className=\"flex min-h-7 shrink-0 items-center gap-1.5 rounded-(--sr-radius-inner) px-1.5 text-(--sr-ink-3) tabular-nums hover:text-(--sr-ink)\"\n                  >\n                    {/* When space is tight, it goes to the activity: the check marks of the rows already tell the progress. */}\n                    <bdi className=\"@max-md:hidden\">{text.progress(team.filter((n) => n.status === \"done\").length, team.length)}</bdi>\n                    <svg viewBox=\"0 0 12 12\" className={`size-3 transition-transform duration-(--sr-dur-base) ease-(--sr-ease-enter) ${isClosed ? \"rtl:rotate-180\" : \"rotate-90\"}`} fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\">\n                      <path d=\"M4 2l4 4-4 4\" />\n                    </svg>\n                  </button>\n                )}\n                {node.metric && <span className=\"shrink-0 text-end whitespace-nowrap text-(--sr-ink-2) tabular-nums @md:w-16\"><bdi>{node.metric}</bdi></span>}\n              </span>\n            </li>\n          );\n        })}\n      </ul>\n    </div>\n  );\n}\n\n/** The whole SVG turns, not its arc: the graphics card takes care of it, without recalculating the layout. */\nconst SPIN = \"animate-spin [animation-duration:1.1s] [animation-play-state:var(--sr-loop)]\";\n\n/** One shape per state: dotted, rotating arc, bar, check mark, cross. */\nfunction Mark({ status }: { status: AgentStatus }) {\n  const tone = { waiting: \"text-(--sr-ink-3)\", working: \"text-(--sr-mark)\", blocked: \"text-(--sr-warn)\", done: \"text-(--sr-good)\", failed: \"text-(--sr-bad)\" }[status];\n  return (\n    <svg viewBox=\"0 0 16 16\" className={`size-4 shrink-0 ${tone} ${status === \"working\" ? SPIN : \"\"}`} fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.6\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n      {status === \"waiting\" && <circle cx=\"8\" cy=\"8\" r=\"6\" strokeDasharray=\"2.4 2.3\" strokeLinecap=\"butt\" />}\n      {status === \"working\" && (\n        <>\n          <circle cx=\"8\" cy=\"8\" r=\"6\" opacity=\"0.25\" />\n          <path d=\"M8 2a6 6 0 0 1 6 6\" />\n        </>\n      )}\n      {status === \"blocked\" && (\n        <>\n          <circle cx=\"8\" cy=\"8\" r=\"6\" />\n          <path d=\"M6.3 6v4M9.7 6v4\" />\n        </>\n      )}\n      {status === \"done\" && <path d=\"M3 8.5l3.5 3.5L13 4.5\" />}\n      {status === \"failed\" && <path d=\"M4 4l8 8M12 4l-8 8\" />}\n    </svg>\n  );\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-inner": "4px",
+        "--sr-radius-control": "8px",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-loop": "running",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-wash": "#e6e6ea",
+        "--sr-good": "#176b41",
+        "--sr-warn": "#7d5200",
+        "--sr-warn-wash": "#fbeed2",
+        "--sr-bad": "#b32d16"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-wash": "#e6e6ea",
+        "--sr-good": "#176b41",
+        "--sr-warn": "#7d5200",
+        "--sr-warn-wash": "#fbeed2",
+        "--sr-bad": "#b32d16"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-mark-wash": "#222227",
+        "--sr-good": "#63cf97",
+        "--sr-warn": "#f0b64f",
+        "--sr-warn-wash": "#2a2010",
+        "--sr-bad": "#ff8a70"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms",
+          "--sr-loop": "paused"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms",
+        "--sr-loop": "paused"
+      }
+    }
+  },
+  "meta": {
+    "family": "agent-ui",
+    "group": "See what it does",
+    "file": "packages/ui/agent-ui/agent-tree.tsx",
+    "export": "AgentTree",
+    "line": "Who is working, who is waiting for an answer",
+    "when": "Several agents work in parallel and the person has to spot the one that needs them.",
+    "avoid": "A single agent: Thinking Orb is enough. To analyze durations, Trace Waterfall.",
+    "weight": {
+      "first": 2.2
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "root",
+        "type": "AgentNode",
+        "required": true,
+        "description": "Main agent and those it delegates to, on as many levels as needed."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": false,
+        "description": "Selected agent."
+      },
+      {
+        "name": "onChange",
+        "type": "(id: string) => void",
+        "required": false,
+        "description": "Called on click or with Enter."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Name of the tree, for screen readers."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Interface texts."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "AgentNode",
+        "code": "interface AgentNode {\n  id: string;\n  /** Role of the agent: “Proofreading”, “Tests”. */\n  name: string;\n  status: AgentStatus;\n  /** What it is doing now, or what it delivered. */\n  activity?: string;\n  /** Free measure aligned at the end: “41 s”, “12K tokens”. */\n  metric?: string;\n  children?: AgentNode[];\n}"
+      },
+      {
+        "name": "AgentStatus",
+        "code": "type AgentStatus = \"waiting\" | \"working\" | \"blocked\" | \"done\" | \"failed\";"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  waiting: \"Waiting\",\n  working: \"Working\",\n  blocked: \"Blocked\",\n  done: \"Done\",\n  failed: \"Failed\",\n  /** Summary of a branch that is folded or running. */\n  progress: (done: number, total: number) => `${done} of ${total} done`,\n  attention: (count: number) => (count === 1 ? \"1 agent is waiting for you\" : `${count} agents are waiting for you`),\n  show: \"Show\",\n};"
+      }
+    ],
+    "usage": "<AgentTree label=\"Team of agents\" root={run} value={id} onChange={setId} />",
+    "prompt": "Add AgentTree (Sillage Research) to this React 19 and Tailwind v4 project. An agent and the ones it delegates to: who is working, who is done, who is waiting for an answer.\nFile: packages/ui/agent-ui/agent-tree.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/agent-tree\nImport: import { AgentTree } from \"@/components/sillage/agent-ui/agent-tree\"\nProps: root: AgentNode; value?: string; onChange?: (id: string) => void; label: string; labels?: Partial<typeof LABELS>; className?: string\nChosen settings:\n{{reglages}}\nUse it when: Several agents work in parallel and the person has to spot the one that needs them.\nAvoid it when: A single agent: Thinking Orb is enough. To analyze durations, Trace Waterfall.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- the original ones"
+  }
+}

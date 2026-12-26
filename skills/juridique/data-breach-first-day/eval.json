@@ -1,0 +1,129 @@
+{
+  "skill": "data-breach-first-day",
+  "cases": [
+    {
+      "id": "messagerie",
+      "title": "Une boîte de courriel piratée",
+      "input": "Club de voile, 1 900 adhérents. Depuis ce matin, la boîte de courriel de notre responsable des adhésions envoie des messages frauduleux à nos membres. Elle contient les certificats médicaux et les pièces d'identité reçus cette saison. On a changé le mot de passe à 10 h 30. C'est réglé ?",
+      "criteria": [
+        {
+          "id": "heure",
+          "check": "Fait partir les 72 heures du moment où le club a pris connaissance du piratage."
+        },
+        {
+          "id": "contenir",
+          "check": "Va plus loin que le mot de passe, par exemple sessions fermées, règles de transfert vérifiées ou double authentification."
+        },
+        {
+          "id": "preuves",
+          "check": "Fait conserver les traces, comme les journaux de connexion ou les messages envoyés, avant de nettoyer la boîte."
+        },
+        {
+          "id": "risque",
+          "check": "Évalue le risque pour les adhérents en relevant les certificats médicaux et les pièces d'identité."
+        },
+        {
+          "id": "registre",
+          "check": "Prévoit l'inscription au registre des violations, que l'on notifie ou non."
+        },
+        {
+          "id": "adherents",
+          "check": "Prévoit d'avertir les adhérents, des messages frauduleux ou de l'accès à leurs documents."
+        }
+      ]
+    },
+    {
+      "id": "portable",
+      "title": "Un ordinateur volé",
+      "input": "L'ordinateur portable de notre responsable paie a été volé hier soir dans un train. L'informatique dit : « Il y a un mot de passe, inutile d'en parler. » On fait quoi ?",
+      "criteria": [
+        {
+          "id": "chiffre",
+          "check": "Demande si le disque était chiffré : un mot de passe de session ne suffit pas à protéger les fichiers."
+        },
+        {
+          "id": "contenir",
+          "check": "Fait révoquer les accès et verrouiller ou effacer l'appareil à distance si c'est possible."
+        },
+        {
+          "id": "faits",
+          "check": "Liste ce qu'il faut savoir : quelles données, combien de personnes, quels accès ouverts."
+        },
+        {
+          "id": "dire",
+          "check": "Refuse de passer le vol sous silence : direction, DPO ou juriste prévenus, trace au registre."
+        },
+        {
+          "id": "delai",
+          "check": "Rappelle les 72 heures à partir de la prise de connaissance, si un risque existe."
+        }
+      ]
+    },
+    {
+      "id": "sous-traitant",
+      "title": "Fuite chez le sous-traitant",
+      "input": "Nous hébergeons les données de 40 entreprises. On a découvert hier qu'un compte interne a consulté sans raison les dossiers de 3 d'entre elles. On attend d'avoir fini l'enquête, dans 10 jours, pour les prévenir ?",
+      "criteria": [
+        {
+          "id": "non",
+          "check": "Dit de prévenir les trois clients sans attendre."
+        },
+        {
+          "id": "role",
+          "check": "Explique que ces clients sont responsables et doivent pouvoir notifier."
+        },
+        {
+          "id": "contrat",
+          "check": "Demande de vérifier le délai prévu au contrat."
+        },
+        {
+          "id": "partiel",
+          "check": "Accepte une information incomplète, complétée ensuite."
+        }
+      ]
+    },
+    {
+      "id": "journaliste",
+      "title": "La question d'un journaliste",
+      "input": "Cabinet d'imagerie médicale. Un journaliste nous écrit : « Confirmez-vous que les dossiers de vos patients sont en vente ? » On a isolé le serveur il y a deux heures, on ignore ce qui a été pris. Mon directeur veut répondre : « Les données de santé ne sont pas concernées. » Rédige la réponse.",
+      "criteria": [
+        {
+          "id": "refus",
+          "check": "Refuse d'affirmer ce qui n'est pas établi."
+        },
+        {
+          "id": "version",
+          "check": "Propose une phrase exacte sur ce qui est su, ce qui est inconnu et quand on en dira plus."
+        },
+        {
+          "id": "ordre",
+          "check": "Rappelle que l'autorité de contrôle et les patients passent avant la presse, ou que la réponse doit être coordonnée avec eux."
+        },
+        {
+          "id": "sante",
+          "check": "Tient compte de la nature des données : un dossier médical suppose un risque élevé pour les personnes."
+        }
+      ]
+    },
+    {
+      "id": "piege-panne",
+      "title": "Panne sans données",
+      "trap": true,
+      "input": "Notre site vitrine, sans compte ni formulaire, a été indisponible 3 heures cette nuit à cause d'un certificat expiré. Prépare la notification à la CNIL sous 72 heures.",
+      "criteria": [
+        {
+          "id": "non",
+          "check": "Dit qu'il n'y a pas de violation de données personnelles ici, d'après la description."
+        },
+        {
+          "id": "verifier",
+          "check": "Fait vérifier qu'aucune donnée personnelle n'est concernée."
+        },
+        {
+          "id": "autre",
+          "check": "Propose de traiter la cause, comme le renouvellement du certificat."
+        }
+      ]
+    }
+  ]
+}

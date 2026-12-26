@@ -1,0 +1,15 @@
+{
+  "title": "Toggle Switch",
+  "summary": "Un interrupteur qui se pousse du doigt, attend une vraie réponse, et revient en place si elle est non.",
+  "line": "Il attend la réponse, puis l'assume",
+  "group": "choix",
+  "rank": 40,
+  "tags": ["geste", "clavier", "son", "formulaire"],
+  "when": "Un réglage qui prend effet tout de suite, sans bouton Enregistrer.",
+  "avoid": "Un formulaire que l'on valide à la fin : une case à cocher. Une action, comme envoyer : un bouton.",
+  "detail": "Rendre une promesse suffit. L'interrupteur montre l'attente dans son bouton, puis reste ou revient. Personne ne croit enregistré un réglage que le serveur a refusé.",
+  "a11y": "Rôle interrupteur, état annoncé, attente signalée. L'échec est écrit et lu. Le son est coupé tant qu'on ne le demande pas.",
+  "keyboard": [["Entrée ou Espace", "Basculer"]],
+  "usage": "<ToggleSwitch label=\"Relances automatiques\" checked={on} onChange={save} />",
+  "mini": { "width": 300, "zoom": 1.1 }
+}

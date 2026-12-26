@@ -1,0 +1,124 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chapter-stack",
+  "type": "registry:component",
+  "title": "Chapter Stack",
+  "description": "Sheets that land on top of each other as you scroll. The edge of each one stays visible, as in a folder.",
+  "categories": [
+    "sections",
+    "defilement",
+    "liste"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/sections/chapter-stack.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/sections/chapter-stack.tsx",
+      "content": "\"use client\";\n\nimport { useImperativeHandle, useRef, type ComponentProps, type CSSProperties, type ReactNode } from \"react\";\nimport { usePassage } from \"@/hooks/sillage/use-passage\";\n\nexport interface Chapter {\n  id: string;\n  title: string;\n  text: string;\n  /** The chapter's image or scene. */\n  scene: ReactNode;\n}\n\nexport interface ChapterStackProps extends Omit<ComponentProps<\"section\">, \"title\"> {\n  /** Three to six chapters, in order. */\n  chapters: readonly Chapter[];\n  /**\n   * What stays visible of each covered sheet, in pixels. 0: nothing.\n   * @default 14\n   */\n  peek?: number;\n  /**\n   * How far a sheet steps back when the next one covers it, from 0 to 0.2.\n   * @default 0.06\n   */\n  recede?: number;\n  className?: string;\n}\n\n/** Sheets that land on top of each other as you scroll. The edge of each one stays visible, as in a folder. */\nexport function ChapterStack({ chapters, peek = 14, recede = 0.06, className = \"\", style, ref, ...rest }: ChapterStackProps) {\n  const root = useRef<HTMLElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLElement, []);\n  usePassage(root, (_, el) => {\n    const sheets = [...el.querySelectorAll<HTMLElement>(\":scope > ol > li\")];\n    // All the reads first, all the writes after: a single layout per frame.\n    const boxes = sheets.map((sheet) => sheet.getBoundingClientRect());\n    sheets.forEach((sheet, i) => {\n      const [own, next] = [boxes[i], boxes[i + 1]];\n      const covered = own && next ? Math.max(0, Math.min(1, 1 - (next.top - own.top - peek) / own.height)) : 0;\n      sheet.style.setProperty(\"--covered\", covered.toFixed(3));\n    });\n  });\n  return (\n    <section {...rest} ref={root} className={`[:where(&)]:relative [:where(&)]:w-full text-(--sr-ink) ${className}`} style={{ \"--recede\": recede, ...style } as CSSProperties}>\n      <ol className=\"grid gap-6\">\n        {chapters.map((chapter, i) => (\n          <li key={chapter.id} className=\"sticky\" style={{ top: `calc(var(--stack-top, 1.5rem) + ${i * peek}px)`, height: `calc(var(--story-view, 100svh) - var(--stack-top, 1.5rem) * 2 - ${(chapters.length - 1) * peek}px)`, minHeight: \"24rem\" }}>\n            {/* The sticky element does not move: its content is what steps back, otherwise the next measurement would be wrong. */}\n            <article className=\"relative grid size-full origin-top overflow-hidden rounded-(--sr-radius-panel) border border-(--sr-rule) bg-(--sr-surface) [grid-template:minmax(0,1fr)_auto/minmax(0,1fr)] [scale:calc(1_-_var(--covered,0)*var(--recede)*var(--sr-travel))] md:[grid-template:minmax(0,1fr)/minmax(0,1fr)_minmax(0,1.35fr)]\">\n              <div className=\"flex flex-col justify-end gap-3 p-6 max-md:row-start-2 sm:p-10\">\n                <h3 className=\"text-(length:--sr-text-2xl)/[1.08] font-medium tracking-tight text-balance\">{chapter.title}</h3>\n                <p className=\"max-w-md text-(--sr-ink-2)\">{chapter.text}</p>\n              </div>\n              <div className=\"relative min-h-0 overflow-hidden bg-(--sr-card)\">{chapter.scene}</div>\n              <span aria-hidden=\"true\" className=\"pointer-events-none absolute inset-0 bg-(--sr-paper) [opacity:calc(var(--covered,0)*0.55)]\" />\n            </article>\n          </li>\n        ))}\n      </ol>\n    </section>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/scroll-port.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/scroll-port.ts",
+      "content": "/**\n * The frame that scrolls around an element. `null`: it is the page.\n * An `overflow` set on html or body counts for the whole page, unless both carry one.\n */\nexport function scrollPort(el: HTMLElement): HTMLElement | null {\n  const { body, documentElement: html } = document;\n  for (let port = el.parentElement; port && port !== html; port = port.parentElement) {\n    if (port === body && getComputedStyle(html).overflowY === \"visible\") return null;\n    if (/(auto|scroll)/.test(getComputedStyle(port).overflowY) && (port !== body || port.scrollHeight > port.clientHeight + 1)) return port;\n  }\n  return null;\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-passage.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-passage.ts",
+      "content": "import { useEffect, useRef, type RefObject } from \"react\";\nimport { scrollPort } from \"@/lib/sillage/scroll-port\";\n\n/** Where an element stands in the frame that scrolls around it. */\nexport interface Passage {\n  /** Its crossing: 0 when it is about to enter from the bottom, 1 when it has just left through the top. */\n  cross: number;\n  /** Its hold, if it is taller than the frame: 0 when its top reaches the top, 1 when its bottom reaches the bottom. */\n  hold: number;\n  /** Height of the frame, in pixels. */\n  view: number;\n}\n\n/**\n * Calls `paint` when scrolling moves the element, once per frame at most.\n * Nothing goes back through React: `paint` sets a CSS variable, and the browser does the rest.\n */\nexport function usePassage(ref: RefObject<HTMLElement | null>, paint: (at: Passage, el: HTMLElement) => void) {\n  const latest = useRef(paint);\n  useEffect(() => {\n    latest.current = paint;\n  });\n  useEffect(() => {\n    const el = ref.current;\n    if (!el) return;\n    const port = scrollPort(el);\n    let frame = 0;\n    const read = () => {\n      frame = 0;\n      const box = el.getBoundingClientRect();\n      const top = port ? port.getBoundingClientRect().top : 0;\n      const view = port ? port.clientHeight : window.innerHeight;\n      const share = (value: number) => Math.round(Math.max(0, Math.min(1, value)) * 10_000) / 10_000;\n      latest.current({ cross: share((top + view - box.top) / (view + box.height)), hold: share((top - box.top) / Math.max(1, box.height - view)), view }, el);\n    };\n    const ask = () => {\n      frame ||= requestAnimationFrame(read);\n    };\n    const observer = new ResizeObserver(ask);\n    observer.observe(el);\n    if (port) observer.observe(port);\n    // In capture, the page is heard like any other frame.\n    window.addEventListener(\"scroll\", ask, { capture: true, passive: true });\n    window.addEventListener(\"resize\", ask);\n    return () => {\n      window.removeEventListener(\"scroll\", ask, { capture: true });\n      window.removeEventListener(\"resize\", ask);\n      observer.disconnect();\n      cancelAnimationFrame(frame);\n    };\n  }, [ref]);\n}\n\n/** From 0 to 1 between two moments, with a soft start and a soft landing. */\nexport function between(at: number, from: number, to: number): number {\n  const t = Math.max(0, Math.min(1, (at - from) / (to - from)));\n  return t * t * (3 - 2 * t);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-2xl": "2.25rem",
+        "--sr-radius-panel": "14px",
+        "--sr-travel": "1",
+        "--sr-paper": "#ffffff",
+        "--sr-surface": "#fafafb",
+        "--sr-card": "#f2f2f4",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-paper": "#ffffff",
+        "--sr-surface": "#fafafb",
+        "--sr-card": "#f2f2f4",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-paper": "#050505",
+        "--sr-surface": "#0b0b0d",
+        "--sr-card": "#111114",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule": "rgb(255 255 255 / 0.08)"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-travel": "0"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-travel": "0"
+      }
+    }
+  },
+  "meta": {
+    "family": "sections",
+    "group": "On scroll",
+    "file": "packages/ui/sections/chapter-stack.tsx",
+    "export": "ChapterStack",
+    "line": "Sheets that land on top of each other",
+    "when": "Three to six ideas of equal weight, each deserving a screen.",
+    "avoid": "A long list: each sheet costs one screen. And texts of very unequal length, since the sheet has a fixed height.",
+    "weight": {
+      "first": 1.3
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "chapters",
+        "type": "readonly Chapter[]",
+        "required": true,
+        "description": "Three to six chapters, in order."
+      },
+      {
+        "name": "peek",
+        "type": "number",
+        "required": false,
+        "default": "14",
+        "description": "What stays visible of each covered sheet, in pixels. 0: nothing."
+      },
+      {
+        "name": "recede",
+        "type": "number",
+        "required": false,
+        "default": "0.06",
+        "description": "How far a sheet steps back when the next one covers it, from 0 to 0.2."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "Chapter",
+        "code": "interface Chapter {\n  id: string;\n  title: string;\n  text: string;\n  /** The chapter's image or scene. */\n  scene: ReactNode;\n}"
+      }
+    ],
+    "usage": "<ChapterStack chapters={chapters} className=\"mx-auto max-w-6xl px-6\" />",
+    "prompt": "Add ChapterStack (Sillage Research) to this React 19 and Tailwind v4 project. Sheets that land on top of each other as you scroll. The edge of each one stays visible, as in a folder.\nFile: packages/ui/sections/chapter-stack.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/chapter-stack\nImport: import { ChapterStack } from \"@/components/sillage/sections/chapter-stack\"\nProps: chapters: readonly Chapter[]; peek?: number; recede?: number; className?: string\nChosen settings:\n{{reglages}}\nUse it when: Three to six ideas of equal weight, each deserving a screen.\nAvoid it when: A long list: each sheet costs one screen. And texts of very unequal length, since the sheet has a fixed height.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- peek: 14\n- recede: 0.06"
+  }
+}

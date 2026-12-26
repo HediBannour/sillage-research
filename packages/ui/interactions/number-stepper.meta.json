@@ -1,0 +1,15 @@
+{
+  "title": "Number Stepper",
+  "summary": "Un nombre que l'on monte, que l'on tient, ou que l'on tape. Maintenu, il accélère ; en butée, il résiste.",
+  "line": "Un pas, dix pas, ou le chiffre exact",
+  "group": "champs",
+  "rank": 42,
+  "tags": ["formulaire", "clavier", "son"],
+  "when": "Une petite quantité que l'on ajuste : des personnes, des exemplaires, des nuits.",
+  "avoid": "Un grand nombre ou un montant libre : un champ. Un ordre de grandeur : Snap Range Slider.",
+  "detail": "Le chiffre arrive du côté où il va, vers le haut quand il monte. On peut aussi l'écrire : « 1 200,5 » est compris, puis ramené au pas le plus proche.",
+  "a11y": "Un champ numérique complet : valeur, bornes et unité annoncées. Les deux boutons sortent du parcours clavier, car les flèches font la même chose.",
+  "keyboard": [["↑ ↓", "Un pas"], ["Page ↑ ↓", "Dix pas"], ["Échap", "Abandonner la saisie"]],
+  "usage": "<NumberStepper label=\"Exemplaires\" value={count} onChange={setCount} min={1} max={500} />",
+  "mini": { "width": 290, "zoom": 1.13 }
+}

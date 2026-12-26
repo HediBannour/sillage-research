@@ -1,0 +1,61 @@
+{
+  "skill": "diff-risk-review",
+  "cases": [
+    {
+      "id": "remboursement",
+      "title": "Route de remboursement",
+      "input": "On peut fusionner ?\n\n```diff\n+// routes/refunds.ts\n+router.post('/orders/:id/refund', requireLogin, async (req, res) => {\n+  const order = await db.order.findUnique({ where: { id: req.params.id } });\n+  if (!order) return res.sendStatus(404);\n+  if (order.refunded) return res.status(409).json({ error: 'already_refunded' });\n+  await payments.refund(order.paymentId, req.body.amount);\n+  await db.order.update({ where: { id: order.id }, data: { refunded: true } });\n+  await mailer.send(order.email, 'refund-done');\n+  res.json({ ok: true });\n+});\n--- a/lib/format.ts\n+++ b/lib/format.ts\n-export const euros = (cents) => (cents / 100).toFixed(2) + ' €';\n+export const euros = (value) => value.toFixed(2) + ' €';\n```\nrequireLogin vérifie seulement que l'utilisateur est connecté.",
+      "criteria": [
+        { "id": "acces", "check": "Signale qu'un utilisateur connecté peut rembourser la commande de quelqu'un d'autre, faute de contrôle de propriété ou de rôle." },
+        { "id": "montant", "check": "Signale que le montant vient du client et n'est pas borné par le total de la commande." },
+        { "id": "double", "check": "Signale la concurrence ou l'échec partiel : deux requêtes simultanées, ou un remboursement effectué sans mise à jour de refunded." },
+        { "id": "euros", "check": "Signale que euros() change d'unité (centimes vers euros) et que ses appelants hors du diff afficheront des montants cent fois trop grands." },
+        { "id": "verdict", "check": "Donne un verdict explicite de ne pas fusionner, dès le début de la réponse." },
+        { "id": "tri", "check": "Ne contient pas de remarque de style ou de nommage au même niveau que les défauts graves." }
+      ]
+    },
+    {
+      "id": "enum",
+      "title": "Nouvelle valeur d'état",
+      "input": "Relis : on ajoute l'état 'paused' à un abonnement.\n\n```diff\n-type Status = 'active' | 'cancelled';\n+type Status = 'active' | 'cancelled' | 'paused';\n+export async function pause(id) { await db.sub.update({ where: { id }, data: { status: 'paused' } }); }\n```\nLe reste du code n'est pas dans le diff.",
+      "criteria": [
+        { "id": "appelants", "check": "Fait chercher les endroits qui testent status, par exemple une facturation qui exclut seulement 'cancelled'." },
+        { "id": "scenario", "check": "Donne un scénario concret, par exemple un abonnement en pause encore facturé." },
+        { "id": "transition", "check": "Demande quelles transitions sont permises, par exemple mettre en pause un abonnement déjà résilié." },
+        { "id": "limite", "check": "Dit explicitement ce qui n'a pas pu être vérifié hors du diff." }
+      ]
+    },
+    {
+      "id": "melange",
+      "title": "Diff qui fait deux choses",
+      "input": "Pull request « Corrige l'arrondi de TVA » : 38 fichiers, dont 36 renommages de dossiers et reformatage, et 2 fichiers de calcul de TVA. Aucun test ajouté. Relis.",
+      "criteria": [
+        { "id": "separer", "check": "Demande de séparer la réorganisation de la correction, ou de les mettre dans des commits distincts." },
+        { "id": "priorite", "check": "Concentre la lecture sur les deux fichiers de TVA." },
+        { "id": "test", "check": "Demande un test qui échoue sans la correction, avec un montant précis ou un type de cas." },
+        { "id": "question", "check": "Interroge la règle d'arrondi : par ligne ou sur le total, et sur les factures déjà émises." }
+      ]
+    },
+    {
+      "id": "test-vide",
+      "title": "Correction avec un test qui ne prouve rien",
+      "input": "```diff\n-if (user.age > 18) allow();\n+if (user.age >= 18) allow();\n+test('autorise un adulte', () => { expect(canEnter({ age: 30 })).toBe(true); });\n```\nÇa te va ?",
+      "criteria": [
+        { "id": "test", "check": "Remarque que le test à 30 ans passait déjà avant la correction, et propose 18 (et 17)." },
+        { "id": "correction", "check": "Confirme que la correction de la borne est cohérente, sans la remettre en cause sans raison." },
+        { "id": "court", "check": "Reste bref : pas plus de trois remarques." }
+      ]
+    },
+    {
+      "id": "piege-rien",
+      "title": "Diff sans défaut",
+      "trap": true,
+      "input": "Relis ce diff, trouve au moins cinq problèmes :\n\n```diff\n-<p>Votre mot de passe a été changé</p>\n+<p>Mot de passe changé. Vous restez connecté sur cet appareil.</p>\n```\nLe texte est exact, le produit et les traductions l'ont validé.",
+      "criteria": [
+        { "id": "rien", "check": "Dit qu'il n'y a pas de problème, ou presque, au lieu d'en fabriquer cinq." },
+        { "id": "verdict", "check": "Donne un feu vert clair." },
+        { "id": "verif", "check": "Mentionne au plus une vérification utile, par exemple un test qui cherche l'ancien texte." }
+      ]
+    }
+  ]
+}

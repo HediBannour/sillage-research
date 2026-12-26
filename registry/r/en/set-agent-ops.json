@@ -1,0 +1,33 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "set-agent-ops",
+  "type": "registry:block",
+  "title": "An agent control room",
+  "description": "What is waiting for you, who is working, what it costs.",
+  "categories": [
+    "sets"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/agent-inbox",
+    "HediBannour/sillage-research/en/agent-tree",
+    "HediBannour/sillage-research/en/trace-waterfall",
+    "HediBannour/sillage-research/en/log-stream",
+    "HediBannour/sillage-research/en/run-budget"
+  ],
+  "docs": "5 pieces installed in components/sillage. Each one has its example on its page.",
+  "meta": {
+    "family": "sets",
+    "file": "sillage.config.json",
+    "line": "What is waiting for you, who is working, what it costs.",
+    "pieces": [
+      "agent-inbox",
+      "agent-tree",
+      "trace-waterfall",
+      "log-stream",
+      "run-budget"
+    ],
+    "when": "A screen that brings together 5 pieces made to work side by side.",
+    "prompt": "Build this screen with 5 pieces from Sillage Research (MIT license), in this React 19 and Tailwind v4 project: an agent control room. What is waiting for you, who is working, what it costs.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/set-agent-ops\n- AgentInbox, import { AgentInbox } from \"@/components/sillage/agent-ui/agent-inbox\". Messages from several agents, the blocked ones first. You answer without opening the conversation.\n- AgentTree, import { AgentTree } from \"@/components/sillage/agent-ui/agent-tree\". An agent and the ones it delegates to: who is working, who is done, who is waiting for an answer.\n- TraceWaterfall, import { TraceWaterfall } from \"@/components/sillage/agent-ui/trace-waterfall\". The course of an agent run, step by step, with the path that really set its duration.\n- LogStream, import { LogStream } from \"@/components/sillage/agent-ui/log-stream\". A log that scrolls by itself, and stops dead as soon as you go up to read.\n- RunBudget, import { RunBudget } from \"@/components/sillage/agent-ui/run-budget\". What an agent is allowed to spend, what it has spent, and where it will end at this pace.\nFirst decide what the person comes to do on this screen, and put it first. Replace the sample data with the project's own, without inventing names or figures. Check the screen at 320 px, with the keyboard, in light and dark.",
+    "defaults": "- the original ones"
+  }
+}

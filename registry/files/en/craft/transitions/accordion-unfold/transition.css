@@ -1,0 +1,89 @@
+/* accordion-unfold — an answer unfolds: the space opens, then the text arrives. */
+:root {
+  --accordion-unfold-open: var(--sr-dur-slow, 380ms);
+  --accordion-unfold-close: var(--sr-dur-base, 230ms);
+  --accordion-unfold-shift: var(--sr-shift-2, 8px);
+}
+.accordion-unfold [data-panel] {
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden; /* closed: neither keyboard nor screen reader */
+  transition:
+    grid-template-rows var(--accordion-unfold-close) var(--sr-ease-exit, ease-out),
+    visibility 0s var(--accordion-unfold-close);
+}
+.accordion-unfold [data-panel] > * {
+  min-height: 0;
+  overflow: clip;
+  opacity: 0;
+  translate: 0 calc(-1 * var(--accordion-unfold-shift));
+  transition:
+    opacity calc(var(--accordion-unfold-close) * 0.6) linear,
+    translate var(--accordion-unfold-close) var(--sr-ease-exit, ease-out);
+}
+.accordion-unfold[data-open] [data-panel] {
+  grid-template-rows: 1fr;
+  visibility: visible;
+  transition:
+    grid-template-rows var(--accordion-unfold-open) var(--sr-ease-enter, ease-out),
+    visibility 0s;
+}
+.accordion-unfold[data-open] [data-panel] > * {
+  opacity: 1;
+  translate: 0 0;
+  transition:
+    opacity var(--accordion-unfold-open) linear calc(var(--accordion-unfold-open) * 0.2),
+    translate var(--accordion-unfold-open) var(--sr-ease-enter, ease-out);
+}
+/* The “plus” loses its vertical bar: the sign becomes a “minus”. */
+.accordion-unfold [data-sign] {
+  position: relative;
+  flex: none;
+  width: 12px;
+  height: 12px;
+}
+.accordion-unfold [data-sign]::before,
+.accordion-unfold [data-sign]::after {
+  content: "";
+  position: absolute;
+  inset: 5.25px 0;
+  background: currentColor;
+}
+.accordion-unfold [data-sign]::after {
+  rotate: 90deg;
+  transition: rotate var(--accordion-unfold-close) var(--sr-ease-move, ease-in-out);
+}
+.accordion-unfold[data-open] [data-sign]::after {
+  rotate: 0deg;
+}
+@media (prefers-reduced-motion: reduce) {
+  .accordion-unfold :is([data-panel], [data-sign]::after) {
+    transition: none;
+  }
+  .accordion-unfold [data-panel] > * {
+    translate: 0 0;
+  }
+}
+[data-motion="reduce"] .accordion-unfold [data-panel],
+[data-motion="reduce"] .accordion-unfold [data-sign]::after {
+  transition: none;
+}
+[data-motion="reduce"] .accordion-unfold [data-panel] > * {
+  translate: 0 0;
+}
+
+/* Expected HTML:
+
+<!-- data-open on the container, aria-expanded on the button: both change together. -->
+<div class="accordion-unfold" data-open>
+  <h3>
+    <button type="button" aria-expanded="true" aria-controls="answer-1">
+      Can I change plan during the month?
+      <span data-sign aria-hidden="true"></span>
+    </button>
+  </h3>
+  <div data-panel id="answer-1" role="region">
+    <div>Yes. The difference is worked out to the day.</div>
+  </div>
+</div>
+*/

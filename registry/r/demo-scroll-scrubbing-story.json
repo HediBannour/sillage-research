@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-scroll-scrubbing-story",
+  "type": "registry:item",
+  "title": "Scroll-Scrubbing Story Section",
+  "description": "Le défilement fait avancer la scène",
+  "categories": [
+    "demos",
+    "narration"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/scroll-story"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Data, média et narration",
+    "file": "packages/demos/30-scroll-scrubbing-story.json",
+    "component": "scroll-story",
+    "inspiration": "Les pages produit d'Apple : l'objet qui se démonte sous le doigt.",
+    "why": [
+      "La scène reste en place, l'œil n'a pas à la retrouver entre deux explications.",
+      "On avance à son rythme et l'on peut revenir en arrière.",
+      "Des boutons mènent à chaque moment, sans tout faire défiler."
+    ],
+    "when": "Un fonctionnement en trois à cinq temps, où voir le passage de l'un à l'autre aide à comprendre.",
+    "avoid": "Un argumentaire en phrases : retenir le défilement agacerait.",
+    "prompt": "Reproduis le geste « Scroll-Scrubbing Story Section » avec le composant scroll-story de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/scroll-story\nPourquoi il fonctionne :\n- La scène reste en place, l'œil n'a pas à la retrouver entre deux explications.\n- On avance à son rythme et l'on peut revenir en arrière.\n- Des boutons mènent à chaque moment, sans tout faire défiler.\nÀ utiliser : Un fonctionnement en trois à cinq temps, où voir le passage de l'un à l'autre aide à comprendre.\nÀ éviter : Un argumentaire en phrases : retenir le défilement agacerait.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

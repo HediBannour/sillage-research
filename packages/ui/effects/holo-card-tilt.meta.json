@@ -1,0 +1,14 @@
+{
+  "title": "Holo Card Tilt",
+  "summary": "Une carte qui s'incline sous le pointeur, avec le reflet en travers d'un métal gravé.",
+  "line": "Le reflet glisse en travers de la gravure",
+  "group": "matiere",
+  "rank": 45,
+  "tags": ["shader", "3d", "pointeur"],
+  "when": "Un objet qu'on possède : carte de membre, billet, récompense, offre choisie.",
+  "avoid": "Une grille de cartes : si toutes brillent, aucune ne compte. Une par écran.",
+  "detail": "Le reflet s'étale toujours en travers des sillons, jamais dans leur sens : c'est ce qui sépare un métal brossé d'un dégradé. L'irisation suit la formule d'un réseau de diffraction, pas un arc-en-ciel posé dessus.",
+  "a11y": "Le contenu de la carte reste du HTML, lisible et sélectionnable. Au doigt et en mouvement réduit, la carte ne bouge pas et garde un reflet fixe.",
+  "usage": "<HoloCardTilt pattern=\"rings\" className=\"h-56 w-88\">\n  <p>Carte de membre</p>\n</HoloCardTilt>",
+  "mini": { "width": 352 }
+}

@@ -1,0 +1,19 @@
+{
+  "title": "Weight Wave",
+  "summary": "La graisse des lettres suit le pointeur. Chacune garde sa largeur exacte : la ligne ne bouge pas d'un pixel.",
+  "line": "L'encre se masse sous le pointeur",
+  "group": "lettre",
+  "rank": 26,
+  "span": 2,
+  "tags": [
+    "css",
+    "texte",
+    "pointeur"
+  ],
+  "when": "Un titre très grand, sur une page d'accueil ou une affiche, avec une police variable.",
+  "avoid": "Un texte à lire. Une police sans graisse variable : les lettres sauteraient d'une graisse à l'autre.",
+  "detail": "Une lettre plus grasse est plus large : d'ordinaire toute la ligne tremble. Ici chaque lettre est mesurée dans les deux graisses, puis resserrée d'autant. Une vague passe une seule fois à l'arrivée, puis plus rien ne bouge sans la personne.",
+  "a11y": "Le texte est lu et se copie normalement. Rien ne bouge en mouvement réduit.",
+  "usage": "<h1 className=\"text-7xl\"><WeightWave text=\"Le poids des mots\" /></h1>",
+  "mini": { "width": 640 }
+}

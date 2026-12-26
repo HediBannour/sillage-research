@@ -1,0 +1,38 @@
+# Lu par Cloudflare Pages. Sans effet ailleurs.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  Content-Security-Policy: frame-ancestors 'self'
+  Permissions-Policy: camera=(), geolocation=(), payment=()
+
+# Le nom de ces fichiers change avec leur contenu.
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+
+# Pour les agents : sans jeu de caractères annoncé, les accents se perdent.
+/llms.txt
+  Content-Type: text/plain; charset=utf-8
+/llms-full.txt
+  Content-Type: text/plain; charset=utf-8
+/en/llms.txt
+  Content-Type: text/plain; charset=utf-8
+/en/llms-full.txt
+  Content-Type: text/plain; charset=utf-8
+/LICENSE.txt
+  Content-Type: text/plain; charset=utf-8
+/THIRD_PARTY_LICENSES.txt
+  Content-Type: text/plain; charset=utf-8
+/llms/*
+  Content-Type: text/markdown; charset=utf-8
+/en/llms/*
+  Content-Type: text/markdown; charset=utf-8
+/craft/motion.md
+  Content-Type: text/markdown; charset=utf-8
+/craft/anti-slop.md
+  Content-Type: text/markdown; charset=utf-8
+/en/craft/*
+  Content-Type: text/markdown; charset=utf-8
+
+# Ouvert à toutes les origines, et c'est voulu : des fichiers publics, sans compte ni cookie, que la CLI et les outils lisent depuis d'autres sites.
+/registry/*
+  Access-Control-Allow-Origin: *

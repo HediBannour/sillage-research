@@ -1,0 +1,15 @@
+{
+  "title": "Choice List",
+  "summary": "Des cases à cocher. On en coche dix comme une, en glissant le long de la liste.",
+  "line": "On en coche dix comme une",
+  "group": "choix",
+  "rank": 37,
+  "tags": ["formulaire", "liste", "geste", "clavier"],
+  "when": "Prendre plusieurs choses dans une liste que l'on voit en entier : des pages, des clients, des droits.",
+  "avoid": "Un seul choix : Choice Cards ou Fluid Segmented Control. Des dizaines d'options : Smart Tag Token Input. Un réglage qui s'applique tout de suite : Toggle Switch.",
+  "detail": "Revenir en arrière pendant le geste rend leur état aux lignes quittées. Des lignes cochées qui se suivent ne font qu'un bloc : on voit d'un coup d'œil ce qui est pris.",
+  "a11y": "De vraies cases à cocher dans un groupe nommé. « Tout cocher » annonce l'état mixte. Quand la limite est atteinte, la pièce le dit au lieu de griser le reste.",
+  "keyboard": [["Espace", "Cocher ou décocher"], ["↑ ↓", "Passer d'une ligne à l'autre"], ["Maj + ↑ ↓", "Donner le même état à la suivante"], ["Maj + clic", "Tout prendre entre deux lignes"]],
+  "usage": "<ChoiceList label=\"Pages à imprimer\" options={PAGES} value={pages} onChange={setPages} />",
+  "mini": { "width": 330, "zoom": 0.88 }
+}

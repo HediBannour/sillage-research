@@ -1,0 +1,14 @@
+{
+  "title": "Interactive Cohort Heatmap",
+  "group": "narration",
+  "component": "cohort-retention-chart",
+  "line": "Combien reviennent, semaine après semaine",
+  "inspiration": "BoardUI et Amplitude : le tableau de rétention coloré.",
+  "why": [
+    "La couleur se lit en diagonale : une semaine ratée saute aux yeux.",
+    "Le mois en cours est hachuré et sort de la moyenne : l'erreur la plus fréquente de ces tableaux est évitée.",
+    "On parcourt les cases aux flèches, et cela reste un vrai tableau pour un lecteur d'écran."
+  ],
+  "use": "Suivre si des groupes de clients reviennent dans la durée.",
+  "avoid": "Moins de trois groupes : une courbe ou deux chiffres suffisent."
+}

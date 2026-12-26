@@ -1,0 +1,16 @@
+{
+  "title": "Magnetic Field Lines",
+  "summary": "Les lignes de champ entre des pôles qu'on déplace. Une lumière les parcourt, du plus vers le moins.",
+  "line": "Déplacez un pôle, le champ se redessine",
+  "group": "champ",
+  "rank": 65,
+  "span": 2,
+  "tags": ["shader", "pointeur", "clavier"],
+  "when": "Montrer que des forces s'équilibrent : une offre et une demande, un compromis entre trois critères, un jeu.",
+  "avoid": "Un vrai graphe de dépendances : les lignes montrent une influence, pas un lien précis entre deux objets.",
+  "detail": "Les lignes ne sont pas tracées une à une : elles sortent d'une seule formule calculée par pixel. Leur nombre est proportionnel à la charge, comme dans un manuel de physique.",
+  "a11y": "Chaque pôle est un bouton nommé, avec sa charge. Les flèches le déplacent, Maj accélère. En mouvement réduit, les lignes restent, la lumière s'arrête.",
+  "keyboard": [["Flèches", "Déplacer le pôle"], ["Maj + flèches", "Déplacer plus vite"]],
+  "usage": "<MagneticFieldLines poles={poles} density={12} className=\"h-96 w-full\" />",
+  "mini": { "fill": true }
+}

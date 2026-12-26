@@ -1,0 +1,43 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "text-stagger-line",
+  "type": "registry:item",
+  "title": "Text stagger line",
+  "description": "Quelle est la phrase à lire en premier ?",
+  "categories": [
+    "transitions",
+    "css",
+    "texte"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/text-stagger-line/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/text-stagger-line.css",
+      "content": "/* text-stagger-line — un titre monte ligne par ligne, chacune derrière son propre bord. */\n:root {\n  --text-stagger-line-duration: var(--sr-dur-scene, 760ms);\n  --text-stagger-line-step: 90ms; /* retard d'une ligne sur la précédente */\n}\n/* Un span par ligne. Le masque recule exactement comme la ligne monte : le bord reste immobile, sans élément en plus. */\n.text-stagger-line > span {\n  display: block;\n  animation: text-stagger-line-up var(--text-stagger-line-duration) var(--sr-ease-enter, ease-out) calc(var(--i, 0) * var(--text-stagger-line-step)) backwards;\n}\n@keyframes text-stagger-line-up {\n  from {\n    translate: 0 100%;\n    clip-path: inset(-10% -5% 100% -5%);\n  }\n  /* 20 % de marge sous la ligne : les jambages (g, p, y) ne sont pas coupés. */\n  to {\n    translate: 0 0;\n    clip-path: inset(-10% -5% -20% -5%);\n  }\n}\n@keyframes text-stagger-line-fade {\n  from {\n    opacity: 0;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .text-stagger-line > span {\n    animation: text-stagger-line-fade 120ms linear;\n  }\n}\n[data-motion=\"reduce\"] .text-stagger-line > span {\n  animation: text-stagger-line-fade 120ms linear;\n}\n\n/* HTML attendu :\n\n<h1 class=\"text-stagger-line\">\n  <span style=\"--i: 0\">Un carnet cousu main,</span>\n  <span style=\"--i: 1\">qui s'ouvre à plat</span>\n</h1>\n*/\n"
+    }
+  ],
+  "docs": "Un fichier CSS, à importer une fois : sillage/transitions/text-stagger-line.css. Le HTML attendu est à la fin.",
+  "meta": {
+    "family": "transitions",
+    "group": "Entrées",
+    "file": "craft/transitions/text-stagger-line/transition.css",
+    "line": "Le titre monte ligne par ligne",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--text-stagger-line-duration",
+        "value": "var(--sr-dur-scene, 760ms)",
+        "description": ""
+      },
+      {
+        "name": "--text-stagger-line-step",
+        "value": "90ms",
+        "description": "retard d'une ligne sur la précédente"
+      }
+    ],
+    "usage": "<h1 class=\"text-stagger-line\">\n  <span style=\"--i: 0\">Un carnet cousu main,</span>\n  <span style=\"--i: 1\">qui s'ouvre à plat</span>\n</h1>",
+    "prompt": "Applique la transition « Text stagger line » de Sillage Research à l'élément concerné. Elle répond à cette question : Quelle est la phrase à lire en premier ?\nFichier : craft/transitions/text-stagger-line/transition.css\nInstallation : npx shadcn@latest add HediBannour/sillage-research/text-stagger-line\nVariables : --text-stagger-line-duration, --text-stagger-line-step\nRéglages choisis :\n{{reglages}}\nGarde le bloc prefers-reduced-motion.",
+    "defaults": "- --text-stagger-line-duration : var(--sr-dur-scene, 760ms)\n- --text-stagger-line-step : 90ms"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-four-state-action-button",
+  "type": "registry:item",
+  "title": "4-State Action Button",
+  "description": "A button that tells what it is doing",
+  "categories": [
+    "demos",
+    "confiance"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/state-button"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Feedback, states and micro-trust",
+    "file": "packages/demos/19-four-state-action-button.json",
+    "component": "state-button",
+    "inspiration": "Kobra and Stripe: from the click to the confirmation, without leaving the button.",
+    "why": [
+      "The feedback arrives where you clicked: no message to look for elsewhere.",
+      "The button stays a single object from start to finish, the eye has nothing to look for again.",
+      "Undo arrives beside it, never under the finger: a double-click undoes nothing by mistake."
+    ],
+    "when": "A short action that can be undone: save, archive, publish a draft.",
+    "avoid": "An irreversible action: offering to undo it would promise too much.",
+    "prompt": "Recreate the “4-State Action Button” gesture with the state-button component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/state-button\nWhy it works:\n- The feedback arrives where you clicked: no message to look for elsewhere.\n- The button stays a single object from start to finish, the eye has nothing to look for again.\n- Undo arrives beside it, never under the finger: a double-click undoes nothing by mistake.\nUse it for: A short action that can be undone: save, archive, publish a draft.\nAvoid it for: An irreversible action: offering to undo it would promise too much.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

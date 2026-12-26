@@ -1,0 +1,35 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "set-product-page",
+  "type": "registry:block",
+  "title": "A page that helps people decide",
+  "description": "A place, the object taken apart, its screen, then a trial that states its end date.",
+  "categories": [
+    "sets"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/depth-hero",
+    "HediBannour/sillage-research/en/exploded-view",
+    "HediBannour/sillage-research/en/screen-showcase",
+    "HediBannour/sillage-research/en/trial-cta",
+    "HediBannour/sillage-research/en/sticky-cta",
+    "HediBannour/sillage-research/en/curtain-reveal"
+  ],
+  "docs": "6 pieces installed in components/sillage. Each one has its example on its page.",
+  "meta": {
+    "family": "sets",
+    "file": "sillage.config.json",
+    "line": "A place, the object taken apart, its screen, then a trial that states its end date.",
+    "pieces": [
+      "depth-hero",
+      "exploded-view",
+      "screen-showcase",
+      "trial-cta",
+      "sticky-cta",
+      "curtain-reveal"
+    ],
+    "when": "A screen that brings together 6 pieces made to work side by side.",
+    "prompt": "Build this screen with 6 pieces from Sillage Research (MIT license), in this React 19 and Tailwind v4 project: a page that helps people decide. A place, the object taken apart, its screen, then a trial that states its end date.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/set-product-page\n- DepthHero, import { DepthHero } from \"@/components/sillage/sections/depth-hero\". A first screen in several layers. The title passes behind the front one, and everything parts a little when you move.\n- ExplodedView, import { ExplodedView } from \"@/components/sillage/sections/exploded-view\". An object that comes apart as you scroll: its layers spread out, and each one is named when its turn comes.\n- ScreenShowcase, import { ScreenShowcase } from \"@/components/sillage/sections/screen-showcase\". A tilted screen straightens up as you scroll, then the page it shows scrolls in turn.\n- TrialCta, import { TrialCta } from \"@/components/sillage/cta/trial-cta\". A pricing button that states the amount due today, then the date and amount of what follows.\n- StickyCta, import { StickyCta } from \"@/components/sillage/cta/sticky-cta\". A bar that repeats the action when the main button is off screen. It withdraws as soon as the button is back.\n- CurtainReveal, import { CurtainReveal } from \"@/components/sillage/sections/curtain-reveal\". The end of a page lifts like a curtain, and uncovers what was waiting beneath.\nFirst decide what the person comes to do on this screen, and put it first. Replace the sample data with the project's own, without inventing names or figures. Check the screen at 320 px, with the keyboard, in light and dark.",
+    "defaults": "- the original ones"
+  }
+}

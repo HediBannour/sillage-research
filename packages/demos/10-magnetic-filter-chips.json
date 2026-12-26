@@ -1,0 +1,14 @@
+{
+  "title": "Magnetic Filter Chips",
+  "group": "saisie",
+  "component": "filter-chips",
+  "line": "Les filtres choisis viennent se ranger devant",
+  "inspiration": "Airbnb et Cal.com : la rangée de filtres au-dessus d'une liste.",
+  "why": [
+    "Le nombre de résultats est écrit sur chaque filtre : aucun ne mène à une page vide par surprise.",
+    "Un filtre actif passe devant : on voit d'un regard ce qui restreint la liste.",
+    "Un bouton efface tout d'un coup, sans décocher un par un."
+  ],
+  "use": "Quatre à quinze filtres indépendants, au-dessus de résultats visibles.",
+  "avoid": "Des choix exclusifs : un contrôle segmenté le dit mieux."
+}

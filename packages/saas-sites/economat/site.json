@@ -1,0 +1,41 @@
+{
+  "title": "Économat",
+  "line": "Du tiroir à tickets au total",
+  "summary": "Page d’accueil d’un outil de dépenses d’équipe. À gauche un tiroir de tickets froissés, à droite le registre ; chaque ticket rangé se défroisse en vol. Plus bas, une machine imprime le calcul, même quand il n’est pas à notre avantage.",
+  "group": "finance",
+  "rank": 3,
+  "hero": "compare",
+  "moods": [
+    "light",
+    "editorial"
+  ],
+  "inspired": {
+    "name": "Ramp",
+    "href": "https://ramp.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Deux phrases, et tout est dit",
+      "text": "Le titre de Ramp tient en deux phrases très courtes, sur le temps et l’argent. Ici, deux phrases se font face et chacune a son dessin : avant, un tiroir ; après, un total."
+    },
+    {
+      "part": "demo",
+      "title": "Un calcul que l’on peut refaire",
+      "text": "Un formulaire de Ramp promet des recommandations sur mesure. Ici, pas de formulaire : la bande montre chaque opération, et conseille de garder le tableur quand le compte est négatif."
+    },
+    {
+      "part": "features",
+      "title": "Une règle appliquée au bon moment",
+      "text": "Une bulle de Ramp prévient qu’une dépense passe sous la limite, pendant l’achat. Ici, la limite d’un repas se calcule à table, sur un talon de caisse."
+    }
+  ],
+  "mood": "Vert de comptoir, papier de caisse, un rouge de tampon. Une intendance qui a de l’humour.",
+  "motion": "Les tickets quittent le tiroir un par un et se posent sur leur ligne. Le total grimpe avec eux.",
+  "niche": "Dépenses et notes de frais d’équipe",
+  "uses": [
+    "Un outil de notes de frais ou d’achats",
+    "Une page qui oppose un avant et un après",
+    "Un calculateur dont on veut montrer la formule"
+  ]
+}

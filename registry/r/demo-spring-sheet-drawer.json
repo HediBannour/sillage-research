@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-spring-sheet-drawer",
+  "type": "registry:item",
+  "title": "Spring Sheet Drawer",
+  "description": "Un panneau que l'on lance, pas que l'on ouvre",
+  "categories": [
+    "demos",
+    "navigation"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/sheet-drawer"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Navigation et transitions ancrées",
+    "file": "packages/demos/02-spring-sheet-drawer.json",
+    "component": "sheet-drawer",
+    "inspiration": "Plans d'Apple et iOS : la feuille à plusieurs hauteurs, tirée du pouce.",
+    "why": [
+      "Le contenu d'origine reste visible derrière : on n'a pas quitté sa page.",
+      "L'élan du doigt décide du cran, donc un petit geste vif suffit.",
+      "Trois hauteurs utiles au lieu d'un ouvert ou fermé : aperçu, lecture, plein."
+    ],
+    "when": "Un détail à consulter en gardant le fond sous les yeux, surtout sur téléphone.",
+    "avoid": "Un formulaire long ou une décision grave : une page ou un dialogue sont plus sûrs.",
+    "prompt": "Reproduis le geste « Spring Sheet Drawer » avec le composant sheet-drawer de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/sheet-drawer\nPourquoi il fonctionne :\n- Le contenu d'origine reste visible derrière : on n'a pas quitté sa page.\n- L'élan du doigt décide du cran, donc un petit geste vif suffit.\n- Trois hauteurs utiles au lieu d'un ouvert ou fermé : aperçu, lecture, plein.\nÀ utiliser : Un détail à consulter en gardant le fond sous les yeux, surtout sur téléphone.\nÀ éviter : Un formulaire long ou une décision grave : une page ou un dialogue sont plus sûrs.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

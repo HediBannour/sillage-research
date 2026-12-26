@@ -1,0 +1,61 @@
+/* row-insert — a row arrives or leaves. The space opens before the content; on leaving, the reverse. */
+:root {
+  --row-insert-space: var(--sr-dur-base, 230ms);
+  --row-insert-fade: var(--sr-dur-quick, 150ms);
+  --row-insert-wash: var(--sr-note, rgb(255 190 80 / 0.25)); /* flags the new row, then fades */
+}
+.row-insert {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows var(--row-insert-space) var(--sr-ease-move, ease-in-out),
+    opacity var(--row-insert-fade) var(--sr-ease-enter, ease-out) calc(var(--row-insert-space) * 0.45);
+  animation: row-insert-wash 1.6s ease-out backwards;
+}
+.row-insert > * {
+  min-height: 0;
+  overflow: clip;
+}
+@starting-style {
+  .row-insert {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+/* Set data-leaving, then remove the element at the end of the transition. */
+.row-insert[data-leaving] {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition:
+    opacity var(--row-insert-fade) var(--sr-ease-exit, ease-out),
+    grid-template-rows var(--row-insert-space) var(--sr-ease-move, ease-in-out) calc(var(--row-insert-fade) * 0.6);
+}
+/* Rows present on load: they are not new. */
+.row-insert[data-initial] {
+  animation: none;
+  transition-duration: 0s;
+}
+@keyframes row-insert-wash {
+  from {
+    background-color: var(--row-insert-wash);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .row-insert {
+    transition-property: opacity;
+  }
+}
+[data-motion="reduce"] .row-insert {
+  transition-property: opacity;
+}
+
+/* Expected HTML:
+
+<ul>
+  <!-- data-initial: already there on load, no animation. -->
+  <li class="row-insert" data-initial><div>invoice-2026-118.pdf</div></li>
+  <!-- Added afterward: it opens and makes itself known. -->
+  <li class="row-insert"><div>invoice-2026-119.pdf</div></li>
+</ul>
+*/

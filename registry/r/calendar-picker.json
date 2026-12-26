@@ -1,0 +1,262 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "calendar-picker",
+  "type": "registry:component",
+  "title": "Calendar Picker",
+  "description": "Une date se tape comme on la dit, « lundi » ou « 12/3 », ou se prend dans un calendrier dont les semaines défilent.",
+  "categories": [
+    "interactions",
+    "formulaire",
+    "clavier",
+    "texte"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/calendar-picker.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/calendar-picker.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useImperativeHandle, useRef, useState, useSyncExternalStore, type ComponentProps, type KeyboardEvent, type PointerEvent } from \"react\";\nimport { useDismiss } from \"@/hooks/sillage/use-dismiss\";\nimport { useFloat } from \"@/hooks/sillage/use-float\";\nimport { addDays, addMonths, dayNow, daysBetween, dayWriter, monthOf, readDay, readSpan, weekOf, weekStart } from \"@/lib/sillage/day\";\nimport { composing } from \"@/lib/sillage/keys\";\n\nexport interface CalendarPreset {\n  /** « 7 derniers jours ». */\n  label: string;\n  value: string;\n  end?: string;\n}\n\nexport interface CalendarPickerProps extends Omit<ComponentProps<\"div\">, \"children\" | \"id\" | \"onChange\"> {\n  /** Ce que l'on demande, visible. */\n  label: string;\n  /** Le jour choisi, « 2026-12-22 », ou le premier d'une période. */\n  value: string | null;\n  /** Le dernier jour. Donné, même `null`, il fait choisir une période. */\n  end?: string | null;\n  /** Appelé avec le jour choisi. Le second argument est la fin, quand on choisit une période. */\n  onChange: (value: string | null, end: string | null) => void;\n  /** Premier jour permis. */\n  min?: string;\n  /** Dernier jour permis. */\n  max?: string;\n  /** Pourquoi un jour ne se prend pas : « Fermé ». `null` : il se prend. Une période ne le traverse pas. */\n  off?: (day: string) => string | null;\n  /** Écrit sous le numéro : un prix, un nombre de places. */\n  note?: (day: string) => string | null;\n  /** Des périodes ou des jours tout prêts. */\n  presets?: readonly CalendarPreset[];\n  /** Le calendrier reste à l'écran, sans champ. */\n  inline?: boolean;\n  /** Ouvert au départ. */\n  defaultOpen?: boolean;\n  /** Le calendrier reste dans son parent, au lieu de passer au-dessus de tout. */\n  contained?: boolean;\n  /** Identifiant du champ. */\n  id?: string;\n  /** Nom dans un formulaire. Part « 2026-12-22 », ou « 2026-12-22/2026-12-28 » pour une période. */\n  name?: string;\n  required?: boolean;\n  disabled?: boolean;\n  /**\n   * Langue des mois, des mots compris et du premier jour de la semaine.\n   * @default \"fr-FR\"\n   */\n  locale?: string;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  placeholder: \"«\\u00a012 mars\\u00a0», «\\u00a0lundi\\u00a0»…\",\n  placeholderRange: \"«\\u00a012 au 18 mars\\u00a0»…\",\n  open: \"Ouvrir le calendrier\",\n  previous: \"Mois précédent\",\n  next: \"Mois suivant\",\n  previousYear: \"Année précédente\",\n  nextYear: \"Année suivante\",\n  months: \"Choisir un mois\",\n  today: \"aujourd’hui\",\n  early: (day: string) => `Pas avant le ${day}.`,\n  late: (day: string) => `Pas après le ${day}.`,\n  last: \"Choisissez le dernier jour.\",\n  days: (count: number) => (count > 1 ? `${count} jours` : \"1 jour\"),\n  across: (day: string, why: string) => `Le ${day} coupe cette période\\u00a0: ${why}`,\n  unread: (text: string) => `«\\u00a0${text}\\u00a0» n’est pas un jour que je comprends.`,\n};\n\n/** Minuit passé, « aujourd'hui » change de case, même dans une page restée ouverte. */\nfunction atMidnight(notify: () => void) {\n  let timer: ReturnType<typeof setTimeout>;\n  const wait = () => {\n    const now = new Date();\n    timer = setTimeout(() => {\n      notify();\n      wait();\n    }, new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1).getTime() - now.getTime() + 50);\n  };\n  wait();\n  return () => clearTimeout(timer);\n}\nconst ROWS = 6;\nconst QUIET = \"grid size-9 shrink-0 cursor-pointer place-items-center rounded-(--sr-radius-control) text-(--sr-ink-2) outline-(--sr-mark) hover:bg-(--sr-lift) hover:text-(--sr-ink) focus-visible:outline-2 disabled:cursor-default disabled:opacity-35 disabled:hover:bg-transparent pointer-coarse:size-11\";\n\n/** Une date se tape comme on la dit, ou se prend dans un calendrier dont les semaines défilent au lieu d'être remplacées. */\nexport function CalendarPicker({ label, value, end, onChange, min, max, off, note, presets, inline = false, defaultOpen = false, contained = false, id, name, required = false, disabled = false, locale = \"fr-FR\", labels, className = \"\", ref, ...rest }: CalendarPickerProps) {\n  const words = { ...LABELS, ...labels };\n  const own = useId();\n  const root = useRef<HTMLDivElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLDivElement, []);\n  const frame = useRef<HTMLDivElement>(null);\n  const panel = useRef<HTMLDivElement>(null);\n  const field = useRef<HTMLInputElement>(null);\n  const grid = useRef<HTMLDivElement>(null);\n  // Le serveur ne sait pas quel jour il est chez la personne : la page le dit en s'affichant.\n  const now = useSyncExternalStore(atMidnight, () => dayNow(), () => \"\");\n  const range = end !== undefined;\n  const last = end ?? null;\n  const [open, setOpen] = useState(defaultOpen);\n  const [draft, setDraft] = useState<string | null>(null);\n  const [fault, setFault] = useState(\"\");\n  /** Le jour désigné, au clavier ou par ce que l'on tape. Il décide du mois montré. */\n  const [spot, setSpot] = useState<string | null>(null);\n  const [over, setOver] = useState<string | null>(null);\n  const [said, setSaid] = useState(\"\");\n  const [pane, setPane] = useState<\"days\" | \"months\">(\"days\");\n\n  const start = weekStart(locale);\n  const held = (day: string) => (min && day < min ? min : max && day > max ? max : day);\n  const cursor = spot ?? value ?? held(now || max || min || \"2026-01-01\");\n  const month = monthOf(cursor);\n  const long = dayWriter(locale, { weekday: \"long\", day: \"numeric\", month: \"long\", year: \"numeric\" });\n  const plain = dayWriter(locale, { day: \"numeric\", month: \"long\", year: \"numeric\" });\n  const brief = dayWriter(locale, { day: \"numeric\", month: \"long\" });\n  const title = dayWriter(locale, { month: \"long\", year: \"numeric\" });\n  const single = dayWriter(locale, { weekday: \"short\", day: \"numeric\", month: \"long\", year: \"numeric\" });\n\n  const whyNot = (day: string) => (min && day < min ? words.early(plain(min)) : max && day > max ? words.late(plain(max)) : (off?.(day) ?? null));\n  /** Ce qui empêche une période : un de ses jours est pris. */\n  const crossed = (from: string, to: string) => {\n    for (let day = from, i = 0; day <= to && i < 800; day = addDays(day, 1), i++) {\n      const why = whyNot(day);\n      if (why) return day === from || day === to ? why : words.across(brief(day), why);\n    }\n    return null;\n  };\n  const picking = range && value !== null && last === null;\n  const toward = picking ? (over ?? spot) : null;\n  const [from, to] = !value ? [null, null] : toward ? (toward < value ? [toward, value] : [value, toward]) : [value, last ?? value];\n\n  const close = (reason?: \"outside\" | \"escape\") => {\n    const inside = panel.current?.contains(document.activeElement);\n    setOpen(false);\n    setPane(\"days\");\n    setOver(null);\n    setSaid(\"\");\n    setSpot(null);\n    if (inside && reason !== \"outside\") field.current?.focus();\n  };\n  useFloat(frame, panel, open && !inline);\n  useDismiss(root, open && !inline, close);\n  const toDay = (day: string) => requestAnimationFrame(() => grid.current?.querySelector<HTMLElement>(`[data-day=\"${day}\"]`)?.focus({ preventScroll: true }));\n\n  const choose = (day: string) => {\n    setSpot(day);\n    const why = picking && value ? crossed(day < value ? day : value, day < value ? value : day) : whyNot(day);\n    if (why) return setSaid(`${long(day)}\\u00a0: ${why}`);\n    setDraft(null);\n    setFault(\"\");\n    if (range && !picking) {\n      onChange(day, null);\n      return setSaid(words.last);\n    }\n    const [a, b] = picking && value ? (day < value ? [day, value] : [value, day]) : [day, null];\n    onChange(a, b);\n    if (!inline) return close();\n    setSaid(b ? words.days(daysBetween(a, b) + 1) : \"\");\n  };\n  const reading = { now, locale, min, max };\n  const read = (text: string): [string, string | null] | null => {\n    if (range) return readSpan(text, reading);\n    const day = readDay(text, reading);\n    return day ? [day, null] : null;\n  };\n  /** Prend ce qui a été tapé. Ce qui n'est pas compris reste dans le champ, et le champ le dit. */\n  const take = (text: string): boolean => {\n    if (!text.trim()) {\n      if (value) onChange(null, null);\n      setDraft(null);\n      setFault(\"\");\n      return true;\n    }\n    const day = read(text);\n    const why = day ? crossed(day[0], day[1] ?? day[0]) : words.unread(text.trim());\n    if (!day || why) {\n      setFault(why ?? \"\");\n      return false;\n    }\n    onChange(day[0], day[1]);\n    setDraft(null);\n    setFault(\"\");\n    setSpot(day[0]);\n    return true;\n  };\n  useEffect(() => field.current?.setCustomValidity(fault), [fault]);\n\n  const written = !value ? \"\" : !range ? single(value) : last ? `${value.slice(0, 4) === last.slice(0, 4) ? brief(value) : plain(value)} – ${plain(last)}` : `${plain(value)} –`;\n  const typing = (event: KeyboardEvent<HTMLInputElement>) => {\n    if (composing(event)) return;\n    if (event.key === \"ArrowDown\") {\n      event.preventDefault();\n      setOpen(true);\n      toDay(cursor);\n    } else if (event.key === \"Enter\" && draft !== null) {\n      event.preventDefault();\n      if (take(draft)) setOpen(false);\n    }\n  };\n  const move = (day: string) => {\n    const next = held(day);\n    setSpot(next);\n    setSaid(whyNot(next) ?? \"\");\n    toDay(next);\n  };\n  const keys = (event: KeyboardEvent<HTMLElement>) => {\n    const way = getComputedStyle(event.currentTarget).direction === \"rtl\" ? -1 : 1;\n    const step = { ArrowLeft: -way, ArrowRight: way, ArrowUp: -7, ArrowDown: 7 }[event.key];\n    const page = { PageUp: -1, PageDown: 1 }[event.key];\n    const next = step ? addDays(cursor, step) : page ? addMonths(cursor, page * (event.shiftKey ? 12 : 1)) : event.key === \"Home\" ? weekOf(cursor, start) : event.key === \"End\" ? addDays(weekOf(cursor, start), 6) : null;\n    if (!next) return;\n    event.preventDefault();\n    move(next);\n  };\n\n  // Les semaines forment un seul ruban. Changer de mois le fait défiler : les jours communs aux deux mois restent les mêmes, et bougent.\n  const first = weekOf(month, start);\n  const [tape, setTape] = useState({ base: first, first, low: first, high: first });\n  if (tape.first !== first) {\n    const [low, high] = [first < tape.low ? first : tape.low, first > tape.high ? first : tape.high];\n    const far = daysBetween(low, high) > 7 * 26;\n    setTape(far ? { base: first, first, low: first, high: first } : { base: tape.base, first, low, high });\n  }\n  const rank = (week: string) => daysBetween(tape.base, week) / 7;\n  const weeks = Array.from({ length: ROWS + daysBetween(tape.low, tape.high) / 7 }, (_, i) => addDays(tape.low, i * 7));\n  const weekday = { short: dayWriter(locale, { weekday: \"short\" }), long: dayWriter(locale, { weekday: \"long\" }) };\n  const monthName = { short: dayWriter(locale, { month: \"short\" }), long: dayWriter(locale, { month: \"long\" }) };\n\n  const shift = (by: number) => {\n    setSaid(\"\");\n    setSpot(held(addMonths(cursor, pane === \"months\" ? by * 12 : by)));\n  };\n  const edge = (by: number) => {\n    const far = addMonths(month, pane === \"months\" ? by * 12 : by);\n    if (pane === \"months\") return by < 0 ? Boolean(min && far.slice(0, 4) < min.slice(0, 4)) : Boolean(max && far.slice(0, 4) > max.slice(0, 4));\n    return by < 0 ? Boolean(min && far < monthOf(min)) : Boolean(max && far > max);\n  };\n\n  const calendar = (\n    <div className=\"p-3\" style={{ [\"--cell\" as string]: note ? \"3rem\" : \"2.5rem\" }}>\n      <div className=\"flex items-center gap-1 pb-2\">\n        <button type=\"button\" onClick={() => { setPane(pane === \"days\" ? \"months\" : \"days\"); }} aria-expanded={pane === \"months\"} aria-label={`${title(month)}, ${words.months}`} className=\"me-auto min-h-9 cursor-pointer rounded-(--sr-radius-control) px-2.5 font-medium outline-(--sr-mark) hover:bg-(--sr-lift) focus-visible:outline-2 pointer-coarse:min-h-11\">\n          <span className=\"inline-block first-letter:uppercase\">{pane === \"months\" ? month.slice(0, 4) : title(month)}</span>\n        </button>\n        {([-1, 1] as const).map((by) => (\n          <button key={by} type=\"button\" disabled={disabled || edge(by)} aria-label={by < 0 ? (pane === \"months\" ? words.previousYear : words.previous) : pane === \"months\" ? words.nextYear : words.next} onClick={() => shift(by)} className={QUIET}>\n            <svg viewBox=\"0 0 16 16\" className=\"size-4 rtl:-scale-x-100\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.6\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\"><path d={by < 0 ? \"M10 3.5 5.5 8l4.5 4.5\" : \"M6 3.5 10.5 8 6 12.5\"} /></svg>\n          </button>\n        ))}\n      </div>\n      {pane === \"months\" ? (\n        <div className=\"grid h-[calc(var(--cell)*6+1.75rem)] grid-cols-3 gap-1\">\n          {Array.from({ length: 12 }, (_, i) => `${month.slice(0, 5)}${String(i + 1).padStart(2, \"0\")}-01`).map((m) => {\n            const on = m === month;\n            return (\n              <button\n                key={m}\n                type=\"button\"\n                autoFocus={on}\n                aria-pressed={on}\n                aria-label={title(m)}\n                disabled={Boolean((min && addMonths(m, 1) <= min) || (max && m > max))}\n                onClick={() => {\n                  setPane(\"days\");\n                  move(addMonths(cursor, Number(m.slice(5, 7)) - Number(month.slice(5, 7))));\n                }}\n                className=\"cursor-pointer rounded-(--sr-radius-control) outline-(--sr-mark) hover:bg-(--sr-lift) focus-visible:outline-2 disabled:cursor-default disabled:text-(--sr-ink-3) disabled:opacity-50 aria-pressed:bg-(--sr-mark) aria-pressed:text-(--sr-on-mark) forced-colors:aria-pressed:bg-[Highlight] forced-colors:aria-pressed:text-[HighlightText]\"\n              >\n                {monthName.short(m)}\n              </button>\n            );\n          })}\n        </div>\n      ) : (\n        <div ref={grid} role=\"grid\" aria-label={title(month)} onKeyDown={keys} onPointerLeave={() => setOver(null)}>\n          <div role=\"row\" className=\"grid h-7 grid-cols-7 text-center text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-2)\">\n            {Array.from({ length: 7 }, (_, i) => addDays(first, i)).map((day) => <span key={weekday.long(day)} role=\"columnheader\" aria-label={weekday.long(day)}><bdi>{weekday.short(day)}</bdi></span>)}\n          </div>\n          <div className=\"relative h-[calc(var(--cell)*6)] overflow-clip\">\n            <div\n              key={tape.base}\n              className=\"absolute inset-0 transition-[translate,opacity] duration-(--sr-dur-slow) ease-(--sr-ease-enter) motion-reduce:transition-none starting:opacity-0\"\n              style={{ translate: `0 calc(${-rank(first)} * var(--cell))` }}\n              onTransitionEnd={(e) => e.target === e.currentTarget && e.propertyName === \"translate\" && setTape({ ...tape, low: first, high: first })}\n            >\n              {weeks.map((week) => {\n                const out = week < first || daysBetween(first, week) >= ROWS * 7;\n                return (\n                  <div key={week} role=\"row\" inert={out} aria-hidden={out || undefined} className=\"absolute inset-x-0 grid h-(--cell) grid-cols-7\" style={{ top: `calc(${rank(week)} * var(--cell))` }}>\n                    {Array.from({ length: 7 }, (_, i) => addDays(week, i)).map((day) => {\n                      const why = whyNot(day);\n                      const mine = day.slice(0, 7) === month.slice(0, 7);\n                      const picked = day === from || day === to;\n                      const inside = from !== null && to !== null && day > from && day < to;\n                      const joined = from !== to && (inside || picked);\n                      const date = Number(day.slice(8));\n                      const price = why ? null : note?.(day);\n                      const under = price ?? (!mine && date === 1 ? monthName.short(day) : null);\n                      return (\n                        <button\n                          key={day}\n                          type=\"button\"\n                          role=\"gridcell\"\n                          data-day={day}\n                          tabIndex={day === cursor ? 0 : -1}\n                          disabled={disabled}\n                          aria-selected={picked || inside}\n                          aria-disabled={why ? true : undefined}\n                          aria-current={day === now ? \"date\" : undefined}\n                          aria-label={[long(day), day === now && words.today, price, why].filter(Boolean).join(\", \")}\n                          onClick={() => choose(day)}\n                          onPointerEnter={(e: PointerEvent) => {\n                            if (e.pointerType !== \"mouse\") return;\n                            setOver(day);\n                            setSaid(why ? `${long(day)}\\u00a0: ${why}` : picking ? words.last : \"\");\n                          }}\n                          className=\"group/day relative grid cursor-pointer place-items-center text-center outline-none aria-disabled:cursor-not-allowed\"\n                        >\n                          {joined && <span aria-hidden=\"true\" className={`absolute inset-y-0.5 bg-(--sr-mark-wash) forced-colors:bg-[Highlight] ${day === from ? \"start-1/2\" : \"start-0 group-first/day:rounded-s-(--sr-radius-control)\"} ${day === to ? \"end-1/2\" : \"end-0 group-last/day:rounded-e-(--sr-radius-control)\"}`} />}\n                          <span className={`relative grid h-[calc(var(--cell)-0.25rem)] w-full max-w-10 place-content-center rounded-(--sr-radius-control) leading-tight tabular-nums outline-(--sr-mark) -outline-offset-2 transition-[background-color,color] duration-(--sr-dur-tap) group-focus-visible/day:outline-2 ${picked ? \"bg-(--sr-mark) font-medium text-(--sr-on-mark) forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]\" : `${why ? \"text-(--sr-ink-3) line-through decoration-(--sr-edge)\" : mine ? \"text-(--sr-ink)\" : \"text-(--sr-ink-3)\"} ${why ? \"\" : \"group-hover/day:bg-(--sr-lift)\"} ${draft && day === spot ? \"border border-dashed border-(--sr-mark)\" : \"\"}`}`}>\n                            {date}\n                            {under && <span className={`block text-[0.6875rem] ${picked ? \"text-(--sr-on-mark)\" : \"text-(--sr-ink-2)\"}`}><bdi>{under}</bdi></span>}\n                            {day === now && <span aria-hidden=\"true\" className={`absolute inset-x-0 mx-auto size-1 rounded-full ${under ? \"top-0.5\" : \"bottom-1\"} ${picked ? \"bg-(--sr-on-mark)\" : \"bg-(--sr-mark)\"}`} />}\n                          </span>\n                        </button>\n                      );\n                    })}\n                  </div>\n                );\n              })}\n            </div>\n          </div>\n        </div>\n      )}\n      {presets && presets.length > 0 && (\n        <div className=\"mt-2 flex flex-wrap gap-1 border-t border-(--sr-rule) pt-2\">\n          {presets.map((p) => (\n            <button\n              key={p.label}\n              type=\"button\"\n              disabled={disabled}\n              aria-pressed={p.value === value && (p.end ?? null) === last}\n              onClick={() => {\n                onChange(p.value, p.end ?? null);\n                setDraft(null);\n                setFault(\"\");\n                setSpot(p.end ?? p.value);\n                if (!inline) close();\n              }}\n              className=\"min-h-8 cursor-pointer rounded-(--sr-radius-control) px-2.5 text-(--sr-ink-2) outline-(--sr-mark) hover:bg-(--sr-lift) hover:text-(--sr-ink) focus-visible:outline-2 aria-pressed:bg-(--sr-lift) aria-pressed:text-(--sr-ink) pointer-coarse:min-h-11\"\n            >\n              {p.label}\n            </button>\n          ))}\n        </div>\n      )}\n      <p role=\"status\" className=\"min-h-5 px-2.5 pt-1.5 text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-2) first-letter:uppercase\"><bdi>{said || (picking ? words.last : from && to && from !== to ? words.days(daysBetween(from, to) + 1) : \"\")}</bdi></p>\n    </div>\n  );\n\n  const sent = name && <input type=\"hidden\" name={name} disabled={disabled} value={range ? (value && last ? `${value}/${last}` : \"\") : (value ?? \"\")} />;\n  if (inline) {\n    return (\n      <div {...rest} ref={root} role=\"group\" aria-label={label} className={`[:where(&)]:w-80 [:where(&)]:max-w-full text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${disabled ? \"opacity-50\" : \"\"} ${className}`}>\n        {calendar}\n        {sent}\n      </div>\n    );\n  }\n  return (\n    <div {...rest} ref={root} className={`[:where(&)]:relative [:where(&)]:w-full text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${disabled ? \"opacity-50\" : \"\"} ${className}`}>\n      <label htmlFor={id ?? own} className=\"mb-2 block font-medium\">{label}</label>\n      <div ref={frame} className={`flex h-11 items-center rounded-(--sr-radius-control) border bg-(--sr-card) pe-1 has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-(--sr-mark) ${fault ? \"border-(--sr-bad)\" : \"border-(--sr-edge)\"}`}>\n        <input\n          ref={field}\n          id={id ?? own}\n          role=\"combobox\"\n          aria-haspopup=\"dialog\"\n          aria-expanded={open}\n          aria-controls={open ? `${own}-panel` : undefined}\n          aria-invalid={fault ? true : undefined}\n          aria-describedby={`${own}-fault`}\n          autoComplete=\"off\"\n          spellCheck={false}\n          required={required}\n          disabled={disabled}\n          placeholder={range ? words.placeholderRange : words.placeholder}\n          value={draft ?? written}\n          onChange={(e) => {\n            const text = e.target.value;\n            setDraft(text);\n            setFault(\"\");\n            setOpen(true);\n            // Le calendrier va au jour que l'on est en train d'écrire.\n            const day = read(text);\n            setSpot(day ? day[0] : null);\n            const why = day && crossed(day[0], day[1] ?? day[0]);\n            setSaid(day ? `${long(day[0])}${day[1] ? ` – ${long(day[1])}` : \"\"}${why ? `\\u00a0: ${why}` : \"\"}` : \"\");\n          }}\n          onClick={(e) => {\n            // Au doigt, ouvrir le calendrier par-dessus le clavier de l'écran ne laisserait plus de place à rien.\n            if (matchMedia(\"(pointer: fine)\").matches && document.activeElement === e.currentTarget) setOpen(true);\n          }}\n          onKeyDown={typing}\n          onBlur={() => draft !== null && take(draft)}\n          className=\"h-full min-w-0 flex-1 bg-transparent ps-3 outline-none placeholder:text-(--sr-ink-3) pointer-coarse:text-(length:--sr-text-base)/[1.55]\"\n        />\n        <button\n          type=\"button\"\n          disabled={disabled}\n          aria-label={words.open}\n          aria-expanded={open}\n          onClick={() => {\n            if (open) return close();\n            setOpen(true);\n            toDay(cursor);\n          }}\n          className={QUIET}\n        >\n          <svg viewBox=\"0 0 16 16\" className=\"size-4\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.4\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\"><path d=\"M2.5 6.5h11M5 1.8v2.4M11 1.8v2.4M3.7 3h8.6c.7 0 1.2.5 1.2 1.2v8.1c0 .7-.5 1.2-1.2 1.2H3.7c-.7 0-1.2-.5-1.2-1.2V4.2C2.5 3.5 3 3 3.7 3Z\" /></svg>\n        </button>\n      </div>\n      <p id={`${own}-fault`} aria-live=\"polite\" className=\"mt-1.5 min-h-5 text-(length:--sr-text-xs)/[1.4] text-(--sr-bad)\">{fault}</p>\n      {open && (\n        <div ref={panel} id={`${own}-panel`} role=\"dialog\" aria-label={label} popover={contained ? undefined : \"manual\"} className={`${contained ? \"absolute start-0 top-[calc(100%-1rem)] z-30\" : \"fixed inset-auto m-0\"} w-80 max-w-[calc(100vw-1rem)] rounded-(--sr-radius-panel) border border-(--sr-rule-strong) bg-(--sr-card) text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) shadow-(--sr-float)`}>\n          {calendar}\n        </div>\n      )}\n      {sent}\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/inert-zone.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/inert-zone.ts",
+      "content": "/** La zone inerte où se trouve un élément, ou `null`. Personne n'y touche, mais une page peut y faire jouer une pièce toute seule. */\nexport const inertZone = (node: EventTarget | null): Element | null => (node instanceof Element ? node.closest(\"[inert]\") : null);\n\n/** Vrai si cet évènement regarde cet élément. Rien ne passe d'une zone inerte à la page, ni de la page à elle. */\nexport const concerns = (event: Event, el: Element | null) => inertZone(event.target) === inertZone(el);\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-dismiss.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-dismiss.ts",
+      "content": "import { useEffect, useRef, type RefObject } from \"react\";\nimport { concerns } from \"@/lib/sillage/inert-zone\";\n\n/** Ferme un menu ou un panneau : clic à côté, touche Échap, ou focus parti ailleurs. */\nexport function useDismiss(ref: RefObject<HTMLElement | null>, active: boolean, onDismiss: (reason: \"outside\" | \"escape\") => void) {\n  const latest = useRef(onDismiss);\n  useEffect(() => {\n    latest.current = onDismiss;\n  });\n  useEffect(() => {\n    if (!active) return;\n    const outside = (event: Event) => {\n      if (event.target instanceof Element && !ref.current?.contains(event.target) && concerns(event, ref.current)) latest.current(\"outside\");\n    };\n    const key = (event: globalThis.KeyboardEvent) => {\n      if (event.key !== \"Escape\" || event.isComposing || !concerns(event, ref.current)) return;\n      // Un appui ferme une seule chose. Sans cela, la fenêtre qui contient la liste se fermerait avec elle.\n      event.preventDefault();\n      event.stopPropagation();\n      latest.current(\"escape\");\n    };\n    document.addEventListener(\"pointerdown\", outside, true);\n    document.addEventListener(\"focusin\", outside);\n    document.addEventListener(\"keydown\", key, true);\n    return () => {\n      document.removeEventListener(\"pointerdown\", outside, true);\n      document.removeEventListener(\"focusin\", outside);\n      document.removeEventListener(\"keydown\", key, true);\n    };\n  }, [ref, active]);\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-float.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-float.ts",
+      "content": "import { useLayoutEffect, type RefObject } from \"react\";\n\ninterface FloatOptions {\n  /** Bord de l'ancre sur lequel le panneau s'aligne, dans le sens de lecture. */\n  align?: \"start\" | \"end\";\n  /** Le panneau prend la largeur de l'ancre. */\n  fit?: boolean;\n  /** Côté préféré. L'autre sert quand la place y manque. */\n  side?: \"bottom\" | \"top\";\n  /** Écart avec l'ancre, en pixels. */\n  gap?: number;\n}\n\n/**\n * Pose un panneau à côté de son ancre, dans la couche du dessus du navigateur : ni un parent qui coupe ce qui dépasse,\n * ni une fenêtre ouverte ne le cachent. Il change de côté s'il manque de place (`data-side`).\n * Le panneau porte `popover=\"manual\"`. Sans cet attribut, il reste dans son parent et rien n'est calculé.\n */\nexport function useFloat(anchorRef: RefObject<HTMLElement | null>, panelRef: RefObject<HTMLElement | null>, open: boolean, { align = \"start\", fit = false, side = \"bottom\", gap = 6 }: FloatOptions = {}) {\n  useLayoutEffect(() => {\n    const el = panelRef.current;\n    const from = anchorRef.current;\n    if (!open || !el || !from || !el.popover) return;\n    el.showPopover();\n    const place = () => {\n      const a = from.getBoundingClientRect();\n      const wide = document.documentElement.clientWidth;\n      if (fit) el.style.width = `${a.width}px`;\n      const below = window.innerHeight - a.bottom - gap - 8;\n      const above = a.top - gap - 8;\n      const tall = el.offsetHeight;\n      const up = side === \"top\" ? tall <= above || above > below : tall > below && above > below;\n      const atRight = (align === \"end\") !== (getComputedStyle(from).direction === \"rtl\");\n      el.dataset.side = up ? \"top\" : \"bottom\";\n      el.style.left = `${Math.max(8, Math.min(wide - el.offsetWidth - 8, atRight ? a.right - el.offsetWidth : a.left))}px`;\n      el.style.top = `${up ? a.top - gap - tall : a.bottom + gap}px`;\n    };\n    place();\n    // La page peut défiler sous un panneau ouvert, et une liste filtrée change de hauteur.\n    const observer = new ResizeObserver(place);\n    observer.observe(el);\n    observer.observe(from);\n    window.addEventListener(\"scroll\", place, { capture: true, passive: true });\n    window.addEventListener(\"resize\", place);\n    return () => {\n      observer.disconnect();\n      window.removeEventListener(\"scroll\", place, { capture: true });\n      window.removeEventListener(\"resize\", place);\n      if (el.matches(\":popover-open\")) el.hidePopover();\n    };\n  }, [anchorRef, panelRef, open, align, fit, side, gap]);\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/day.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/day.ts",
+      "content": "/** day : des jours écrits « 2026-12-22 », sans heure ni fuseau. Un jour choisi à Nantes reste le même à Tokyo. */\n\nconst pad = (n: number, size = 2) => String(n).padStart(size, \"0\");\nconst time = (day: string) => Date.parse(`${day}T00:00:00Z`);\nconst write = (at: number) => new Date(at).toISOString().slice(0, 10);\n\n/** Un jour qui existe, ou `null` : le 31 avril n'en est pas un. */\nexport function dayOf(year: number, month: number, day: number): string | null {\n  const text = `${pad(year, 4)}-${pad(month)}-${pad(day)}`;\n  const at = time(text);\n  return Number.isNaN(at) || write(at) !== text ? null : text;\n}\n/** Le jour qu'il est, à l'heure de la personne. */\nexport const dayNow = (now = new Date()) => `${pad(now.getFullYear(), 4)}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;\nexport const addDays = (day: string, count: number) => write(time(day) + count * 86_400_000);\nexport const daysBetween = (from: string, to: string) => Math.round((time(to) - time(from)) / 86_400_000);\n/** Le même jour, `count` mois plus loin. Le 31 janvier donne le 28 février. */\nexport function addMonths(day: string, count: number): string {\n  const [year = 0, month = 1, date = 1] = day.split(\"-\").map(Number);\n  const first = new Date(Date.UTC(year, month - 1 + count, 1));\n  const last = new Date(Date.UTC(year, month + count, 0)).getUTCDate();\n  return `${pad(first.getUTCFullYear(), 4)}-${pad(first.getUTCMonth() + 1)}-${pad(Math.min(date, last))}`;\n}\n/** Le premier du mois. */\nexport const monthOf = (day: string) => `${day.slice(0, 7)}-01`;\n/** 1 lundi … 7 dimanche. */\nexport const weekdayOf = (day: string) => new Date(time(day)).getUTCDay() || 7;\n/** Le premier jour de la semaine de ce jour. */\nexport const weekOf = (day: string, first: number) => addDays(day, -((weekdayOf(day) - first + 7) % 7));\n\nconst SUNDAY = \"AG AS BD BR BS BT BW BZ CA CO DM DO ET GT GU HK HN ID IL IN JM JP KE KH KR LA MH MM MO MT MX MZ NI NP PA PE PH PK PR PT PY SA SG SV TH TT TW UM US VE VI WS YE ZA ZW\";\nconst SATURDAY = \"AE AF BH DJ DZ EG IQ IR JO KW LY OM QA SD SY\";\n/** Le jour qui ouvre la semaine dans cette langue : lundi en France, dimanche aux États-Unis, samedi en Égypte. */\nexport function weekStart(locale: string): number {\n  // Tous les navigateurs ne savent pas le dire : sans cette liste, le serveur et la page ne seraient pas d'accord.\n  const region = new Intl.Locale(locale).maximize().region ?? \"\";\n  return SUNDAY.includes(region) ? 7 : SATURDAY.includes(region) ? 6 : 1;\n}\n\n/** Écrit un jour. Toujours en temps universel : c'est ainsi qu'il est rangé. */\nexport const dayWriter = (locale: string, style: Intl.DateTimeFormatOptions) => {\n  const full = new Intl.DateTimeFormat(locale, { ...style, timeZone: \"UTC\" });\n  return (day: string) => full.format(time(day));\n};\n\n/** Sans accents ni ponctuation. « 1er », « 2nd » et « 3º » deviennent des nombres. */\nconst flat = (text: string) => text.normalize(\"NFD\").replace(/\\p{M}/gu, \"\").toLowerCase().replace(/[’ʼ]/g, \"'\").replace(/[.,]/g, \" \").replace(/(\\d)(?:er|st|nd|rd|th|[ºª])(?=\\s|$)/g, \"$1\").replace(/\\s+/g, \" \").trim();\n\ninterface Reading {\n  now: string;\n  locale: string;\n  /** Sans année écrite, le jour est cherché entre ces bornes. */\n  min?: string;\n  max?: string;\n}\n\ninterface Words {\n  /** « demain », « dans 3 jours », « la semaine prochaine » : la phrase, et le jour où elle mène. */\n  near: [string, string][];\n  weekdays: string[][];\n  months: string[][];\n  /** L'ordre du jour, du mois et de l'année dans un nombre comme 12/3. */\n  order: (\"day\" | \"month\" | \"year\")[];\n}\n/** Les mots du temps dans cette langue, demandés au navigateur : rien n'est traduit ici. */\nfunction wordsOf(now: string, locale: string): Words {\n  // « avant-hier » et « il y a 2 jours » se disent tous les deux.\n  const near = ([\"auto\", \"always\"] as const)\n    .map((numeric) => new Intl.RelativeTimeFormat(locale, { numeric }))\n    .flatMap((ago) => [\n      ...Array.from({ length: 91 }, (_, i) => i - 30).map((n): [string, string] => [flat(ago.format(n, \"day\")), addDays(now, n)]),\n      ...[-3, -2, -1, 1, 2, 3, 4, 5, 6, 8, 10, 12].map((n): [string, string] => [flat(ago.format(n, \"week\")), addDays(now, n * 7)]),\n      ...[-12, -6, -3, -2, -1, 1, 2, 3, 4, 5, 6, 9, 12].map((n): [string, string] => [flat(ago.format(n, \"month\")), addMonths(now, n)]),\n    ])\n    .sort((a, b) => Math.abs(daysBetween(now, a[1])) - Math.abs(daysBetween(now, b[1])));\n  const weekdays = ([\"long\", \"short\"] as const).map((weekday) => dayWriter(locale, { weekday }));\n  // Certaines langues n'écrivent pas « mars » et « 12 mars » avec le même mot.\n  const styles: Intl.DateTimeFormatOptions[] = [{ month: \"long\" }, { month: \"short\" }];\n  const months = Array.from({ length: 12 }, (_, i) => {\n    const at = Date.UTC(2024, i, 12);\n    return styles.flatMap((style) => [\n      flat(new Intl.DateTimeFormat(locale, { ...style, timeZone: \"UTC\" }).format(at)),\n      flat(new Intl.DateTimeFormat(locale, { ...style, day: \"numeric\", timeZone: \"UTC\" }).formatToParts(at).find((p) => p.type === \"month\")?.value ?? \"\"),\n    ]);\n  });\n  const order = new Intl.DateTimeFormat(locale, { day: \"numeric\", month: \"numeric\", year: \"numeric\", timeZone: \"UTC\" })\n    .formatToParts(0)\n    .map((p) => p.type)\n    .filter((t): t is \"day\" | \"month\" | \"year\" => t === \"day\" || t === \"month\" || t === \"year\");\n  return { near, weekdays: Array.from({ length: 7 }, (_, i) => weekdays.map((name) => flat(name(addDays(\"2024-01-01\", i))))), months, order };\n}\n\nconst yearOf = (text: string, now: string) => {\n  const year = Number(text);\n  if (text.length > 2) return year;\n  const age = Math.floor(Number(now.slice(0, 4)) / 100) * 100;\n  // « 87 » est 1987, « 31 » est 2031 : au-delà de vingt ans devant soi, l'année est passée.\n  return age + year > Number(now.slice(0, 4)) + 20 ? age + year - 100 : age + year;\n};\n\n/** Le seul nom que ce début désigne, ou -1. « jui » hésite entre juin et juillet. */\nfunction nameAt(names: readonly (readonly string[])[], word: string): number {\n  const exact = names.findIndex((all) => all.includes(word));\n  if (exact >= 0 || word.length < 3) return exact;\n  const found = names.flatMap((all, i) => (all.some((n) => n.startsWith(word)) ? [i] : []));\n  return found.length === 1 ? (found[0] ?? -1) : -1;\n}\n\n/**\n * Le jour qu'une personne vient de taper : « 12/3 », « 12 mars », « demain », « lundi », « dans 10 jours », « 2027-03-12 ».\n * `null` si rien n'est sûr.\n */\nexport function readDay(text: string, { now, locale, min, max }: Reading): string | null {\n  const said = flat(text);\n  if (!said) return null;\n  const iso = /^(\\d{4})-(\\d{1,2})-(\\d{1,2})$/.exec(said);\n  if (iso) return dayOf(Number(iso[1]), Number(iso[2]), Number(iso[3]));\n  const { near, weekdays, months, order } = wordsOf(now, locale);\n\n  if (!/^\\d/.test(said) || /[^\\d\\s/.-]/.test(said)) {\n    const exact = near.find(([words]) => words === said) ?? (said.length > 2 ? near.find(([words]) => words.startsWith(said)) : undefined);\n    if (exact) return exact[1];\n    const day = nameAt(weekdays, said);\n    if (day >= 0) return addDays(now, ((day + 1 - weekdayOf(now) + 6) % 7) + 1);\n  }\n\n  const split = said.split(/[\\s/-]+/).filter(Boolean);\n  // « mar. 22 décembre » : un mardi, et non le mois de mars.\n  const parts = split.length > 2 && nameAt(weekdays, split[0] ?? \"\") >= 0 && split.slice(1).some((p) => nameAt(months, p) >= 0) ? split.slice(1) : split;\n  const numbers = parts.filter((p) => /^\\d+$/.test(p));\n  const named = parts.filter((p) => /^\\D+$/.test(p)).map((p) => nameAt(months, p)).find((m) => m >= 0);\n  if (!numbers.length || numbers.length > 3) return null;\n  /** Sans année : le prochain jour qui convienne, sinon le dernier qui soit passé. */\n  const pick = (month: number, date: number) => {\n    const year = Number(now.slice(0, 4));\n    const all = Array.from({ length: 10 }, (_, i) => dayOf(year - 4 + i, month, date)).filter((d) => d !== null);\n    const allowed = all.filter((d) => (!min || d >= min) && (!max || d <= max));\n    const list = allowed.length ? allowed : all;\n    return list.find((d) => d >= now) ?? list.findLast((d) => d < now) ?? null;\n  };\n  if (named !== undefined) {\n    const [a = \"\", b] = numbers;\n    const date = a.length === 4 ? b : a;\n    const year = a.length === 4 ? a : b;\n    if (date === undefined) return dayOf(Number(year), named + 1, 1);\n    return year === undefined ? pick(named + 1, Number(date)) : dayOf(yearOf(year, now), named + 1, Number(date));\n  }\n  // Un mot que l'on ne comprend pas : mieux vaut le dire que d'en faire un jour au hasard.\n  if (parts.length !== numbers.length) return null;\n  const [first = \"\", second, third] = numbers;\n  if (second === undefined) {\n    // « 15 » : le prochain 15.\n    const date = Number(first);\n    if (first.length > 2 || date < 1 || date > 31) return null;\n    for (let i = 0; i < 12; i++) {\n      const month = addMonths(monthOf(now), i);\n      const day = dayOf(Number(month.slice(0, 4)), Number(month.slice(5, 7)), date);\n      if (day && day >= now) return day;\n    }\n    return null;\n  }\n  if (first.length === 4) return dayOf(Number(first), Number(second), Number(third ?? 1));\n  const dayFirst = order.indexOf(\"day\") < order.indexOf(\"month\");\n  const [date, month] = (dayFirst ? [first, second] : [second, first]).map(Number) as [number, number];\n  const at = (d: number, m: number) => (third === undefined ? pick(m, d) : dayOf(yearOf(third, now), m, d));\n  // 3/25 ne se lit que dans un sens, quelle que soit la langue.\n  return at(date, month) ?? (month > 12 ? at(month, date) : null);\n}\n\n/** « du 12 au 18 mars », « March 12-18 », « 12/3 - 18/3 », « demain → lundi ». Un seul jour donne une période ouverte. */\nexport function readSpan(text: string, reading: Reading): [string, string | null] | null {\n  // Quand un mois est écrit en lettres, un tiret collé entre deux nombres sépare deux jours.\n  const said = /\\p{L}/u.test(text) ? text.replace(/(?<![\\d-])(\\d{1,2})-(\\d{1,2})(?![\\d-])/, \"$1 – $2\") : text;\n  const [a = \"\", b] = said.trim().split(/\\s+(?:au|à|jusqu.?au|to|until|through|al?|bis|-|–|→)\\s+|\\s*[–→]\\s*/iu);\n  const first = a.replace(/^(?:du|le|from|del?|vom|von)\\s+/iu, \"\");\n  if (b === undefined) {\n    const day = readDay(first, reading);\n    return day ? [day, null] : null;\n  }\n  const [, date, of] = /^(\\d{1,2})(?:,?\\s+(\\d{4}))?$/.exec(b.trim()) ?? [];\n  if (date && !/^\\d{1,2}$/.test(first)) {\n    // « March 12 to 18 », « 28 décembre au 3 » : le dernier jour est le premier à porter ce nombre après le début.\n    const start = readDay(of ? `${first} ${of}` : first, reading);\n    if (!start) return null;\n    const last = [start, addMonths(monthOf(start), 1)].map((day) => dayOf(Number(day.slice(0, 4)), Number(day.slice(5, 7)), Number(date))).find((day) => day !== null && day >= start);\n    return last ? [start, last] : null;\n  }\n  const end = readDay(b, reading);\n  if (!end) return null;\n  const year = Number(end.slice(0, 4));\n  // « 12 au 18 mars » : le 12 est du même mois que le 18. « 28 décembre au 3 janvier 2027 » : décembre est de l'année d'avant.\n  const start = /^\\d{1,2}$/.test(first) ? dayOf(year, Number(end.slice(5, 7)), Number(first)) : (readDay(`${first} ${year}`, reading) ?? readDay(first, reading));\n  if (!start) return null;\n  if (start <= end) return [start, end];\n  const before = readDay(`${first} ${year - 1}`, reading);\n  // Écrits à l'envers, ou à cheval sur deux années : la période la plus courte est la bonne.\n  return before && before <= end && daysBetween(before, end) < daysBetween(end, start) ? [before, end] : [end, start];\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/keys.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/keys.ts",
+      "content": "/**\n * Vrai pendant une composition (japonais, chinois, accent mort) : Entrée y choisit un caractère, elle ne valide rien.\n * Safari ne le signale que par le code 229.\n */\nexport const composing = (event: { nativeEvent: { isComposing: boolean; keyCode: number } }) => event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229;\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-tap": "90ms",
+        "--sr-dur-slow": "380ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff",
+        "--sr-mark-wash": "#e6e6ea",
+        "--sr-bad": "#b32d16",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff",
+        "--sr-mark-wash": "#e6e6ea",
+        "--sr-bad": "#b32d16",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-on-mark": "#050505",
+        "--sr-mark-wash": "#222227",
+        "--sr-bad": "#ff8a70",
+        "--sr-float": "0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -16px rgb(0 0 0 / 0.9)"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-slow": "120ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-slow": "120ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Remplir un champ",
+    "file": "packages/ui/interactions/calendar-picker.tsx",
+    "export": "CalendarPicker",
+    "line": "« Lundi » suffit",
+    "when": "Un jour ou une période proche : un rendez-vous, un séjour, les chiffres d'un mois.",
+    "avoid": "Une date de naissance dans un formulaire court : trois champs suffisent. Une heure : Number Stepper ou une liste de créneaux.",
+    "weight": {
+      "first": 7.5
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Ce que l'on demande, visible."
+      },
+      {
+        "name": "value",
+        "type": "string | null",
+        "required": true,
+        "description": "Le jour choisi, « 2026-12-22 », ou le premier d'une période."
+      },
+      {
+        "name": "end",
+        "type": "string | null",
+        "required": false,
+        "description": "Le dernier jour. Donné, même `null`, il fait choisir une période."
+      },
+      {
+        "name": "onChange",
+        "type": "(value: string | null, end: string | null) => void",
+        "required": true,
+        "description": "Appelé avec le jour choisi. Le second argument est la fin, quand on choisit une période."
+      },
+      {
+        "name": "min",
+        "type": "string",
+        "required": false,
+        "description": "Premier jour permis."
+      },
+      {
+        "name": "max",
+        "type": "string",
+        "required": false,
+        "description": "Dernier jour permis."
+      },
+      {
+        "name": "off",
+        "type": "(day: string) => string | null",
+        "required": false,
+        "description": "Pourquoi un jour ne se prend pas : « Fermé ». `null` : il se prend. Une période ne le traverse pas."
+      },
+      {
+        "name": "note",
+        "type": "(day: string) => string | null",
+        "required": false,
+        "description": "Écrit sous le numéro : un prix, un nombre de places."
+      },
+      {
+        "name": "presets",
+        "type": "readonly CalendarPreset[]",
+        "required": false,
+        "description": "Des périodes ou des jours tout prêts."
+      },
+      {
+        "name": "inline",
+        "type": "boolean",
+        "required": false,
+        "description": "Le calendrier reste à l'écran, sans champ."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "Ouvert au départ."
+      },
+      {
+        "name": "contained",
+        "type": "boolean",
+        "required": false,
+        "description": "Le calendrier reste dans son parent, au lieu de passer au-dessus de tout."
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "description": "Identifiant du champ."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "Nom dans un formulaire. Part « 2026-12-22 », ou « 2026-12-22/2026-12-28 » pour une période."
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "required": false,
+        "description": "Un formulaire ne part pas tant que rien n'est saisi."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": "Visible, mais sans effet."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": "\"fr-FR\"",
+        "description": "Langue des mois, des mots compris et du premier jour de la semaine."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "CalendarPreset",
+        "code": "interface CalendarPreset {\n  /** « 7 derniers jours ». */\n  label: string;\n  value: string;\n  end?: string;\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  placeholder: \"«\\u00a012 mars\\u00a0», «\\u00a0lundi\\u00a0»…\",\n  placeholderRange: \"«\\u00a012 au 18 mars\\u00a0»…\",\n  open: \"Ouvrir le calendrier\",\n  previous: \"Mois précédent\",\n  next: \"Mois suivant\",\n  previousYear: \"Année précédente\",\n  nextYear: \"Année suivante\",\n  months: \"Choisir un mois\",\n  today: \"aujourd’hui\",\n  early: (day: string) => `Pas avant le ${day}.`,\n  late: (day: string) => `Pas après le ${day}.`,\n  last: \"Choisissez le dernier jour.\",\n  days: (count: number) => (count > 1 ? `${count} jours` : \"1 jour\"),\n  across: (day: string, why: string) => `Le ${day} coupe cette période\\u00a0: ${why}`,\n  unread: (text: string) => `«\\u00a0${text}\\u00a0» n’est pas un jour que je comprends.`,\n};"
+      }
+    ],
+    "usage": "<CalendarPicker label=\"Jour du rendez-vous\" value={day} onChange={setDay} />",
+    "prompt": "Ajoute CalendarPicker (Sillage Research) à ce projet React 19 et Tailwind v4. Une date se tape comme on la dit, « lundi » ou « 12/3 », ou se prend dans un calendrier dont les semaines défilent.\nFichier : packages/ui/interactions/calendar-picker.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/calendar-picker\nImport : import { CalendarPicker } from \"@/components/sillage/interactions/calendar-picker\"\nProps : label: string; value: string | null; end?: string | null; onChange: (value: string | null, end: string | null) => void; min?: string; max?: string; off?: (day: string) => string | null; note?: (day: string) => string | null; presets?: readonly CalendarPreset[]; inline?: boolean; defaultOpen?: boolean; contained?: boolean; id?: string; name?: string; required?: boolean; disabled?: boolean; locale?: string; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Un jour ou une période proche : un rendez-vous, un séjour, les chiffres d'un mois.\nÀ éviter : Une date de naissance dans un formulaire court : trois champs suffisent. Une heure : Number Stepper ou une liste de créneaux.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- locale : \"fr-FR\""
+  }
+}

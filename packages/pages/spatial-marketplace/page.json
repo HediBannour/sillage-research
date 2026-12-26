@@ -1,0 +1,28 @@
+{
+  "title": "Spatial Marketplace",
+  "line": "Un immeuble en coupe où chaque palier vend deux objets, et où le panier est un monte-charge",
+  "summary": "La page est un immeuble : on la descend étage par étage, devant quatre pièces éclairées comme des maquettes. Ce que l'on prend sort par la fenêtre et se range dans la cage du monte-charge, qui suit la lecture jusqu'au quai.",
+  "group": "commerce",
+  "rank": 2,
+  "niche": "Places de marché, boutiques de créateurs et grands magasins",
+  "direction": "Maison de poupée des années soixante-dix : façade en carreaux bruns émaillés, papiers peints saturés et soleil rasant, vus de face.",
+  "craft": [
+    "La lumière de chaque pièce est calculée par lancer de rayons au chargement : les murs colorent les objets, et l'ombre d'un objet part avec lui.",
+    "La façade garde la taille exacte de la page : le défilement descend l'immeuble au pixel près, et le pointeur ne fait bouger que la profondeur.",
+    "Le monte-charge attend, ferme sa grille, accélère et freine ; il plie un peu sous chaque achat."
+  ],
+  "change": [
+    "Les objets et leurs prix : la constante `THINGS`, et leur forme dans `MODELS`.",
+    "Les étages : la constante `FLOORS`, avec leur papier peint et leur lumière.",
+    "Les couleurs de la page : la constante `PALETTE`."
+  ],
+  "palette": [
+    { "role": "Ciel", "value": "#a9ddc6" },
+    { "role": "Carreau", "value": "#4d2b1c" },
+    { "role": "Crème", "value": "#f8ecd6" },
+    { "role": "Encre", "value": "#2b160d" },
+    { "role": "Monte-charge", "value": "#e4502b" }
+  ],
+  "fonts": [{ "family": "Gabarito Variable", "role": "Tout le texte" }],
+  "sources": []
+}

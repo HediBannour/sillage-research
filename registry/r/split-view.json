@@ -1,0 +1,140 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "split-view",
+  "type": "registry:component",
+  "title": "Split View",
+  "description": "Deux panneaux et une poignée : elle accroche le milieu, et replie le panneau qu'on pousse trop loin.",
+  "categories": [
+    "interactions",
+    "geste",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/split-view.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/split-view.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useImperativeHandle, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode } from \"react\";\n\nexport interface SplitViewProps extends Omit<ComponentProps<\"div\">, \"children\"> {\n  /** Deux panneaux, dans l'ordre de lecture. */\n  children: [ReactNode, ReactNode];\n  /** Ce que l'on redimensionne : « Largeur du plan ». */\n  label: string;\n  /**\n   * Part du premier panneau au départ, de 0 à 1.\n   * @default 0.4\n   */\n  start?: number;\n  /**\n   * Plus petite part de chaque panneau. En tirant plus loin, il se replie.\n   * @default 0.22\n   */\n  min?: number;\n  /**\n   * Repères où la séparation s'arrête un instant.\n   * @default [0.5]\n   */\n  snaps?: readonly number[];\n  /**\n   * Panneaux côte à côte, ou l'un sur l'autre.\n   * @default \"horizontal\"\n   */\n  orientation?: \"horizontal\" | \"vertical\";\n  /** Appelé quand la séparation se pose. Utile pour s'en souvenir. */\n  onSettle?: (share: number) => void;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  first: \"Premier panneau\",\n  second: \"Second panneau\",\n  firstFolded: \"Premier panneau replié\",\n  secondFolded: \"Second panneau replié\",\n  share: (percent: number) => `${percent} %`,\n};\n\n/** Deux panneaux séparés par une poignée : elle accroche ses repères, et replie un panneau poussé trop loin. */\nexport function SplitView({ children, label, start = 0.4, min = 0.22, snaps = [0.5], orientation = \"horizontal\", onSettle, labels, className = \"\", ref, style, ...rest }: SplitViewProps) {\n  const words = { ...LABELS, ...labels };\n  const id = useId();\n  const root = useRef<HTMLDivElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLDivElement, []);\n  const [share, setShare] = useState(start);\n  const [held, setHeld] = useState(false);\n  /** Place au moment de la prise : Échap et un geste interrompu y ramènent. */\n  const origin = useRef(start);\n  const [near, setNear] = useState<number | null>(null);\n  const wide = orientation === \"horizontal\";\n  const size = () => (wide ? root.current?.offsetWidth : root.current?.offsetHeight) ?? 1;\n\n  // Un panneau qui défile se parcourt aussi au clavier. Tant que tout y tient, il n'ajoute pas d'arrêt.\n  useEffect(() => {\n    const panes = [...(root.current?.querySelectorAll<HTMLElement>(\":scope > [role=group]\") ?? [])];\n    const watch = new ResizeObserver(() => {\n      for (const pane of panes) {\n        if (pane.scrollHeight > pane.clientHeight + 1 || pane.scrollWidth > pane.clientWidth + 1) pane.tabIndex = 0;\n        else pane.removeAttribute(\"tabindex\");\n      }\n    });\n    for (const pane of panes) for (const el of [pane, ...pane.children]) watch.observe(el);\n    return () => watch.disconnect();\n  }, [children]);\n\n  /** La place réelle pour une place voulue : repère, limite ou repli. */\n  const fit = (wanted: number) => {\n    const snap = snaps.find((s) => Math.abs(s - wanted) * size() < 12);\n    setNear(snap ?? null);\n    if (snap !== undefined) return snap;\n    if (wanted < min * 0.55) return 0;\n    if (wanted > 1 - min * 0.55) return 1;\n    return Math.max(min, Math.min(1 - min, wanted));\n  };\n  const pull = (e: PointerEvent) => {\n    const box = root.current?.getBoundingClientRect();\n    if (!held || !box) return;\n    const rtl = root.current ? getComputedStyle(root.current).direction === \"rtl\" : false;\n    const at = wide ? (e.clientX - box.left) / box.width : (e.clientY - box.top) / box.height;\n    setShare(fit(wide && rtl ? 1 - at : at));\n  };\n  const drop = () => {\n    if (!held) return;\n    setHeld(false);\n    setNear(null);\n    onSettle?.(share);\n  };\n  const abandon = () => {\n    setHeld(false);\n    setNear(null);\n    setShare(origin.current);\n  };\n  const put = (next: number) => {\n    setNear(null);\n    setShare(next);\n    onSettle?.(next);\n  };\n  const keys = (e: KeyboardEvent) => {\n    if (e.key === \"Escape\" && held) {\n      e.preventDefault();\n      e.stopPropagation();\n      return abandon();\n    }\n    const rtl = wide && root.current && getComputedStyle(root.current).direction === \"rtl\" ? -1 : 1;\n    const moves: Record<string, number> = wide ? { ArrowLeft: -0.02 * rtl, ArrowRight: 0.02 * rtl } : { ArrowUp: -0.02, ArrowDown: 0.02 };\n    const step = moves[e.key];\n    if (step) put(Math.max(min, Math.min(1 - min, share + step)));\n    else if (e.key === \"Home\") put(min);\n    else if (e.key === \"End\") put(1 - min);\n    else if (e.key === \"Enter\") put(share === 0 || share === 1 ? start : 0);\n    else return;\n    e.preventDefault();\n  };\n\n  const track = `minmax(0, ${share}fr) 9px minmax(0, ${1 - share}fr)`;\n  const ease = held ? \"\" : \"transition-[grid-template-columns,grid-template-rows] duration-(--sr-dur-base) ease-(--sr-ease-enter)\";\n  const pane = \"min-h-0 min-w-0 overflow-auto outline-(--sr-mark) -outline-offset-2 focus-visible:outline-2\";\n  return (\n    <div {...rest} ref={root} className={`grid ${ease} ${className}`} style={{ ...(wide ? { gridTemplateColumns: track } : { gridTemplateRows: track }), ...style }}>\n      <div id={id} role=\"group\" aria-label={words.first} className={pane} inert={share === 0}>{children[0]}</div>\n      <div\n        role=\"separator\"\n        aria-label={label}\n        aria-controls={id}\n        aria-orientation={wide ? \"vertical\" : \"horizontal\"}\n        aria-valuemin={0}\n        aria-valuemax={100}\n        aria-valuenow={Math.round(share * 100)}\n        aria-valuetext={share === 0 ? words.firstFolded : share === 1 ? words.secondFolded : words.share(Math.round(share * 100))}\n        tabIndex={0}\n        onKeyDown={keys}\n        onDoubleClick={() => put(start)}\n        onPointerDown={(e) => {\n          if (e.button !== 0 || !e.isPrimary) return;\n          e.currentTarget.setPointerCapture(e.pointerId);\n          origin.current = share;\n          setHeld(true);\n        }}\n        onPointerMove={pull}\n        onPointerUp={drop}\n        onPointerCancel={abandon}\n        className={`group relative z-10 grid touch-none place-items-center outline-none ${wide ? \"cursor-col-resize\" : \"cursor-row-resize\"}`}\n      >\n        {/* Le trait s'épaissit sous la main ; à un repère, il devient plein. */}\n        <span aria-hidden=\"true\" className={`transition-[background-color,scale] duration-(--sr-dur-quick) ${wide ? \"h-full w-px\" : \"h-px w-full\"} ${near !== null || held ? \"bg-(--sr-mark)\" : \"bg-(--sr-rule-strong) group-hover:bg-(--sr-edge)\"} forced-colors:bg-[ButtonText] ${near !== null ? (wide ? \"scale-x-300\" : \"scale-y-300\") : \"\"} group-focus-visible:bg-(--sr-mark)`} />\n        <span aria-hidden=\"true\" className={`absolute rounded-full transition-colors duration-(--sr-dur-quick) ${wide ? \"h-8 w-1.5\" : \"h-1.5 w-8\"} ${held || near !== null ? \"bg-(--sr-mark)\" : \"bg-(--sr-edge) group-hover:bg-(--sr-ink-2)\"} forced-colors:bg-[ButtonText] group-focus-visible:bg-(--sr-mark) group-focus-visible:outline-2 group-focus-visible:outline-offset-2 group-focus-visible:outline-(--sr-mark)`} />\n      </div>\n      <div role=\"group\" aria-label={words.second} className={pane} inert={share === 1}>{children[1]}</div>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-dur-quick": "150ms",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms",
+          "--sr-dur-base": "100ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms",
+        "--sr-dur-base": "100ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "S'orienter",
+    "file": "packages/ui/interactions/split-view.tsx",
+    "export": "SplitView",
+    "line": "La poignée accroche le milieu, puis lâche",
+    "when": "Deux contenus lus ensemble : un plan et son texte, une demande et sa réponse, un code et son aperçu.",
+    "avoid": "Un écran de téléphone : l'un après l'autre se lit mieux que côte à côte.",
+    "weight": {
+      "first": 1.7
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "children",
+        "type": "[ReactNode, ReactNode]",
+        "required": true,
+        "description": "Deux panneaux, dans l'ordre de lecture."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Ce que l'on redimensionne : « Largeur du plan »."
+      },
+      {
+        "name": "start",
+        "type": "number",
+        "required": false,
+        "default": "0.4",
+        "description": "Part du premier panneau au départ, de 0 à 1."
+      },
+      {
+        "name": "min",
+        "type": "number",
+        "required": false,
+        "default": "0.22",
+        "description": "Plus petite part de chaque panneau. En tirant plus loin, il se replie."
+      },
+      {
+        "name": "snaps",
+        "type": "readonly number[]",
+        "required": false,
+        "default": "[0.5]",
+        "description": "Repères où la séparation s'arrête un instant."
+      },
+      {
+        "name": "orientation",
+        "type": "\"horizontal\" | \"vertical\"",
+        "required": false,
+        "default": "\"horizontal\"",
+        "description": "Panneaux côte à côte, ou l'un sur l'autre."
+      },
+      {
+        "name": "onSettle",
+        "type": "(share: number) => void",
+        "required": false,
+        "description": "Appelé quand la séparation se pose. Utile pour s'en souvenir."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  first: \"Premier panneau\",\n  second: \"Second panneau\",\n  firstFolded: \"Premier panneau replié\",\n  secondFolded: \"Second panneau replié\",\n  share: (percent: number) => `${percent} %`,\n};"
+      }
+    ],
+    "usage": "<SplitView label=\"Largeur du plan\" className=\"h-96\">\n  <Outline />\n  <Text />\n</SplitView>",
+    "prompt": "Ajoute SplitView (Sillage Research) à ce projet React 19 et Tailwind v4. Deux panneaux et une poignée : elle accroche le milieu, et replie le panneau qu'on pousse trop loin.\nFichier : packages/ui/interactions/split-view.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/split-view\nImport : import { SplitView } from \"@/components/sillage/interactions/split-view\"\nProps : children: [ReactNode, ReactNode]; label: string; start?: number; min?: number; snaps?: readonly number[]; orientation?: \"horizontal\" | \"vertical\"; onSettle?: (share: number) => void; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Deux contenus lus ensemble : un plan et son texte, une demande et sa réponse, un code et son aperçu.\nÀ éviter : Un écran de téléphone : l'un après l'autre se lit mieux que côte à côte.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- start : 0.4\n- min : 0.22\n- snaps : [0.5]\n- orientation : \"horizontal\""
+  }
+}

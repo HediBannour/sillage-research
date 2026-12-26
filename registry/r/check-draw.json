@@ -1,0 +1,54 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "check-draw",
+  "type": "registry:item",
+  "title": "Check draw",
+  "description": "Cette tâche est-elle vraiment terminée ?",
+  "categories": [
+    "transitions",
+    "css",
+    "formulaire",
+    "svg"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/check-draw/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/check-draw.css",
+      "content": "/* check-draw — la coche se trace dans le sens de la main, puis la ligne est barrée. */\n:root {\n  --check-draw-tick: var(--sr-dur-base, 230ms);\n  --check-draw-strike: var(--sr-dur-slow, 380ms);\n  --check-draw-fill: var(--sr-mark, currentColor);\n  --check-draw-ink: var(--sr-on-mark, Canvas);\n}\n.check-draw {\n  display: inline-flex;\n  align-items: center;\n  gap: 12px;\n}\n.check-draw > input {\n  position: absolute;\n  opacity: 0;\n}\n.check-draw > svg {\n  flex: none;\n  width: 20px;\n  height: 20px;\n  border-radius: 5px;\n  box-shadow: inset 0 0 0 1.5px var(--sr-edge, #808088);\n  fill: none;\n  stroke: var(--check-draw-ink);\n  stroke-width: 2;\n  stroke-linecap: round;\n  stroke-linejoin: round;\n  transition:\n    background-color var(--sr-dur-quick, 150ms) linear,\n    box-shadow var(--sr-dur-quick, 150ms) linear;\n}\n/* pathLength=\"1\" dans le SVG : le tracé va de 1 à 0, quelle que soit sa longueur réelle. */\n.check-draw > svg path {\n  stroke-dasharray: 1;\n  stroke-dashoffset: 1;\n  opacity: 0;\n  transition:\n    stroke-dashoffset 0s var(--sr-dur-quick, 150ms),\n    opacity var(--sr-dur-quick, 150ms) linear;\n}\n.check-draw > input:checked + svg {\n  background-color: var(--check-draw-fill);\n  box-shadow: inset 0 0 0 1.5px var(--check-draw-fill);\n}\n.check-draw > input:checked + svg path {\n  stroke-dashoffset: 0;\n  opacity: 1;\n  transition: stroke-dashoffset var(--check-draw-tick) var(--sr-ease-move, ease-in-out) 40ms;\n}\n.check-draw > input:focus-visible + svg {\n  outline: 2px solid var(--check-draw-fill);\n  outline-offset: 3px;\n}\n/* Facultatif : data-strike sur le libellé d'une tâche terminée. */\n.check-draw > [data-strike] {\n  background: linear-gradient(currentColor, currentColor) no-repeat 0 55% / 0% 1px;\n  transition:\n    background-size var(--sr-dur-quick, 150ms) linear,\n    opacity var(--check-draw-strike) linear;\n}\n.check-draw > input:checked ~ [data-strike] {\n  background-size: 100% 1px;\n  opacity: 0.62;\n  transition:\n    background-size var(--check-draw-strike) var(--sr-ease-move, ease-in-out) calc(var(--check-draw-tick) * 0.7),\n    opacity var(--check-draw-strike) linear calc(var(--check-draw-tick) * 0.7);\n}\n@media (prefers-reduced-motion: reduce) {\n  .check-draw > svg path,\n  .check-draw > [data-strike],\n  .check-draw > input:checked + svg path,\n  .check-draw > input:checked ~ [data-strike] {\n    transition: none;\n  }\n}\n[data-motion=\"reduce\"] .check-draw > svg path,\n[data-motion=\"reduce\"] .check-draw > [data-strike] {\n  transition: none !important;\n}\n\n/* HTML attendu :\n\n<label class=\"check-draw\">\n  <input type=\"checkbox\">\n  <svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path pathLength=\"1\" d=\"M5.5 10.4l3 3 6-6.8\"/></svg>\n  <span data-strike>Relire le contrat</span>\n</label>\n*/\n"
+    }
+  ],
+  "docs": "Un fichier CSS, à importer une fois : sillage/transitions/check-draw.css. Le HTML attendu est à la fin.",
+  "meta": {
+    "family": "transitions",
+    "group": "Gestes",
+    "file": "craft/transitions/check-draw/transition.css",
+    "line": "La coche se trace",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--check-draw-tick",
+        "value": "var(--sr-dur-base, 230ms)",
+        "description": ""
+      },
+      {
+        "name": "--check-draw-strike",
+        "value": "var(--sr-dur-slow, 380ms)",
+        "description": ""
+      },
+      {
+        "name": "--check-draw-fill",
+        "value": "var(--sr-mark, currentColor)",
+        "description": ""
+      },
+      {
+        "name": "--check-draw-ink",
+        "value": "var(--sr-on-mark, Canvas)",
+        "description": ""
+      }
+    ],
+    "usage": "<label class=\"check-draw\">\n  <input type=\"checkbox\">\n  <svg viewBox=\"0 0 20 20\" aria-hidden=\"true\"><path pathLength=\"1\" d=\"M5.5 10.4l3 3 6-6.8\"/></svg>\n  <span data-strike>Relire le contrat</span>\n</label>",
+    "prompt": "Applique la transition « Check draw » de Sillage Research à l'élément concerné. Elle répond à cette question : Cette tâche est-elle vraiment terminée ?\nFichier : craft/transitions/check-draw/transition.css\nInstallation : npx shadcn@latest add HediBannour/sillage-research/check-draw\nVariables : --check-draw-tick, --check-draw-strike, --check-draw-fill, --check-draw-ink\nRéglages choisis :\n{{reglages}}\nGarde le bloc prefers-reduced-motion.",
+    "defaults": "- --check-draw-tick : var(--sr-dur-base, 230ms)\n- --check-draw-strike : var(--sr-dur-slow, 380ms)\n- --check-draw-fill : var(--sr-mark, currentColor)\n- --check-draw-ink : var(--sr-on-mark, Canvas)"
+  }
+}

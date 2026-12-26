@@ -1,0 +1,40 @@
+{
+  "title": "Enseigne",
+  "line": "Une vitrine à toutes les largeurs",
+  "summary": "Page d’accueil d’un créateur de sites. Des lettres d’enseigne grandes comme la page se resserrent quand on tire la poignée, et la petite page accrochée dessous se replie à la même largeur.",
+  "group": "design",
+  "rank": 2,
+  "hero": "centered",
+  "moods": [
+    "dark"
+  ],
+  "inspired": {
+    "name": "Framer",
+    "href": "https://www.framer.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Un mot aussi large que l’écran",
+      "text": "Dans son éditeur, Framer montre un site dont le seul mot occupe toute la largeur. Ici, ce mot est le titre, et sa largeur se règle à la main."
+    },
+    {
+      "part": "demo",
+      "title": "Le résultat à côté de l’outil",
+      "text": "La référence montre le site en train de se faire, pas l’interface seule. Ici, une vraie page de boulangerie change ses colonnes sous vos yeux."
+    },
+    {
+      "part": "extra",
+      "title": "Un noir, un bleu, rien de plus",
+      "text": "Fond noir, titres courts, une seule lumière bleue. Ici, le bleu éclaire les lettres et désigne la largeur, du poignet au salon."
+    }
+  ],
+  "mood": "Une rue la nuit, des lettres épaisses, des ampoules. L’électricité d’un cinéma de quartier.",
+  "motion": "La lumière court autour du cadre, et les lettres respirent une fois. Le reste suit la poignée.",
+  "niche": "Création de sites qui s’adaptent à l’écran",
+  "uses": [
+    "Un créateur de sites",
+    "Une agence ou un studio web",
+    "Un commerce qui aime les grandes lettres"
+  ]
+}

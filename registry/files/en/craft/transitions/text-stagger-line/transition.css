@@ -1,0 +1,42 @@
+/* text-stagger-line — a title rises line by line, each one behind its own edge. */
+:root {
+  --text-stagger-line-duration: var(--sr-dur-scene, 760ms);
+  --text-stagger-line-step: 90ms; /* delay of one line on the previous one */
+}
+/* One span per line. The mask steps back exactly as the line rises: the edge stays still, without an extra element. */
+.text-stagger-line > span {
+  display: block;
+  animation: text-stagger-line-up var(--text-stagger-line-duration) var(--sr-ease-enter, ease-out) calc(var(--i, 0) * var(--text-stagger-line-step)) backwards;
+}
+@keyframes text-stagger-line-up {
+  from {
+    translate: 0 100%;
+    clip-path: inset(-10% -5% 100% -5%);
+  }
+  /* 20% of margin under the line: the descenders (g, p, y) are not cut. */
+  to {
+    translate: 0 0;
+    clip-path: inset(-10% -5% -20% -5%);
+  }
+}
+@keyframes text-stagger-line-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .text-stagger-line > span {
+    animation: text-stagger-line-fade 120ms linear;
+  }
+}
+[data-motion="reduce"] .text-stagger-line > span {
+  animation: text-stagger-line-fade 120ms linear;
+}
+
+/* Expected HTML:
+
+<h1 class="text-stagger-line">
+  <span style="--i: 0">A hand-sewn notebook</span>
+  <span style="--i: 1">that opens flat</span>
+</h1>
+*/

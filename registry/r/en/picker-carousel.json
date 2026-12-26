@@ -1,0 +1,143 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "picker-carousel",
+  "type": "registry:component",
+  "title": "Picker Carousel",
+  "description": "A choice made by scrolling: the card that stops in the center is the answer.",
+  "categories": [
+    "interactions",
+    "geste",
+    "clavier",
+    "formulaire"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/picker-carousel.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/picker-carousel.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useLayoutEffect, useRef, type ComponentProps, type KeyboardEvent, type ReactNode } from \"react\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\n\nexport interface PickerChoice {\n  id: string;\n  label: string;\n  /** What this choice changes, in one sentence. */\n  description: string;\n  /** A face, a color, a shape. */\n  visual: ReactNode;\n}\n\nexport interface PickerCarouselProps extends Omit<ComponentProps<\"div\">, \"children\" | \"onChange\"> {\n  /** The choices, from left to right. */\n  choices: readonly PickerChoice[];\n  /** Identifier of the choice in the center. */\n  value: string;\n  /** Called when a choice settles in the center. */\n  onChange: (id: string) => void;\n  /** What is being chosen: “Tone of the assistant”. */\n  label: string;\n  /** Name of the field in a form: the choice leaves with it. */\n  name?: string;\n  /**\n   * Width of a card, in pixels.\n   * @default 176\n   */\n  width?: number;\n  /**\n   * Relief: at 0 the cards stay flat, at 1 the side ones move away and turn.\n   * @default 0.7\n   */\n  depth?: number;\n  className?: string;\n}\n\n/** A choice made by scrolling: the card in the center is the answer. */\nexport function PickerCarousel({ choices, value, onChange, label, name, width = 176, depth = 0.7, className = \"\", ...rest }: PickerCarouselProps) {\n  const id = useId();\n  const rail = useRef<HTMLDivElement>(null);\n  const reduced = useReducedMotion(rail);\n  const index = Math.max(0, choices.findIndex((c) => c.id === value));\n  const chosen = choices[index];\n  const state = useRef({ index, onChange, choices });\n  /** True during a scroll launched by the code: it must not choose what it flies over. */\n  const steering = useRef(false);\n\n  const reach = (rank: number, smooth: boolean) => {\n    const el = rail.current;\n    const card = el?.children[rank] as HTMLElement | undefined;\n    if (!el || !card) return;\n    const left = card.offsetLeft + card.offsetWidth / 2 - el.clientWidth / 2;\n    // Already in place: no scroll will happen, so nothing to ignore afterwards.\n    if (Math.abs(el.scrollLeft - left) < 2) return;\n    steering.current = true;\n    el.scrollTo({ left, behavior: smooth ? \"smooth\" : \"instant\" });\n  };\n\n  useEffect(() => {\n    state.current = { index, onChange, choices };\n  });\n  // Chosen by click, with the keyboard or by the rest of the page: the row always goes to the value.\n  const placed = useRef(false);\n  useEffect(() => {\n    if (placed.current) reach(index, !reduced);\n    placed.current = true;\n  }, [index, reduced]);\n  useLayoutEffect(() => {\n    const el = rail.current;\n    if (!el) return;\n    let frame = 0;\n    let still: ReturnType<typeof setTimeout>;\n    const shape = () => {\n      frame = 0;\n      const middle = el.scrollLeft + el.clientWidth / 2;\n      let near = 0;\n      let gap = Infinity;\n      [...el.children].forEach((node, i) => {\n        const card = node as HTMLElement;\n        const off = (card.offsetLeft + card.offsetWidth / 2 - middle) / card.offsetWidth;\n        if (Math.abs(off) < gap) [near, gap] = [i, Math.abs(off)];\n        const bend = Math.max(-1.6, Math.min(1.6, off)) * (reduced ? 0 : depth);\n        // The browser aligns the cell, distortion included: so its content is what leans, never the cell.\n        const face = card.firstElementChild as HTMLElement;\n        face.style.transform = `perspective(700px) translateX(${(-bend * 12).toFixed(2)}%) translateZ(${(-Math.abs(bend) * 90).toFixed(1)}px) rotateY(${(-bend * 26).toFixed(2)}deg)`;\n        // The side cards step back, but their name stays readable.\n        face.style.opacity = String(Math.max(0.6, 1 - Math.abs(off) * 0.3).toFixed(3));\n      });\n      return near;\n    };\n    const onScroll = () => {\n      if (!frame) frame = requestAnimationFrame(shape);\n      clearTimeout(still);\n      // The choice is made when the row settles, not while it is running.\n      still = setTimeout(() => {\n        const near = shape();\n        const { index: now, choices: all, onChange: tell } = state.current;\n        const picked = all[near];\n        const steered = steering.current;\n        steering.current = false;\n        if (steered || near === now || !picked) return;\n        tell(picked.id);\n        // Choice refused by the page: the row returns to the current value.\n        still = setTimeout(() => reach(state.current.index, !reduced), 60);\n      }, 110);\n    };\n    const free = () => void (steering.current = false);\n    const observer = new ResizeObserver(() => {\n      reach(state.current.index, false);\n      shape();\n    });\n    observer.observe(el);\n    el.addEventListener(\"scroll\", onScroll, { passive: true });\n    // A hand on the row takes the choice back.\n    for (const type of [\"pointerdown\", \"wheel\", \"touchstart\"]) el.addEventListener(type, free, { passive: true });\n    return () => {\n      for (const type of [\"pointerdown\", \"wheel\", \"touchstart\"]) el.removeEventListener(type, free);\n      observer.disconnect();\n      el.removeEventListener(\"scroll\", onScroll);\n      cancelAnimationFrame(frame);\n      clearTimeout(still);\n    };\n  }, [depth, reduced, width]);\n\n  const pick = (rank: number, focus = false) => {\n    const next = choices[Math.max(0, Math.min(choices.length - 1, rank))];\n    if (!next) return;\n    if (next.id !== value) onChange(next.id);\n    if (focus) rail.current?.querySelectorAll<HTMLElement>('[role=\"radio\"]')[choices.indexOf(next)]?.focus({ preventScroll: true });\n  };\n  const keys = (e: KeyboardEvent) => {\n    const rtl = rail.current && getComputedStyle(rail.current).direction === \"rtl\" ? -1 : 1;\n    const to = { ArrowRight: index + rtl, ArrowLeft: index - rtl, ArrowDown: index + 1, ArrowUp: index - 1, Home: 0, End: choices.length - 1 }[e.key];\n    if (to === undefined) return;\n    e.preventDefault();\n    pick(to, true);\n  };\n\n  return (\n    <div {...rest} className={`grid justify-items-center ${className}`}>\n      <div\n        ref={rail}\n        role=\"radiogroup\"\n        aria-label={label}\n        onKeyDown={keys}\n        className=\"relative flex w-full snap-x snap-mandatory overflow-x-auto py-3 [scrollbar-width:none]\"\n        style={{ paddingInline: `calc(50% - ${width / 2}px)` }}\n      >\n        {choices.map((c, i) => (\n          <button\n            key={c.id}\n            type=\"button\"\n            role=\"radio\"\n            aria-checked={i === index}\n            aria-describedby={i === index ? `${id}-text` : undefined}\n            tabIndex={i === index ? 0 : -1}\n            onClick={() => pick(i)}\n            style={{ width }}\n            className=\"group shrink-0 snap-center px-1.5 outline-none\"\n          >\n            <span className=\"grid justify-items-center gap-4 rounded-(--sr-radius-panel) border border-(--sr-rule) bg-(--sr-card) px-3 py-6 -outline-offset-2 outline-transparent transition-[border-color,background-color] duration-(--sr-dur-base) group-hover:border-(--sr-edge) group-aria-checked:border-(--sr-edge) group-aria-checked:bg-(--sr-lift) group-aria-checked:outline-2 group-focus-visible:outline-2 group-focus-visible:outline-(--sr-mark)\">\n              {c.visual}\n              <span className=\"font-medium\">{c.label}</span>\n            </span>\n          </button>\n        ))}\n      </div>\n      {name && <input type=\"hidden\" name={name} value={chosen?.id ?? \"\"} />}\n      <p id={`${id}-text`} className=\"mt-3 grid min-h-12 max-w-80 px-4 text-center text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2)\">\n        <span key={chosen?.id} className=\"[transition:opacity_var(--sr-dur-base)_linear] starting:opacity-0\">{chosen?.description}</span>\n      </p>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * True if the system asks for less motion, or if the element lives under a\n * `data-motion=\"reduce\"` container. Updates if either one changes.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-base": "230ms",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Choosing and adjusting",
+    "file": "packages/ui/interactions/picker-carousel.tsx",
+    "export": "PickerCarousel",
+    "line": "The card in the center is the answer",
+    "when": "Three to seven options told apart by how they look: a tone, a voice, an avatar, a rhythm.",
+    "avoid": "A long list, or options that have to be compared with each other: they are not all visible at once.",
+    "weight": {
+      "first": 1.9
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "choices",
+        "type": "readonly PickerChoice[]",
+        "required": true,
+        "description": "The choices, from left to right."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "description": "Identifier of the choice in the center."
+      },
+      {
+        "name": "onChange",
+        "type": "(id: string) => void",
+        "required": true,
+        "description": "Called when a choice settles in the center."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "What is being chosen: “Tone of the assistant”."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "Name of the field in a form: the choice leaves with it."
+      },
+      {
+        "name": "width",
+        "type": "number",
+        "required": false,
+        "default": "176",
+        "description": "Width of a card, in pixels."
+      },
+      {
+        "name": "depth",
+        "type": "number",
+        "required": false,
+        "default": "0.7",
+        "description": "Relief: at 0 the cards stay flat, at 1 the side ones move away and turn."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "PickerChoice",
+        "code": "interface PickerChoice {\n  id: string;\n  label: string;\n  /** What this choice changes, in one sentence. */\n  description: string;\n  /** A face, a color, a shape. */\n  visual: ReactNode;\n}"
+      }
+    ],
+    "usage": "<PickerCarousel label=\"Assistant's tone\" choices={choices} value={tone} onChange={setTone} />",
+    "prompt": "Add PickerCarousel (Sillage Research) to this React 19 and Tailwind v4 project. A choice made by scrolling: the card that stops in the center is the answer.\nFile: packages/ui/interactions/picker-carousel.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/picker-carousel\nImport: import { PickerCarousel } from \"@/components/sillage/interactions/picker-carousel\"\nProps: choices: readonly PickerChoice[]; value: string; onChange: (id: string) => void; label: string; name?: string; width?: number; depth?: number; className?: string\nChosen settings:\n{{reglages}}\nUse it when: Three to seven options told apart by how they look: a tone, a voice, an avatar, a rhythm.\nAvoid it when: A long list, or options that have to be compared with each other: they are not all visible at once.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- width: 176\n- depth: 0.7"
+  }
+}

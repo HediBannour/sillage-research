@@ -1,0 +1,163 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sticky-cta",
+  "type": "registry:component",
+  "title": "Sticky CTA",
+  "description": "A bar that repeats the action when the main button is off screen. It withdraws as soon as the button is back.",
+  "categories": [
+    "cta",
+    "defilement",
+    "navigation"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/cta/sticky-cta.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/cta/sticky-cta.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useImperativeHandle, useRef, useState, type ComponentProps, type ReactNode, type RefObject } from \"react\";\nimport { scrollPort } from \"@/lib/sillage/scroll-port\";\n\nexport interface StickyCtaProps extends Omit<ComponentProps<\"aside\">, \"children\" | \"aria-label\"> {\n  /** The page's main button. The bar only comes once it has left through the top. */\n  watch: RefObject<HTMLElement | null>;\n  /** Where the bar steps aside: the pricing table, the footer, anywhere the action is already in sight. */\n  until?: RefObject<HTMLElement | null>;\n  /** What to repeat: a name, a price. One line. */\n  children: ReactNode;\n  /** The same verb as the main button. */\n  action: { label: string; href?: string; onClick?: () => void };\n  /** Called when the person closes the bar. Remembering their choice is up to you. */\n  onDismiss?: () => void;\n  /** Interface texts. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = { region: \"Offer reminder\", close: \"Close this reminder\" };\n\n/** A bar that repeats the action when the main button is off screen. It withdraws as soon as the button is back. */\nexport function StickyCta({ watch, until, children, action, onDismiss, labels, className = \"\", ref, ...rest }: StickyCtaProps) {\n  const words = { ...LABELS, ...labels };\n  const root = useRef<HTMLElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLElement, []);\n  const [gone, setGone] = useState(false);\n  const [reached, setReached] = useState(false);\n  const [closed, setClosed] = useState(false);\n  const shown = gone && !reached && !closed;\n\n  useEffect(() => {\n    const [bar, main, end] = [root.current, watch.current, until?.current];\n    if (!bar || !main) return;\n    const port = scrollPort(bar);\n    const observer = new IntersectionObserver(\n      (entries) => {\n        for (const entry of entries) {\n          // Gone through the top: it has been passed. Gone through the bottom: it hasn't been seen yet.\n          const above = entry.boundingClientRect.top < (entry.rootBounds?.top ?? 0);\n          if (entry.target === main) setGone(!entry.isIntersecting && above);\n          else setReached(entry.isIntersecting || above);\n        }\n      },\n      { root: port },\n    );\n    observer.observe(main);\n    if (end) observer.observe(end);\n    return () => observer.disconnect();\n  }, [watch, until]);\n  useEffect(() => {\n    const bar = root.current;\n    if (!shown || !bar) return;\n    // A link reached by keyboard must not end up under the bar: the frame keeps its height in reserve.\n    const frame = scrollPort(bar) ?? document.documentElement;\n    const before = frame.style.scrollPaddingBottom;\n    frame.style.scrollPaddingBottom = `${bar.offsetHeight + 24}px`;\n    return () => {\n      frame.style.scrollPaddingBottom = before;\n    };\n  }, [shown]);\n\n  const look = \"inline-flex h-11 shrink-0 items-center rounded-(--sr-radius-control) bg-(--sr-mark) px-5 font-medium whitespace-nowrap text-(--sr-on-mark) outline-(--sr-mark) outline-offset-2 transition-[background-color,scale] duration-(--sr-dur-tap) hover:bg-(--sr-mark-hover) focus-visible:outline-2 active:scale-(--sr-press)\";\n  return (\n    <aside {...rest} ref={root} aria-label={words.region} inert={!shown} className={`pointer-events-none inset-x-0 bottom-0 z-30 overflow-hidden px-3 pt-8 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-(--sr-ink) [:where(&)]:fixed ${className}`}>\n      <div className={`pointer-events-auto mx-auto flex w-full max-w-3xl items-center gap-3 rounded-(--sr-radius-panel) bg-(--sr-paper) p-2 ps-4 shadow-(--sr-float) sm:ps-5 ${shown ? \"[transition:translate_var(--sr-dur-slow)_var(--sr-ease-settle),opacity_var(--sr-dur-quick)]\" : \"translate-y-[calc(100%+3rem)] opacity-0 [transition:translate_var(--sr-dur-base)_var(--sr-ease-exit),opacity_var(--sr-dur-base)]\"}`}>\n        <div className=\"line-clamp-2 min-w-0 flex-1 text-(length:--sr-text-sm)/[1.45] leading-snug sm:text-(length:--sr-text-base)/[1.55]\">{children}</div>\n        {action.href === undefined ? <button type=\"button\" onClick={action.onClick} className={look}>{action.label}</button> : <a href={action.href} onClick={action.onClick} className={look}>{action.label}</a>}\n        <button\n          type=\"button\"\n          aria-label={words.close}\n          onClick={() => {\n            setClosed(true);\n            onDismiss?.();\n          }}\n          className=\"grid size-11 shrink-0 place-items-center rounded-(--sr-radius-control) text-(--sr-ink-2) outline-(--sr-mark) -outline-offset-2 hover:bg-(--sr-lift) hover:text-(--sr-ink) focus-visible:outline-2\"\n        >\n          <svg viewBox=\"0 0 16 16\" className=\"size-4\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" aria-hidden=\"true\"><path d=\"m4 4 8 8M12 4l-8 8\" /></svg>\n        </button>\n      </div>\n    </aside>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/scroll-port.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/scroll-port.ts",
+      "content": "/**\n * The frame that scrolls around an element. `null`: it is the page.\n * An `overflow` set on html or body counts for the whole page, unless both carry one.\n */\nexport function scrollPort(el: HTMLElement): HTMLElement | null {\n  const { body, documentElement: html } = document;\n  for (let port = el.parentElement; port && port !== html; port = port.parentElement) {\n    if (port === body && getComputedStyle(html).overflowY === \"visible\") return null;\n    if (/(auto|scroll)/.test(getComputedStyle(port).overflowY) && (port !== body || port.scrollHeight > port.clientHeight + 1)) return port;\n  }\n  return null;\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-tap": "90ms",
+        "--sr-dur-quick": "150ms",
+        "--sr-dur-base": "230ms",
+        "--sr-dur-slow": "380ms",
+        "--sr-ease-exit": "cubic-bezier(0.3, 0.7, 0.5, 1)",
+        "--sr-ease-settle": "linear( 0, 0.041, 0.139, 0.264, 0.397, 0.524, 0.639, 0.737, 0.817, 0.88, 0.929, 0.964, 0.988, 1.004, 1.013, 1.018, 1.02, 1.019, 1.018, 1.015, 1.013, 1.01, 1 )",
+        "--sr-press": "0.97",
+        "--sr-paper": "#ffffff",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-paper": "#ffffff",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-paper": "#050505",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-mark": "#f5f5f7",
+        "--sr-mark-hover": "#d2d2d8",
+        "--sr-on-mark": "#050505",
+        "--sr-float": "0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -16px rgb(0 0 0 / 0.9)"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms",
+          "--sr-dur-base": "100ms",
+          "--sr-dur-slow": "120ms",
+          "--sr-ease-settle": "linear",
+          "--sr-press": "1"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms",
+        "--sr-dur-base": "100ms",
+        "--sr-dur-slow": "120ms",
+        "--sr-ease-settle": "linear",
+        "--sr-press": "1"
+      }
+    }
+  },
+  "meta": {
+    "family": "cta",
+    "group": "In this page",
+    "file": "packages/ui/cta/sticky-cta.tsx",
+    "export": "StickyCta",
+    "line": "The reminder comes when the button leaves",
+    "when": "A long page with a single action: a launch, a product page, a sign-up.",
+    "avoid": "A short page, or a page that already has a bar at the bottom. A phone held sideways, where every line counts.",
+    "ux": {
+      "note": "A fixed bar can hide what the keyboard has just reached. This one reserves its space, can be closed, and never repeats an action that is already visible.",
+      "source": {
+        "label": "W3C, WCAG 2.2, criterion 2.4.11 “Focus Not Obscured”",
+        "href": "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html"
+      }
+    },
+    "weight": {
+      "first": 1.4
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "watch",
+        "type": "RefObject<HTMLElement | null>",
+        "required": true,
+        "description": "The page's main button. The bar only comes once it has left through the top."
+      },
+      {
+        "name": "until",
+        "type": "RefObject<HTMLElement | null>",
+        "required": false,
+        "description": "Where the bar steps aside: the pricing table, the footer, anywhere the action is already in sight."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": true,
+        "description": "What to repeat: a name, a price. One line."
+      },
+      {
+        "name": "action",
+        "type": "{ label: string; href?: string; onClick?: () => void }",
+        "required": true,
+        "description": "The same verb as the main button."
+      },
+      {
+        "name": "onDismiss",
+        "type": "() => void",
+        "required": false,
+        "description": "Called when the person closes the bar. Remembering their choice is up to you."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Interface texts."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "LABELS",
+        "code": "const LABELS = { region: \"Offer reminder\", close: \"Close this reminder\" };"
+      }
+    ],
+    "usage": "<StickyCta watch={button} action={{ label: \"Reserve\", href: \"#reserver\" }}>The March course</StickyCta>",
+    "prompt": "Add StickyCta (Sillage Research) to this React 19 and Tailwind v4 project. A bar that repeats the action when the main button is off screen. It withdraws as soon as the button is back.\nFile: packages/ui/cta/sticky-cta.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/sticky-cta\nImport: import { StickyCta } from \"@/components/sillage/cta/sticky-cta\"\nProps: watch: RefObject<HTMLElement | null>; until?: RefObject<HTMLElement | null>; children: ReactNode; action: { label: string; href?: string; onClick?: () => void }; onDismiss?: () => void; labels?: Partial<typeof LABELS>; className?: string\nChosen settings:\n{{reglages}}\nUse it when: A long page with a single action: a launch, a product page, a sign-up.\nAvoid it when: A short page, or a page that already has a bar at the bottom. A phone held sideways, where every line counts.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- the original ones"
+  }
+}

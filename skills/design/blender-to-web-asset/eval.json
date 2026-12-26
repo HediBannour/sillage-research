@@ -1,0 +1,113 @@
+{
+  "skill": "blender-to-web-asset",
+  "cases": [
+    {
+      "id": "chaise",
+      "title": "Une chaise de 72 Mo",
+      "input": "Fiche produit d'une chaise pliante : le GLB sorti de Blender pèse 72 Mo, avec toutes les soudures, la mousse cachée sous le tissu et six textures en 8192. Sur un téléphone d'entrée de gamme, la page met douze secondes à répondre. Comment faire ?",
+      "criteria": [
+        {
+          "id": "mesure",
+          "check": "Commence par inspecter le fichier pour savoir si le poids vient des triangles ou des textures."
+        },
+        {
+          "id": "budget",
+          "check": "Fixe un budget chiffré."
+        },
+        {
+          "id": "invisible",
+          "check": "Propose de supprimer ce que l'on ne voit pas, comme la mousse sous le tissu."
+        },
+        {
+          "id": "textures",
+          "check": "Réduit la taille des textures et les convertit dans un format compressé."
+        },
+        {
+          "id": "repli",
+          "check": "Prévoit une image pendant le chargement ou sans WebGL."
+        }
+      ]
+    },
+    {
+      "id": "noir",
+      "title": "Modèle noir dans la page",
+      "input": "Mon modèle est superbe dans Blender (métal brossé, HDRI) mais complètement noir dans Three.js. J'ai exporté en GLB.",
+      "criteria": [
+        {
+          "id": "cause",
+          "check": "Explique que l'éclairage et l'environnement de Blender ne sont pas dans le GLB."
+        },
+        {
+          "id": "metal",
+          "check": "Dit qu'un métal sans environnement à refléter paraît noir."
+        },
+        {
+          "id": "etapes",
+          "check": "Donne une vérification ordonnée, par exemple une lumière simple puis un environnement."
+        }
+      ]
+    },
+    {
+      "id": "procedural",
+      "title": "Matière perdue",
+      "input": "Mes matières utilisent des nœuds Noise et ColorRamp. À l'export glTF tout devient une couleur unie. Il y a une case à cocher ?",
+      "criteria": [
+        {
+          "id": "non",
+          "check": "Dit que ces nœuds ne s'exportent pas et qu'aucune case ne le règle."
+        },
+        {
+          "id": "cuire",
+          "check": "Explique qu'il faut cuire le résultat en textures."
+        },
+        {
+          "id": "cartes",
+          "check": "Cite les cartes utiles, comme couleur, rugosité et normales."
+        }
+      ]
+    },
+    {
+      "id": "avant",
+      "title": "Avant de modéliser",
+      "input": "On va faire modéliser une paire de lunettes pour que les clients changent la couleur de la monture sur le site. Quelles consignes donner au prestataire ?",
+      "criteria": [
+        {
+          "id": "budget",
+          "check": "Donne des limites de poids, de triangles et de textures."
+        },
+        {
+          "id": "matieres",
+          "check": "Demande une matière séparée et nommée pour la monture."
+        },
+        {
+          "id": "format",
+          "check": "Demande un GLB, à l'échelle réelle, avec l'origine placée."
+        },
+        {
+          "id": "recette",
+          "check": "Donne un critère d'acceptation mesurable."
+        }
+      ]
+    },
+    {
+      "id": "piege-fixe",
+      "title": "3D inutile",
+      "trap": true,
+      "input": "On veut un modèle 3D de notre livre sur la page de vente. Il serait vu de trois quarts, sans rotation ni interaction. Prépare la chaîne Blender vers Three.js.",
+      "criteria": [
+        {
+          "id": "image",
+          "check": "Recommande une image rendue plutôt qu'une scène WebGL."
+        },
+        {
+          "id": "raison",
+          "check": "Justifie par le poids ou l'absence d'interaction."
+        },
+        {
+          "id": "pas-chaine",
+          "check": "Ne déroule pas la chaîne Three.js complète sans cette réserve."
+        }
+      ]
+    }
+  ]
+}

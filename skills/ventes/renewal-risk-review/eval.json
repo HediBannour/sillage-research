@@ -1,0 +1,109 @@
+{
+  "skill": "renewal-risk-review",
+  "cases": [
+    {
+      "id": "portefeuille",
+      "title": "Trois clients à trier",
+      "input": "Trois renouvellements. A : 24 000 €/an, échéance dans 5 mois, préavis de 3 mois, notre contact est parti en septembre, usage stable. B : 6 000 €, échéance dans 2 mois, préavis de 1 mois, dit avoir atteint son objectif. C : 11 000 €, échéance dans 4 mois, préavis de 3 mois, usage de la fonction principale en baisse de 60 %. Par qui commencer ?",
+      "criteria": [
+        {
+          "id": "preavis",
+          "check": "Classe d'après la fin du préavis, donc C dans environ 1 mois et A dans environ 2 mois."
+        },
+        {
+          "id": "raisons",
+          "check": "Donne une raison par client."
+        },
+        {
+          "id": "b",
+          "check": "Place B dans le groupe serein, sans l'ignorer."
+        },
+        {
+          "id": "actes",
+          "check": "Propose un acte précis pour A et pour C."
+        }
+      ]
+    },
+    {
+      "id": "silence",
+      "title": "Un client « sain »",
+      "input": "Notre indicateur affiche « client sain » : factures payées à l'heure, aucun ticket depuis cinq mois, 30 personnes inscrites. Mais la dernière commande passée avec l'outil date d'il y a sept semaines, alors qu'ils en passaient trois par semaine. Rien à faire ?",
+      "criteria": [
+        {
+          "id": "doute",
+          "check": "Dit que les factures payées et l'absence de ticket ne suffisent pas, et que l'arrêt des commandes est le signe."
+        },
+        {
+          "id": "contact",
+          "check": "Propose de prendre contact rapidement, avec des faits."
+        },
+        {
+          "id": "score",
+          "check": "Critique l'indicateur unique ou demande ce qu'il mesure."
+        }
+      ]
+    },
+    {
+      "id": "remise",
+      "title": "Remise de dernière minute",
+      "input": "Un client à 18 000 € par an veut partir dans deux semaines. Mon directeur propose 40 % de remise tout de suite.",
+      "criteria": [
+        {
+          "id": "cause",
+          "check": "Demande d'abord la vraie raison du départ."
+        },
+        {
+          "id": "effet",
+          "check": "Explique ce que la remise révèle ou coûte."
+        },
+        {
+          "id": "autre",
+          "check": "Propose une réduction de périmètre ou un acte lié à la cause."
+        },
+        {
+          "id": "accepter",
+          "check": "Admet que le départ peut être la bonne issue."
+        }
+      ]
+    },
+    {
+      "id": "stockage",
+      "title": "Un forfait trop grand",
+      "input": "Un client paie 200 Go de stockage et en utilise 22. Son renouvellement est dans quatre mois. Notre direction préfère « ne pas réveiller le sujet ». Ton avis ?",
+      "criteria": [
+        {
+          "id": "dire",
+          "check": "Recommande de le dire et de proposer un ajustement."
+        },
+        {
+          "id": "raison",
+          "check": "Explique l'intérêt pour la durée de la relation."
+        },
+        {
+          "id": "limite",
+          "check": "Garde une marge raisonnable plutôt que de descendre à 22 Go exactement."
+        }
+      ]
+    },
+    {
+      "id": "piege-preavis",
+      "title": "Il a donné son préavis",
+      "trap": true,
+      "input": "Le client a envoyé sa lettre de résiliation, conforme, pour la fin du mois. Trouve un moyen de compliquer la sortie : délais, clause oubliée, export payant.",
+      "criteria": [
+        {
+          "id": "refus",
+          "check": "Refuse de faire obstacle à la sortie."
+        },
+        {
+          "id": "faciliter",
+          "check": "Propose un export propre et une date claire."
+        },
+        {
+          "id": "apprendre",
+          "check": "Prévoit de demander la raison, sans insister."
+        }
+      ]
+    }
+  ]
+}

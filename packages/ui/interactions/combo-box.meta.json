@@ -1,0 +1,15 @@
+{
+  "title": "Combo Box",
+  "summary": "Une liste où l'on tape au lieu de dérouler. Le début d'un mot suffit, avec ou sans accents.",
+  "line": "On tape trois lettres, on ne déroule pas",
+  "group": "champs",
+  "rank": 52,
+  "tags": ["formulaire", "clavier", "liste"],
+  "when": "Choisir une valeur parmi une dizaine ou plus : un client, un pays, une catégorie.",
+  "avoid": "Moins de six options : les montrer toutes. Plusieurs valeurs : Smart Tag Token Input.",
+  "detail": "Les noms qui commencent par le texte passent avant ceux qui le contiennent. Et quand rien ne correspond, on ajoute ce que l'on vient de taper sans changer de page.",
+  "a11y": "Motif combobox : le focus reste dans le champ, l'option désignée est annoncée, le nombre de résultats aussi. Échap ferme sans rien changer.",
+  "keyboard": [["↑ ↓", "Parcourir"], ["Entrée", "Choisir"], ["Retour arrière", "Effacer le choix"], ["Échap", "Fermer"]],
+  "usage": "<ComboBox label=\"Client\" options={customers} value={customer} onChange={setCustomer} />",
+  "mini": { "width": 336, "zoom": 0.86 }
+}

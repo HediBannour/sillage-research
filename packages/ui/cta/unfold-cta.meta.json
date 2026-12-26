@@ -1,0 +1,17 @@
+{
+  "title": "Unfold CTA",
+  "summary": "Un bouton qui se déplie en champ, à l'endroit même où l'on a cliqué. On ne change ni de page ni d'idée.",
+  "line": "Le bouton se déplie en champ, sur place",
+  "group": "page",
+  "rank": 10,
+  "span": 1,
+  "tags": ["formulaire", "clavier", "attente"],
+  "when": "En tête d'une page, quand une adresse suffit pour commencer : un accès, un numéro d'essai, une date de sortie.",
+  "avoid": "Un formulaire de plusieurs champs, ou une action qui ne demande rien : le dépliage ajouterait un geste pour rien.",
+  "detail": "C'est le même bouton du début à la fin : il se resserre sur le côté, et le champ apparaît là où il était. Le clavier du téléphone s'ouvre dans le même geste. Échap referme, tant que rien n'est écrit.",
+  "a11y": "Le champ garde un vrai nom, visible pendant la saisie. Une erreur est annoncée, reliée au champ, et le focus y revient. La confirmation est annoncée à son tour.",
+  "keyboard": [["Entrée", "Déplie, puis envoie"], ["Échap", "Referme un champ vide"]],
+  "ux": {"note": "Le nom du champ reste au-dessus de ce que l'on écrit. Posé en gris dans le champ, il disparaîtrait à la première lettre, et il faudrait s'en souvenir.", "source": {"label": "Nielsen Norman Group, « Placeholders in Form Fields Are Harmful »", "href": "https://www.nngroup.com/articles/form-design-placeholders/"}},
+  "usage": "<UnfoldCta action=\"Recevoir l'accès\" onSubmit={join} />",
+  "mini": {"fill": true, "zoom": 0.9}
+}

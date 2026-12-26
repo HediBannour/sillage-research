@@ -1,0 +1,15 @@
+{
+  "title": "Scroll-Scrubbing Story",
+  "summary": "Une scène reste en place pendant que l'on défile : le doigt avance dans l'histoire, s'arrête, revient.",
+  "line": "Le défilement fait avancer la scène",
+  "group": "vitrine",
+  "rank": 65,
+  "span": 2,
+  "tags": ["defilement", "clavier"],
+  "when": "Expliquer un fonctionnement en trois à cinq temps, quand voir la transition aide à comprendre.",
+  "avoid": "Un simple argumentaire : retenir le défilement pour des phrases agace. Une page que l'on consulte souvent.",
+  "detail": "La scène ne reçoit qu'un nombre de 0 à 1. Le même endroit de la page donne toujours la même image, donc on peut revenir en arrière et partager un lien.",
+  "a11y": "Les textes forment une liste ordonnée, tous présents dans la page. Des boutons mènent à chaque moment. En mouvement réduit, la scène montre une image fixe par moment.",
+  "usage": "<ScrollStory steps={steps} scene={(progress) => <Diagram progress={progress} />} />",
+  "mini": { "fill": true }
+}

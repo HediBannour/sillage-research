@@ -1,0 +1,55 @@
+/* popover-origin — a menu opens from the exact corner of its button, and leaves faster. */
+:root {
+  --popover-origin-in: var(--sr-dur-base, 230ms);
+  --popover-origin-out: var(--sr-dur-quick, 150ms);
+  --popover-origin-scale: 0.95;
+  --popover-origin-gap: 6px;
+}
+.popover-origin {
+  margin: var(--popover-origin-gap) 0 0;
+  inset: auto;
+  position-area: block-end span-inline-end;
+  position-try-fallbacks: flip-block, flip-inline;
+  transform-origin: 0 0;
+  /* Closed state: these durations are those of the exit. */
+  opacity: 0;
+  scale: var(--popover-origin-scale);
+  transition:
+    opacity var(--popover-origin-out) var(--sr-ease-exit, ease-out),
+    scale var(--popover-origin-out) var(--sr-ease-exit, ease-out),
+    overlay var(--popover-origin-out) allow-discrete,
+    display var(--popover-origin-out) allow-discrete;
+}
+.popover-origin:dir(rtl) {
+  transform-origin: 100% 0;
+}
+.popover-origin:popover-open {
+  opacity: 1;
+  scale: 1;
+  transition-duration: var(--popover-origin-in);
+  transition-timing-function: var(--sr-ease-enter, ease-out);
+}
+@starting-style {
+  .popover-origin:popover-open {
+    opacity: 0;
+    scale: var(--popover-origin-scale);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --popover-origin-scale: 1;
+  }
+}
+[data-motion="reduce"] .popover-origin {
+  --popover-origin-scale: 1;
+}
+
+/* Expected HTML:
+
+<!-- The anchor is implicit: the button that carries popovertarget. No JavaScript. -->
+<button type="button" popovertarget="actions">Actions</button>
+<div id="actions" popover class="popover-origin">
+  <button type="button">Rename</button>
+  <button type="button">Duplicate</button>
+</div>
+*/

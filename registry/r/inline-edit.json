@@ -1,0 +1,148 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "inline-edit",
+  "type": "registry:component",
+  "title": "Inline Edit",
+  "description": "Un texte que l'on corrige où il est, titre ou paragraphe. Il ne change ni de taille, ni de place, ni de lignes.",
+  "categories": [
+    "interactions",
+    "formulaire",
+    "texte",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/inline-edit.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/inline-edit.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type MouseEvent } from \"react\";\nimport { composing } from \"@/lib/sillage/keys\";\n\nexport interface InlineEditProps extends Omit<ComponentProps<\"span\">, \"children\" | \"onChange\"> {\n  /** Ce que l'on modifie, pour qui ne voit pas la page : « Nom du projet ». */\n  label: string;\n  /** Le texte enregistré. */\n  value: string;\n  /** Enregistre. Rendez une promesse : si elle échoue, le texte tapé revient dans le champ, avec la raison. */\n  onSave: (value: string) => unknown;\n  /** Ce qui manque à cette valeur, ou `null`. */\n  check?: (value: string) => string | null;\n  /** Écrit à la place d'un texte vide. Sans lui, un texte vide est refusé. */\n  placeholder?: string;\n  /**\n   * Plusieurs lignes : Entrée passe à la ligne, et Entrée avec Contrôle ou Commande enregistre.\n   * @default false\n   */\n  multiline?: boolean;\n  disabled?: boolean;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  edit: (label: string) => `Modifier\\u00a0: ${label}`,\n  empty: \"Il faut au moins un mot.\",\n  saving: \"Enregistrement…\",\n  saved: \"Enregistré\",\n  failed: \"Non enregistré. Votre texte est toujours là.\",\n};\n\n/** La lettre sous le pointeur. Deux noms pour la même chose, selon le navigateur. */\nfunction letterAt(x: number, y: number, within: Node): number | null {\n  const page = document as unknown as { caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null };\n  const spot = page.caretPositionFromPoint?.(x, y);\n  if (spot) return within.contains(spot.offsetNode) ? spot.offset : null;\n  const range = (document as unknown as { caretRangeFromPoint?: (x: number, y: number) => Range | null }).caretRangeFromPoint?.(x, y);\n  return range && within.contains(range.startContainer) ? range.startOffset : null;\n}\n\n/** Un texte que l'on corrige où il est, titre ou paragraphe. Il garde sa taille, sa place et ses lignes ; le curseur tombe sur la lettre que l'on a visée. */\nexport function InlineEdit({ label, value, onSave, check, placeholder, multiline = false, disabled = false, labels, className = \"\", ref, ...rest }: InlineEditProps) {\n  const words = { ...LABELS, ...labels };\n  const id = useId();\n  const root = useRef<HTMLSpanElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLSpanElement, []);\n  const field = useRef<HTMLTextAreaElement>(null);\n  const plain = useRef<HTMLButtonElement>(null);\n  /** Où poser le curseur à l'ouverture : sur une lettre, sur tout le texte, ou nulle part si la personne est déjà ailleurs. */\n  const spot = useRef<number | \"all\" | \"none\">(\"all\");\n  const alive = useRef(true);\n  const [draft, setDraft] = useState<string | null>(null);\n  /** Le texte en route vers le serveur : déjà affiché, pas encore promis. */\n  const [sent, setSent] = useState<string | null>(null);\n  const [fault, setFault] = useState(\"\");\n  const [saved, setSaved] = useState(false);\n  const editing = draft !== null;\n  useEffect(() => {\n    alive.current = true;\n    return () => void (alive.current = false);\n  }, []);\n  useLayoutEffect(() => {\n    const el = field.current;\n    if (!editing || !el || spot.current === \"none\") return;\n    el.focus({ preventScroll: true });\n    if (spot.current === \"all\") el.select();\n    else el.setSelectionRange(spot.current, spot.current);\n  }, [editing]);\n  useEffect(() => {\n    if (!saved) return;\n    const timer = setTimeout(() => setSaved(false), 1600);\n    return () => clearTimeout(timer);\n  }, [saved]);\n\n  const start = (event: MouseEvent<HTMLButtonElement>) => {\n    // Un clic au clavier n'a pas de lettre sous lui : tout est pris, prêt à être remplacé.\n    spot.current = (event.detail > 0 && value ? letterAt(event.clientX, event.clientY, event.currentTarget) : null) ?? \"all\";\n    setFault(\"\");\n    setSaved(false);\n    setDraft(value);\n  };\n  /** Le focus est-il resté ici ? Le champ qui disparaît le laisse retomber sur la page. */\n  const near = () => document.activeElement === document.body || (root.current?.contains(document.activeElement) ?? false);\n  const back = () => requestAnimationFrame(() => near() && plain.current?.focus({ preventScroll: true }));\n  const cancel = () => {\n    setDraft(null);\n    setFault(\"\");\n    back();\n  };\n  const save = async () => {\n    if (draft === null || sent !== null) return;\n    const next = multiline ? draft.trim() : draft.replace(/\\s+/g, \" \").trim();\n    if (next === value) return cancel();\n    const wrong = next === \"\" ? (placeholder === undefined ? words.empty : null) : (check?.(next) ?? null);\n    if (wrong) return setFault(wrong);\n    setDraft(null);\n    setFault(\"\");\n    setSent(next);\n    back();\n    let ok = true;\n    try {\n      await onSave(next);\n    } catch {\n      ok = false;\n    }\n    if (!alive.current) return;\n    setSent(null);\n    if (ok) return setSaved(true);\n    // Refusé : le texte tapé revient dans le champ, rien n'est à refaire. Sans reprendre le focus à qui écrit déjà plus loin.\n    spot.current = near() ? next.length : \"none\";\n    setDraft(next);\n    setFault(words.failed);\n  };\n  const keys = (event: KeyboardEvent) => {\n    if (composing(event)) return;\n    if (event.key === \"Enter\" && (!multiline || event.ctrlKey || event.metaKey)) {\n      event.preventDefault();\n      void save();\n    }\n    if (event.key !== \"Escape\") return;\n    event.preventDefault();\n    event.stopPropagation();\n    cancel();\n  };\n\n  const shown = sent ?? value;\n  // Le même corps, la même graisse, les mêmes retours à la ligne : le champ se pose exactement sur le texte.\n  // Des lignes équilibrées, comme celles d'un titre, ne le permettent pas : un champ ne sait pas équilibrer les siennes.\n  // Au doigt, 16 px au moins dans les deux états : en dessous, l'iPhone agrandit la page dès que l'on écrit.\n  const same = \"col-start-1 row-start-1 min-w-0 text-wrap whitespace-pre-wrap wrap-anywhere [font:inherit] [letter-spacing:inherit] text-start pointer-coarse:text-[length:max(1rem,1em)]\";\n  return (\n    <span {...rest} ref={root} className={`[:where(&)]:block [:where(&)]:w-fit [:where(&)]:max-w-full ${className}`}>\n      {/* À droite, la place du crayon est gardée dans les deux états : le texte se replie au même endroit. */}\n      <span className={`group/edit relative -ms-1.5 grid rounded-(--sr-radius-inner) ps-1.5 pe-[calc(0.7em+0.75rem)] ${editing ? `bg-(--sr-card) outline-2 ${fault ? \"outline-(--sr-bad)\" : \"outline-(--sr-mark)\"}` : disabled ? \"\" : \"hover:bg-(--sr-lift)\"}`}>\n        {editing ? (\n          <>\n            {/* Ce double invisible donne sa largeur et ses lignes au champ : il grandit lettre à lettre, dans tous les navigateurs. */}\n            <span aria-hidden=\"true\" className={`${same} invisible`}>{`${draft || placeholder || \" \"}\\u200b`}</span>\n            <textarea\n              ref={field}\n              rows={1}\n              value={draft}\n              placeholder={placeholder}\n              // Vide, le champ suit la page ; rempli, il suit ce qu'on y écrit.\n              dir={draft ? \"auto\" : undefined}\n              aria-label={label}\n              aria-invalid={fault !== \"\" || undefined}\n              aria-describedby={`${id}-state`}\n              enterKeyHint={multiline ? undefined : \"done\"}\n              onChange={(event) => {\n                // Sur une seule ligne, un texte collé perd ses retours, pas ses mots.\n                setDraft(multiline ? event.target.value : event.target.value.replace(/\\s*\\n\\s*/g, \" \"));\n                setFault(\"\");\n              }}\n              onKeyDown={keys}\n              // Cliquer ailleurs garde ce que l'on a écrit ; seule la touche Échap y renonce. Changer de fenêtre ne referme rien.\n              onBlur={(event) => document.activeElement !== event.currentTarget && void save()}\n              className={`${same} size-full resize-none overflow-hidden bg-transparent p-0 outline-none placeholder:text-(--sr-ink-2)`}\n            />\n          </>\n        ) : (\n          <button ref={plain} type=\"button\" disabled={disabled} aria-label={`${shown || placeholder || \"\"}. ${words.edit(label)}`} aria-describedby={`${id}-state`} onClick={start} className={`${same} cursor-text outline-(--sr-mark) outline-offset-4 focus-visible:outline-2 disabled:cursor-default ${shown ? \"\" : \"text-(--sr-ink-2)\"} ${sent === null ? \"\" : \"opacity-70\"}`}>\n            <span dir=\"auto\">{shown || placeholder}</span>\n            {/* Hors du flux, mais là où finit le texte : au bout de la dernière ligne. */}\n            {!disabled && (\n              <svg viewBox=\"0 0 16 16\" aria-hidden=\"true\" className={`absolute inline ms-1.5 mt-[0.3em] size-[max(0.875rem,0.6em)] transition-opacity duration-(--sr-dur-quick) ${saved ? \"text-(--sr-good)\" : \"text-(--sr-ink-2) opacity-0 group-focus-within/edit:opacity-100 group-hover/edit:opacity-100 pointer-coarse:opacity-100\"}`} fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.3\" strokeLinecap=\"round\" strokeLinejoin=\"round\">\n                <path d={saved ? \"m3.4 8.6 3 3 6.2-6.8\" : \"m10.6 2.8 2.6 2.6L5.6 13l-3.2.6.6-3.2Z\"} />\n              </svg>\n            )}\n          </button>\n        )}\n      </span>\n      <span id={`${id}-state`} role=\"status\" className={fault ? \"mt-1.5 block text-(length:--sr-text-sm)/[1.45] font-normal tracking-normal text-(--sr-bad)\" : \"sr-only\"}>{fault || (sent !== null ? words.saving : saved ? words.saved : \"\")}</span>\n    </span>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/keys.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/keys.ts",
+      "content": "/**\n * Vrai pendant une composition (japonais, chinois, accent mort) : Entrée y choisit un caractère, elle ne valide rien.\n * Safari ne le signale que par le code 229.\n */\nexport const composing = (event: { nativeEvent: { isComposing: boolean; keyCode: number } }) => event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229;\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-inner": "4px",
+        "--sr-dur-quick": "150ms",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-mark": "#0a0a0b",
+        "--sr-good": "#176b41",
+        "--sr-bad": "#b32d16"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-mark": "#0a0a0b",
+        "--sr-good": "#176b41",
+        "--sr-bad": "#b32d16"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-mark": "#f5f5f7",
+        "--sr-good": "#63cf97",
+        "--sr-bad": "#ff8a70"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Remplir un champ",
+    "file": "packages/ui/interactions/inline-edit.tsx",
+    "export": "InlineEdit",
+    "line": "Corriger là où on lit",
+    "when": "Le nom d'un projet, une description, une note : un texte que l'on relit souvent et que l'on retouche parfois.",
+    "avoid": "Plusieurs champs liés qui s'enregistrent ensemble : un formulaire. Un prix ou un droit d'accès : une étape qui demande confirmation.",
+    "weight": {
+      "first": 2
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Ce que l'on modifie, pour qui ne voit pas la page : « Nom du projet »."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "description": "Le texte enregistré."
+      },
+      {
+        "name": "onSave",
+        "type": "(value: string) => unknown",
+        "required": true,
+        "description": "Enregistre. Rendez une promesse : si elle échoue, le texte tapé revient dans le champ, avec la raison."
+      },
+      {
+        "name": "check",
+        "type": "(value: string) => string | null",
+        "required": false,
+        "description": "Ce qui manque à cette valeur, ou `null`."
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "description": "Écrit à la place d'un texte vide. Sans lui, un texte vide est refusé."
+      },
+      {
+        "name": "multiline",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Plusieurs lignes : Entrée passe à la ligne, et Entrée avec Contrôle ou Commande enregistre."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": "Visible, mais sans effet."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  edit: (label: string) => `Modifier\\u00a0: ${label}`,\n  empty: \"Il faut au moins un mot.\",\n  saving: \"Enregistrement…\",\n  saved: \"Enregistré\",\n  failed: \"Non enregistré. Votre texte est toujours là.\",\n};"
+      }
+    ],
+    "usage": "<h2 className=\"text-2xl\"><InlineEdit label=\"Nom du projet\" value={name} onSave={rename} /></h2>",
+    "prompt": "Ajoute InlineEdit (Sillage Research) à ce projet React 19 et Tailwind v4. Un texte que l'on corrige où il est, titre ou paragraphe. Il ne change ni de taille, ni de place, ni de lignes.\nFichier : packages/ui/interactions/inline-edit.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/inline-edit\nImport : import { InlineEdit } from \"@/components/sillage/interactions/inline-edit\"\nProps : label: string; value: string; onSave: (value: string) => unknown; check?: (value: string) => string | null; placeholder?: string; multiline?: boolean; disabled?: boolean; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Le nom d'un projet, une description, une note : un texte que l'on relit souvent et que l'on retouche parfois.\nÀ éviter : Plusieurs champs liés qui s'enregistrent ensemble : un formulaire. Un prix ou un droit d'accès : une étape qui demande confirmation.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- multiline : false"
+  }
+}

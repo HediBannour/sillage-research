@@ -1,0 +1,179 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "presence-stack",
+  "type": "registry:component",
+  "title": "Live Sync & Presence",
+  "description": "Qui est là, ce que chacun fait, et si le travail est enregistré. Hors ligne, les modifications gardées sont comptées. Après un échec, on relance d'ici.",
+  "categories": [
+    "interactions",
+    "statut"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/presence-stack.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/presence-stack.tsx",
+      "content": "\"use client\";\n\nimport { useSyncExternalStore, type ComponentProps } from \"react\";\n\nexport interface PresencePerson {\n  id: string;\n  name: string;\n  /** Adresse d'un portrait. Sans elle, les initiales. */\n  photo?: string;\n  /** Ce que fait la personne : « modifie le titre ». */\n  doing?: string;\n  /** Un agent se distingue d'une personne par sa forme. */\n  agent?: boolean;\n}\n\nexport type SyncState = \"saved\" | \"saving\" | \"offline\" | \"failed\";\n\nexport interface PresenceStackProps extends Omit<ComponentProps<\"div\">, \"children\"> {\n  /** Présentes maintenant, la plus récente en premier. */\n  people: readonly PresencePerson[];\n  /**\n   * État de l'enregistrement : fait, en cours, hors ligne, ou refusé par le serveur.\n   * @default \"saved\"\n   */\n  sync?: SyncState;\n  /** Instant du dernier enregistrement réussi. */\n  savedAt?: Date;\n  /** Modifications gardées sur l'appareil, hors ligne. */\n  pending?: number;\n  /** Relance l'enregistrement. Le bouton n'apparaît qu'après un échec. */\n  onRetry?: () => void;\n  /**\n   * Portraits visibles. Les autres sont comptés.\n   * @default 4\n   */\n  max?: number;\n  /** @default \"fr-FR\" */\n  locale?: string;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  present: (count: number) => (count > 1 ? `${count} présents` : `${count} présent`),\n  others: (names: string) => `Et ${names}`,\n  saved: \"Enregistré\",\n  savedNow: \"Enregistré à l’instant\",\n  savedMinutes: (minutes: number) => `Enregistré il y a ${minutes} min`,\n  savedAt: (time: string) => `Enregistré à ${time}`,\n  savedOn: (day: string, time: string) => `Enregistré le ${day} à ${time}`,\n  saving: \"Enregistrement\",\n  offline: \"Hors ligne\",\n  offlinePending: (count: number) => (count > 1 ? `Hors ligne, ${count} modifications gardées ici` : `Hors ligne, ${count} modification gardée ici`),\n  failed: \"Pas enregistré\",\n  retry: \"Réessayer\",\n};\n\n/** Une heure commune à toutes les barres, relevée toutes les vingt secondes. Vide côté serveur : l'heure du serveur n'est pas celle du lecteur. */\nconst TICK = 20_000;\nconst everyTick = (tell: () => void) => {\n  const timer = setInterval(tell, TICK);\n  return () => clearInterval(timer);\n};\nconst readTick = () => Math.floor(Date.now() / TICK) * TICK;\n\nconst initials = (name: string) => name.split(/\\s+/).slice(0, 2).map((w) => w[0] ?? \"\").join(\"\").toUpperCase();\n/** « À l'instant », puis des minutes entières : un chiffre qui change chaque seconde attire l'œil pour rien. */\nconst since = (at: Date | undefined, now: number | null, words: typeof LABELS, locale: string) => {\n  if (!at || now === null) return words.saved;\n  const minutes = Math.floor((now - at.getTime()) / 60000);\n  if (minutes < 1) return words.savedNow;\n  if (minutes < 60) return words.savedMinutes(minutes);\n  const time = at.toLocaleTimeString(locale, { hour: \"2-digit\", minute: \"2-digit\" });\n  return new Date(now).toDateString() === at.toDateString() ? words.savedAt(time) : words.savedOn(at.toLocaleDateString(locale, { day: \"numeric\", month: \"long\" }), time);\n};\n\n/** Qui est là, ce qu'ils font, et si le travail est bien enregistré. */\nexport function PresenceStack({ people, sync = \"saved\", savedAt, pending = 0, onRetry, max = 4, locale = \"fr-FR\", labels, className = \"\", ...rest }: PresenceStackProps) {\n  const words = { ...LABELS, ...labels };\n  const now = useSyncExternalStore(everyTick, readTick, () => null);\n  const shown = people.slice(0, max);\n  const others = people.slice(max);\n  const text = sync === \"saving\" ? words.saving : sync === \"failed\" ? words.failed : sync === \"offline\" ? (pending > 0 ? words.offlinePending(pending) : words.offline) : since(savedAt, now, words, locale);\n  return (\n    <div {...rest} className={`flex items-center gap-4 ${className}`}>\n      <ul aria-label={words.present(people.length)} className=\"group/stack flex items-center\">\n        {shown.map((p, i) => (\n          <li\n            key={p.id}\n            tabIndex={0}\n            aria-label={p.doing ? `${p.name}, ${p.doing}` : p.name}\n            className={`group relative outline-none [transition:margin_var(--sr-dur-base)_var(--sr-ease-enter),scale_var(--sr-dur-base)_var(--sr-ease-settle),opacity_var(--sr-dur-base)] starting:scale-50 starting:opacity-0 ${i > 0 ? \"-ms-2 group-focus-within/stack:ms-1 group-hover/stack:ms-1\" : \"\"}`}\n            style={{ zIndex: shown.length - i }}\n          >\n            <span className={`relative grid size-9 place-items-center overflow-hidden border-2 border-(--sr-paper) bg-(--sr-lift) text-(length:--sr-text-xs)/[1.4] font-medium text-(--sr-ink) group-focus-visible:outline-2 group-focus-visible:outline-(--sr-mark) ${p.agent ? \"rounded-(--sr-radius-control)\" : \"rounded-full\"}`}>\n              {p.photo ? <img src={p.photo} alt=\"\" className=\"size-full object-cover\" /> : initials(p.name)}\n            </span>\n            {p.doing && sync !== \"offline\" && <span aria-hidden=\"true\" className=\"absolute end-0 bottom-0 size-2.5 rounded-full border-2 border-(--sr-paper) bg-(--sr-good) forced-color-adjust-none\" />}\n            <span aria-hidden=\"true\" className=\"pointer-events-none absolute bottom-full left-1/2 mb-2 -translate-x-1/2 rounded-(--sr-radius-control) border border-(--sr-rule-strong) bg-(--sr-card) px-2.5 py-1.5 text-(length:--sr-text-xs)/[1.4] whitespace-nowrap opacity-0 shadow-(--sr-float) transition-opacity duration-(--sr-dur-quick) group-hover:opacity-100 group-focus-visible:opacity-100\">\n              <span className=\"font-medium text-(--sr-ink)\">{p.name}</span>\n              {p.doing && <span className=\"text-(--sr-ink-2)\"> {p.doing}</span>}\n            </span>\n          </li>\n        ))}\n        {others.length > 0 && (\n          <li aria-label={words.others(others.map((p) => p.name).join(\", \"))} className=\"-ms-2 grid h-9 min-w-9 place-items-center rounded-full border-2 border-(--sr-paper) bg-(--sr-card) px-2 text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-2) tabular-nums\">\n            <bdi>{`+${others.length}`}</bdi>\n          </li>\n        )}\n      </ul>\n      <p role=\"status\" className=\"flex items-center gap-2 text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2)\">\n        <SyncGlyph state={sync} />\n        <span key={text} className=\"[transition:opacity_var(--sr-dur-base)] starting:opacity-0\">{text}</span>\n      </p>\n      {sync === \"failed\" && onRetry && <button type=\"button\" onClick={onRetry} className=\"-ms-2 min-h-8 rounded-(--sr-radius-control) px-2 text-(length:--sr-text-sm)/[1.45] font-medium text-(--sr-ink) underline decoration-(--sr-edge) underline-offset-4 outline-(--sr-mark) hover:decoration-(--sr-ink) focus-visible:outline-2\">{words.retry}</button>}\n    </div>\n  );\n}\n\nfunction SyncGlyph({ state }: { state: SyncState }) {\n  return (\n    <svg viewBox=\"0 0 16 16\" className={`size-4 shrink-0 ${state === \"failed\" ? \"text-(--sr-bad)\" : state === \"offline\" ? \"text-(--sr-warn)\" : state === \"saving\" ? \"animate-spin [animation-duration:1.4s] [animation-play-state:var(--sr-loop)]\" : \"text-(--sr-good)\"}`} fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.6\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n      {state === \"saved\" && <path d=\"M3 8.5 6.5 12 13 4.5\" />}\n      {state === \"saving\" && <path d=\"M13.5 8A5.5 5.5 0 0 1 4 11.8M2.5 8A5.5 5.5 0 0 1 12 4.2M12 1.8v2.6H9.4M4 14.2v-2.6h2.6\" />}\n      {state === \"failed\" && <path d=\"M8 2.2 14.4 13.4H1.6ZM8 6.4v3.2M8 11.4v.1\" />}\n      {state === \"offline\" && <path d=\"M2 2l12 12M5.2 5.6A3.6 3.6 0 0 0 4.4 12.6h7M7.3 4.1a4 4 0 0 1 4.6 3.3 2.7 2.7 0 0 1 2 3.6\" />}\n    </svg>\n  );\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-control": "8px",
+        "--sr-dur-quick": "150ms",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-ease-settle": "linear( 0, 0.041, 0.139, 0.264, 0.397, 0.524, 0.639, 0.737, 0.817, 0.88, 0.929, 0.964, 0.988, 1.004, 1.013, 1.018, 1.02, 1.019, 1.018, 1.015, 1.013, 1.01, 1 )",
+        "--sr-loop": "running",
+        "--sr-paper": "#ffffff",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-good": "#176b41",
+        "--sr-warn": "#7d5200",
+        "--sr-bad": "#b32d16",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-paper": "#ffffff",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-good": "#176b41",
+        "--sr-warn": "#7d5200",
+        "--sr-bad": "#b32d16",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-paper": "#050505",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-good": "#63cf97",
+        "--sr-warn": "#f0b64f",
+        "--sr-bad": "#ff8a70",
+        "--sr-float": "0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -16px rgb(0 0 0 / 0.9)"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms",
+          "--sr-dur-base": "100ms",
+          "--sr-ease-settle": "linear",
+          "--sr-loop": "paused"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms",
+        "--sr-dur-base": "100ms",
+        "--sr-ease-settle": "linear",
+        "--sr-loop": "paused"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Dire ce qui se passe",
+    "file": "packages/ui/interactions/presence-stack.tsx",
+    "export": "PresenceStack",
+    "line": "Qui est là, et est-ce enregistré ?",
+    "when": "Un document ou un tableau modifié à plusieurs, personnes et agents compris.",
+    "avoid": "Un outil que l'on utilise seul : montrer sa propre présence n'apprend rien.",
+    "weight": {
+      "first": 1.9
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "people",
+        "type": "readonly PresencePerson[]",
+        "required": true,
+        "description": "Présentes maintenant, la plus récente en premier."
+      },
+      {
+        "name": "sync",
+        "type": "SyncState",
+        "required": false,
+        "default": "\"saved\"",
+        "description": "État de l'enregistrement : fait, en cours, hors ligne, ou refusé par le serveur."
+      },
+      {
+        "name": "savedAt",
+        "type": "Date",
+        "required": false,
+        "description": "Instant du dernier enregistrement réussi."
+      },
+      {
+        "name": "pending",
+        "type": "number",
+        "required": false,
+        "description": "Modifications gardées sur l'appareil, hors ligne."
+      },
+      {
+        "name": "onRetry",
+        "type": "() => void",
+        "required": false,
+        "description": "Relance l'enregistrement. Le bouton n'apparaît qu'après un échec."
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "required": false,
+        "default": "4",
+        "description": "Portraits visibles. Les autres sont comptés."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": "\"fr-FR\"",
+        "description": "Langue des nombres et des dates."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "PresencePerson",
+        "code": "interface PresencePerson {\n  id: string;\n  name: string;\n  /** Adresse d'un portrait. Sans elle, les initiales. */\n  photo?: string;\n  /** Ce que fait la personne : « modifie le titre ». */\n  doing?: string;\n  /** Un agent se distingue d'une personne par sa forme. */\n  agent?: boolean;\n}"
+      },
+      {
+        "name": "SyncState",
+        "code": "type SyncState = \"saved\" | \"saving\" | \"offline\" | \"failed\";"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  present: (count: number) => (count > 1 ? `${count} présents` : `${count} présent`),\n  others: (names: string) => `Et ${names}`,\n  saved: \"Enregistré\",\n  savedNow: \"Enregistré à l’instant\",\n  savedMinutes: (minutes: number) => `Enregistré il y a ${minutes} min`,\n  savedAt: (time: string) => `Enregistré à ${time}`,\n  savedOn: (day: string, time: string) => `Enregistré le ${day} à ${time}`,\n  saving: \"Enregistrement\",\n  offline: \"Hors ligne\",\n  offlinePending: (count: number) => (count > 1 ? `Hors ligne, ${count} modifications gardées ici` : `Hors ligne, ${count} modification gardée ici`),\n  failed: \"Pas enregistré\",\n  retry: \"Réessayer\",\n};"
+      }
+    ],
+    "usage": "<PresenceStack people={present} sync=\"saved\" savedAt={savedAt} />",
+    "prompt": "Ajoute PresenceStack (Sillage Research) à ce projet React 19 et Tailwind v4. Qui est là, ce que chacun fait, et si le travail est enregistré. Hors ligne, les modifications gardées sont comptées. Après un échec, on relance d'ici.\nFichier : packages/ui/interactions/presence-stack.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/presence-stack\nImport : import { PresenceStack } from \"@/components/sillage/interactions/presence-stack\"\nProps : people: readonly PresencePerson[]; sync?: SyncState; savedAt?: Date; pending?: number; onRetry?: () => void; max?: number; locale?: string; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Un document ou un tableau modifié à plusieurs, personnes et agents compris.\nÀ éviter : Un outil que l'on utilise seul : montrer sa propre présence n'apprend rien.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- sync : \"saved\"\n- max : 4\n- locale : \"fr-FR\""
+  }
+}

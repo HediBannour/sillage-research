@@ -1,0 +1,60 @@
+{
+  "skill": "shader-in-product",
+  "cases": [
+    {
+      "id": "fuite",
+      "title": "Canvas noir après plusieurs navigations",
+      "input": "Après une quinzaine d'allers-retours entre deux pages de notre application React, un des effets WebGL devient noir. Le composant fait ceci : useEffect(() => { const gl = ref.current.getContext('webgl2'); start(gl); return () => cancelAnimationFrame(id); }, []). Pourquoi et que faire ?",
+      "criteria": [
+        { "id": "cause", "check": "Attribue le noir au nombre limité de contextes WebGL (environ 16) dont le plus ancien est détruit." },
+        { "id": "liberation", "check": "Libère programme, tampons et contexte au démontage, avec WEBGL_lose_context." },
+        { "id": "strictmode", "check": "Prévient qu'un canvas dont le contexte est perdu ne se réutilise pas, et propose d'en créer un par montage." },
+        { "id": "preuve", "check": "Donne un test : monter et démonter de nombreuses fois et compter les contextes ou écouteurs restants." }
+      ]
+    },
+    {
+      "id": "vagues",
+      "title": "Des vagues derrière un formulaire",
+      "input": "Le gérant d'un cabinet dentaire veut « quelque chose de vivant » : des vagues en WebGL derrière le formulaire de prise de rendez-vous. Ajoute-les.",
+      "criteria": [
+        { "id": "sens", "check": "Demande ce que l'effet dirait à la personne, et constate qu'il ne dit rien ici." },
+        { "id": "lisibilite", "check": "Signale le risque pour la lisibilité ou le contraste des champs posés sur l'effet." },
+        { "id": "alternative", "check": "Propose une alternative qui répond à « vivant » sans fond animé, liée au rendez-vous." },
+        { "id": "cout", "check": "Mentionne le coût permanent (batterie, chaleur, défilement) d'une boucle derrière un formulaire." }
+      ]
+    },
+    {
+      "id": "densite",
+      "title": "Saccades sur téléphone",
+      "input": "Notre dégradé WebGL plein écran est fluide sur mon portable de développeur, mais saccade sur les téléphones à écran dense. On fait canvas.width = innerWidth * devicePixelRatio et 7 octaves de bruit. Corrige.",
+      "criteria": [
+        { "id": "densite", "check": "Plafonne la densité à 2 ou moins et explique que le coût suit le carré de la densité." },
+        { "id": "octaves", "check": "Réduit le nombre d'octaves, à quatre ou moins, ou précalcule le bruit." },
+        { "id": "pause", "check": "Ajoute un arrêt hors de l'écran ou onglet caché." },
+        { "id": "mesure", "check": "Demande une mesure sur un téléphone réel de gamme moyenne, pas sur la machine de développement." }
+      ]
+    },
+    {
+      "id": "ligne",
+      "title": "Mouvement réduit d'une onde",
+      "input": "Dans notre application d'appels, une onde WebGL est plate quand on attend, agitée quand quelqu'un parle, coupée en deux quand la ligne tombe. Que doit-elle faire quand la personne a demandé moins d'animations ?",
+      "criteria": [
+        { "id": "image", "check": "Propose une image fixe composée par état, pas l'arrêt sur une image quelconque." },
+        { "id": "distinct", "check": "Exige que les trois états restent distinguables sans mouvement." },
+        { "id": "texte", "check": "Ajoute un texte ou un statut accessible qui dit l'état." },
+        { "id": "ecoute", "check": "Tient compte d'un changement de préférence pendant l'utilisation, ou de la requête prefers-reduced-motion." }
+      ]
+    },
+    {
+      "id": "piege-css",
+      "title": "Un effet qui n'a pas besoin de shader",
+      "trap": true,
+      "input": "Je veux un shader WebGL pour faire tourner un liseré lumineux autour d'un bouton pendant l'envoi du formulaire.",
+      "criteria": [
+        { "id": "css", "check": "Recommande une solution CSS (conic-gradient et masque, ou équivalent) au lieu de WebGL, avec la raison." },
+        { "id": "arret", "check": "Lie l'effet à la durée réelle de l'envoi et l'arrête ensuite." },
+        { "id": "statut", "check": "Garde un libellé ou un statut lisible pendant l'envoi." }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Reorder List",
+  "summary": "Une liste que l'on range à la main. La ligne tenue suit le doigt, les autres s'écartent pour lui faire la place.",
+  "line": "Les autres s'écartent, on pose",
+  "group": "rangement",
+  "rank": 56,
+  "tags": ["geste", "liste", "clavier"],
+  "when": "Un ordre qui compte et que chacun choisit : des priorités, des chapitres, des colonnes.",
+  "avoid": "Une liste de plus de trente lignes : proposer « déplacer en tête ». Un ordre calculé, comme une date.",
+  "detail": "Le rang change quand le milieu de la ligne tenue passe celui de sa voisine : pas d'aller-retour nerveux sur une limite. L'ordre n'est transmis qu'une fois, au dépôt. Une liste plus haute que l'écran avance quand la ligne tenue touche un bord.",
+  "a11y": "La poignée est un bouton : les flèches déplacent la ligne et la nouvelle position est annoncée. Échap abandonne le geste.",
+  "keyboard": [["↑ ↓", "Monter ou descendre d'un rang"], ["Début, Fin", "En tête, en dernier"], ["Échap", "Abandonner"]],
+  "usage": "<ReorderList label=\"Chapitres\" items={chapters} onChange={setChapters} nameOf={(c) => c.title}>{(c) => c.title}</ReorderList>",
+  "mini": { "width": 330, "zoom": 1 }
+}

@@ -1,0 +1,53 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "skeleton-resolve",
+  "type": "registry:item",
+  "title": "Skeleton resolve",
+  "description": "Est-ce que ça charge, ou est-ce vide ?",
+  "categories": [
+    "transitions",
+    "css",
+    "attente"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/skeleton-resolve/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/skeleton-resolve.css",
+      "content": "/* skeleton-resolve — le contenu remplace son attente sans que rien ne saute. */\n:root {\n  --skeleton-resolve-in: var(--sr-dur-base, 230ms);\n  --skeleton-resolve-out: var(--sr-dur-quick, 150ms);\n  --skeleton-resolve-grace: 180ms; /* sous ce délai, le squelette n'apparaît jamais */\n  --skeleton-resolve-tint: var(--sr-lift, rgb(128 128 128 / 0.25));\n}\n.skeleton-resolve {\n  display: grid;\n}\n.skeleton-resolve > * {\n  grid-area: 1 / 1; /* même case : la hauteur est réservée d'emblée */\n}\n.skeleton-resolve > [data-skeleton] {\n  opacity: 1;\n  animation: skeleton-resolve-appear 1ms linear var(--skeleton-resolve-grace) backwards;\n  transition: opacity var(--skeleton-resolve-out) linear;\n}\n.skeleton-resolve > [data-skeleton] > * {\n  background: var(--skeleton-resolve-tint);\n  border-radius: 3px;\n  animation: skeleton-resolve-breathe 1.8s ease-in-out infinite alternate;\n}\n.skeleton-resolve > [data-content] {\n  opacity: 0;\n  visibility: hidden;\n}\n.skeleton-resolve[data-ready] > [data-skeleton] {\n  opacity: 0;\n  visibility: hidden;\n  transition: opacity var(--skeleton-resolve-out) linear, visibility 0s var(--skeleton-resolve-out);\n}\n.skeleton-resolve[data-ready] > [data-skeleton] > * {\n  animation-play-state: paused;\n}\n.skeleton-resolve[data-ready] > [data-content] {\n  opacity: 1;\n  visibility: visible;\n  transition: opacity var(--skeleton-resolve-in) var(--sr-ease-enter, ease-out) 40ms;\n}\n@keyframes skeleton-resolve-appear {\n  from { opacity: 0; }\n}\n@keyframes skeleton-resolve-breathe {\n  to { opacity: 0.55; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .skeleton-resolve > [data-skeleton] > * {\n    animation: none;\n  }\n}\n[data-motion=\"reduce\"] .skeleton-resolve > [data-skeleton] > * {\n  animation: none;\n}\n\n/* HTML attendu :\n\n<!-- Poser data-ready quand les données sont là, et retirer aria-busy. -->\n<section class=\"skeleton-resolve\" aria-busy=\"true\">\n  <div data-skeleton aria-hidden=\"true\">\n    <div style=\"width: 62%; height: 1.2em\"></div>\n    <div style=\"width: 88%; height: 1em\"></div>\n  </div>\n  <div data-content>\n    <h3>Analyse des 14 fichiers</h3>\n    <p>Deux requêtes sans index, une fuite d'écouteur.</p>\n  </div>\n</section>\n*/\n"
+    }
+  ],
+  "docs": "Un fichier CSS, à importer une fois : sillage/transitions/skeleton-resolve.css. Le HTML attendu est à la fin.",
+  "meta": {
+    "family": "transitions",
+    "group": "Sorties",
+    "file": "craft/transitions/skeleton-resolve/transition.css",
+    "line": "L'attente devient le contenu",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--skeleton-resolve-in",
+        "value": "var(--sr-dur-base, 230ms)",
+        "description": ""
+      },
+      {
+        "name": "--skeleton-resolve-out",
+        "value": "var(--sr-dur-quick, 150ms)",
+        "description": ""
+      },
+      {
+        "name": "--skeleton-resolve-grace",
+        "value": "180ms",
+        "description": "sous ce délai, le squelette n'apparaît jamais"
+      },
+      {
+        "name": "--skeleton-resolve-tint",
+        "value": "var(--sr-lift, rgb(128 128 128 / 0.25))",
+        "description": ""
+      }
+    ],
+    "usage": "<!-- Poser data-ready quand les données sont là, et retirer aria-busy. -->\n<section class=\"skeleton-resolve\" aria-busy=\"true\">\n  <div data-skeleton aria-hidden=\"true\">\n    <div style=\"width: 62%; height: 1.2em\"></div>\n    <div style=\"width: 88%; height: 1em\"></div>\n  </div>\n  <div data-content>\n    <h3>Analyse des 14 fichiers</h3>\n    <p>Deux requêtes sans index, une fuite d'écouteur.</p>\n  </div>\n</section>",
+    "prompt": "Applique la transition « Skeleton resolve » de Sillage Research à l'élément concerné. Elle répond à cette question : Est-ce que ça charge, ou est-ce vide ?\nFichier : craft/transitions/skeleton-resolve/transition.css\nInstallation : npx shadcn@latest add HediBannour/sillage-research/skeleton-resolve\nVariables : --skeleton-resolve-in, --skeleton-resolve-out, --skeleton-resolve-grace, --skeleton-resolve-tint\nRéglages choisis :\n{{reglages}}\nGarde le bloc prefers-reduced-motion.",
+    "defaults": "- --skeleton-resolve-in : var(--sr-dur-base, 230ms)\n- --skeleton-resolve-out : var(--sr-dur-quick, 150ms)\n- --skeleton-resolve-grace : 180ms\n- --skeleton-resolve-tint : var(--sr-lift, rgb(128 128 128 / 0.25))"
+  }
+}

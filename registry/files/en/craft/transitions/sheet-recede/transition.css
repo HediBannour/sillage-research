@@ -1,0 +1,85 @@
+/* sheet-recede — a side panel takes over, the page steps back. */
+:root {
+  --sheet-recede-in: var(--sr-dur-slow, 380ms);
+  --sheet-recede-out: calc(var(--sr-dur-slow, 380ms) * 0.65);
+  --sheet-recede-depth: 0.982;
+  --sheet-recede-veil: rgb(0 0 0 / 0.6);
+  --sheet-recede-travel: 1; /* 0 in reduced motion: the panel fades in place */
+  --sheet-recede-side: 1; /* 1: end edge, -1: start edge */
+}
+.sheet-recede {
+  position: fixed;
+  inset: 0 0 0 auto;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  translate: calc(100% * var(--sheet-recede-side) * var(--sheet-recede-travel)) 0;
+  opacity: var(--sheet-recede-travel);
+  transition:
+    translate var(--sheet-recede-out) var(--sr-ease-exit, ease-out),
+    opacity var(--sheet-recede-out) linear,
+    overlay var(--sheet-recede-out) allow-discrete,
+    display var(--sheet-recede-out) allow-discrete;
+}
+.sheet-recede:dir(rtl) {
+  inset: 0 auto 0 0;
+  --sheet-recede-side: -1;
+}
+.sheet-recede[open] {
+  translate: 0 0;
+  opacity: 1;
+  transition-duration: var(--sheet-recede-in);
+  transition-timing-function: var(--sr-ease-enter, ease-out);
+}
+@starting-style {
+  .sheet-recede[open] {
+    translate: calc(100% * var(--sheet-recede-side) * var(--sheet-recede-travel)) 0;
+    opacity: var(--sheet-recede-travel);
+  }
+}
+.sheet-recede::backdrop {
+  background: var(--sheet-recede-veil);
+  opacity: 0;
+  transition:
+    opacity var(--sheet-recede-out) linear,
+    overlay var(--sheet-recede-out) allow-discrete,
+    display var(--sheet-recede-out) allow-discrete;
+}
+.sheet-recede[open]::backdrop {
+  opacity: 1;
+  transition-duration: var(--sheet-recede-in);
+}
+@starting-style {
+  .sheet-recede[open]::backdrop {
+    opacity: 0;
+  }
+}
+/* The page: a step back of 1.8%, enough to feel the depth, too little to get in the way of reading. */
+.sheet-recede-page {
+  transition: scale var(--sheet-recede-out) var(--sr-ease-move, ease-in-out);
+}
+:root:has(.sheet-recede[open]) .sheet-recede-page {
+  scale: var(--sheet-recede-depth);
+  transition-duration: var(--sheet-recede-in);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sheet-recede-travel: 0;
+    --sheet-recede-depth: 1;
+  }
+}
+[data-motion="reduce"] :is(.sheet-recede, .sheet-recede-page) {
+  --sheet-recede-travel: 0;
+  --sheet-recede-depth: 1;
+}
+
+/* Expected HTML:
+
+<main class="sheet-recede-page">…</main>
+
+<!-- Open with dialog.showModal(), close with dialog.close(). -->
+<dialog class="sheet-recede" aria-labelledby="filters">
+  <h2 id="filters">Filters</h2>
+  <form method="dialog"><button>Close</button></form>
+</dialog>
+*/

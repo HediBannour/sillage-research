@@ -1,0 +1,172 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "streaming-citation",
+  "type": "registry:component",
+  "title": "Streaming Citation",
+  "description": "Une réponse qui s'écrit en montrant la source de chaque phrase, et signale celles qui n'en ont pas.",
+  "categories": [
+    "agent-ui",
+    "texte"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/agent-ui/streaming-citation.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/agent-ui/streaming-citation.tsx",
+      "content": "\"use client\";\n\nimport { Fragment, useEffect, useId, useMemo, useRef, useState, type ComponentProps, type PointerEvent } from \"react\";\nimport { useDismiss } from \"@/hooks/sillage/use-dismiss\";\nimport { useFloat } from \"@/hooks/sillage/use-float\";\n\nexport interface CitationSource {\n  id: string;\n  title: string;\n  /** Origine lisible : « Code du travail, art. L1234-1 », « docs.stripe.com ». */\n  origin: string;\n  /** Passage exact qui soutient l'affirmation. */\n  excerpt?: string;\n  href?: string;\n}\n\nexport interface StreamingCitationProps extends Omit<ComponentProps<\"div\">, \"children\"> {\n  /**\n   * Réponse, avec un marqueur `[[id]]` après chaque affirmation sourcée.\n   * Peut grandir à chaque rendu : un marqueur à moitié reçu n'est jamais affiché.\n   */\n  text: string;\n  /** Sources connues. Un marqueur dont la source n'est pas encore là s'affiche comme en attente. */\n  sources: readonly CitationSource[];\n  /**\n   * La réponse est en train d'arriver.\n   * @default false\n   */\n  streaming?: boolean;\n  /**\n   * Souligne en pointillé les phrases sans source, une fois la réponse complète.\n   * @default true\n   */\n  flagUnsourced?: boolean;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  sources: \"Sources\",\n  source: \"Source\",\n  pending: \"Source en cours de vérification\",\n  unsourced: \"Phrase sans source\",\n  writing: \"Réponse en cours\",\n  noSource: \"Aucune source citée. À vérifier avant de s’appuyer dessus.\",\n};\n\ninterface Sentence {\n  text: string;\n  cites: string[];\n}\n\n/** Abréviations dont le point ne finit pas une phrase : « art. L1234-1 », « M. Dupont », « p. 12 », « e.g. ». */\nconst SHORT = /\\b(?:[Aa]rt|[Aa]l|[Cc]f|[Cc]hap|[Ff]ig|[Vv]ol|[Rr]éf|[Ee]nv|[Ee]x|[Aa]v|[Ss]ec|pp?|vs|approx|e\\.g|i\\.e|M|MM|Mme|Mlle|Mr|Mrs|Ms|Dr|Pr|Prof|Ste?|Inc|Ltd|[A-Z](?=\\.\\s?\\d))\\.(?=\\s)/g;\nconst DOT = \"\\u2024\"; // un point qui n'en est pas un, le temps du découpage\n\n/** Découpe en paragraphes puis en phrases, chacune avec les sources qui la suivent. */\nexport function parseAnswer(raw: string): Sentence[][] {\n  const safe = raw.replace(/\\[(?:\\[[^\\]]*\\]?)?$/, \"\").replace(SHORT, (m) => m.replaceAll(\".\", DOT)); // sans le marqueur incomplet en fin de flux\n  return safe\n    .split(/\\n{2,}/)\n    .filter((p) => p.trim() !== \"\")\n    .map((paragraph) =>\n      [...paragraph.matchAll(/((?:(?!\\[\\[)[\\s\\S])*?(?:[.!?…](?=\\s|\\[\\[|$)|(?=\\[\\[)|$))((?:\\s*\\[\\[[^\\]]+\\]\\])*)([.!?…]?\\s*)/g)]\n        .filter((m) => m[0] !== \"\")\n        .map((m) => ({\n          text: `${m[1] ?? \"\"}${m[3] ?? \"\"}`.replaceAll(DOT, \".\"),\n          cites: [...(m[2] ?? \"\").matchAll(/\\[\\[([^\\]]+)\\]\\]/g)].map((c) => c[1] ?? \"\"),\n        })),\n    );\n}\n\n/** Une réponse qui montre d'où vient chaque phrase, pendant qu'elle s'écrit. */\nexport function StreamingCitation({\n  text: raw,\n  sources,\n  streaming = false,\n  flagUnsourced = true,\n  labels,\n  className = \"\",\n  ...rest\n}: StreamingCitationProps) {\n  const text = { ...LABELS, ...labels };\n  const base = useId();\n  const [focus, setFocus] = useState<string | null>(null);\n  const paragraphs = useMemo(() => parseAnswer(raw), [raw]);\n  // Numérotation par ordre d'apparition dans le texte, stable pendant l'écriture.\n  const cited = useMemo(() => [...new Set(paragraphs.flat().flatMap((s) => s.cites))], [paragraphs]);\n  const byId = useMemo(() => new Map(sources.map((s) => [s.id, s])), [sources]);\n\n  return (\n    <div {...rest} className={`text-(--sr-ink) ${className}`}>\n      <div aria-busy={streaming} className=\"flex max-w-[68ch] flex-col gap-4 leading-relaxed\">\n        {paragraphs.map((sentences, p) => (\n          <p key={p}>\n            {sentences.map((sentence, s) => {\n              const lit = focus !== null && sentence.cites.includes(focus);\n              const last = p === paragraphs.length - 1 && s === sentences.length - 1;\n              const bare = flagUnsourced && !streaming && sentence.cites.length === 0 && sentence.text.trim().length > 24;\n              return (\n                <Fragment key={s}>\n                  <span\n                    title={bare ? text.unsourced : undefined}\n                    className={`rounded-(--sr-radius-inner) box-decoration-clone transition-colors duration-(--sr-dur-quick) ${lit ? \"bg-(--sr-note)\" : \"\"} ${\n                      bare ? \"underline decoration-(--sr-edge) decoration-dotted underline-offset-4\" : \"\"\n                    }`}\n                  >\n                    {sentence.text.trimEnd()}\n                    {bare && <span className=\"sr-only\"> ({text.unsourced})</span>}\n                  </span>\n                  {sentence.cites.map((id, c) => (\n                    // La même source peut être citée deux fois : chaque appel de note a son identifiant et sa carte.\n                    <Marker\n                      key={c}\n                      id={`${base}${p}-${s}-${c}`}\n                      number={cited.indexOf(id) + 1}\n                      source={byId.get(id)}\n                      labels={text}\n                      onFocusChange={(on) => setFocus(on ? id : null)}\n                    />\n                  ))}\n                  {last && streaming ? (\n                    <span aria-hidden=\"true\" className=\"ms-1 inline-block h-[1.05em] w-[2px] translate-y-[0.18em] bg-(--sr-mark)\" />\n                  ) : (\n                    \" \"\n                  )}\n                </Fragment>\n              );\n            })}\n          </p>\n        ))}\n      </div>\n      {/* Annoncé une seule fois : lire chaque mot du flux serait inécoutable. */}\n      <p role=\"status\" className=\"sr-only\">\n        {streaming ? text.writing : paragraphs.flat().map((s) => s.text).join(\"\")}\n      </p>\n\n      {cited.length > 0 ? (\n        <section className=\"mt-6 border-t border-(--sr-rule) pt-4\">\n          <h3 className=\"text-(length:--sr-text-sm)/[1.45] font-medium\">{text.sources}</h3>\n          <ol className=\"mt-2 flex flex-col text-(length:--sr-text-sm)/[1.45]\">\n            {cited.map((id, i) => {\n              const source = byId.get(id);\n              return (\n                <li\n                  key={id}\n                  onPointerEnter={() => setFocus(id)}\n                  onPointerLeave={() => setFocus(null)}\n                  className={`flex gap-3 rounded-(--sr-radius-control) px-2 py-1.5 transition-colors duration-(--sr-dur-quick) ${focus === id ? \"bg-(--sr-lift)\" : \"\"}`}\n                >\n                  <span className=\"w-4 shrink-0 text-end text-(--sr-ink-3) tabular-nums\">{i + 1}</span>\n                  {source ? (\n                    <span className=\"min-w-0\">\n                      {source.href ? (\n                        <a href={source.href} className=\"underline decoration-(--sr-edge) underline-offset-3 outline-(--sr-mark) hover:decoration-(--sr-ink) focus-visible:outline-2\">\n                          {source.title}\n                        </a>\n                      ) : (\n                        source.title\n                      )}\n                      <span className=\"block text-(--sr-ink-2)\">{source.origin}</span>\n                    </span>\n                  ) : (\n                    <span className=\"text-(--sr-ink-2)\">{text.pending}</span>\n                  )}\n                </li>\n              );\n            })}\n          </ol>\n        </section>\n      ) : (\n        !streaming && raw.trim() !== \"\" && <p className=\"mt-6 border-t border-(--sr-rule) pt-4 text-(length:--sr-text-sm)/[1.45] text-(--sr-warn)\">{text.noSource}</p>\n      )}\n    </div>\n  );\n}\n\nfunction Marker({\n  id,\n  number,\n  source,\n  labels,\n  onFocusChange,\n}: {\n  id: string;\n  number: number;\n  source: CitationSource | undefined;\n  labels: typeof LABELS;\n  onFocusChange: (on: boolean) => void;\n}) {\n  const root = useRef<HTMLSpanElement>(null);\n  const button = useRef<HTMLButtonElement>(null);\n  const card = useRef<HTMLSpanElement>(null);\n  const timer = useRef(0);\n  const [open, setOpen] = useState(false);\n  useFloat(button, card, open);\n  useDismiss(root, open, () => turn(false, 0));\n  useEffect(() => () => clearTimeout(timer.current), []);\n\n  function turn(on: boolean, delay: number) {\n    onFocusChange(on);\n    clearTimeout(timer.current);\n    if (delay) timer.current = window.setTimeout(() => setOpen(on), delay);\n    else setOpen(on);\n  }\n  // Le doigt « survole » et repart aussitôt : pour lui, c'est l'appui qui ouvre la carte.\n  const hover = (on: boolean) => (e: PointerEvent) => e.pointerType === \"mouse\" && turn(on, on ? 180 : 120);\n  return (\n    <span ref={root} onPointerEnter={hover(true)} onPointerLeave={hover(false)}>\n      <button\n        ref={button}\n        type=\"button\"\n        aria-describedby={id}\n        aria-label={`${labels.source} ${number}`}\n        onFocus={() => turn(true, 0)}\n        onBlur={() => turn(false, 120)}\n        onClick={() => turn(true, 0)}\n        className={`relative mx-0.5 inline-flex h-[1.35em] min-w-[1.35em] -translate-y-[0.1em] items-center justify-center rounded-(--sr-radius-inner) px-1 align-middle text-(length:--sr-text-xs)/[1.4] font-medium tabular-nums outline-(--sr-mark) outline-offset-1 before:absolute before:-inset-1.5 focus-visible:outline-2 ${\n          source ? \"bg-(--sr-mark-wash) text-(--sr-ink) hover:bg-(--sr-mark) hover:text-(--sr-on-mark)\" : \"border border-dashed border-(--sr-edge) text-(--sr-ink-3)\"\n        }`}\n      >\n        {number}\n      </button>\n      <span\n        ref={card}\n        id={id}\n        popover=\"manual\"\n        role=\"tooltip\"\n        className=\"fixed inset-auto m-0 max-w-80 rounded-(--sr-radius-panel) border border-(--sr-rule) bg-(--sr-paper) p-3.5 text-start text-(length:--sr-text-sm)/[1.45] leading-snug font-normal text-(--sr-ink) opacity-0 shadow-(--sr-float) transition-[opacity,display,overlay] transition-discrete duration-(--sr-dur-quick) open:opacity-100 starting:open:opacity-0\"\n      >\n        {source ? (\n          <>\n            <span className=\"block font-medium\">{source.title}</span>\n            <span className=\"block text-(--sr-ink-2)\">{source.origin}</span>\n            {source.excerpt && <span className=\"mt-2 block rounded-(--sr-radius-inner) bg-(--sr-card) px-3 py-2\">{source.excerpt}</span>}\n          </>\n        ) : (\n          labels.pending\n        )}\n      </span>\n    </span>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/inert-zone.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/inert-zone.ts",
+      "content": "/** La zone inerte où se trouve un élément, ou `null`. Personne n'y touche, mais une page peut y faire jouer une pièce toute seule. */\nexport const inertZone = (node: EventTarget | null): Element | null => (node instanceof Element ? node.closest(\"[inert]\") : null);\n\n/** Vrai si cet évènement regarde cet élément. Rien ne passe d'une zone inerte à la page, ni de la page à elle. */\nexport const concerns = (event: Event, el: Element | null) => inertZone(event.target) === inertZone(el);\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-dismiss.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-dismiss.ts",
+      "content": "import { useEffect, useRef, type RefObject } from \"react\";\nimport { concerns } from \"@/lib/sillage/inert-zone\";\n\n/** Ferme un menu ou un panneau : clic à côté, touche Échap, ou focus parti ailleurs. */\nexport function useDismiss(ref: RefObject<HTMLElement | null>, active: boolean, onDismiss: (reason: \"outside\" | \"escape\") => void) {\n  const latest = useRef(onDismiss);\n  useEffect(() => {\n    latest.current = onDismiss;\n  });\n  useEffect(() => {\n    if (!active) return;\n    const outside = (event: Event) => {\n      if (event.target instanceof Element && !ref.current?.contains(event.target) && concerns(event, ref.current)) latest.current(\"outside\");\n    };\n    const key = (event: globalThis.KeyboardEvent) => {\n      if (event.key !== \"Escape\" || event.isComposing || !concerns(event, ref.current)) return;\n      // Un appui ferme une seule chose. Sans cela, la fenêtre qui contient la liste se fermerait avec elle.\n      event.preventDefault();\n      event.stopPropagation();\n      latest.current(\"escape\");\n    };\n    document.addEventListener(\"pointerdown\", outside, true);\n    document.addEventListener(\"focusin\", outside);\n    document.addEventListener(\"keydown\", key, true);\n    return () => {\n      document.removeEventListener(\"pointerdown\", outside, true);\n      document.removeEventListener(\"focusin\", outside);\n      document.removeEventListener(\"keydown\", key, true);\n    };\n  }, [ref, active]);\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-float.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-float.ts",
+      "content": "import { useLayoutEffect, type RefObject } from \"react\";\n\ninterface FloatOptions {\n  /** Bord de l'ancre sur lequel le panneau s'aligne, dans le sens de lecture. */\n  align?: \"start\" | \"end\";\n  /** Le panneau prend la largeur de l'ancre. */\n  fit?: boolean;\n  /** Côté préféré. L'autre sert quand la place y manque. */\n  side?: \"bottom\" | \"top\";\n  /** Écart avec l'ancre, en pixels. */\n  gap?: number;\n}\n\n/**\n * Pose un panneau à côté de son ancre, dans la couche du dessus du navigateur : ni un parent qui coupe ce qui dépasse,\n * ni une fenêtre ouverte ne le cachent. Il change de côté s'il manque de place (`data-side`).\n * Le panneau porte `popover=\"manual\"`. Sans cet attribut, il reste dans son parent et rien n'est calculé.\n */\nexport function useFloat(anchorRef: RefObject<HTMLElement | null>, panelRef: RefObject<HTMLElement | null>, open: boolean, { align = \"start\", fit = false, side = \"bottom\", gap = 6 }: FloatOptions = {}) {\n  useLayoutEffect(() => {\n    const el = panelRef.current;\n    const from = anchorRef.current;\n    if (!open || !el || !from || !el.popover) return;\n    el.showPopover();\n    const place = () => {\n      const a = from.getBoundingClientRect();\n      const wide = document.documentElement.clientWidth;\n      if (fit) el.style.width = `${a.width}px`;\n      const below = window.innerHeight - a.bottom - gap - 8;\n      const above = a.top - gap - 8;\n      const tall = el.offsetHeight;\n      const up = side === \"top\" ? tall <= above || above > below : tall > below && above > below;\n      const atRight = (align === \"end\") !== (getComputedStyle(from).direction === \"rtl\");\n      el.dataset.side = up ? \"top\" : \"bottom\";\n      el.style.left = `${Math.max(8, Math.min(wide - el.offsetWidth - 8, atRight ? a.right - el.offsetWidth : a.left))}px`;\n      el.style.top = `${up ? a.top - gap - tall : a.bottom + gap}px`;\n    };\n    place();\n    // La page peut défiler sous un panneau ouvert, et une liste filtrée change de hauteur.\n    const observer = new ResizeObserver(place);\n    observer.observe(el);\n    observer.observe(from);\n    window.addEventListener(\"scroll\", place, { capture: true, passive: true });\n    window.addEventListener(\"resize\", place);\n    return () => {\n      observer.disconnect();\n      window.removeEventListener(\"scroll\", place, { capture: true });\n      window.removeEventListener(\"resize\", place);\n      if (el.matches(\":popover-open\")) el.hidePopover();\n    };\n  }, [anchorRef, panelRef, open, align, fit, side, gap]);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-inner": "4px",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-quick": "150ms",
+        "--sr-paper": "#ffffff",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff",
+        "--sr-mark-wash": "#e6e6ea",
+        "--sr-note": "#ffe9b8",
+        "--sr-warn": "#7d5200",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-paper": "#ffffff",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff",
+        "--sr-mark-wash": "#e6e6ea",
+        "--sr-note": "#ffe9b8",
+        "--sr-warn": "#7d5200",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-paper": "#050505",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-on-mark": "#050505",
+        "--sr-mark-wash": "#222227",
+        "--sr-note": "#30240c",
+        "--sr-warn": "#f0b64f",
+        "--sr-float": "0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -16px rgb(0 0 0 / 0.9)"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "agent-ui",
+    "group": "Parler avec l'agent",
+    "file": "packages/ui/agent-ui/streaming-citation.tsx",
+    "export": "StreamingCitation",
+    "line": "Chaque phrase montre sa source",
+    "when": "Une réponse sera utilisée pour décider : juridique, santé, support, recherche documentaire.",
+    "avoid": "Une réponse créative ou conversationnelle : marquer chaque phrase comme « sans source » n'aurait pas de sens.",
+    "weight": {
+      "first": 2.8
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true,
+        "description": "Réponse, avec un marqueur `[[id]]` après chaque affirmation sourcée. Peut grandir à chaque rendu : un marqueur à moitié reçu n'est jamais affiché."
+      },
+      {
+        "name": "sources",
+        "type": "readonly CitationSource[]",
+        "required": true,
+        "description": "Sources connues. Un marqueur dont la source n'est pas encore là s'affiche comme en attente."
+      },
+      {
+        "name": "streaming",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "La réponse est en train d'arriver."
+      },
+      {
+        "name": "flagUnsourced",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Souligne en pointillé les phrases sans source, une fois la réponse complète."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "CitationSource",
+        "code": "interface CitationSource {\n  id: string;\n  title: string;\n  /** Origine lisible : « Code du travail, art. L1234-1 », « docs.stripe.com ». */\n  origin: string;\n  /** Passage exact qui soutient l'affirmation. */\n  excerpt?: string;\n  href?: string;\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  sources: \"Sources\",\n  source: \"Source\",\n  pending: \"Source en cours de vérification\",\n  unsourced: \"Phrase sans source\",\n  writing: \"Réponse en cours\",\n  noSource: \"Aucune source citée. À vérifier avant de s’appuyer dessus.\",\n};"
+      }
+    ],
+    "usage": "<StreamingCitation text={answer} sources={sources} streaming={status === \"streaming\"} />",
+    "prompt": "Ajoute StreamingCitation (Sillage Research) à ce projet React 19 et Tailwind v4. Une réponse qui s'écrit en montrant la source de chaque phrase, et signale celles qui n'en ont pas.\nFichier : packages/ui/agent-ui/streaming-citation.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/streaming-citation\nImport : import { StreamingCitation } from \"@/components/sillage/agent-ui/streaming-citation\"\nProps : text: string; sources: readonly CitationSource[]; streaming?: boolean; flagUnsourced?: boolean; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Une réponse sera utilisée pour décider : juridique, santé, support, recherche documentaire.\nÀ éviter : Une réponse créative ou conversationnelle : marquer chaque phrase comme « sans source » n'aurait pas de sens.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- streaming : false\n- flagUnsourced : true"
+  }
+}

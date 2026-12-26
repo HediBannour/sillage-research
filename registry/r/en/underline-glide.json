@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "underline-glide",
+  "type": "registry:item",
+  "title": "Underline glide",
+  "description": "Do these words lead anywhere?",
+  "categories": [
+    "transitions",
+    "css",
+    "texte",
+    "pointeur"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/underline-glide/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/underline-glide.css",
+      "content": "/* underline-glide — the line comes in from the left and goes out on the right. It never goes back. */\n:root {\n  --underline-glide-duration: var(--sr-dur-slow, 380ms);\n  --underline-glide-thickness: 1.5px;\n  --underline-glide-rest: color-mix(in oklab, currentColor 35%, transparent); /* line at rest: a link can be seen without hovering */\n}\n.underline-glide {\n  text-decoration: none;\n  padding-block-end: 2px;\n  background:\n    linear-gradient(currentColor, currentColor) no-repeat 100% 100% / 0% var(--underline-glide-thickness),\n    linear-gradient(var(--underline-glide-rest), var(--underline-glide-rest)) no-repeat 0 100% / 100% 1px;\n  transition: background-size var(--underline-glide-duration) var(--sr-ease-move, ease-in-out);\n}\n/* Change the side it hangs from while the size varies: that is what gives the line a single direction. */\n.underline-glide:is(:hover, :focus-visible, [data-on]) {\n  background-position:\n    0 100%,\n    0 100%;\n  background-size:\n    100% var(--underline-glide-thickness),\n    100% 1px;\n}\n@media (prefers-reduced-motion: reduce) {\n  .underline-glide {\n    transition: none;\n  }\n}\n[data-motion=\"reduce\"] .underline-glide {\n  transition: none;\n}\n\n/* Expected HTML:\n\n<p>Read <a class=\"underline-glide\" href=\"/care\">the care instructions</a> before the first wash.</p>\n*/\n"
+    }
+  ],
+  "docs": "One CSS file, to import once: sillage/transitions/underline-glide.css. The expected HTML is at the end.",
+  "meta": {
+    "family": "transitions",
+    "group": "Hover",
+    "file": "craft/transitions/underline-glide/transition.css",
+    "line": "The line comes in on the left, goes out on the right",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--underline-glide-duration",
+        "value": "var(--sr-dur-slow, 380ms)",
+        "description": ""
+      },
+      {
+        "name": "--underline-glide-thickness",
+        "value": "1.5px",
+        "description": ""
+      },
+      {
+        "name": "--underline-glide-rest",
+        "value": "color-mix(in oklab, currentColor 35%, transparent)",
+        "description": "line at rest: a link can be seen without hovering"
+      }
+    ],
+    "usage": "<p>Read <a class=\"underline-glide\" href=\"/care\">the care instructions</a> before the first wash.</p>",
+    "prompt": "Apply the Sillage Research transition “Underline glide” to the element concerned. It answers this question: Do these words lead anywhere?\nFile: craft/transitions/underline-glide/transition.css\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/underline-glide\nVariables: --underline-glide-duration, --underline-glide-thickness, --underline-glide-rest\nChosen settings:\n{{reglages}}\nKeep the prefers-reduced-motion block.",
+    "defaults": "- --underline-glide-duration: var(--sr-dur-slow, 380ms)\n- --underline-glide-thickness: 1.5px\n- --underline-glide-rest: color-mix(in oklab, currentColor 35%, transparent)"
+  }
+}

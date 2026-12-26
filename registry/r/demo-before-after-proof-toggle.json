@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-before-after-proof-toggle",
+  "type": "registry:item",
+  "title": "Before / After Proof Toggle",
+  "description": "La preuve se compare à la main",
+  "categories": [
+    "demos",
+    "narration"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/before-after"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Data, média et narration",
+    "file": "packages/demos/25-before-after-proof-toggle.json",
+    "component": "before-after",
+    "inspiration": "Evil Charts et les pages de lancement : le même objet, avant et après.",
+    "why": [
+      "Les deux versions occupent exactement la même place : seule la différence bouge.",
+      "On tient la limite, donc on compare le détail qui nous intéresse.",
+      "Trois boutons font la même chose sans glisser."
+    ],
+    "when": "Deux états du même objet : une facture, une photo, une page sans et avec skill.",
+    "avoid": "Deux objets différents : la superposition n'aurait pas de sens.",
+    "prompt": "Reproduis le geste « Before / After Proof Toggle » avec le composant before-after de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/before-after\nPourquoi il fonctionne :\n- Les deux versions occupent exactement la même place : seule la différence bouge.\n- On tient la limite, donc on compare le détail qui nous intéresse.\n- Trois boutons font la même chose sans glisser.\nÀ utiliser : Deux états du même objet : une facture, une photo, une page sans et avec skill.\nÀ éviter : Deux objets différents : la superposition n'aurait pas de sens.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

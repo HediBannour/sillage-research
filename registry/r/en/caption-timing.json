@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "caption-timing",
+  "type": "registry:item",
+  "title": "Readable captions",
+  "description": "Writes, splits and times readable captions from a transcript, with rules for speed, line breaks and placement, and a check with figures line by line. Use when adding captions to a video, when they go by too fast, or when an automatic transcript must become an SRT or VTT file. Do not use to translate a whole film or to write the script itself.",
+  "categories": [
+    "skills",
+    "video-motion"
+  ],
+  "files": [
+    {
+      "path": "en/skills/caption-timing/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/caption-timing/SKILL.md",
+      "content": "---\nname: caption-timing\ndescription: Writes, splits and times readable captions from a transcript, with rules for speed, line breaks and placement, and a check with figures line by line. Use when adding captions to a video, when they go by too fast, or when an automatic transcript must become an SRT or VTT file. Do not use to translate a whole film or to write the script itself.\nmetadata:\n  domain: video-motion\n  version: \"1.0\"\n  translated-from: \"fr-722cf736f58d\"\n---\n\n# Readable captions\n\nMany social videos are watched without sound. The captions are then the video. They also serve deaf people, who need the important sounds, not only the words.\n\n## When to use it\n\n- A raw transcript, an SRT or VTT file to correct, captions that go “too fast”.\n\n## When not to use it\n\n- The script is too long for the video: shorten it first with `video-scene-plan`.\n- A certified transcript is needed: that is a trade.\n\n## Procedure\n\n### 1. Correct the substance\n\nReread with the sound on. Proper names, figures, negations and homophones first: that is where automatic transcription lies. **Never change the meaning**; only remove the “um”s and the false starts.\n\n### 2. Cut where people breathe\n\n- Two lines at most, 42 characters per line (32 in vertical video).\n- Cut after punctuation or before a conjunction. Never between an article and its noun, a first name and a last name, a number and its unit.\n- One idea per caption.\n\n### 3. Give time to read\n\n| Measurement | Target | Limit |\n|---|---|---|\n| Characters per second | 12 to 15 | 17 |\n| Duration of a caption | 1.2 to 5 s | never less than 1 s |\n| Gap between two | 0.08 s or more | 0 makes them flicker |\n\nToo fast: **condense** the sentence, do not speed it up. “It is entirely possible to” becomes “You can”.\n\n### 4. Sync\n\nAppears on the first syllable, or up to 0.1 s before. Disappears after the end of the sentence, but before a change of shot if one falls within half a second.\n\n### 5. Place\n\nAbove the buttons of the platform. In vertical video, leave free the bottom 20% and the right-hand column. A background or an outline that ensures a contrast of at least 4.5 to 1 on **every** frame. Move them up when they hide a face or a figure.\n\n### 6. Word by word, in moderation\n\nLighting up the word being spoken helps people follow. The whole sentence stays on screen; a single word in the middle of the screen prevents rereading. No bounce, no color per word.\n\n### 7. Add what is heard\n\n“[Phone rings]”, “[Laughter]”, the name of whoever speaks off screen: only if it changes the understanding.\n\n### 8. Check by calculation, then by eye\n\nFor each line: characters, duration, speed. Flag everything over 17. Then watch once without sound.\n\n### 9. Deliver\n\nThe SRT or VTT file, the list of condensed lines with their original version, the inaudible passages marked, never guessed.\n\n## Examples\n\n### Good: condensing without betraying\n\n> Said: “In fact, what we noticed is that people, they hardly ever got round to opening the second email at all.” 103 characters in 3.1 s, that is 33 per second.\n> Caption: “Hardly anyone opened / the second email.” 38 characters, 12.3 per second.\n\nThe “hardly” is kept: without it, the statement becomes false.\n\n### Good: a clean cut\n\n> Before: “We opened our / workshop in Nantes in 2019 and / since”. After: “We opened our workshop / in Nantes in 2019.”\n\nEach line can be understood on its own.\n\n### Counterexample: the jumping word\n\n> A huge word in the center, in yellow then in green, a new one every 0.2 second, with a bounce.\n\nImpossible to reread, tiring, and unreadable for a person who reads slowly.\n\n## Limits and failure modes\n\n- The thresholds come from professional practice, not from a law. A young audience reads faster, an older or non-native one slower.\n- A very fast delivery cannot always be condensed without loss. Say so, and suggest slowing down the picture.\n- Check the hidden areas on the real platform: they change.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Video and rendering",
+    "domain": "video-motion",
+    "file": "en/skills/caption-timing/SKILL.md",
+    "evals": "skills/video-motion/caption-timing/eval.json",
+    "cases": 5,
+    "prompt": "Install the skill “caption-timing” (en/skills/caption-timing/SKILL.md) in this project's skills folder, then apply it to my request.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/caption-timing"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "title": "Affluent",
+  "line": "Chaque phrase remonte à sa source",
+  "summary": "Page d’accueil d’un moteur de réponses. Les sources descendent en ruisseaux colorés et se rejoignent dans la réponse ; désigner une phrase remonte le courant jusqu’à celle qui la porte.",
+  "group": "ai",
+  "rank": 3,
+  "hero": "product",
+  "moods": [
+    "dark",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Perplexity",
+    "href": "https://www.perplexity.ai"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Le champ de question est la page",
+      "text": "Perplexity n’a presque rien d’autre qu’une question au milieu et un rail à gauche. Ici, le rail est là, et la question coule aussitôt en réponse."
+    },
+    {
+      "part": "demo",
+      "title": "La source à portée de regard",
+      "text": "Une réponse sans provenance ne vaut rien. Chaque phrase porte la couleur de sa source, sur le ruisseau comme dans le texte."
+    },
+    {
+      "part": "extra",
+      "title": "Dire quand on ne sait pas trancher",
+      "text": "Deux chiffres qui se contredisent sont montrés côte à côte, avec leurs sources, au lieu d’être fondus en un seul."
+    }
+  ],
+  "mood": "Une nuit bleue, un filet crème, des ruisseaux de couleur. Une carte de rivières plus qu’un moteur.",
+  "motion": "Quatre ruisseaux se rejoignent, puis chacun ressort devant la phrase qu’il porte. Celui que l’on désigne grossit, les autres s’effacent.",
+  "niche": "Recherche et réponses sourcées",
+  "uses": [
+    "Un moteur de recherche ou une base documentaire",
+    "Un outil de veille",
+    "Tout produit qui doit citer ce qu’il affirme"
+  ]
+}

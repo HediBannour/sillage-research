@@ -1,0 +1,32 @@
+{
+  "title": "Motion Canvas",
+  "group": "video",
+  "rank": 10,
+  "version": "3.17.2",
+  "released": "2024-12-14",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2022 motion-canvas",
+  "repo": "https://github.com/motion-canvas/motion-canvas",
+  "setup": "npm init @motion-canvas@latest",
+  "summary": "Des films explicatifs écrits en TypeScript, avec un éditeur pour caler les moments sur la voix.",
+  "line": "Des explications filmées, en TypeScript",
+  "runs": "Navigateur pour l'éditeur, puis un MP4",
+  "strengths": [
+    "Le code à l'écran se modifie ligne à ligne : on voit la différence, pas deux captures.",
+    "Une scène est une fonction qui avance : `yield*` veut dire « joue ceci, puis continue ».",
+    "L'éditeur affiche la piste audio et permet de caler un mot."
+  ],
+  "limits": [
+    "Fait pour créer des films, pas pour animer une page.",
+    "Le rendu se lance depuis l'éditeur. Pour une chaîne automatique, Remotion est plus simple.",
+    "Aucune version publiée depuis décembre 2024, même si le dépôt vit encore."
+  ],
+  "fits": [
+    { "need": "schema", "best": true, "why": "Expliquer du code, une requête, une architecture." },
+    { "need": "film", "why": "Bien pour une explication, moins pour cent variantes automatiques." }
+  ],
+  "recipes": [
+    { "id": "request-path", "title": "Le trajet d'une requête", "note": "Une fois sans cache, une fois avec. La seconde s'arrête en chemin.", "file": "request-path.tsx", "film": "motion-canvas-request-path", "run": "npm start", "after": "Puis Render, dans l'éditeur qui s'ouvre." },
+    { "id": "code-change", "title": "Une correction expliquée", "note": "Les lignes qui changent bougent, les autres restent.", "file": "code-change.tsx", "film": "motion-canvas-code-change", "run": "npm start", "after": "Puis Render, dans l'éditeur qui s'ouvre." }
+  ]
+}

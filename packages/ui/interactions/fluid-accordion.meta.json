@@ -1,0 +1,15 @@
+{
+  "title": "Fluid Accordion",
+  "summary": "Des lignes qui s'ouvrent à la hauteur exacte de leur contenu, sans une ligne de JavaScript.",
+  "line": "S'ouvre à la bonne hauteur, sans script",
+  "group": "ouverture",
+  "rank": 44,
+  "tags": ["css", "texte", "clavier"],
+  "when": "Des questions fréquentes, des conditions, des détails que peu de gens liront tous.",
+  "avoid": "Un contenu que tout le monde doit lire : le montrer. Deux lignes seulement : le replier ne fait rien gagner.",
+  "detail": "C'est l'élément details du navigateur. La recherche dans la page ouvre donc la bonne ligne, le lien direct aussi, et l'ouverture exclusive ne demande qu'un nom de groupe.",
+  "a11y": "Le rôle, l'état et le clavier viennent du navigateur. Là où l'animation de hauteur n'existe pas encore, la ligne s'ouvre d'un coup.",
+  "keyboard": [["Entrée ou Espace", "Ouvrir ou fermer"]],
+  "usage": "<FluidAccordion name=\"faq\" items={questions} defaultOpen=\"lead-time\" />",
+  "mini": { "width": 326, "zoom": 0.95 }
+}

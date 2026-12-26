@@ -1,0 +1,29 @@
+{
+  "title": "gifenc",
+  "group": "video",
+  "rank": 13,
+  "package": "gifenc",
+  "released": "2021-03-07",
+  "license": "MIT",
+  "repo": "https://github.com/mattdesl/gifenc",
+  "summary": "Transforme les images d'un canvas en GIF, dans la page, sans rien envoyer à un serveur.",
+  "line": "Un canvas devient un GIF",
+  "runs": "Navigateur ou Node",
+  "strengths": [
+    "Rapide et minuscule, sans greffon ni programme à installer.",
+    "Vous choisissez la palette image par image, donc le poids.",
+    "Le fichier reste sur la machine de la personne."
+  ],
+  "limits": [
+    "Pas de tramage : un dégradé montre des bandes. Dessinez avec peu de couleurs.",
+    "Un GIF ne connaît que le transparent et l'opaque. Une ombre douce sera coupée net.",
+    "Dernière version en 2021. Le format, lui, ne bouge plus."
+  ],
+  "fits": [
+    { "need": "gif", "best": true, "why": "Un bouton « Exporter en GIF » dans votre page, sans serveur." }
+  ],
+  "recipes": [
+    { "id": "loop-to-gif", "title": "Une boucle devient un fichier", "note": "Le canvas à gauche, le GIF qui en sort à droite, avec son poids.", "file": "loop-to-gif.ts", "live": true },
+    { "id": "sticker", "title": "Un autocollant à fond transparent", "note": "Le même fichier, posé sur trois fonds.", "file": "sticker.ts", "live": true }
+  ]
+}

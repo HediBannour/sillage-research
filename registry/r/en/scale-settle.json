@@ -1,0 +1,54 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scale-settle",
+  "type": "registry:item",
+  "title": "Scale settle",
+  "description": "Is my card properly in place?",
+  "categories": [
+    "transitions",
+    "css",
+    "geste",
+    "liste"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/scale-settle/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/scale-settle.css",
+      "content": "/* scale-settle — a dropped object comes down from the hand to the surface, and settles there. */\n:root {\n  --scale-settle-duration: var(--sr-dur-slow, 380ms);\n  --scale-settle-lift: 1.06; /* size in hand. Never smaller than 1: it is put down, not inflated */\n  --scale-settle-tilt: 1.5deg;\n  --scale-settle-mark: var(--sr-ink-2, #888); /* outline that marks the spot, then fades */\n}\n.scale-settle {\n  animation:\n    scale-settle-land var(--scale-settle-duration) var(--sr-ease-settle, ease-out),\n    scale-settle-mark calc(var(--scale-settle-duration) * 3) linear;\n}\n@keyframes scale-settle-land {\n  from {\n    scale: var(--scale-settle-lift);\n    rotate: var(--scale-settle-tilt);\n  }\n}\n@keyframes scale-settle-mark {\n  from,\n  35% {\n    outline: 1px solid var(--scale-settle-mark);\n    outline-offset: 0;\n  }\n  to {\n    outline: 1px solid transparent;\n    outline-offset: 0;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .scale-settle {\n    animation: scale-settle-mark 1.2s linear;\n  }\n}\n[data-motion=\"reduce\"] .scale-settle {\n  animation: scale-settle-mark 1.2s linear;\n}\n\n/* Expected HTML:\n\n<ul>\n  <li>Review the mockup</li>\n  <!-- Add the class when the card is dropped. -->\n  <li class=\"scale-settle\">Order the paper</li>\n</ul>\n*/\n"
+    }
+  ],
+  "docs": "One CSS file, to import once: sillage/transitions/scale-settle.css. The expected HTML is at the end.",
+  "meta": {
+    "family": "transitions",
+    "group": "Gestures",
+    "file": "craft/transitions/scale-settle/transition.css",
+    "line": "The card settles where you drop it",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--scale-settle-duration",
+        "value": "var(--sr-dur-slow, 380ms)",
+        "description": ""
+      },
+      {
+        "name": "--scale-settle-lift",
+        "value": "1.06",
+        "description": "size in hand. Never smaller than 1: it is put down, not inflated"
+      },
+      {
+        "name": "--scale-settle-tilt",
+        "value": "1.5deg",
+        "description": ""
+      },
+      {
+        "name": "--scale-settle-mark",
+        "value": "var(--sr-ink-2, #888)",
+        "description": "outline that marks the spot, then fades"
+      }
+    ],
+    "usage": "<ul>\n  <li>Review the mockup</li>\n  <!-- Add the class when the card is dropped. -->\n  <li class=\"scale-settle\">Order the paper</li>\n</ul>",
+    "prompt": "Apply the Sillage Research transition “Scale settle” to the element concerned. It answers this question: Is my card properly in place?\nFile: craft/transitions/scale-settle/transition.css\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/scale-settle\nVariables: --scale-settle-duration, --scale-settle-lift, --scale-settle-tilt, --scale-settle-mark\nChosen settings:\n{{reglages}}\nKeep the prefers-reduced-motion block.",
+    "defaults": "- --scale-settle-duration: var(--sr-dur-slow, 380ms)\n- --scale-settle-lift: 1.06\n- --scale-settle-tilt: 1.5deg\n- --scale-settle-mark: var(--sr-ink-2, #888)"
+  }
+}

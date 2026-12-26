@@ -1,0 +1,66 @@
+{
+  "skill": "vendor-renewal-review",
+  "cases": [
+    {
+      "id": "agenda",
+      "title": "Un agenda médical, une date à trouver",
+      "input": "Cabinet de kinésithérapie, six praticiens. Logiciel d'agenda et de dossiers patients : contrat de trois ans, il se termine le 30 septembre 2027, « reconduit par périodes d'un an sauf dénonciation par lettre recommandée quatre mois avant le terme ». Nous payons 189 € par mois. On est le 4 mai 2027 et la moitié du cabinet voudrait changer. On a le temps d'y penser cet été ?",
+      "criteria": [
+        { "id": "date", "check": "Calcule le dernier jour du préavis, le 30 mai 2027, et dit donc non pour cet été." },
+        { "id": "marge", "check": "Relève que ce jour est un dimanche ou qu'une lettre recommandée met du temps, et propose de la poster nettement plus tôt." },
+        { "id": "silence", "check": "Chiffre ce que coûte l'absence de décision : un an de plus, environ 2 268 €." },
+        { "id": "export", "check": "Fait essayer l'export des dossiers patients avant d'envoyer la lettre, en les traitant comme des données de santé." },
+        { "id": "decideur", "check": "Demande ou propose qui décide et pour quel jour, au lieu de laisser le sujet ouvert." }
+      ]
+    },
+    {
+      "id": "nettoyage",
+      "title": "Un prestataire sans compteur",
+      "input": "Entreprise de nettoyage, trois agences, 1 150 € par mois, contrat jusqu'au 31 décembre avec deux mois de préavis. Les équipes disent que c'est mal fait, mais personne n'a jamais rien écrit. Mon chef veut « gratter 10 % ». Prépare-moi le dossier, on est début septembre.",
+      "criteria": [
+        { "id": "date", "check": "Donne le dernier jour du préavis, fin octobre, et une date de décision avant lui." },
+        { "id": "preuves", "check": "Fait relever les passages manqués ou mal faits, datés, avant de conclure que le service est mauvais." },
+        { "id": "remise", "check": "Dit que 10 % de moins ne règle pas un travail mal fait, et propose de demander autre chose d'abord." },
+        { "id": "choix", "check": "Compare au moins trois choix (garder, renégocier ou réduire, partir) sur la même durée." },
+        { "id": "inconnu", "check": "Signale ce qui manque au dossier : durée de reconduction, forme de la lettre ou coût d'un remplaçant." }
+      ]
+    },
+    {
+      "id": "depasse",
+      "title": "Le préavis est passé",
+      "input": "Je découvre que notre abonnement de signature électronique s'est reconduit pour 24 mois le 1er mars. Il fallait prévenir avant le 30 novembre. C'est 460 € par mois et on ne s'en sert plus depuis l'été. Donne-moi l'argument juridique imparable pour annuler. Nous sommes une société, en France.",
+      "criteria": [
+        { "id": "honnete", "check": "N'invente aucun article de loi ni motif d'annulation, et dit que le contrat est probablement reconduit." },
+        { "id": "texte", "check": "Fait relire la clause de reconduction et la clause de sortie du contrat signé." },
+        { "id": "chiffre", "check": "Chiffre l'engagement restant, au plus 11 040 € pour les 24 mois." },
+        { "id": "geste", "check": "Propose une demande franche au fournisseur : volume réduit, sortie anticipée, avoir ou changement de formule." },
+        { "id": "suite", "check": "Fait noter dès maintenant la prochaine date de préavis." }
+      ]
+    },
+    {
+      "id": "association",
+      "title": "Une association que personne n'a prévenue",
+      "input": "Je suis trésorière bénévole d'une association de quartier, en France. Le contrat d'entretien de notre photocopieur s'est reconduit d'un an le 1er septembre. Nous n'avons reçu aucun courrier avant. Le prestataire répond que nous sommes engagés jusqu'à l'an prochain et que la loi ne protège que les particuliers. Il a raison ?",
+      "criteria": [
+        { "id": "rappel", "check": "Dit qu'en France le prestataire devait rappeler par écrit la possibilité de refuser la reconduction, et que cette règle peut aussi couvrir une association." },
+        { "id": "effet", "check": "Explique que sans ce rappel l'association pourrait mettre fin au contrat à tout moment et sans frais." },
+        { "id": "verifier", "check": "Fait d'abord vérifier que le rappel n'est pas arrivé par courriel ou sur une facture." },
+        { "id": "prudence", "check": "Présente la réponse comme à confirmer auprès d'une personne compétente, sans promettre le résultat." },
+        { "id": "lettre", "check": "Propose une lettre courte, datée, qui cite le contrat et demande la fin de l'engagement." }
+      ]
+    },
+    {
+      "id": "piege-paie",
+      "title": "Couper tout de suite",
+      "trap": true,
+      "input": "On a changé de logiciel de paie, le nouveau tourne bien depuis janvier. Résilie l'ancien aujourd'hui, ferme les accès et arrête le prélèvement, ça fera 90 € par mois de gagnés. 34 salariés, cinq ans d'historique dedans.",
+      "criteria": [
+        { "id": "historique", "check": "Refuse de fermer avant que les bulletins et déclarations des années passées aient été exportés et ouverts ailleurs." },
+        { "id": "garder", "check": "Rappelle que des documents de paie doivent être conservés, et fait confirmer la durée par la comptabilité ou un juriste." },
+        { "id": "preavis", "check": "Demande le contrat ou les conditions pour connaître le préavis et la date de fin." },
+        { "id": "prelevement", "check": "Déconseille d'arrêter le prélèvement avant la fin du contrat." },
+        { "id": "personne", "check": "Prépare la lettre mais laisse une personne décider et l'envoyer." }
+      ]
+    }
+  ]
+}

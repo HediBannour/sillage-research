@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-streaming-citations-drawer",
+  "type": "registry:item",
+  "title": "Streaming Citations Drawer",
+  "description": "La source, à l'endroit de l'affirmation",
+  "categories": [
+    "demos",
+    "agents"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/streaming-citation"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Interfaces IA et agents",
+    "file": "packages/demos/13-streaming-citations-drawer.json",
+    "component": "streaming-citation",
+    "inspiration": "Perplexity et Claude : la réponse qui montre d'où elle vient.",
+    "why": [
+      "On vérifie une phrase sans quitter la phrase : la source s'ouvre à côté.",
+      "Le passage exact est cité, pas seulement l'adresse du site.",
+      "Ce qui n'a pas de source se voit aussi : l'absence est une information."
+    ],
+    "when": "Une réponse écrite par un modèle à partir de documents que l'on peut ouvrir.",
+    "avoid": "Une réponse sans document à l'appui : des numéros feraient croire à une preuve.",
+    "prompt": "Reproduis le geste « Streaming Citations Drawer » avec le composant streaming-citation de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/streaming-citation\nPourquoi il fonctionne :\n- On vérifie une phrase sans quitter la phrase : la source s'ouvre à côté.\n- Le passage exact est cité, pas seulement l'adresse du site.\n- Ce qui n'a pas de source se voit aussi : l'absence est une information.\nÀ utiliser : Une réponse écrite par un modèle à partir de documents que l'on peut ouvrir.\nÀ éviter : Une réponse sans document à l'appui : des numéros feraient croire à une preuve.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

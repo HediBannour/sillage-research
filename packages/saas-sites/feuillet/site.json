@@ -1,0 +1,42 @@
+{
+  "title": "Feuillet",
+  "line": "La suite au prochain feuillet",
+  "summary": "Page d’accueil d’un outil pour publier un feuilleton. Au milieu, un cahier dont on tourne les pages à la main ; la dernière n’est pas coupée, il faut passer le coupe-papier pour lire la suite.",
+  "group": "commerce",
+  "rank": 6,
+  "hero": "centered",
+  "moods": [
+    "light",
+    "editorial",
+    "minimal"
+  ],
+  "inspired": {
+    "name": "Substack",
+    "href": "https://substack.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Une publication au milieu",
+      "text": "Substack place une carte de publication au centre d’un bandeau vif et invite à ouvrir la sienne. Ici, la publication est un cahier ouvert, et c’est lui que l’on manipule."
+    },
+    {
+      "part": "demo",
+      "title": "On lit avant de s’inscrire",
+      "text": "Leur accueil est un mur de textes à lire tout de suite. Ici, il n’y en a qu’un, écrit pour la page : trois feuillets d’un phare, et l’envie de couper le suivant."
+    },
+    {
+      "part": "extra",
+      "title": "Commencer ne coûte rien",
+      "text": "Le bouton de Substack dit que l’on ouvre gratuitement. Le calcul prend la suite, sans rêver : les abonnés, les frais, et ce que cela fait de l’heure passée à écrire."
+    }
+  ],
+  "mood": "Du papier blanc, une encre bordeaux, un romain de roman. Une chambre avec une seule lampe.",
+  "motion": "La page se courbe sous le doigt et retombe de tout son poids. Rien d’autre ne bouge pendant qu’on lit.",
+  "niche": "Feuilletons et lettres payantes",
+  "uses": [
+    "Un outil pour auteurs de fiction ou de récits",
+    "Une revue par abonnement",
+    "Une maison d’édition qui publie par épisodes"
+  ]
+}

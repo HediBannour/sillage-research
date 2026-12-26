@@ -1,0 +1,30 @@
+{
+  "title": "Approval Card",
+  "summary": "Le point de contrôle humain : ce que l'agent va toucher, puis approuver, élargir ou refuser en expliquant.",
+  "tags": [
+    "accord",
+    "formulaire"
+  ],
+  "when": "Une action d'agent écrit, envoie, paie ou supprime, et une personne doit en répondre.",
+  "avoid": "Demander un accord pour une simple lecture : à force, on approuve sans lire. Regrouper ou autoriser d'avance.",
+  "detail": "Une action irréversible demande un appui maintenu, et la carte n'offre plus d'accord pour toute la session. Un refus ouvre un champ : la raison repart vers l'agent, qui peut changer d'approche au lieu de réessayer.",
+  "a11y": "Tenir un appui n'est pas donné à tout le monde : au clavier, à la souris et au doigt, deux appuis séparés d'une demi-seconde valent un appui maintenu, et le second est annoncé. Un double-clic ne suffit pas. Aucun bouton n'a le focus par défaut, pour qu'une touche Entrée égarée n'approuve rien.",
+  "keyboard": [
+    [
+      "Tab",
+      "Passer d'un choix à l'autre"
+    ],
+    [
+      "Entrée ou Espace",
+      "Choisir ; deux fois, sans se presser, si l'action est irréversible"
+    ],
+    [
+      "Échap",
+      "Quitter le champ de refus"
+    ]
+  ],
+  "usage": "<ApprovalCard\n  agent=\"Agent facturation\"\n  title=\"Rembourser 129 € à Mme Lefort\"\n  effects={[{ label: \"Moyen\", value: \"Carte se terminant par 4471\" }]}\n  reversible={false}\n  onApprove={(scope) => resume({ approved: true, scope })}\n  onDeny={(reason) => resume({ approved: false, reason })}\n/>",
+  "line": "Rien d'irréversible sans votre accord",
+  "group": "controle",
+  "rank": 20
+}

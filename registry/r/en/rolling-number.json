@@ -1,0 +1,101 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "rolling-number",
+  "type": "registry:component",
+  "title": "Rolling Number",
+  "description": "A number whose digits roll in the direction of the change, units first. The rest slides to make room.",
+  "categories": [
+    "effects",
+    "css",
+    "texte",
+    "mesure"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/effects/rolling-number.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/effects/rolling-number.tsx",
+      "content": "\"use client\";\n\nimport { useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps } from \"react\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\n\nexport interface RollingNumberProps extends Omit<ComponentProps<\"span\">, \"children\"> {\n  /** The number shown. If it goes up, the digits roll upward. */\n  value: number;\n  /** Currency, decimals, sign, unit: the options of `Intl.NumberFormat`. */\n  format?: Intl.NumberFormatOptions;\n  /** @default \"en-US\" */\n  locale?: string;\n  /**\n   * Duration of the roll, in milliseconds.\n   * @default 560\n   */\n  duration?: number;\n  /**\n   * Reads the new value to screen readers. Leave it off if it changes all the time.\n   * @default false\n   */\n  announced?: boolean;\n  className?: string;\n}\n\nexport interface NumberPart {\n  /** A place keeps its key: units stay units, whatever the number of digits. */\n  key: string;\n  text: string;\n  /** From 0 to 9, or -1 for a comma, a space, a currency. */\n  digit: number;\n}\nexport interface NumberRoll {\n  from: number;\n  to: number;\n}\n\nconst mod = (n: number) => ((n % 10) + 10) % 10;\n/** The ten digits, in the script of this language. */\nconst glyphsOf = (writer: Intl.NumberFormat) => {\n  const { locale, numberingSystem } = writer.resolvedOptions();\n  const plain = new Intl.NumberFormat(locale, { numberingSystem, useGrouping: false });\n  return Array.from({ length: 10 }, (_, i) => plain.format(i));\n};\n\n/** Splits a written number into digits and signs. */\nexport function partsOf(writer: Intl.NumberFormat, value: number, glyphs = glyphsOf(writer)): NumberPart[] {\n  const raw = writer.formatToParts(value);\n  let whole = raw.reduce((n, p) => n + (p.type === \"integer\" ? [...p.value].length : 0), 0);\n  let after = 0;\n  const seen = new Map<string, number>();\n  return raw.flatMap(({ type, value: text }): NumberPart[] => {\n    if (type === \"integer\" || type === \"fraction\") return [...text].map((char) => ({ key: type === \"integer\" ? `i${--whole}` : `f${after++}`, text: char, digit: glyphs.indexOf(char) }));\n    seen.set(type, (seen.get(type) ?? 0) + 1);\n    return [{ key: type === \"group\" ? `g${whole}` : `${type}${seen.get(type)}`, text, digit: -1 }];\n  });\n}\n\n/**\n * The path of each digit. A number going up only rolls upward: from 9 to 0, you pass the ten, you do not go back.\n * `before`: where each place is at this moment, even in the middle of a roll. A new place starts from 0.\n */\nexport function rollsOf(before: ReadonlyMap<string, number>, parts: readonly NumberPart[], rising: boolean): Map<string, NumberRoll> {\n  const rolls = new Map<string, NumberRoll>();\n  for (const { key, digit } of parts) {\n    if (digit < 0) continue;\n    const from = before.get(key) ?? 0;\n    const base = rising ? Math.ceil(from - 1e-6) : Math.floor(from + 1e-6);\n    const to = rising ? base + mod(digit - base) : base - mod(base - digit);\n    if (to !== from) rolls.set(key, { from, to });\n  }\n  return rolls;\n}\n\ninterface Scene {\n  text: string;\n  value: number;\n  parts: NumberPart[];\n  rolls: Map<string, NumberRoll>;\n  /** Places that are gone, to be erased where they were. */\n  gone: (NumberPart & { left: number })[];\n  /** Position of each sign before the change, so that it slides toward the new one. */\n  lefts: Map<string, number>;\n}\n\nconst EASE = \"cubic-bezier(0.22, 0.8, 0.24, 1)\";\n\n/** A number that changes. Its digits roll in the direction of the change, units first; the rest slides to make room. */\nexport function RollingNumber({ value, format, locale = \"en-US\", duration = 560, announced = false, className = \"\", ref, ...rest }: RollingNumberProps) {\n  const root = useRef<HTMLSpanElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLSpanElement, []);\n  const reduced = useReducedMotion(root);\n  const writer = new Intl.NumberFormat(locale, format);\n  const glyphs = glyphsOf(writer);\n  const text = writer.format(value);\n  const [scene, setScene] = useState<Scene>(() => ({ text, value, parts: partsOf(writer, value, glyphs), rolls: new Map(), gone: [], lefts: new Map() }));\n\n  const cells = () => [...(root.current?.querySelectorAll<HTMLElement>(\"[data-part]\") ?? [])];\n  useLayoutEffect(() => {\n    if (scene.text === text) return;\n    const parts = partsOf(writer, value, glyphs);\n    const settle = (next: Partial<Scene>) => setScene({ text, value, parts, rolls: new Map(), gone: [], lefts: new Map(), ...next });\n    if (reduced) return settle({});\n    const lefts = new Map<string, number>();\n    const spots = new Map<string, number>();\n    for (const cell of cells()) {\n      const key = cell.dataset.part ?? \"\";\n      lefts.set(key, cell.getBoundingClientRect().left);\n      const roll = scene.rolls.get(key);\n      const digit = scene.parts.find((p) => p.key === key)?.digit ?? 0;\n      // Interrupted on the way, a digit starts again from exactly where it is.\n      const done = cell.querySelector(\"[data-strip]\")?.getAnimations()[0]?.effect?.getComputedTiming().progress ?? 1;\n      spots.set(key, roll ? roll.from + (roll.to - roll.from) * done : digit);\n    }\n    const kept = new Set(parts.map((p) => p.key));\n    const origin = root.current?.getBoundingClientRect().left ?? 0;\n    settle({ rolls: rollsOf(spots, parts, value >= scene.value), lefts, gone: scene.parts.filter((p) => !kept.has(p.key)).map((p) => ({ ...p, left: (lefts.get(p.key) ?? 0) - origin })) });\n  });\n\n  useLayoutEffect(() => {\n    if (scene.lefts.size === 0) return;\n    const playing: Animation[] = [];\n    const all = cells();\n    const digits = all.filter((cell) => cell.querySelector(\"[data-strip]\"));\n    for (const cell of all) {\n      const was = scene.lefts.get(cell.dataset.part ?? \"\");\n      const shift = (was ?? 0) - cell.getBoundingClientRect().left;\n      if (was === undefined) playing.push(cell.animate([{ opacity: 0 }, { opacity: 1 }], { duration: duration * 0.6, easing: \"ease-out\" }));\n      else if (Math.abs(shift) > 0.5) playing.push(cell.animate([{ translate: `${shift}px 0` }, { translate: \"0 0\" }], { duration, easing: EASE }));\n    }\n    digits.reverse().forEach((cell, rank) => {\n      const strip = cell.querySelector<HTMLElement>(\"[data-strip]\");\n      const roll = scene.rolls.get(cell.dataset.part ?? \"\");\n      if (!strip || !roll) return;\n      const low = Math.floor(Math.min(roll.from, roll.to));\n      const count = Math.ceil(Math.max(roll.from, roll.to)) - low + 1;\n      const at = (spot: number) => `0 ${(-(spot - low) / count) * 100}%`;\n      playing.push(strip.animate([{ translate: at(roll.from) }, { translate: at(roll.to) }], { duration, delay: Math.min(rank * 32, 160), easing: EASE, fill: \"both\" }));\n    });\n    let live = true;\n    // Once settled, the number goes back to ten nodes instead of a hundred.\n    void Promise.allSettled(playing.map((a) => a.finished)).then(() => live && setScene((s) => (s === scene ? { ...s, rolls: new Map(), gone: [], lefts: new Map() } : s)));\n    return () => {\n      live = false;\n    };\n  }, [scene, duration]);\n\n  const show = (part: NumberPart) => {\n    const roll = scene.rolls.get(part.key);\n    if (!roll) return <span key={part.key} data-part={part.key} className=\"inline-block\">{part.text}</span>;\n    const low = Math.floor(Math.min(roll.from, roll.to));\n    const count = Math.ceil(Math.max(roll.from, roll.to)) - low + 1;\n    return (\n      <span key={part.key} data-part={part.key} className=\"relative inline-block overflow-clip mask-[linear-gradient(transparent,#000_16%,#000_84%,transparent)]\">\n        <span className=\"invisible\">{part.text}</span>\n        <span data-strip=\"\" className=\"absolute inset-x-0 top-0\">{Array.from({ length: count }, (_, i) => <span key={i} className=\"block\">{glyphs[mod(low + i)]}</span>)}</span>\n      </span>\n    );\n  };\n  // Digits always read from left to right; the currency follows the direction of the language.\n  const numeric = scene.parts.map((p) => p.digit >= 0);\n  const [first, last] = [numeric.indexOf(true), numeric.lastIndexOf(true)];\n  return (\n    <span {...rest} ref={root} className={`[:where(&)]:relative inline-flex items-baseline whitespace-pre tabular-nums ${className}`}>\n      <span aria-hidden=\"true\" dir={/^(ar|fa|he|ur|ps)\\b/.test(locale) ? \"rtl\" : \"ltr\"} className=\"inline-flex items-baseline select-none\">\n        {scene.parts.slice(0, Math.max(0, first)).map(show)}\n        <span dir=\"ltr\" className=\"inline-flex items-baseline\">{(first < 0 ? scene.parts : scene.parts.slice(first, last + 1)).map(show)}</span>\n        {first >= 0 && scene.parts.slice(last + 1).map(show)}\n      </span>\n      {scene.gone.map((part) => (\n        <span key={part.key} aria-hidden=\"true\" className=\"absolute top-0 opacity-0 transition-opacity duration-(--sr-dur-base) select-none starting:opacity-100\" style={{ left: part.left }}>{part.text}</span>\n      ))}\n      <span role={announced ? \"status\" : undefined} className=\"sr-only\">{text}</span>\n    </span>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * True if the system asks for less motion, or if the element lives under a\n * `data-motion=\"reduce\"` container. Updates if either one changes.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-dur-base": "230ms"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "effects",
+    "group": "Text and numbers",
+    "file": "packages/ui/effects/rolling-number.tsx",
+    "export": "RollingNumber",
+    "line": "It goes up, it rolls up",
+    "when": "A total, a balance, a counter: a number the person watches or has just changed.",
+    "avoid": "A number that changes several times a second: it becomes unreadable. On page load: nothing has changed, nothing rolls.",
+    "weight": {
+      "first": 2.1
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "value",
+        "type": "number",
+        "required": true,
+        "description": "The number shown. If it goes up, the digits roll upward."
+      },
+      {
+        "name": "format",
+        "type": "Intl.NumberFormatOptions",
+        "required": false,
+        "description": "Currency, decimals, sign, unit: the options of `Intl.NumberFormat`."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": "\"en-US\"",
+        "description": "Language of numbers and dates."
+      },
+      {
+        "name": "duration",
+        "type": "number",
+        "required": false,
+        "default": "560",
+        "description": "Duration of the roll, in milliseconds."
+      },
+      {
+        "name": "announced",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Reads the new value to screen readers. Leave it off if it changes all the time."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [],
+    "usage": "<RollingNumber value={total} format={{ style: \"currency\", currency: \"EUR\" }} />",
+    "prompt": "Add RollingNumber (Sillage Research) to this React 19 and Tailwind v4 project. A number whose digits roll in the direction of the change, units first. The rest slides to make room.\nFile: packages/ui/effects/rolling-number.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/rolling-number\nImport: import { RollingNumber } from \"@/components/sillage/effects/rolling-number\"\nProps: value: number; format?: Intl.NumberFormatOptions; locale?: string; duration?: number; announced?: boolean; className?: string\nChosen settings:\n{{reglages}}\nUse it when: A total, a balance, a counter: a number the person watches or has just changed.\nAvoid it when: A number that changes several times a second: it becomes unreadable. On page load: nothing has changed, nothing rolls.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- locale: \"en-US\"\n- duration: 560\n- announced: false"
+  }
+}

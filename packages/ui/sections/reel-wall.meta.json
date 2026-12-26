@@ -1,0 +1,16 @@
+{
+  "title": "Reel Wall",
+  "summary": "Un mur de travaux, vu de biais, qui défile lentement. Celui que l'on approche se détache, et tout s'arrête pour lui.",
+  "line": "Un mur d'affiches vu de biais, qui défile",
+  "group": "showreel",
+  "rank": 30,
+  "span": 2,
+  "tags": ["3d", "image", "pointeur", "clavier"],
+  "when": "Dire l'ampleur d'un travail en une image : douze affiches, vingt écrans, une collection entière.",
+  "avoid": "Un choix précis à faire : on ne lit pas un titre sur un mur qui bouge. Une page qui a déjà une grande animation.",
+  "detail": "Le mur est en CSS, sans canvas ni script à chaque image. Les colonnes montent et descendent en sens contraire, à des moments différents : l'œil ne trouve pas la boucle. Au survol, le défilement s'arrête avant que la vignette ne se soulève.",
+  "a11y": "Un bouton arrête le mur, et il s'arrête aussi au survol et au clavier. Chaque travail est un lien, présent une seule fois pour un lecteur d'écran. Au clavier, la colonne avance jusqu'à mettre le travail au milieu.",
+  "keyboard": [["Tab", "Amène le travail suivant au milieu du mur"], ["Entrée", "L'ouvre"]],
+  "usage": "<ReelWall label=\"Toutes nos affiches\" tiles={tiles} />",
+  "mini": {"fill": true, "zoom": 0.7}
+}

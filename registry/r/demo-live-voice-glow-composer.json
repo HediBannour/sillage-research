@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-live-voice-glow-composer",
+  "type": "registry:item",
+  "title": "Live Voice Glow Composer",
+  "description": "Parler, relire, puis envoyer",
+  "categories": [
+    "demos",
+    "agents"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/voice-composer"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Interfaces IA et agents",
+    "file": "packages/demos/16-live-voice-glow-composer.json",
+    "component": "voice-composer",
+    "inspiration": "La voix de ChatGPT et Libraries.dev : une entrée vocale qui montre qu'elle entend.",
+    "why": [
+      "La lumière suit la voix réelle : on sait que le micro entend, et quand il n'entend rien.",
+      "Le texte revient dans le champ avant de partir : une erreur d'écoute se corrige.",
+      "La barre d'outils garde sa hauteur, le reste de la page ne bouge pas."
+    ],
+    "when": "Une demande longue à formuler, sur téléphone, ou les mains prises.",
+    "avoid": "Un champ court, ou un lieu où l'on ne peut pas parler si la voix est la seule entrée.",
+    "prompt": "Reproduis le geste « Live Voice Glow Composer » avec le composant voice-composer de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/voice-composer\nPourquoi il fonctionne :\n- La lumière suit la voix réelle : on sait que le micro entend, et quand il n'entend rien.\n- Le texte revient dans le champ avant de partir : une erreur d'écoute se corrige.\n- La barre d'outils garde sa hauteur, le reste de la page ne bouge pas.\nÀ utiliser : Une demande longue à formuler, sur téléphone, ou les mains prises.\nÀ éviter : Un champ court, ou un lieu où l'on ne peut pas parler si la voix est la seule entrée.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

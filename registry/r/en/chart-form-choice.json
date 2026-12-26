@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chart-form-choice",
+  "type": "registry:item",
+  "title": "The shape of a figure",
+  "description": "Chooses the right form to show a figure (a single number, a sentence, a table, bars, a line, a scatter) from the reader's question, then sets scale, sorting, reference and title so as not to mislead. Use when asked for a chart, when a chart cannot be read, or before a presentation with figures. Do not use to check that the data is right, or to decorate a page.",
+  "categories": [
+    "skills",
+    "finance"
+  ],
+  "files": [
+    {
+      "path": "en/skills/chart-form-choice/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/chart-form-choice/SKILL.md",
+      "content": "---\nname: chart-form-choice\ndescription: Chooses the right form to show a figure (a single number, a sentence, a table, bars, a line, a scatter) from the reader's question, then sets scale, sorting, reference and title so as not to mislead. Use when asked for a chart, when a chart cannot be read, or before a presentation with figures. Do not use to check that the data is right, or to decorate a page.\nmetadata:\n  domain: finance\n  version: \"1.0\"\n  translated-from: \"fr-f8b616ae9fde\"\n---\n\n# The shape of a figure\n\nA chart answers a question. If there is no question, there is no chart. Often, the answer is a number and a sentence.\n\n## When to use it\n\n- “Make a chart of this data”, a pie with eleven slices, a presentation to the committee.\n\n## When not to use it\n\n- Two teams do not have the same total: `metric-contract`.\n- A query has to be checked: `query-result-audit`.\n\n## Procedure\n\n### 1. Write the reader's question\n\n“Is the delay growing?” “Which branch is over its budget?” One question, one chart. The title will be the **answer**: “The delay has doubled since August”.\n\n### 2. Choose the form\n\n| The question is about | Form | Trap |\n|---|---|---|\n| One value | The number, its target, the gap | A giant dial for one figure |\n| Time | Line | Bars for 90 days |\n| A comparison between categories | Sorted horizontal bars | Alphabetical order |\n| The parts of a whole | One stacked bar, or two to four slices | A pie with eleven slices |\n| A link between two measures | Scatter plot | Asserting a cause |\n| Dispersion | Dots, or a box plot | The average alone |\n| Exact values to look up | Table | A chart with 40 labels |\n\nFewer than six numbers: try a sentence first.\n\n### 3. Set the scale\n\n- Bars: the axis starts at **zero**, always. The length is the message.\n- Line: the axis can be tightened, if it is written.\n- **Never two vertical axes**: the curves can be made to cross wherever you like. Two charts one above the other, or an index of 100 at the start.\n- A month in progress is not a month: mark it as partial, or exclude it.\n\n### 4. Add the reference\n\nA target, the previous year, a capacity, a dated event. Without a reference, nobody knows whether it is good.\n\n### 5. Show the uncertainty\n\nSmall sample, estimated data, forecast: different stroke, range and note. Give the count: “3 of 7 branches”, not “43%”.\n\n### 6. Color by meaning\n\nOne bright color for what the title is about, the rest in gray. The same series keeps its color everywhere. Red and green alone are unreadable for some men: add a shape or a word.\n\n### 7. Remove\n\nFrame, volume, shadow, thick grid, legend when the name can be written at the end of the line. Check in black and white and at the real projection size.\n\n### 8. Deliver\n\nThe question, the form and the reason, the answer as a title, the chart or its exact description, the source with its date and its scope, and what the chart **does not say**.\n\n## Examples\n\n### Good: a sentence instead\n\n> Request: a pie of payments by card (92%) and by transfer (8%). Answer: “Nine payments out of ten are made by card.”\n\n### Good: two axes turned into an index\n\n> Sales (in thousands) and visits (in millions) on two axes “proved” a link. As an index of 100 in January: visits rise to 180, sales to 104. Title: “Traffic has almost doubled, sales have not.”\n\nThe honest form reversed the conclusion.\n\n### Counterexample: the truncated bar\n\n> Satisfaction: 4.1 then 4.3 out of 5, axis from 4.0 to 4.4. The second bar is three times as tall. Title: “Strong growth”.\n\nThe real gap is 5%, over 31 answers.\n\n## Limits and failure modes\n\n- An audience used to a format may read an “imperfect” choice faster. Respect the habit if it does not mislead.\n- A single chart does not show a cause.\n- A geographic map mostly shows where people live: relate it to the population.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Data and finance",
+    "domain": "finance",
+    "file": "en/skills/chart-form-choice/SKILL.md",
+    "evals": "skills/finance/chart-form-choice/eval.json",
+    "cases": 5,
+    "prompt": "Install the skill “chart-form-choice” (en/skills/chart-form-choice/SKILL.md) in this project's skills folder, then apply it to my request.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/chart-form-choice"
+  }
+}

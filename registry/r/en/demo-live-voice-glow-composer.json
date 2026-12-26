@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-live-voice-glow-composer",
+  "type": "registry:item",
+  "title": "Live Voice Glow Composer",
+  "description": "Speak, read it over, then send",
+  "categories": [
+    "demos",
+    "agents"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/voice-composer"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "AI and agent interfaces",
+    "file": "packages/demos/16-live-voice-glow-composer.json",
+    "component": "voice-composer",
+    "inspiration": "The voice of ChatGPT and Libraries.dev: a voice input that shows it can hear.",
+    "why": [
+      "The light follows the real voice: you know the microphone hears, and when it hears nothing.",
+      "The text comes back to the field before it is sent: a listening error can be corrected.",
+      "The toolbar keeps its height, the rest of the page does not move."
+    ],
+    "when": "A long request to phrase, on a phone, or with your hands full.",
+    "avoid": "A short field, or a place where people cannot speak if voice is the only way in.",
+    "prompt": "Recreate the “Live Voice Glow Composer” gesture with the voice-composer component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/voice-composer\nWhy it works:\n- The light follows the real voice: you know the microphone hears, and when it hears nothing.\n- The text comes back to the field before it is sent: a listening error can be corrected.\n- The toolbar keeps its height, the rest of the page does not move.\nUse it for: A long request to phrase, on a phone, or with your hands full.\nAvoid it for: A short field, or a place where people cannot speak if voice is the only way in.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

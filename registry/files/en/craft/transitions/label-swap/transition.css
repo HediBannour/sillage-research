@@ -1,0 +1,56 @@
+/* label-swap — a button changes label without changing width. */
+:root {
+  --label-swap-in: var(--sr-dur-base, 230ms);
+  --label-swap-out: var(--sr-dur-quick, 150ms);
+  --label-swap-shift: var(--sr-shift-2, 8px);
+}
+.label-swap {
+  display: inline-grid;
+  align-items: center;
+  justify-items: center;
+  overflow: clip;
+}
+/* All the labels share the same cell: the width is that of the longest. */
+.label-swap > * {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 var(--label-swap-shift);
+  transition:
+    opacity var(--label-swap-out) var(--sr-ease-exit, ease-out),
+    translate var(--label-swap-out) var(--sr-ease-exit, ease-out),
+    visibility 0s var(--label-swap-out);
+}
+/* The labels already past leave through the top: the reading direction is that of time. */
+.label-swap > :has(~ [data-on]) {
+  translate: 0 calc(-1 * var(--label-swap-shift));
+}
+.label-swap > [data-on] {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition:
+    opacity var(--label-swap-in) var(--sr-ease-enter, ease-out) 50ms,
+    translate var(--label-swap-in) var(--sr-ease-enter, ease-out) 50ms,
+    visibility 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --label-swap-shift: 0px;
+  }
+}
+[data-motion="reduce"] .label-swap {
+  --label-swap-shift: 0px;
+}
+
+/* Expected HTML:
+
+<!-- Move the data-on attribute from one label to the next. -->
+<button type="submit">
+  <span class="label-swap">
+    <span data-on>Save</span>
+    <span>Saving</span>
+    <span>Saved</span>
+  </span>
+</button>
+*/

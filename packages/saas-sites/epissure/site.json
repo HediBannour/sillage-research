@@ -1,0 +1,41 @@
+{
+  "title": "Épissure",
+  "line": "Reliez deux logiciels brin à brin",
+  "summary": "Page d’accueil d’un outil d’automatisation que l’on installe chez soi. Six nœuds et de vrais cordages : on tire un fil à la souris, au doigt ou au clavier, et chaque nœud montre le JSON qu’il a réellement transformé.",
+  "group": "automation",
+  "rank": 3,
+  "hero": "product",
+  "moods": [
+    "dark",
+    "technical"
+  ],
+  "inspired": {
+    "name": "n8n",
+    "href": "https://n8n.io"
+  },
+  "principles": [
+    {
+      "part": "demo",
+      "title": "Le vrai produit juste sous le titre",
+      "text": "n8n pose un flux complet, avec ses fils courbes, au premier écran. Ici, le flux est vivant : on défait une épissure, le nœud suivant perd ses données."
+    },
+    {
+      "part": "hero",
+      "title": "Comprendre autant que construire",
+      "text": "Son titre promet deux choses, bâtir et comprendre ce que l’on a bâti. Ici, l’entrée et la sortie du nœud choisi restent toujours visibles, côte à côte."
+    },
+    {
+      "part": "plans",
+      "title": "Chez soi ou chez eux",
+      "text": "L’installation sur sa propre machine est une offre à part entière, pas une note en bas de page. Ici, c’est la première colonne, et elle est gratuite."
+    }
+  ],
+  "mood": "Un charbon doux, un chanvre crème, un cordage saumon. Un atelier de gréeur, éclairé de côté.",
+  "motion": "Le fil suit la main avec son poids ; à la jonction, les brins se tressent. Une impulsion parcourt la corde à chaque passage.",
+  "niche": "Automatisation technique, installable chez soi",
+  "uses": [
+    "Un éditeur de flux à base de nœuds",
+    "Un outil ouvert destiné aux équipes techniques",
+    "Une page où la transformation des données doit se voir"
+  ]
+}

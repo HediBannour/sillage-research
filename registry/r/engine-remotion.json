@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "engine-remotion",
+  "type": "registry:item",
+  "title": "Remotion",
+  "description": "Des vidéos écrites en React, rendues en ligne de commande à partir de vos données.",
+  "categories": [
+    "engines",
+    "video"
+  ],
+  "files": [
+    {
+      "path": "packages/motion-hub/remotion/release-note.tsx",
+      "type": "registry:file",
+      "target": "sillage/recipes/remotion/release-note.tsx",
+      "content": "import { AbsoluteFill, Composition, interpolate, registerRoot, Sequence, spring, useCurrentFrame, useVideoConfig } from \"remotion\";\n\ninterface Note {\n  version: string;\n  changes: string[];\n}\n\nconst FONT = \"Sofia Sans, system-ui, sans-serif\";\n\nfunction Change({ text, index }: { text: string; index: number }) {\n  const frame = useCurrentFrame();\n  const { fps } = useVideoConfig();\n  const enter = spring({ frame, fps, config: { damping: 200, stiffness: 140 } });\n  return (\n    <li style={{ display: \"flex\", gap: 28, alignItems: \"baseline\", padding: \"26px 0\", borderTop: \"1px solid #ffffff1f\", opacity: enter, translate: `0 ${interpolate(enter, [0, 1], [18, 0])}px` }}>\n      <span style={{ color: \"#8e8e93\", fontVariantNumeric: \"tabular-nums\" }}>{index + 1}</span>\n      {text}\n    </li>\n  );\n}\n\n/** Une note de version de six secondes. Le texte vient des props : la même composition sert à chaque livraison. */\nexport function ReleaseNote({ version, changes }: Note) {\n  const frame = useCurrentFrame();\n  const { fps, durationInFrames } = useVideoConfig();\n  const title = spring({ frame, fps, config: { damping: 200 } });\n  const leave = interpolate(frame, [durationInFrames - 12, durationInFrames - 1], [1, 0], { extrapolateLeft: \"clamp\", extrapolateRight: \"clamp\" });\n  return (\n    <AbsoluteFill style={{ background: \"#050505\", color: \"#f5f5f7\", fontFamily: FONT, padding: \"120px 150px\", justifyContent: \"space-between\", opacity: leave }}>\n      <h1 style={{ margin: 0, fontSize: 210, fontWeight: 500, letterSpacing: \"-.05em\", lineHeight: 1, clipPath: `inset(0 ${(1 - title) * 100}% -10% 0)` }}>{version}</h1>\n      <ul style={{ margin: 0, padding: 0, listStyle: \"none\", fontSize: 52 }}>\n        {changes.map((text, i) => (\n          // Chaque ligne a sa propre horloge : `from` décale son image zéro.\n          <Sequence key={text} from={18 + i * 10} layout=\"none\">\n            <Change text={text} index={i} />\n          </Sequence>\n        ))}\n      </ul>\n    </AbsoluteFill>\n  );\n}\n\nregisterRoot(() => (\n  <Composition\n    id=\"ReleaseNote\"\n    component={ReleaseNote}\n    durationInFrames={180}\n    fps={30}\n    width={1920}\n    height={1080}\n    defaultProps={{ version: \"Version 2.4\", changes: [\"Les factures se cherchent par montant.\", \"L’export garde les filtres choisis.\", \"Le tableau s’ouvre deux fois plus vite.\"] }}\n  />\n));\n"
+    },
+    {
+      "path": "packages/motion-hub/remotion/spoken-captions.tsx",
+      "type": "registry:file",
+      "target": "sillage/recipes/remotion/spoken-captions.tsx",
+      "content": "import { AbsoluteFill, Composition, interpolate, registerRoot, useCurrentFrame, useVideoConfig } from \"remotion\";\n\ninterface Word {\n  text: string;\n  /** Début et fin, en secondes : ce que rend un outil de transcription. */\n  from: number;\n  to: number;\n}\n\nconst WORDS: Word[] = [\n  { text: \"On\", from: 0.2, to: 0.4 }, { text: \"coud\", from: 0.4, to: 0.8 }, { text: \"un\", from: 0.8, to: 0.95 }, { text: \"livre\", from: 0.95, to: 1.5 },\n  { text: \"pour\", from: 1.75, to: 1.95 }, { text: \"qu’il\", from: 1.95, to: 2.15 }, { text: \"s’ouvre,\", from: 2.15, to: 2.8 },\n  { text: \"pas\", from: 3.1, to: 3.35 }, { text: \"seulement\", from: 3.35, to: 3.9 }, { text: \"pour\", from: 3.9, to: 4.1 }, { text: \"qu’il\", from: 4.1, to: 4.3 }, { text: \"tienne.\", from: 4.3, to: 4.95 },\n];\n\n/** Des sous-titres calés sur la voix. La phrase entière est là dès le début ; le mot prononcé s'éclaire. */\nexport function SpokenCaptions({ words }: { words: Word[] }) {\n  const { fps } = useVideoConfig();\n  const now = useCurrentFrame() / fps;\n  return (\n    <AbsoluteFill style={{ background: \"#050505\", color: \"#f5f5f7\", fontFamily: \"Sofia Sans, system-ui, sans-serif\", justifyContent: \"center\", padding: \"0 170px\" }}>\n      <p style={{ margin: 0, fontSize: 124, fontWeight: 500, lineHeight: 1.16, letterSpacing: \"-.035em\", textWrap: \"balance\" }}>\n        {words.map((w, i) => (\n          // Pas de mot qui grossit : la ligne ne bouge jamais, donc elle se lit.\n          <span key={i} style={{ opacity: interpolate(now, [w.from - 0.06, w.from + 0.06], [0.28, 1], { extrapolateLeft: \"clamp\", extrapolateRight: \"clamp\" }) }}>{w.text} </span>\n        ))}\n      </p>\n    </AbsoluteFill>\n  );\n}\n\nregisterRoot(() => <Composition id=\"SpokenCaptions\" component={SpokenCaptions} durationInFrames={170} fps={30} width={1920} height={1080} defaultProps={{ words: WORDS }} />);\n"
+    }
+  ],
+  "meta": {
+    "family": "engines",
+    "group": "Vidéo et export",
+    "file": "packages/motion-hub/remotion/fiche.json",
+    "homepage": "https://github.com/remotion-dev/remotion",
+    "license": "Licence Remotion",
+    "version": "4.0.551",
+    "line": "Des vidéos en React, à partir de données",
+    "limits": [
+      "Ce n'est pas une licence libre. Une entreprise de plus de trois salariés doit acheter la sienne.",
+      "Tout doit dépendre du numéro d'image. Une transition CSS ou un `setTimeout` donnera un film faux.",
+      "Le rendu ouvre un navigateur : comptez du temps et de la mémoire."
+    ],
+    "recipes": [
+      "Une note de version de six secondes",
+      "Des sous-titres calés sur la voix"
+    ],
+    "prompt": "Utilise Remotion (Licence Remotion, https://github.com/remotion-dev/remotion) dans ce projet. Des vidéos écrites en React, rendues en ligne de commande à partir de vos données.\nMise en place : npx create-video@latest\nConditions : Gratuit pour une personne seule, une association ou une entreprise de trois salariés au plus. Payant au-delà.\nÀ savoir :\n- Ce n'est pas une licence libre. Une entreprise de plus de trois salariés doit acheter la sienne.\n- Tout doit dépendre du numéro d'image. Une transition CSS ou un `setTimeout` donnera un film faux.\n- Le rendu ouvre un navigateur : comptez du temps et de la mémoire.\nRecette de départ : {{recette}}\nRespecte prefers-reduced-motion et arrête toute boucle quand l'élément quitte l'écran.",
+    "defaults": "Une note de version de six secondes (packages/motion-hub/remotion/release-note.tsx)"
+  }
+}

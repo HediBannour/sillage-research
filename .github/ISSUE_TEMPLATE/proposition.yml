@@ -1,0 +1,30 @@
+name: Une idée · An idea
+description: Proposer un composant, une transition, une démo, une page, un kit, un moteur ou un skill. Suggest a component, a transition, a demo, a page, a kit, an engine or a skill.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: probleme
+    attributes:
+      label: Quel problème, pour qui ? What problem, for whom?
+      description: La situation réelle, pas la solution. « Dans notre outil, la personne ne sait pas si l'agent attend sa réponse. » The real situation, not the solution. “In our tool, people can't tell whether the agent is waiting for their answer.”
+    validations:
+      required: true
+  - type: textarea
+    id: idee
+    attributes:
+      label: Votre idée. Your idea
+      description: Ce que la personne voit et fait, au doigt, à la souris et au clavier. Un croquis suffit. What people see and do, by touch, by mouse and by keyboard. A sketch is enough.
+    validations:
+      required: true
+  - type: textarea
+    id: existant
+    attributes:
+      label: Ce que vous avez déjà essayé. What you already tried
+      description: Une pièce du catalogue s'en approche ? Dites ce qui lui manque. Does a piece of the catalog come close? Say what it lacks.
+  - type: checkboxes
+    id: accord
+    attributes:
+      label: Avant d'envoyer. Before you send
+      options:
+        - label: Rien n'est repris d'un site ou d'un dépôt sans licence compatible. Nothing is taken from a site or a repository without a compatible license.
+          required: true

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "meeting-to-decisions",
+  "type": "registry:item",
+  "title": "De la réunion à la décision",
+  "description": "Transforme des notes ou une transcription de réunion en décisions, tâches avec responsable et date, questions ouvertes et désaccords, en citant la source et sans combler les trous. Utiliser quand une réunion se termine, quand on reçoit une longue transcription, ou quand personne ne se souvient de ce qui a été décidé. Ne pas utiliser pour un procès-verbal officiel, ni pour évaluer les personnes présentes.",
+  "categories": [
+    "skills",
+    "ops"
+  ],
+  "files": [
+    {
+      "path": "skills/ops/meeting-to-decisions/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/meeting-to-decisions/SKILL.md",
+      "content": "---\nname: meeting-to-decisions\ndescription: Transforme des notes ou une transcription de réunion en décisions, tâches avec responsable et date, questions ouvertes et désaccords, en citant la source et sans combler les trous. Utiliser quand une réunion se termine, quand on reçoit une longue transcription, ou quand personne ne se souvient de ce qui a été décidé. Ne pas utiliser pour un procès-verbal officiel, ni pour évaluer les personnes présentes.\nmetadata:\n  domain: ops\n  version: \"1.0\"\n---\n\n# De la réunion à la décision\n\nUn compte rendu fidèle de quatre pages n'est lu par personne. Une décision inventée par un résumé trop lisse est pire. Ce skill sépare ce qui a été **décidé**, ce qui a été **dit**, et ce qui manque.\n\n## Quand l'activer\n\n- Fin de réunion, transcription automatique, « on avait dit quoi, déjà ? ».\n\n## Quand ne pas l'activer\n\n- Assemblée générale, comité social et économique, conseil : un procès-verbal a ses règles.\n- On demande qui a parlé le plus ou qui était négatif : refuser, ce n'est pas son usage.\n\n## Procédure\n\n### 1. Vérifier le droit d'utiliser l'enregistrement\n\nLes personnes savaient-elles qu'elles étaient enregistrées ? Où ira le texte ? Retirer les échanges personnels et ce qui a été dit « hors compte rendu ».\n\n### 2. Repérer les décisions par leur langage\n\n| Dit | Classement |\n|---|---|\n| « On part là-dessus », « c'est validé », sans objection | Décision |\n| « Il faudrait que… », « on pourrait » | Idée |\n| « Je m'en occupe pour mardi » | Tâche |\n| « Il faut que quelqu'un regarde » | Tâche **sans responsable** |\n| « Je ne suis pas d'accord », puis on passe à la suite | Désaccord ouvert |\n\nUn silence n'est pas un accord. Dans le doute : « à confirmer », avec la citation.\n\n### 3. Écrire chaque décision pour un absent\n\nCe qui est décidé, pourquoi, ce que l'on a écarté, qui peut revenir dessus. « On garde l'ancien prix jusqu'en juin, car deux contrats y font référence. Écarté : hausse en mars. »\n\n### 4. Compléter les tâches, sans deviner\n\nVerbe, objet, **une** personne, date. S'il manque l'un des quatre, écrire « ? » et poser la question. Ne jamais attribuer une tâche à quelqu'un parce que « c'est son domaine ».\n\n### 5. Traiter les passages douteux\n\nLa transcription confond noms, chiffres et négations. Tout nombre et tout nom propre importants sont relus à la source, ou marqués « à vérifier ». Citer l'instant : `[24:10]`.\n\n### 6. Mettre dans l'ordre utile\n\n1. Décisions.\n2. Tâches, triées par date.\n3. Questions ouvertes, avec la personne qui peut répondre.\n4. Désaccords, avec les deux positions, sans arbitrer.\n5. Trois lignes de contexte pour les absents.\n\nUne page. Le reste va en annexe.\n\n### 7. Faire confirmer\n\nEnvoyer dans l'heure, avec une seule demande : « Corrigez avant demain midi, ensuite cela fait foi. » Adresser les « ? » nommément.\n\n### 8. Rendre\n\nLa page, la liste des points à confirmer, et ce qui a été volontairement retiré.\n\n## Exemples\n\n### Réussi : un trou montré\n\n> **Tâche** : relancer l'imprimeur. Responsable : **?** [31:05, « il faudrait que quelqu'un l'appelle »]. Date : avant le 12, dernier jour pour l'encart.\n\nLe trou visible se remplit ; le trou caché devient un oubli.\n\n### Réussi : un désaccord gardé\n\n> **Ouvert** : date de sortie. Karima : attendre les tests de charge. Yann : sortir pour le salon du 20. Personne n'a tranché. Proposition : décision jeudi, par la direction produit.\n\n### Contre-exemple : le résumé trop lisse\n\n> « L'équipe s'est accordée sur une sortie le 20 et Karima s'occupera des tests. »\n\nPersonne ne s'est accordé, et Karima n'a rien accepté.\n\n## Limites et modes d'échec\n\n- L'ironie et les sous-entendus ne passent pas dans une transcription. Une personne présente doit relire.\n- Une réunion sans décision existe. Le dire : « Aucune décision prise » est un compte rendu utile.\n- Confier une transcription confidentielle à un service en ligne demande l'accord de l'organisation.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Opérations",
+    "domain": "ops",
+    "file": "skills/ops/meeting-to-decisions/SKILL.md",
+    "evals": "skills/ops/meeting-to-decisions/eval.json",
+    "cases": 5,
+    "prompt": "Installe le skill « meeting-to-decisions » (skills/ops/meeting-to-decisions/SKILL.md) dans le dossier de skills de ce projet, puis applique-le à ma demande.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/meeting-to-decisions"
+  }
+}

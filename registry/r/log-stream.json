@@ -1,0 +1,154 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "log-stream",
+  "type": "registry:component",
+  "title": "Log Stream",
+  "description": "Un journal qui défile tout seul, et qui s'arrête net dès que l'on remonte lire.",
+  "categories": [
+    "agent-ui",
+    "defilement",
+    "liste",
+    "texte",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/agent-ui/log-stream.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/agent-ui/log-stream.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from \"react\";\n\nexport type LogLevel = \"info\" | \"warn\" | \"error\";\n\nexport interface LogLine {\n  id: string;\n  /** Heure affichée, « 14:02:11 ». */\n  time: string;\n  level: LogLevel;\n  text: string;\n}\n\nexport interface LogStreamProps extends Omit<ComponentProps<\"section\">, \"aria-label\" | \"children\"> {\n  /** Du plus ancien au plus récent. Les nouvelles lignes s'ajoutent à la fin. */\n  lines: readonly LogLine[];\n  /** Nom du journal. */\n  label: string;\n  /**\n   * Lignes gardées à l'écran. Les plus anciennes sortent.\n   * @default 400\n   */\n  keep?: number;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  filter: \"Filtrer\",\n  filterWhat: \"Filtrer le journal\",\n  warns: \"Alertes\",\n  errors: (count: number) => (count ? `Erreurs, ${count}` : \"Erreurs\"),\n  warn: \"alerte\",\n  error: \"erreur\",\n  none: \"Aucune ligne ne correspond.\",\n  waiting: \"En attente de la première ligne.\",\n  missed: (count: number) => (count > 1 ? `${count} nouvelles lignes` : `${count} nouvelle ligne`),\n  resume: \"Reprendre le direct\",\n};\n\n/** Regroupe les lignes identiques qui se suivent : « ×40 » se lit mieux que quarante lignes. */\nexport function foldLines(lines: readonly LogLine[]): (LogLine & { count: number })[] {\n  const out: (LogLine & { count: number })[] = [];\n  for (const line of lines) {\n    const last = out.at(-1);\n    if (last && last.text === line.text && last.level === line.level) {\n      last.count++;\n      last.time = line.time;\n    } else out.push({ ...line, count: 1 });\n  }\n  return out;\n}\n\n/** Un journal qui défile tout seul, et qui s'arrête net dès que l'on remonte lire. */\nexport function LogStream({ lines, label, keep = 400, labels, className = \"\", ...rest }: LogStreamProps) {\n  const words = { ...LABELS, ...labels };\n  const box = useRef<HTMLDivElement>(null);\n  const [follow, setFollow] = useState(true);\n  const [seen, setSeen] = useState(0);\n  const [query, setQuery] = useState(\"\");\n  const [level, setLevel] = useState<LogLevel | \"all\">(\"all\");\n  const wanted = query.trim().toLowerCase();\n  const fits = (l: LogLine) => (level === \"all\" || l.level === level) && (!wanted || l.text.toLowerCase().includes(wanted));\n  const shown = foldLines(lines.filter(fits)).slice(-keep);\n  // Seules comptent les lignes que le filtre laisse voir.\n  const missed = follow ? 0 : lines.slice(seen).filter(fits).length;\n  const errors = lines.filter((l) => l.level === \"error\").length;\n\n  const last = shown.at(-1);\n  useLayoutEffect(() => {\n    const el = box.current;\n    if (el && follow) el.scrollTop = el.scrollHeight;\n  }, [last?.id, last?.count, follow]);\n  useEffect(() => {\n    const el = box.current;\n    if (!el) return;\n    // Un pas vers le haut suffit à tenir la lecture ; revenir en bas la relance.\n    const read = () => {\n      const bottom = el.scrollHeight - el.scrollTop - el.clientHeight < 24;\n      setFollow((was) => {\n        if (was && !bottom) setSeen(lines.length);\n        return bottom;\n      });\n    };\n    el.addEventListener(\"scroll\", read, { passive: true });\n    return () => el.removeEventListener(\"scroll\", read);\n  }, [lines.length]);\n\n  return (\n    <section {...rest} aria-label={label} className={`[:where(&)]:relative flex flex-col overflow-hidden rounded-(--sr-radius-panel) border border-(--sr-rule) bg-(--sr-surface) text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`}>\n      <div className=\"flex items-center gap-2 border-b border-(--sr-rule) p-2\">\n        <input type=\"search\" value={query} onChange={(e) => setQuery(e.target.value)} placeholder={words.filter} aria-label={words.filterWhat} className=\"h-9 min-w-0 flex-1 rounded-(--sr-radius-control) bg-transparent px-2.5 outline-(--sr-mark) placeholder:text-(--sr-ink-3) focus-visible:outline-2 pointer-coarse:text-(length:--sr-text-base)/[1.55]\" />\n        {([\"warn\", \"error\"] as const).map((l) => (\n          <button key={l} type=\"button\" aria-pressed={level === l} onClick={() => setLevel(level === l ? \"all\" : l)} className=\"min-h-9 rounded-(--sr-radius-control) px-3 text-(--sr-ink-2) outline-(--sr-mark) hover:bg-(--sr-lift) hover:text-(--sr-ink) focus-visible:outline-2 aria-pressed:bg-(--sr-mark) aria-pressed:text-(--sr-on-mark) forced-colors:aria-pressed:bg-[Highlight] forced-colors:aria-pressed:text-[HighlightText]\">\n            {l === \"warn\" ? words.warns : words.errors(errors)}\n          </button>\n        ))}\n      </div>\n      <div ref={box} role=\"log\" aria-label={label} aria-live=\"off\" tabIndex={0} className=\"min-h-0 flex-1 overflow-y-auto overscroll-contain px-3 py-2 text-(length:--sr-text-xs)/[1.4] leading-6 outline-(--sr-mark) -outline-offset-2 focus-visible:outline-2\">\n        {shown.map((line) => (\n          <p key={line.id} className={`flex gap-3 rounded-(--sr-radius-inner) px-1 font-(family-name:--sr-font-code) ${line.level === \"error\" ? \"bg-(--sr-bad-wash) text-(--sr-bad)\" : line.level === \"warn\" ? \"text-(--sr-warn)\" : \"text-(--sr-ink-2)\"}`}>\n            <time className=\"shrink-0 text-(--sr-ink-2) tabular-nums\">{line.time}</time>\n            {line.level !== \"info\" && <span className=\"sr-only\">{words[line.level]}</span>}\n            <span className=\"min-w-0 flex-1 break-words whitespace-pre-wrap\">{line.text}</span>\n            {line.count > 1 && <span className=\"shrink-0 text-(--sr-ink-2) tabular-nums\">× {line.count}</span>}\n          </p>\n        ))}\n        {shown.length === 0 && <p className=\"py-6 text-center text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2)\">{lines.length ? words.none : words.waiting}</p>}\n      </div>\n      {!follow && (\n        <button\n          type=\"button\"\n          onClick={() => {\n            setFollow(true);\n            if (!box.current) return;\n            box.current.scrollTop = box.current.scrollHeight;\n            // Le bouton disparaît : le focus passe au journal, que les flèches font défiler.\n            box.current.focus({ preventScroll: true });\n          }}\n          className=\"absolute bottom-3 left-1/2 min-h-9 -translate-x-1/2 rounded-full bg-(--sr-mark) px-4 font-medium whitespace-nowrap text-(--sr-on-mark) shadow-(--sr-float) outline-(--sr-mark) outline-offset-2 transition-[opacity,translate] duration-(--sr-dur-base) ease-(--sr-ease-enter) focus-visible:outline-2 starting:translate-y-(--sr-shift-2) starting:opacity-0\"\n        >\n          {missed ? words.missed(missed) : words.resume}\n        </button>\n      )}\n    </section>\n  );\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-font-code": "var(--font-mono, ui-monospace, monospace)",
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-radius-inner": "4px",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-shift-2": "8px",
+        "--sr-surface": "#fafafb",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff",
+        "--sr-warn": "#7d5200",
+        "--sr-bad": "#b32d16",
+        "--sr-bad-wash": "#fce8e3",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-surface": "#fafafb",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff",
+        "--sr-warn": "#7d5200",
+        "--sr-bad": "#b32d16",
+        "--sr-bad-wash": "#fce8e3",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-surface": "#0b0b0d",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-mark": "#f5f5f7",
+        "--sr-on-mark": "#050505",
+        "--sr-warn": "#f0b64f",
+        "--sr-bad": "#ff8a70",
+        "--sr-bad-wash": "#2d1510",
+        "--sr-float": "0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -16px rgb(0 0 0 / 0.9)"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms",
+          "--sr-shift-2": "0px"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms",
+        "--sr-shift-2": "0px"
+      }
+    }
+  },
+  "meta": {
+    "family": "agent-ui",
+    "group": "Voir ce qu'il fait",
+    "file": "packages/ui/agent-ui/log-stream.tsx",
+    "export": "LogStream",
+    "line": "Il suit, sauf quand on lit",
+    "when": "Suivre un déploiement, un agent en arrière-plan, une API en direct.",
+    "avoid": "Expliquer une exécution à quelqu'un : Trace Waterfall ou Reasoning Steps. Un journal de plusieurs millions de lignes.",
+    "weight": {
+      "first": 1.6
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "lines",
+        "type": "readonly LogLine[]",
+        "required": true,
+        "description": "Du plus ancien au plus récent. Les nouvelles lignes s'ajoutent à la fin."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Nom du journal."
+      },
+      {
+        "name": "keep",
+        "type": "number",
+        "required": false,
+        "default": "400",
+        "description": "Lignes gardées à l'écran. Les plus anciennes sortent."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "LogLine",
+        "code": "interface LogLine {\n  id: string;\n  /** Heure affichée, « 14:02:11 ». */\n  time: string;\n  level: LogLevel;\n  text: string;\n}"
+      },
+      {
+        "name": "LogLevel",
+        "code": "type LogLevel = \"info\" | \"warn\" | \"error\";"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  filter: \"Filtrer\",\n  filterWhat: \"Filtrer le journal\",\n  warns: \"Alertes\",\n  errors: (count: number) => (count ? `Erreurs, ${count}` : \"Erreurs\"),\n  warn: \"alerte\",\n  error: \"erreur\",\n  none: \"Aucune ligne ne correspond.\",\n  waiting: \"En attente de la première ligne.\",\n  missed: (count: number) => (count > 1 ? `${count} nouvelles lignes` : `${count} nouvelle ligne`),\n  resume: \"Reprendre le direct\",\n};"
+      }
+    ],
+    "usage": "<LogStream label=\"Déploiement\" lines={lines} className=\"h-80\" />",
+    "prompt": "Ajoute LogStream (Sillage Research) à ce projet React 19 et Tailwind v4. Un journal qui défile tout seul, et qui s'arrête net dès que l'on remonte lire.\nFichier : packages/ui/agent-ui/log-stream.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/log-stream\nImport : import { LogStream } from \"@/components/sillage/agent-ui/log-stream\"\nProps : lines: readonly LogLine[]; label: string; keep?: number; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Suivre un déploiement, un agent en arrière-plan, une API en direct.\nÀ éviter : Expliquer une exécution à quelqu'un : Trace Waterfall ou Reasoning Steps. Un journal de plusieurs millions de lignes.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- keep : 400"
+  }
+}

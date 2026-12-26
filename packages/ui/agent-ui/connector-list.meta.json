@@ -1,0 +1,15 @@
+{
+  "title": "Connector List",
+  "summary": "Les outils branchés sur un agent et ce qu'il a le droit d'y faire. On branche en lecture seule ; le droit d'écrire se demande à part.",
+  "line": "Lire d'abord, écrire sur demande",
+  "group": "controle",
+  "rank": 60,
+  "tags": ["accord", "liste", "statut"],
+  "when": "Un agent travaille dans la messagerie, le support ou la comptabilité de quelqu'un, qui doit voir et régler ses accès.",
+  "avoid": "Demander un accord pour une seule action : Approval Card. Choisir entre des modèles : Model Picker.",
+  "detail": "Débrancher un service dit d'abord ce qui s'arrêtera : « Tri du matin et Relances s'arrêteront ». Sans conséquence, il n'y a pas de question.",
+  "a11y": "Chaque service est un titre de niveau 4, et son nom accompagne chaque bouton. La question ouverte reçoit le focus, puis le rend. Attente et échec sont annoncés.",
+  "keyboard": [["Flèches", "Lire, ou lire et écrire"], ["Échap", "Laisser les choses comme elles sont"]],
+  "usage": "<ConnectorList label=\"Outils de l'agent\" items={connectors} onConnect={connect} onAccess={setAccess} onDisconnect={disconnect} />",
+  "mini": { "width": 420, "zoom": 0.8 }
+}

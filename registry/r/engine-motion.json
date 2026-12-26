@@ -1,0 +1,84 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "engine-motion",
+  "type": "registry:item",
+  "title": "Motion",
+  "description": "Des ressorts, des sorties et des changements de disposition, pour React ou en JavaScript seul.",
+  "categories": [
+    "engines",
+    "interface"
+  ],
+  "dependencies": [
+    "motion"
+  ],
+  "files": [
+    {
+      "path": "packages/motion-hub/motion/spring-tray.ts",
+      "type": "registry:file",
+      "target": "sillage/recipes/motion/spring-tray.ts",
+      "content": "/** Un paquet de cartes qui s'ouvre au clic. Cliquez pendant le mouvement : le ressort repart de sa vitesse, sans saut. */\nconst CARDS = [\"Relevé de novembre\", \"Facture 2026-118\", \"Avoir fournisseur\", \"Devis signé\"];\n\nexport async function mount(host: HTMLElement, { still = false } = {}): Promise<() => void> {\n  const { animate } = await import(\"motion\");\n  host.innerHTML = `\n    <button type=\"button\" aria-expanded=\"false\" style=\"position:relative;display:block;width:min(19rem,100%);height:15.5rem;margin:auto;color:inherit;text-align:start\">\n      ${CARDS.map((name, i) => `<span style=\"position:absolute;inset:0 0 auto;display:flex;align-items:center;height:3.25rem;padding-inline:1.1rem;border:1px solid color-mix(in oklab,currentColor 18%,transparent);border-radius:10px;background:color-mix(in oklab,currentColor 7%,var(--sr-paper,Canvas));z-index:${CARDS.length - i}\">${name}</span>`).join(\"\")}\n    </button>`;\n  const tray = host.querySelector(\"button\") as HTMLButtonElement;\n  const cards = [...tray.querySelectorAll(\"span\")];\n  let open = false;\n\n  const settle = (instant: boolean) =>\n    cards.forEach((card, i) =>\n      animate(\n        card,\n        open ? { y: i * 62 + 6, scale: 1, rotate: 0 } : { y: 84 + i * 9, scale: 1 - i * 0.045, rotate: i % 2 ? 0.6 : -0.6 },\n        // Un ressort sans durée : Motion garde la vitesse en cours quand on change de cible.\n        instant ? { duration: 0 } : { type: \"spring\", stiffness: 340, damping: 30, delay: open ? i * 0.025 : 0 },\n      ),\n    );\n  settle(true);\n  tray.onclick = () => {\n    open = !open;\n    tray.setAttribute(\"aria-expanded\", String(open));\n    settle(still);\n  };\n  return () => host.replaceChildren();\n}\n"
+    },
+    {
+      "path": "packages/motion-hub/motion/shared-card.tsx",
+      "type": "registry:file",
+      "target": "sillage/recipes/motion/shared-card.tsx",
+      "content": "\"use client\";\n\nimport { AnimatePresence, LayoutGroup, motion, useReducedMotion } from \"motion/react\";\nimport { useState } from \"react\";\n\nconst PLACES = [\n  { id: \"canal\", name: \"Le Canal\", fact: \"12 tables, quai nord\", detail: \"Ouvert du mardi au samedi. La terrasse se réserve la veille.\" },\n  { id: \"glasshouse\", name: \"La Verrière\", fact: \"40 places, sous serre\", detail: \"Le midi seulement. Demandez la table du fond, près des citronniers.\" },\n  { id: \"courtyard\", name: \"Le Préau\", fact: \"Cour d'école, 1932\", detail: \"Fermé pendant les vacances scolaires. Carte courte, écrite à la craie.\" },\n];\n\n/** Une carte devient sa fiche. Le même `layoutId` des deux côtés : Motion mesure et relie les deux états. */\nexport default function SharedCard() {\n  const [open, setOpen] = useState<string | null>(null);\n  const still = useReducedMotion() ?? false;\n  const move = still ? { duration: 0 } : { type: \"spring\" as const, stiffness: 420, damping: 38 };\n  const place = PLACES.find((p) => p.id === open);\n  return (\n    <LayoutGroup>\n      <div className=\"relative mx-auto grid h-80 w-full max-w-md content-center gap-2\" onKeyDown={(e) => e.key === \"Escape\" && setOpen(null)}>\n        {PLACES.map((p) => (\n          <motion.button key={p.id} type=\"button\" layoutId={p.id} transition={move} onClick={() => setOpen(p.id)} style={{ borderRadius: 12 }} className=\"flex items-baseline justify-between border border-(--sr-rule) bg-(--sr-card) px-5 py-4 text-start\">\n            <motion.span layoutId={`${p.id}-name`} transition={move} className=\"font-medium\">{p.name}</motion.span>\n            <span className=\"text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2)\">{p.fact}</span>\n          </motion.button>\n        ))}\n        <AnimatePresence>\n          {place && (\n            <motion.div key={place.id} layoutId={place.id} transition={move} style={{ borderRadius: 18 }} className=\"absolute inset-0 flex flex-col border border-(--sr-rule-strong) bg-(--sr-card) p-6\">\n              <motion.h3 layoutId={`${place.id}-name`} transition={move} className=\"text-(length:--sr-text-2xl)/[1.08] font-medium tracking-tight\">{place.name}</motion.h3>\n              <motion.p initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: still ? 0 : 0.12 } }} className=\"mt-3 text-(--sr-ink-2)\">{place.fact}. {place.detail}</motion.p>\n              <button type=\"button\" autoFocus onClick={() => setOpen(null)} className=\"mt-auto min-h-10 self-start rounded-(--sr-radius-control) border border-(--sr-rule-strong) px-4 text-(length:--sr-text-sm)/[1.45] font-medium\">Revenir à la liste</button>\n            </motion.div>\n          )}\n        </AnimatePresence>\n      </div>\n    </LayoutGroup>\n  );\n}\n"
+    },
+    {
+      "path": "packages/motion-hub/motion/scroll-cover.ts",
+      "type": "registry:file",
+      "target": "sillage/recipes/motion/scroll-cover.ts",
+      "content": "/** Une couverture qui devient vignette pendant qu'on défile. L'animation est liée au défilement, pas au temps. */\nexport async function mount(host: HTMLElement, { still = false } = {}): Promise<() => void> {\n  const { animate, scroll } = await import(\"motion\");\n  const lines = [\"Le chemin part derrière la dernière maison.\", \"Comptez deux heures jusqu'au refuge, en gardant le soleil dans le dos.\", \"Au col, la vue s'ouvre sur les trois vallées. L'eau est à dix minutes, côté nord.\", \"Redescendez avant seize heures : l'ombre arrive vite, et le sentier gèle.\"];\n  host.innerHTML = `\n    <div tabindex=\"0\" role=\"region\" aria-label=\"Récit à faire défiler\" style=\"height:100%;overflow-y:auto;overscroll-behavior:contain\">\n      <div data-cover style=\"position:sticky;top:0;height:62%;overflow:hidden;transform-origin:0 0;background:linear-gradient(#0b1018,#235a87);z-index:1\">\n        <svg viewBox=\"0 0 64 30\" preserveAspectRatio=\"xMidYMax slice\" style=\"position:absolute;inset:0;width:100%;height:100%\" aria-hidden=\"true\">\n          <circle cx=\"47\" cy=\"8\" r=\"3\" fill=\"#fff0da\"/><path fill=\"#7fbde8\" d=\"m0 18 8-7 6 5 11-12 9 9 6-4 9 9 7-5 8 6v11H0z\"/><path fill=\"#0f2233\" d=\"m0 26 14-7 12 6 13-6 11 6 14-4v9H0z\"/>\n        </svg>\n      </div>\n      <div style=\"padding:2rem 1.5rem 40%;display:grid;gap:1.1rem;font-size:1.05rem;line-height:1.6\">\n        <h3 style=\"font-size:1.6rem;line-height:1.15;font-weight:500;letter-spacing:-.03em\">Le refuge des trois vallées</h3>\n        ${lines.map((line) => `<p>${line}</p>`).join(\"\")}\n      </div>\n    </div>`;\n  const box = host.firstElementChild as HTMLElement;\n  const cover = box.querySelector(\"[data-cover]\") as HTMLElement;\n  if (still) return () => host.replaceChildren();\n  // « 0 px → 220 px » : la vignette est prête bien avant la fin du texte.\n  const shrink = animate(cover, { scale: [1, 0.3], borderRadius: [\"0px\", \"28px\"], x: [0, 18], y: [0, 18] }, { ease: \"linear\" });\n  const stop = scroll(shrink, { container: box, offset: [0, \"220px\"] });\n  return () => {\n    stop();\n    host.replaceChildren();\n  };\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-2xl": "2.25rem",
+        "--sr-radius-control": "8px",
+        "--sr-paper": "#ffffff",
+        "--sr-card": "#f2f2f4",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-paper": "#ffffff",
+        "--sr-card": "#f2f2f4",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-paper": "#050505",
+        "--sr-card": "#111114",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)"
+      }
+    }
+  },
+  "meta": {
+    "family": "engines",
+    "group": "Interface et interpolation",
+    "file": "packages/motion-hub/motion/fiche.json",
+    "homepage": "https://github.com/motiondivision/motion",
+    "license": "MIT",
+    "version": "15.0.3",
+    "line": "Ressorts et dispositions qui s'enchaînent",
+    "limits": [
+      "Trop lourd pour un simple survol : une transition CSS ne coûte rien.",
+      "Les changements de disposition s'étirent si le rayon et les enfants ne sont pas eux aussi animés."
+    ],
+    "recipes": [
+      "Un paquet de cartes qui s'ouvre",
+      "Une carte devient sa fiche",
+      "Une couverture liée au défilement"
+    ],
+    "prompt": "Utilise Motion (MIT, https://github.com/motiondivision/motion) dans ce projet. Des ressorts, des sorties et des changements de disposition, pour React ou en JavaScript seul.\nInstallation : npm install motion@15.0.3. Charge-le à la demande avec import(), jamais dans le premier fichier de la page.\nÀ savoir :\n- Trop lourd pour un simple survol : une transition CSS ne coûte rien.\n- Les changements de disposition s'étirent si le rayon et les enfants ne sont pas eux aussi animés.\nRecette de départ : {{recette}}\nRespecte prefers-reduced-motion et arrête toute boucle quand l'élément quitte l'écran.",
+    "defaults": "Un paquet de cartes qui s'ouvre (packages/motion-hub/motion/spring-tray.ts)"
+  }
+}

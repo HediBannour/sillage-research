@@ -1,0 +1,42 @@
+{
+  "title": "Travelling",
+  "line": "Dites le plan, la caméra part",
+  "summary": "Page d’accueil d’un studio de films générés. Le rideau s’ouvre sur un lac au couchant calculé en direct ; quatre mouvements de caméra le traversent, se montent sur une bande et se règlent à la seconde.",
+  "group": "ai",
+  "rank": 9,
+  "hero": "shader",
+  "moods": [
+    "dark",
+    "editorial",
+    "futuristic"
+  ],
+  "inspired": {
+    "name": "Runway",
+    "href": "https://runway.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Le film parle le premier",
+      "text": "Runway écrit une phrase, puis laisse un plan de cinéma prendre toute la largeur. Ici, le plan est derrière la phrase, et la caméra bouge déjà."
+    },
+    {
+      "part": "demo",
+      "title": "Montrer l’outil par ce qu’il fabrique",
+      "text": "La page de référence enchaîne des images de films plutôt que des captures d’écran. Ici, le banc de montage pilote la vraie scène."
+    },
+    {
+      "part": "extra",
+      "title": "Parler le métier",
+      "text": "Ses titres s’adressent à des studios. Ici, l’objectif se choisit en millimètres, et l’angle affiché est le bon."
+    }
+  ],
+  "mood": "Velours grenat, or de fin de journée, une affiche de cinéma. La salle vient de s’éteindre.",
+  "motion": "Un rideau, une fois. Puis la caméra : latéral, avant, grue, panoramique, toujours lancée et arrêtée en douceur.",
+  "niche": "Création vidéo générée",
+  "uses": [
+    "Un studio, un festival, un ciné-club",
+    "Un outil de montage ou de tournage",
+    "Une page dont l’image doit tout emporter"
+  ]
+}

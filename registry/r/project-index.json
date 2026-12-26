@@ -1,0 +1,133 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "project-index",
+  "type": "registry:component",
+  "title": "Project Index",
+  "description": "Une liste de noms. L'image du projet suit la main, et glisse au suivant comme une pellicule.",
+  "categories": [
+    "sections",
+    "pointeur",
+    "clavier",
+    "image",
+    "liste"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/sections/project-index.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/sections/project-index.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useImperativeHandle, useRef, useState, type ComponentProps, type CSSProperties, type PointerEvent, type ReactNode } from \"react\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\n\nexport interface IndexedProject {\n  id: string;\n  title: string;\n  /** L'année, le métier ou le lieu : quelques mots, au bout de la ligne. */\n  meta?: string;\n  href: string;\n  /** L'image du projet, cadrée en 4:3. */\n  scene: ReactNode;\n}\n\nexport interface ProjectIndexProps extends Omit<ComponentProps<\"nav\">, \"children\" | \"aria-label\"> {\n  projects: readonly IndexedProject[];\n  /** Nom de la liste, lu par un lecteur d'écran. */\n  label: string;\n  /**\n   * Largeur de l'image, en pixels.\n   * @default 320\n   */\n  size?: number;\n  className?: string;\n}\n\n/** Une liste de noms. L'image du projet suit la main, et glisse au suivant comme une pellicule. */\nexport function ProjectIndex({ projects, label, size = 320, className = \"\", style, ref, ...rest }: ProjectIndexProps) {\n  const root = useRef<HTMLElement>(null);\n  const frame = useRef<HTMLDivElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLElement, []);\n  const reduced = useReducedMotion(root);\n  const [on, setOn] = useState(false);\n  /** Le dernier projet approché : l'image s'efface sur lui, elle ne revient pas au premier. */\n  const [row, setRow] = useState(0);\n  const at = useRef({ x: 0, y: 0, goalX: 0, goalY: 0, last: 0, loop: 0 });\n\n  useEffect(() => {\n    const state = at.current;\n    return () => {\n      cancelAnimationFrame(state.loop);\n      state.loop = 0;\n    };\n  }, []);\n\n  const aim = (x: number, y: number, jump: boolean) => {\n    const [el, box] = [frame.current, root.current?.getBoundingClientRect()];\n    if (!el || !box) return;\n    const state = at.current;\n    // L'image reste dans la largeur de la liste : au bord, elle s'arrête et la main continue.\n    state.goalX = Math.max(0, Math.min(box.width - el.offsetWidth, x));\n    state.goalY = y - el.offsetHeight / 2;\n    if (jump) [state.x, state.y] = [state.goalX, state.goalY];\n    if (state.loop) return;\n    state.last = 0;\n    const step = (now: number) => {\n      const ease = reduced ? 1 : 1 - Math.exp(-(state.last ? Math.min(now - state.last, 50) : 16) / 110);\n      state.last = now;\n      const [dx, dy] = [state.goalX - state.x, state.goalY - state.y];\n      state.x += dx * ease;\n      state.y += dy * ease;\n      const still = Math.abs(dx) + Math.abs(dy) < 0.3;\n      el.style.translate = `${state.x.toFixed(1)}px ${state.y.toFixed(1)}px`;\n      // Elle penche du côté où on la tire, puis se remet droite.\n      el.style.rotate = still ? \"0deg\" : `${Math.max(-7, Math.min(7, dx * 0.05)).toFixed(2)}deg`;\n      state.loop = still ? 0 : requestAnimationFrame(step);\n    };\n    state.loop = requestAnimationFrame(step);\n  };\n  const follow = (event: PointerEvent) => {\n    if (event.pointerType !== \"mouse\") return;\n    const box = root.current?.getBoundingClientRect();\n    if (box) aim(event.clientX - box.left + 28, event.clientY - box.top, !on);\n  };\n  const reach = (link: HTMLElement, i: number) => {\n    const [box, line] = [root.current?.getBoundingClientRect(), link.getBoundingClientRect()];\n    if (!box) return;\n    aim(box.width * 0.52, line.top + line.height / 2 - box.top, !on);\n    setRow(i);\n    setOn(true);\n  };\n  return (\n    <nav {...rest} ref={root} aria-label={label} onPointerLeave={() => setOn(false)} className={`[:where(&)]:relative [:where(&)]:w-full text-(--sr-ink) @container ${className}`} style={{ \"--size\": `${size}px`, ...style } as CSSProperties}>\n      <ul className=\"border-b border-(--sr-rule)\">\n        {projects.map((project, i) => (\n          <li key={project.id} className=\"border-t border-(--sr-rule)\">\n            <a\n              href={project.href}\n              onPointerMove={(event) => {\n                follow(event);\n                if (event.pointerType !== \"mouse\" || (on && row === i)) return;\n                setRow(i);\n                setOn(true);\n              }}\n              onFocus={(event) => event.currentTarget.matches(\":focus-visible\") && reach(event.currentTarget, i)}\n              onBlur={() => setOn(false)}\n              className={`flex min-h-16 items-center gap-4 py-3 outline-(--sr-mark) -outline-offset-2 transition-colors duration-(--sr-dur-base) focus-visible:outline-2 ${on && row !== i ? \"text-(--sr-ink-3)\" : \"\"}`}\n            >\n              <span className={`min-w-0 flex-1 text-[clamp(1.5rem,6.4cqw,3.75rem)] leading-[1.05] font-medium tracking-tight text-balance transition-[translate] duration-(--sr-dur-slow) ease-(--sr-ease-enter) ${on && row === i ? \"translate-x-(--sr-shift-3) rtl:-translate-x-(--sr-shift-3)\" : \"\"}`}>{project.title}</span>\n              {project.meta && <bdi className=\"shrink-0 text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2) tabular-nums\">{project.meta}</bdi>}\n              {/* Au doigt, rien ne survole : l'image est dans la ligne. */}\n              <span aria-hidden=\"true\" className=\"hidden aspect-4/3 w-20 shrink-0 overflow-hidden rounded-(--sr-radius-control) bg-(--sr-card) pointer-coarse:block\">{project.scene}</span>\n            </a>\n          </li>\n        ))}\n      </ul>\n      <div ref={frame} aria-hidden=\"true\" className=\"pointer-events-none absolute top-0 left-0 z-10 w-[min(var(--size),42cqw)] pointer-coarse:hidden\">\n        <div className={`relative aspect-4/3 overflow-hidden rounded-(--sr-radius-panel) bg-(--sr-card) shadow-(--sr-float) [transition:opacity_var(--sr-dur-base),scale_var(--sr-dur-slow)_var(--sr-ease-enter)] ${on ? \"\" : \"scale-90 opacity-0\"}`}>\n          <div className=\"h-full transition-[translate] duration-(--sr-dur-slow) ease-(--sr-ease-move)\" style={{ translate: `0 ${row * -100}%` }}>\n            {projects.map((project) => <div key={project.id} className=\"size-full overflow-hidden\">{project.scene}</div>)}\n          </div>\n        </div>\n      </div>\n    </nav>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * Vrai si le système demande moins de mouvement, ou si l'élément vit sous un\n * conteneur `data-motion=\"reduce\"`. Se met à jour si l'un des deux change.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-base": "230ms",
+        "--sr-dur-slow": "380ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-ease-move": "cubic-bezier(0.6, 0.04, 0.18, 1)",
+        "--sr-shift-3": "16px",
+        "--sr-card": "#f2f2f4",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-card": "#f2f2f4",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-card": "#111114",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-mark": "#f5f5f7",
+        "--sr-float": "0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -16px rgb(0 0 0 / 0.9)"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms",
+          "--sr-dur-slow": "120ms",
+          "--sr-ease-move": "linear",
+          "--sr-shift-3": "0px"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms",
+        "--sr-dur-slow": "120ms",
+        "--sr-ease-move": "linear",
+        "--sr-shift-3": "0px"
+      }
+    }
+  },
+  "meta": {
+    "family": "sections",
+    "group": "Showreels et projets",
+    "file": "packages/ui/sections/project-index.tsx",
+    "export": "ProjectIndex",
+    "line": "L'image du projet suit la main",
+    "when": "Le portfolio d'un studio ou d'une personne : cinq à douze projets, dont le nom compte autant que l'image.",
+    "avoid": "Un catalogue où l'on choisit à l'image : une grille montre tout d'un coup. Moins de quatre projets font une liste trop courte pour ce geste.",
+    "weight": {
+      "first": 1.7
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "projects",
+        "type": "readonly IndexedProject[]",
+        "required": true,
+        "description": ""
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Nom de la liste, lu par un lecteur d'écran."
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "required": false,
+        "default": "320",
+        "description": "Largeur de l'image, en pixels."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "IndexedProject",
+        "code": "interface IndexedProject {\n  id: string;\n  title: string;\n  /** L'année, le métier ou le lieu : quelques mots, au bout de la ligne. */\n  meta?: string;\n  href: string;\n  /** L'image du projet, cadrée en 4:3. */\n  scene: ReactNode;\n}"
+      }
+    ],
+    "usage": "<ProjectIndex label=\"Travaux choisis\" projects={projects} />",
+    "prompt": "Ajoute ProjectIndex (Sillage Research) à ce projet React 19 et Tailwind v4. Une liste de noms. L'image du projet suit la main, et glisse au suivant comme une pellicule.\nFichier : packages/ui/sections/project-index.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/project-index\nImport : import { ProjectIndex } from \"@/components/sillage/sections/project-index\"\nProps : projects: readonly IndexedProject[]; label: string; size?: number; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Le portfolio d'un studio ou d'une personne : cinq à douze projets, dont le nom compte autant que l'image.\nÀ éviter : Un catalogue où l'on choisit à l'image : une grille montre tout d'un coup. Moins de quatre projets font une liste trop courte pour ce geste.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- size : 320"
+  }
+}

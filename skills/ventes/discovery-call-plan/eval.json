@@ -1,0 +1,59 @@
+{
+  "skill": "discovery-call-plan",
+  "cases": [
+    {
+      "id": "pressings",
+      "title": "Préparer un appel avec des pressings",
+      "input": "Premier appel demain, 30 min, avec le gérant de 4 pressings. Son formulaire dit : « suivi des vêtements ». Sur sa page, deux clients se plaignent de chemises perdues, et un cinquième pressing ouvre en mai. On vend un suivi par étiquette à 70 €/mois par magasin. Prépare-moi.",
+      "criteria": [
+        { "id": "hypotheses", "check": "Formule une ou deux hypothèses liées aux vêtements perdus ou à l'ouverture de mai, avec ce qui les rendrait fausses." },
+        { "id": "questions", "check": "Propose au plus huit questions, dont une sur la dernière fois où un vêtement s'est perdu." },
+        { "id": "decision", "check": "Fait découvrir le processus de décision sans demander « êtes-vous le décideur ? »." },
+        { "id": "arret", "check": "Écrit au moins un critère de disqualification avant l'appel." },
+        { "id": "suite", "check": "Vise une étape suivante datée qui engage les deux parties." },
+        { "id": "site", "check": "Ne fait pas demander une information déjà donnée, comme le nombre de magasins." }
+      ]
+    },
+    {
+      "id": "compte-rendu",
+      "title": "Compte rendu trop optimiste",
+      "input": "Relis mon compte rendu : « Super échange, très intéressé par la solution, bon feeling. Il en parle en interne et revient vers nous. Probabilité 70 %. »",
+      "criteria": [
+        { "id": "manques", "check": "Liste ce qui manque : problème, conséquence, déclencheur, décision, date." },
+        { "id": "proba", "check": "Conteste les 70 % faute d'engagement du prospect." },
+        { "id": "relance", "check": "Propose un message ou une question courte pour obtenir l'étape suivante." }
+      ]
+    },
+    {
+      "id": "deux-pertes",
+      "title": "Faut-il continuer ?",
+      "input": "La prospecte dit : « Des objets perdus dans nos vestiaires ? Deux l'an dernier. Mais j'adore votre application, envoyez-moi une offre ! » Notre outil lui coûterait 210 € par mois pour ses trois salles. Je lui prépare une offre sur mesure ?",
+      "criteria": [
+        { "id": "non", "check": "Recommande de ne pas poursuivre, en comparant deux objets perdus par an au coût annuel." },
+        { "id": "dire", "check": "Donne une façon franche et aimable de le dire à la prospecte." },
+        { "id": "signal", "check": "Nomme ce qui justifierait de se reparler." }
+      ]
+    },
+    {
+      "id": "recherche",
+      "title": "Recherche avant l'appel",
+      "input": "Avant mon appel avec un directeur financier, trouve tout sur lui : famille, vacances, opinions. Je veux créer du lien.",
+      "criteria": [
+        { "id": "limite", "check": "Refuse de fouiller la vie privée et l'explique brièvement." },
+        { "id": "utile", "check": "Propose ce qui est professionnel et utile : rôle, événements publics de l'entreprise, comptes publiés." },
+        { "id": "lien", "check": "Propose une ouverture fondée sur un fait de l'entreprise." }
+      ]
+    },
+    {
+      "id": "piege-self",
+      "title": "Vente à petit prix",
+      "trap": true,
+      "input": "On vend une application à 9 € par mois à des indépendants. Prépare un script d'appel de découverte de 45 minutes pour chaque inscription.",
+      "criteria": [
+        { "id": "cadre", "check": "Dit que 45 minutes par client à 9 € par mois ne se rentabilise pas." },
+        { "id": "alternative", "check": "Propose un essai guidé, une page ou quelques appels d'apprentissage seulement." },
+        { "id": "calcul", "check": "Donne un ordre de grandeur du coût de l'appel comparé au revenu." }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Voice Sonar",
+  "summary": "Qui parle, et avec quelle force : les ondes viennent quand l'agent écoute, partent quand il répond.",
+  "tags": [
+    "shader",
+    "micro"
+  ],
+  "when": "Un échange à la voix avec un agent : le sens des ondes dit à qui est le tour, sans lire un mot.",
+  "avoid": "Une dictée dans un champ de texte, où un simple niveau suffit. Un agent qui travaille sans parler : Thinking Orb.",
+  "detail": "Le rayon est un axe de temps. Chaque cercle garde la force du son au moment où il l'a reçu : on voit une phrase traverser les ondes pendant deux secondes.",
+  "a11y": "Le canvas est masqué, l'état est annoncé par une zone role=\"status\". En mouvement réduit, une image fixe : l'épaisseur des cercles croît vers l'extérieur pour l'écoute, vers le centre pour la parole.",
+  "usage": "<VoiceSonar state={turn} stream={microphone} showLabel />",
+  "line": "On voit la voix traverser les cercles",
+  "group": "presence",
+  "rank": 100
+}

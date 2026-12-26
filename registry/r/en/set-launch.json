@@ -1,0 +1,33 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "set-launch",
+  "type": "registry:block",
+  "title": "A launch page",
+  "description": "One effect, one demonstration driven by scroll, one clear price.",
+  "categories": [
+    "sets"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/aurora-ribbon-shader",
+    "HediBannour/sillage-research/en/scroll-story",
+    "HediBannour/sillage-research/en/bento-grid",
+    "HediBannour/sillage-research/en/before-after",
+    "HediBannour/sillage-research/en/pricing-switcher"
+  ],
+  "docs": "5 pieces installed in components/sillage. Each one has its example on its page.",
+  "meta": {
+    "family": "sets",
+    "file": "sillage.config.json",
+    "line": "One effect, one demonstration driven by scroll, one clear price.",
+    "pieces": [
+      "aurora-ribbon-shader",
+      "scroll-story",
+      "bento-grid",
+      "before-after",
+      "pricing-switcher"
+    ],
+    "when": "A screen that brings together 5 pieces made to work side by side.",
+    "prompt": "Build this screen with 5 pieces from Sillage Research (MIT license), in this React 19 and Tailwind v4 project: a launch page. One effect, one demonstration driven by scroll, one clear price.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/set-launch\n- AuroraRibbonShader, import { AuroraRibbonShader } from \"@/components/sillage/effects/aurora-ribbon-shader\". A ribbon of light that folds slowly, at very low intensity, behind a title or a figure.\n- ScrollStory, import { ScrollStory } from \"@/components/sillage/interactions/scroll-story\". A scene stays in place while you scroll: the finger moves forward in the story, stops, comes back.\n- BentoGrid, import { BentoGrid } from \"@/components/sillage/interactions/bento-grid\". A grid of uneven tiles, with no gap at any width. The reading order stays that of the list.\n- BeforeAfter, import { BeforeAfter } from \"@/components/sillage/interactions/before-after\". Two versions on top of each other and a boundary you move, with a button to see each one in full.\n- PricingSwitcher, import { PricingSwitcher } from \"@/components/sillage/interactions/pricing-switcher\". Plans side by side, monthly or yearly. On switching, only the figures move, and the saving is written in full.\nFirst decide what the person comes to do on this screen, and put it first. Replace the sample data with the project's own, without inventing names or figures. Check the screen at 320 px, with the keyboard, in light and dark.",
+    "defaults": "- the original ones"
+  }
+}

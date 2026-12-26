@@ -1,0 +1,192 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kanban-board",
+  "type": "registry:component",
+  "title": "Kanban Board",
+  "description": "Cards you move forward from column to column. A limited column shows its free places, and refuses before you let go.",
+  "categories": [
+    "interactions",
+    "geste",
+    "liste",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/kanban-board.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/kanban-board.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode } from \"react\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\nimport { concerns } from \"@/lib/sillage/inert-zone\";\nimport { scrollPort } from \"@/lib/sillage/scroll-port\";\n\nexport interface BoardColumn {\n  id: string;\n  title: string;\n  /** Number of cards allowed. Free places can be seen, and a full column refuses. */\n  limit?: number;\n}\nexport interface BoardMove {\n  id: string;\n  column: string;\n  /** Rank in the arrival column, from 0. */\n  index: number;\n}\n\nexport interface KanbanBoardProps<T extends { id: string; column: string }> extends Omit<ComponentProps<\"div\">, \"children\" | \"onChange\"> {\n  /** Name of the board. */\n  label: string;\n  /** The columns, in the order of the work. */\n  columns: readonly BoardColumn[];\n  /** The cards. Their order here is their order in the column. */\n  items: readonly T[];\n  /** The new list, and what moved, for the server. */\n  onChange: (items: T[], move: BoardMove) => void;\n  /** Content of a card. */\n  children: (item: T) => ReactNode;\n  /** Name of a card, for the handle and the announcements. */\n  nameOf: (item: T) => string;\n  /** Why this card does not go in this column, or `null`. Adds to the limit. */\n  refuse?: (item: T, column: BoardColumn) => string | null;\n  /** The card being held stays in the page, instead of rising above everything. */\n  contained?: boolean;\n  /** Interface texts. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  move: (name: string) => `Move ${name}`,\n  hint: \"Up and down arrows change the position, left and right change the column.\",\n  moved: (name: string, column: string, rank: number, count: number) => `${name}, ${column}, position ${rank} of ${count}`,\n  count: (count: number, limit: number | undefined) => (limit === undefined ? String(count) : `${count} / ${limit}`),\n  full: (limit: number) => `Full: ${limit} at most`,\n  refused: (name: string, column: string, why: string) => `${name} cannot go to ${column}. ${why}`,\n};\n\n/** Removes the card, then puts it at the wanted rank of the wanted column. The order of the others does not change. */\nexport function placeCard<T extends { id: string; column: string }>(items: readonly T[], { id, column, index }: BoardMove): T[] {\n  const card = items.find((item) => item.id === id);\n  if (!card) return [...items];\n  const rest = items.filter((item) => item.id !== id);\n  const mates = rest.filter((item) => item.column === column);\n  const next = mates[index];\n  const last = mates.at(-1);\n  const at = next ? rest.indexOf(next) : last ? rest.indexOf(last) + 1 : rest.length;\n  return [...rest.slice(0, at), { ...card, column }, ...rest.slice(at)];\n}\n\ninterface Held {\n  id: string;\n  /** Its place and size when it was picked up. */\n  box: { left: number; top: number; width: number; height: number };\n  /** The place kept for it. */\n  column: string;\n  index: number;\n  /** The hovered column that does not take it. */\n  denied: string | null;\n}\nconst EDGE = 48;\n\n/** Cards you move forward. A limited column shows its free places, and refuses before you let go. */\nexport function KanbanBoard<T extends { id: string; column: string }>({ label, columns, items, onChange, children, nameOf, refuse, contained = false, labels, className = \"\", ref, ...rest }: KanbanBoardProps<T>) {\n  const words = { ...LABELS, ...labels };\n  const id = useId();\n  const root = useRef<HTMLDivElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLDivElement, []);\n  const ghost = useRef<HTMLDivElement>(null);\n  const reduced = useReducedMotion(root);\n  const [held, setHeld] = useState<Held | null>(null);\n  /** A refusal stays written at the top of the column, long enough to be read. */\n  const [denial, setDenial] = useState<{ column: string; why: string } | null>(null);\n  const [said, setSaid] = useState(\"\");\n  const now = useRef<Held | null>(null);\n  const grip = useRef<{ x: number; y: number; at: [number, number]; frame: number; stop: AbortController } | null>(null);\n  const before = useRef(new Map<string, DOMRect>());\n  const put = (next: Held | null) => {\n    now.current = next;\n    setHeld(next);\n  };\n\n  const cards = () => [...(root.current?.querySelectorAll<HTMLElement>(\"[data-card]\") ?? [])];\n  const remember = () => cards().forEach((card) => before.current.set(card.dataset.card ?? \"\", card.getBoundingClientRect()));\n  // The cards slide from where the eye left them to their real place.\n  const order = `${items.map((item) => `${item.id}@${item.column}`).join()}|${held?.column ?? \"\"}|${held?.index ?? \"\"}`;\n  useLayoutEffect(() => {\n    for (const card of cards()) {\n      const was = before.current.get(card.dataset.card ?? \"\");\n      const is = card.getBoundingClientRect();\n      const [x, y] = was ? [was.left - is.left, was.top - is.top] : [0, 0];\n      if (!reduced && Math.abs(x) + Math.abs(y) > 1) card.animate([{ transform: `translate(${x}px, ${y}px)` }, { transform: \"none\" }], { duration: 230, easing: \"cubic-bezier(0.16, 0.84, 0.32, 1)\" });\n    }\n    before.current.clear();\n  }, [order, reduced]);\n  useEffect(() => {\n    if (!denial) return;\n    const timer = setTimeout(() => setDenial(null), 2600);\n    return () => clearTimeout(timer);\n  }, [denial]);\n\n  const card = held && items.find((item) => item.id === held.id);\n  const matesOf = (column: string, but?: string) => items.filter((item) => item.column === column && item.id !== but);\n  const whyNot = (item: T, column: BoardColumn) => {\n    if (item.column === column.id) return null;\n    if (column.limit !== undefined && matesOf(column.id, item.id).length >= column.limit) return words.full(column.limit);\n    return refuse?.(item, column) ?? null;\n  };\n  const commit = (item: T, column: BoardColumn, index: number) => {\n    const move = { id: item.id, column: column.id, index };\n    setSaid(words.moved(nameOf(item), column.title, index + 1, matesOf(column.id, item.id).length + 1));\n    onChange(placeCard(items, move), move);\n  };\n  const deny = (item: T, column: BoardColumn, why: string) => {\n    setDenial({ column: column.id, why });\n    setSaid(words.refused(nameOf(item), column.title, why));\n  };\n\n  /** The column and the rank the held card aims at. Everything is read from the layout, which the slides in progress do not skew. */\n  const aim = () => {\n    const g = grip.current;\n    const was = now.current;\n    const item = was && items.find((i) => i.id === was.id);\n    if (!g || !was || !item || !root.current) return;\n    const [x, y] = g.at;\n    if (ghost.current) ghost.current.style.transform = `translate(${x - g.x}px, ${y - g.y}px)`;\n    const list = [...root.current.querySelectorAll<HTMLElement>(\"[data-list]\")].find((l) => {\n      const box = l.getBoundingClientRect();\n      return x >= box.left - 8 && x <= box.right + 8;\n    });\n    const column = columns.find((c) => c.id === list?.dataset.list);\n    if (!list || !column) return void (was.denied && put({ ...was, denied: null }));\n    if (whyNot(item, column)) return void (was.denied !== column.id && put({ ...was, denied: column.id }));\n    const middle = was.box.top + y - g.y + was.box.height / 2 - list.getBoundingClientRect().top;\n    const mates = [...list.querySelectorAll<HTMLElement>(\"[data-card]\")].map((c) => c.offsetTop + c.offsetHeight / 2);\n    let index = was.column === column.id ? was.index : mates.filter((m) => m < middle).length;\n    while (index > 0 && middle < (mates[index - 1] ?? 0)) index--;\n    while (index < mates.length && middle > (mates[index] ?? 0)) index++;\n    if (was.column === column.id && was.index === index && !was.denied) return;\n    remember();\n    put({ ...was, column: column.id, index, denied: null });\n  };\n  const drop = (keep: boolean) => {\n    const g = grip.current;\n    const was = now.current;\n    const item = was && items.find((i) => i.id === was.id);\n    grip.current = null;\n    g?.stop.abort();\n    if (g) cancelAnimationFrame(g.frame);\n    if (!was || !item) return;\n    // The card starts from where it is let go, and joins its place.\n    remember();\n    if (ghost.current) before.current.set(item.id, ghost.current.getBoundingClientRect());\n    put(null);\n    if (!keep) return;\n    const denied = columns.find((c) => c.id === was.denied);\n    const column = columns.find((c) => c.id === was.column);\n    if (denied) deny(item, denied, whyNot(item, denied) ?? \"\");\n    else if (column && (column.id !== item.column || was.index !== matesOf(item.column).indexOf(item))) commit(item, column, was.index);\n  };\n  const lift = (item: T, box: DOMRect) => {\n    const g = grip.current;\n    if (!g) return;\n    setDenial(null);\n    remember();\n    put({ id: item.id, box: { left: box.left, top: box.top, width: box.width, height: box.height }, column: item.column, index: matesOf(item.column).indexOf(item), denied: null });\n    // Near an edge, the board or the page moves forward under the card.\n    const board = root.current;\n    const port = board && scrollPort(board);\n    const place = () => `${board?.scrollLeft} ${port ? port.scrollTop : scrollY}`;\n    const push = (value: number) => Math.max(-14, Math.min(14, value * 0.3));\n    const drift = () => {\n      if (grip.current !== g || !board) return;\n      const [x, y] = g.at;\n      const frame = board.getBoundingClientRect();\n      const view = port?.getBoundingClientRect();\n      const across = Math.max(0, x - (Math.min(innerWidth, frame.right) - EDGE)) - Math.max(0, Math.max(0, frame.left) + EDGE - x);\n      const down = Math.max(0, y - (Math.min(innerHeight, view?.bottom ?? innerHeight) - EDGE)) - Math.max(0, Math.max(0, view?.top ?? 0) + EDGE - y);\n      const was = place();\n      if (across) board.scrollBy({ left: push(across), behavior: \"instant\" });\n      if (down) (port ?? window).scrollBy({ top: push(down), behavior: \"instant\" });\n      if (place() !== was) live.current.aim();\n      g.frame = requestAnimationFrame(drift);\n    };\n    g.frame = requestAnimationFrame(drift);\n  };\n  const press = (event: PointerEvent<HTMLElement>, item: T) => {\n    if (event.button !== 0 || !event.isPrimary || grip.current) return;\n    const target = event.target as HTMLElement;\n    const handle = target.closest(\"[data-handle]\");\n    // With the mouse, the whole card can be grabbed. With a finger, only the handle: elsewhere, you scroll.\n    if (!handle && (event.pointerType !== \"mouse\" || target.closest(\"a, button, input, select, textarea, label\"))) return;\n    const box = event.currentTarget.getBoundingClientRect();\n    const { pointerId, clientX: x, clientY: y } = event;\n    const stop = new AbortController();\n    grip.current = { x, y, at: [x, y], frame: 0, stop };\n    // The held card leaves its list: the page is what follows the finger, not the card.\n    const on = <K extends \"pointermove\" | \"pointerup\" | \"pointercancel\">(type: K, act: (e: globalThis.PointerEvent) => void) => window.addEventListener(type, (e) => e.pointerId === pointerId && act(e), { signal: stop.signal });\n    on(\"pointermove\", (e) => {\n      if (!grip.current) return;\n      grip.current.at = [e.clientX, e.clientY];\n      if (!now.current && Math.hypot(e.clientX - x, e.clientY - y) > 4) lift(item, box);\n      live.current.aim();\n    });\n    on(\"pointerup\", () => live.current.drop(true));\n    on(\"pointercancel\", () => live.current.drop(false));\n  };\n  const live = useRef({ aim, drop });\n  useEffect(() => {\n    live.current = { aim, drop };\n  });\n  useEffect(() => () => grip.current?.stop.abort(), []);\n\n  // The held card lives above the whole page: neither the column nor the board cuts it.\n  const holding = held?.id;\n  useLayoutEffect(() => {\n    if (!holding) return;\n    if (!contained) ghost.current?.showPopover();\n    live.current.aim();\n    const cancel = (event: globalThis.KeyboardEvent) => {\n      if (event.key !== \"Escape\" || !concerns(event, root.current)) return;\n      event.preventDefault();\n      event.stopPropagation();\n      live.current.drop(false);\n    };\n    document.addEventListener(\"keydown\", cancel, true);\n    return () => document.removeEventListener(\"keydown\", cancel, true);\n  }, [holding, contained]);\n\n  const keys = (event: KeyboardEvent, item: T) => {\n    const rtl = root.current !== null && getComputedStyle(root.current).direction === \"rtl\";\n    const down = { ArrowUp: -1, ArrowDown: 1 }[event.key];\n    const side = { ArrowLeft: rtl ? 1 : -1, ArrowRight: rtl ? -1 : 1 }[event.key];\n    if (!down && !side) return;\n    event.preventDefault();\n    const mates = matesOf(item.column);\n    const rank = mates.indexOf(item);\n    const at = columns.findIndex((c) => c.id === item.column);\n    // A column that refuses is skipped: it does not bar the way to the next one.\n    const ahead = !side ? [columns[at]] : side > 0 ? columns.slice(at + 1) : columns.slice(0, at).reverse();\n    const column = ahead.find((c) => c && !whyNot(item, c));\n    const [first] = ahead;\n    if (!column) {\n      if (first) deny(item, first, whyNot(item, first) ?? \"\");\n      return;\n    }\n    const index = side ? Math.min(rank, matesOf(column.id).length) : rank + (down ?? 0);\n    if (index < 0 || (down && index >= mates.length)) return;\n    setDenial(null);\n    remember();\n    commit(item, column, index);\n    requestAnimationFrame(() => {\n      const next = cards().find((c) => c.dataset.card === item.id);\n      next?.querySelector<HTMLElement>(\"[data-handle]\")?.focus({ preventScroll: true });\n      next?.scrollIntoView({ block: \"nearest\", inline: \"nearest\", behavior: reduced ? \"instant\" : \"smooth\" });\n    });\n  };\n\n  const face = \"relative flex items-start gap-1 rounded-(--sr-radius-control) border border-(--sr-rule) bg-(--sr-card) py-3 ps-3.5 pe-1.5\";\n  const body = (item: T, floating = false) => (\n    <>\n      <div className=\"min-w-0 flex-1\">{children(item)}</div>\n      <button\n        type=\"button\"\n        data-handle=\"\"\n        tabIndex={floating ? -1 : undefined}\n        aria-label={words.move(nameOf(item))}\n        aria-describedby={`${id}-hint`}\n        onKeyDown={(e) => keys(e, item)}\n        className=\"-my-1.5 grid h-8 w-6 shrink-0 cursor-grab touch-none place-items-center rounded-(--sr-radius-control) text-(--sr-ink-3) outline-(--sr-mark) hover:text-(--sr-ink) focus-visible:outline-2 pointer-coarse:h-11 pointer-coarse:w-9\"\n      >\n        <svg viewBox=\"0 0 16 16\" className=\"size-4\" fill=\"currentColor\" aria-hidden=\"true\">{[4, 8, 12].flatMap((y) => [6, 10].map((x) => <circle key={`${x}${y}`} cx={x} cy={y} r=\"1.1\" />))}</svg>\n      </button>\n    </>\n  );\n  return (\n    <div {...rest} ref={root} role=\"group\" aria-label={label} className={`[:where(&)]:relative [:where(&)]:w-full overflow-x-auto overscroll-x-contain text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${held ? \"select-none\" : \"snap-x\"} ${className}`}>\n      <div className=\"grid auto-cols-[minmax(13.5rem,1fr)] grid-flow-col gap-3\">\n        {columns.map((column) => {\n          const mates = matesOf(column.id, held?.id);\n          const aimed = held?.column === column.id;\n          const filled = mates.length + (aimed ? 1 : 0);\n          const free = column.limit === undefined ? 0 : Math.max(0, column.limit - filled);\n          const why = (held?.denied === column.id && card ? whyNot(card, column) : null) ?? (denial?.column === column.id ? denial.why : null);\n          const rows: (T | null)[] = [...mates];\n          if (held && aimed) rows.splice(held.index, 0, null);\n          return (\n            <section key={column.id} aria-label={column.title} className=\"flex min-w-0 snap-start flex-col gap-2\">\n              <h3 className=\"flex min-h-6 items-baseline justify-between gap-3 px-1\">\n                <span className=\"truncate font-medium\">{column.title}</span>\n                <bdi className={`shrink-0 tabular-nums ${why ? \"font-medium text-(--sr-warn)\" : \"text-(--sr-ink-2)\"}`}>{why ?? words.count(filled, column.limit)}</bdi>\n              </h3>\n              <ul data-list={column.id} className={`relative flex min-h-24 flex-1 flex-col gap-2 rounded-(--sr-radius-panel) p-1 transition-[background-color] duration-(--sr-dur-quick) ${why ? \"bg-(--sr-warn-wash)\" : aimed ? \"bg-(--sr-surface)\" : \"\"}`}>\n                {rows.map((item) =>\n                  item ? (\n                    <li key={item.id} data-card={item.id} onPointerDown={(e) => press(e, item)} className={`${face} hover:border-(--sr-rule-strong) ${held ? \"\" : \"pointer-fine:cursor-grab\"}`}>\n                      {body(item)}\n                    </li>\n                  ) : (\n                    <li key=\"slot\" aria-hidden=\"true\" className=\"shrink-0 rounded-(--sr-radius-control) border border-dashed border-(--sr-ink-2) bg-(--sr-lift)\" style={{ height: held?.box.height }} />\n                  ),\n                )}\n                {/* One place per card still allowed. */}\n                {Array.from({ length: Math.min(free, 4) }, (_, i) => <li key={`free-${i}`} aria-hidden=\"true\" className=\"min-h-11 shrink-0 rounded-(--sr-radius-control) border border-dashed border-(--sr-rule-strong)\" />)}\n              </ul>\n            </section>\n          );\n        })}\n      </div>\n      {held && card && (\n        <div ref={ghost} popover={contained ? undefined : \"manual\"} aria-hidden=\"true\" className=\"pointer-events-none fixed z-30 inset-auto m-0 overflow-visible bg-transparent p-0 text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) will-change-transform\" style={{ left: held.box.left, top: held.box.top, width: held.box.width }}>\n          <div className={`${face} shadow-(--sr-float)`}>{body(card, true)}</div>\n        </div>\n      )}\n      <span id={`${id}-hint`} hidden>{words.hint}</span>\n      <span role=\"status\" className=\"sr-only\">{said}</span>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * True if the system asks for less motion, or if the element lives under a\n * `data-motion=\"reduce\"` container. Updates if either one changes.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/inert-zone.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/inert-zone.ts",
+      "content": "/** The inert zone an element sits in, or `null`. Nobody can touch it, but a page may have a piece play there by itself. */\nexport const inertZone = (node: EventTarget | null): Element | null => (node instanceof Element ? node.closest(\"[inert]\") : null);\n\n/** True if this event concerns this element. Nothing passes from an inert zone to the page, nor from the page to it. */\nexport const concerns = (event: Event, el: Element | null) => inertZone(event.target) === inertZone(el);\n"
+    },
+    {
+      "path": "packages/ui/lib/scroll-port.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/scroll-port.ts",
+      "content": "/**\n * The frame that scrolls around an element. `null`: it is the page.\n * An `overflow` set on html or body counts for the whole page, unless both carry one.\n */\nexport function scrollPort(el: HTMLElement): HTMLElement | null {\n  const { body, documentElement: html } = document;\n  for (let port = el.parentElement; port && port !== html; port = port.parentElement) {\n    if (port === body && getComputedStyle(html).overflowY === \"visible\") return null;\n    if (/(auto|scroll)/.test(getComputedStyle(port).overflowY) && (port !== body || port.scrollHeight > port.clientHeight + 1)) return port;\n  }\n  return null;\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-quick": "150ms",
+        "--sr-surface": "#fafafb",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-warn": "#7d5200",
+        "--sr-warn-wash": "#fbeed2",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-surface": "#fafafb",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-warn": "#7d5200",
+        "--sr-warn-wash": "#fbeed2",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-surface": "#0b0b0d",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-mark": "#f5f5f7",
+        "--sr-warn": "#f0b64f",
+        "--sr-warn-wash": "#2a2010",
+        "--sr-float": "0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -16px rgb(0 0 0 / 0.9)"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Sort and arrange",
+    "file": "packages/ui/interactions/kanban-board.tsx",
+    "export": "KanbanBoard",
+    "line": "The full column says so first",
+    "when": "Work that goes through steps, with a ceiling on some of them: orders, applications, tickets.",
+    "avoid": "A simple order in a list: Reorder List. Hundreds of cards: a Data Grid with a filter.",
+    "weight": {
+      "first": 4.2
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Name of the board."
+      },
+      {
+        "name": "columns",
+        "type": "readonly BoardColumn[]",
+        "required": true,
+        "description": "The columns, in the order of the work."
+      },
+      {
+        "name": "items",
+        "type": "readonly T[]",
+        "required": true,
+        "description": "The cards. Their order here is their order in the column."
+      },
+      {
+        "name": "onChange",
+        "type": "(items: T[], move: BoardMove) => void",
+        "required": true,
+        "description": "The new list, and what moved, for the server."
+      },
+      {
+        "name": "children",
+        "type": "(item: T) => ReactNode",
+        "required": true,
+        "description": "Content of a card."
+      },
+      {
+        "name": "nameOf",
+        "type": "(item: T) => string",
+        "required": true,
+        "description": "Name of a card, for the handle and the announcements."
+      },
+      {
+        "name": "refuse",
+        "type": "(item: T, column: BoardColumn) => string | null",
+        "required": false,
+        "description": "Why this card does not go in this column, or `null`. Adds to the limit."
+      },
+      {
+        "name": "contained",
+        "type": "boolean",
+        "required": false,
+        "description": "The card being held stays in the page, instead of rising above everything."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Interface texts."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "BoardColumn",
+        "code": "interface BoardColumn {\n  id: string;\n  title: string;\n  /** Number of cards allowed. Free places can be seen, and a full column refuses. */\n  limit?: number;\n}"
+      },
+      {
+        "name": "BoardMove",
+        "code": "interface BoardMove {\n  id: string;\n  column: string;\n  /** Rank in the arrival column, from 0. */\n  index: number;\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  move: (name: string) => `Move ${name}`,\n  hint: \"Up and down arrows change the position, left and right change the column.\",\n  moved: (name: string, column: string, rank: number, count: number) => `${name}, ${column}, position ${rank} of ${count}`,\n  count: (count: number, limit: number | undefined) => (limit === undefined ? String(count) : `${count} / ${limit}`),\n  full: (limit: number) => `Full: ${limit} at most`,\n  refused: (name: string, column: string, why: string) => `${name} cannot go to ${column}. ${why}`,\n};"
+      }
+    ],
+    "usage": "<KanbanBoard label=\"Orders\" columns={COLUMNS} items={orders} onChange={setOrders} nameOf={(o) => o.title}>{(o) => o.title}</KanbanBoard>",
+    "prompt": "Add KanbanBoard (Sillage Research) to this React 19 and Tailwind v4 project. Cards you move forward from column to column. A limited column shows its free places, and refuses before you let go.\nFile: packages/ui/interactions/kanban-board.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/kanban-board\nImport: import { KanbanBoard } from \"@/components/sillage/interactions/kanban-board\"\nProps: label: string; columns: readonly BoardColumn[]; items: readonly T[]; onChange: (items: T[], move: BoardMove) => void; children: (item: T) => ReactNode; nameOf: (item: T) => string; refuse?: (item: T, column: BoardColumn) => string | null; contained?: boolean; labels?: Partial<typeof LABELS>; className?: string\nChosen settings:\n{{reglages}}\nUse it when: Work that goes through steps, with a ceiling on some of them: orders, applications, tickets.\nAvoid it when: A simple order in a list: Reorder List. Hundreds of cards: a Data Grid with a filter.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- the original ones"
+  }
+}

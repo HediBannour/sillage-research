@@ -1,0 +1,16 @@
+{
+  "title": "Page Nav",
+  "summary": "Les pages d'une longue liste. Les points de suspension sont un champ : on y tape le numéro.",
+  "line": "Les points de suspension se tapent",
+  "group": "orientation",
+  "rank": 53,
+  "span": 2,
+  "tags": ["navigation", "clavier"],
+  "when": "Une liste que l'on doit pouvoir citer et retrouver : des commandes, des résultats, des archives.",
+  "avoid": "Un fil que l'on parcourt sans but : charger la suite en défilant. Trois ou quatre étapes : Fluid Segmented Control.",
+  "detail": "Le nombre de cases ne change jamais, donc « suivant » ne se dérobe pas sous le doigt. Avec `href`, chaque numéro est un vrai lien, que les moteurs de recherche suivent.",
+  "a11y": "Une navigation nommée, la page en cours marquée par aria-current, et chaque changement annoncé. Au bout de la liste, le bouton reste là : le focus n'est pas perdu.",
+  "keyboard": [["Tab", "Passer d'une page à l'autre"], ["57 puis Entrée", "Aller à la page 57, dans les points de suspension"]],
+  "usage": "<PageNav label=\"Pages des commandes\" page={page} pages={120} onChange={setPage} />",
+  "mini": { "width": 470, "zoom": 1.35 }
+}

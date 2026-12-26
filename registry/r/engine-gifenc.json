@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "engine-gifenc",
+  "type": "registry:item",
+  "title": "gifenc",
+  "description": "Transforme les images d'un canvas en GIF, dans la page, sans rien envoyer à un serveur.",
+  "categories": [
+    "engines",
+    "video"
+  ],
+  "dependencies": [
+    "gifenc"
+  ],
+  "files": [
+    {
+      "path": "packages/motion-hub/gifenc/loop-to-gif.ts",
+      "type": "registry:file",
+      "target": "sillage/recipes/gifenc/loop-to-gif.ts",
+      "content": "/** Une boucle dessinée sur un canvas devient un GIF, dans la page, sans serveur. */\nconst [SIDE, FRAMES] = [240, 48];\n\nfunction draw(pen: CanvasRenderingContext2D, turn: number): void {\n  pen.fillStyle = \"#08080a\";\n  pen.fillRect(0, 0, SIDE, SIDE);\n  pen.strokeStyle = \"#f5f5f7\";\n  for (let i = 0; i < 18; i++) {\n    const angle = (i / 18) * Math.PI * 2;\n    const beat = 0.5 + 0.5 * Math.sin((turn + i / 9) * Math.PI * 2);\n    pen.globalAlpha = 0.25 + beat * 0.75;\n    pen.lineWidth = 2 + beat * 3;\n    pen.beginPath();\n    pen.moveTo(SIDE / 2 + Math.cos(angle) * 34, SIDE / 2 + Math.sin(angle) * 34);\n    pen.lineTo(SIDE / 2 + Math.cos(angle) * (52 + beat * 38), SIDE / 2 + Math.sin(angle) * (52 + beat * 38));\n    pen.stroke();\n  }\n  pen.globalAlpha = 1;\n}\n\nexport async function mount(host: HTMLElement, { still = false } = {}): Promise<() => void> {\n  host.innerHTML = `<div style=\"display:flex;flex-wrap:wrap;justify-content:center;align-items:end;gap:2rem;margin:auto\">\n    <figure style=\"display:grid;gap:.6rem\"><canvas width=\"${SIDE}\" height=\"${SIDE}\" style=\"width:11rem;border-radius:12px\"></canvas><figcaption style=\"font-size:.875rem;opacity:.7\">Canvas</figcaption></figure>\n    <figure style=\"display:grid;gap:.6rem\"><div data-out style=\"display:grid;place-items:center;width:11rem;height:11rem;border:1px dashed color-mix(in oklab,currentColor 25%,transparent);border-radius:12px;overflow:hidden\"><button type=\"button\" style=\"min-height:2.5rem;padding-inline:1rem;border-radius:8px;background:#f5f5f7;color:#050505;font-size:.875rem;font-weight:500\">Encoder</button></div><figcaption style=\"font-size:.875rem;opacity:.7\"><span role=\"status\">GIF</span></figcaption></figure></div>`;\n  const canvas = host.querySelector(\"canvas\") as HTMLCanvasElement;\n  const pen = canvas.getContext(\"2d\", { willReadFrequently: true }) as CanvasRenderingContext2D;\n  const out = host.querySelector(\"[data-out]\") as HTMLElement;\n  const say = host.querySelector(\"[role=status]\") as HTMLElement;\n  let frame = 0;\n  let address = \"\";\n  const loop = (time: number) => {\n    draw(pen, (time / 1600) % 1);\n    frame = requestAnimationFrame(loop);\n  };\n  if (still) draw(pen, 0.2);\n  else frame = requestAnimationFrame(loop);\n\n  (host.querySelector(\"button\") as HTMLButtonElement).onclick = async () => {\n    const { GIFEncoder, applyPalette, quantize } = await import(\"gifenc\");\n    const page = Object.assign(document.createElement(\"canvas\"), { width: SIDE, height: SIDE });\n    const ink = page.getContext(\"2d\", { willReadFrequently: true }) as CanvasRenderingContext2D;\n    const gif = GIFEncoder();\n    draw(ink, 0.25);\n    // Une seule palette, prise sur une image représentative : le fichier est plus petit et les couleurs ne scintillent pas.\n    const palette = quantize(ink.getImageData(0, 0, SIDE, SIDE).data, 32);\n    for (let i = 0; i < FRAMES; i++) {\n      draw(ink, i / FRAMES);\n      gif.writeFrame(applyPalette(ink.getImageData(0, 0, SIDE, SIDE).data, palette), SIDE, SIDE, { palette: i === 0 ? palette : undefined, delay: 1600 / FRAMES });\n      // On rend la main au navigateur : la page ne se fige pas.\n      if (i % 8 === 7) {\n        say.textContent = `${Math.round(((i + 1) / FRAMES) * 100)} %`;\n        await new Promise((next) => setTimeout(next));\n      }\n    }\n    gif.finish();\n    const file = new Blob([gif.bytes()], { type: \"image/gif\" });\n    address = URL.createObjectURL(file);\n    out.innerHTML = `<img src=\"${address}\" alt=\"La boucle, encodée en GIF\" style=\"width:100%\">`;\n    say.innerHTML = `GIF, ${Math.round(file.size / 1024)} Ko. <a href=\"${address}\" download=\"boucle.gif\" style=\"text-decoration:underline\">Télécharger</a>`;\n  };\n  return () => {\n    cancelAnimationFrame(frame);\n    if (address) URL.revokeObjectURL(address);\n    host.replaceChildren();\n  };\n}\n"
+    },
+    {
+      "path": "packages/motion-hub/gifenc/sticker.ts",
+      "type": "registry:file",
+      "target": "sillage/recipes/gifenc/sticker.ts",
+      "content": "/** Un autocollant à fond transparent. Le GIF n'a qu'un seul niveau de transparence : le contour est donc dessiné net. */\nconst SIDE = 200;\n\nexport async function mount(host: HTMLElement, { still = false } = {}): Promise<() => void> {\n  const { GIFEncoder, applyPalette, quantize } = await import(\"gifenc\");\n  const canvas = Object.assign(document.createElement(\"canvas\"), { width: SIDE, height: SIDE });\n  const pen = canvas.getContext(\"2d\", { willReadFrequently: true }) as CanvasRenderingContext2D;\n  const gif = GIFEncoder();\n  const frames = 24;\n  for (let i = 0; i < frames; i++) {\n    const wave = Math.sin((i / frames) * Math.PI * 2);\n    pen.clearRect(0, 0, SIDE, SIDE);\n    pen.save();\n    pen.translate(SIDE / 2, SIDE / 2 + 12);\n    pen.rotate(wave * 0.16);\n    // Une étiquette et son trou, balancés au bout d'un fil.\n    pen.fillStyle = \"#ffb14a\";\n    pen.beginPath();\n    pen.roundRect(-52, -46, 104, 104, 16);\n    pen.fill();\n    pen.fillStyle = \"#2a1410\";\n    pen.beginPath();\n    pen.arc(0, -28, 8, 0, 7);\n    pen.fill();\n    pen.font = \"600 40px system-ui, sans-serif\";\n    pen.textAlign = \"center\";\n    pen.fillText(\"−20\", 0, 32);\n    pen.restore();\n    const { data } = pen.getImageData(0, 0, SIDE, SIDE);\n    const palette = quantize(data, 24, { format: \"rgba4444\", oneBitAlpha: true });\n    const hole = palette.findIndex((c) => c[3] === 0);\n    gif.writeFrame(applyPalette(data, palette, \"rgba4444\"), SIDE, SIDE, { palette, delay: 50, transparent: hole >= 0, transparentIndex: Math.max(0, hole) });\n  }\n  gif.finish();\n  const file = new Blob([gif.bytes()], { type: \"image/gif\" });\n  const address = URL.createObjectURL(file);\n  // Un GIF ne sait pas s'arrêter : en mouvement réduit, on montre sa dernière image.\n  const shown = still ? canvas.toDataURL() : address;\n  host.innerHTML = `<div style=\"display:flex;align-items:center;justify-content:center;gap:1.5rem;margin:auto\">\n    ${[\"#0b0b0d\", \"#235a87\", \"#f5f5f7\"].map((back) => `<div style=\"border-radius:14px;background:${back};border:1px solid color-mix(in oklab,currentColor 15%,transparent)\"><img src=\"${shown}\" alt=\"\" style=\"width:min(9rem,24vw)\"></div>`).join(\"\")}</div>\n    <p style=\"margin-top:1rem;text-align:center;font-size:.875rem;opacity:.7\">${frames} images, ${Math.round(file.size / 1024)} Ko, le même fichier sur trois fonds.${still ? \" Arrêté, car votre système demande moins de mouvement.\" : \"\"}</p>`;\n  return () => {\n    URL.revokeObjectURL(address);\n    host.replaceChildren();\n  };\n}\n"
+    }
+  ],
+  "meta": {
+    "family": "engines",
+    "group": "Vidéo et export",
+    "file": "packages/motion-hub/gifenc/fiche.json",
+    "homepage": "https://github.com/mattdesl/gifenc",
+    "license": "MIT",
+    "version": "1.0.3",
+    "line": "Un canvas devient un GIF",
+    "limits": [
+      "Pas de tramage : un dégradé montre des bandes. Dessinez avec peu de couleurs.",
+      "Un GIF ne connaît que le transparent et l'opaque. Une ombre douce sera coupée net.",
+      "Dernière version en 2021. Le format, lui, ne bouge plus."
+    ],
+    "recipes": [
+      "Une boucle devient un fichier",
+      "Un autocollant à fond transparent"
+    ],
+    "prompt": "Utilise gifenc (MIT, https://github.com/mattdesl/gifenc) dans ce projet. Transforme les images d'un canvas en GIF, dans la page, sans rien envoyer à un serveur.\nInstallation : npm install gifenc@1.0.3. Charge-le à la demande avec import(), jamais dans le premier fichier de la page.\nÀ savoir :\n- Pas de tramage : un dégradé montre des bandes. Dessinez avec peu de couleurs.\n- Un GIF ne connaît que le transparent et l'opaque. Une ombre douce sera coupée net.\n- Dernière version en 2021. Le format, lui, ne bouge plus.\nRecette de départ : {{recette}}\nRespecte prefers-reduced-motion et arrête toute boucle quand l'élément quitte l'écran.",
+    "defaults": "Une boucle devient un fichier (packages/motion-hub/gifenc/loop-to-gif.ts)"
+  }
+}

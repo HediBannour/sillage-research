@@ -1,0 +1,28 @@
+{
+  "title": "Konva",
+  "group": "canvas",
+  "rank": 6,
+  "package": "konva",
+  "released": "2026-12-09",
+  "license": "MIT",
+  "repo": "https://github.com/konvajs/konva",
+  "summary": "Un canvas 2D dont les formes se cliquent, se déplacent et se redimensionnent.",
+  "line": "Un canvas dont les formes se manipulent",
+  "runs": "Navigateur, ou Node pour l'export",
+  "strengths": [
+    "Glisser, sélectionner, tourner et redimensionner sont déjà écrits.",
+    "Le dessin s'exporte en image à la taille voulue, même plus grande que l'écran.",
+    "Chaque calque se redessine seul : un fond lourd ne ralentit pas l'objet que l'on tient."
+  ],
+  "limits": [
+    "Un canvas est muet pour un lecteur d'écran. Doublez-le d'une liste ou de boutons.",
+    "Le texte s'y modifie mal : il faut poser un vrai champ par-dessus."
+  ],
+  "fits": [
+    { "need": "editeur", "best": true, "why": "Plans, annotations, montages : la sélection et le déplacement sont fournis." }
+  ],
+  "recipes": [
+    { "id": "seating-plan", "title": "Un plan de salle", "note": "Déplacez une table : elle s'aligne sur la trame.", "file": "seating-plan.ts", "live": true },
+    { "id": "annotate-export", "title": "Annoter une image, puis l'exporter", "note": "Le PNG sort à la taille d'origine, pas à celle de l'écran.", "file": "annotate-export.ts", "live": true }
+  ]
+}

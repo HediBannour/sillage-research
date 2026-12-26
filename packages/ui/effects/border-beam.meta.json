@@ -1,0 +1,16 @@
+{
+  "title": "Border Beam",
+  "summary": "Un trait fin qui suit la bordure de son parent : il tourne pendant un travail, ou mesure un avancement.",
+  "tags": [
+    "canvas",
+    "attente"
+  ],
+  "when": "Un panneau précis est actif parmi plusieurs, ou une tâche avance dans un cadre déjà présent à l'écran.",
+  "avoid": "Décorer une carte qui ne fait rien. Un seul trait actif par écran : au-delà, plus aucun ne signale quoi que ce soit.",
+  "detail": "La vitesse est en pixels par seconde et non en durée de tour : même allure sur un bouton et sur un grand panneau. Le rayon et l'épaisseur de bordure sont lus sur le parent, le trait passe exactement dessus.",
+  "a11y": "Purement visuel et masqué. En mouvement réduit, la bordure s'allume sans tourner. Écrire l'état en texte à côté.",
+  "usage": "<section className=\"relative rounded-panel border border-rule p-6\">\n  Analyse en cours\n  <BorderBeam active speed={170} />\n</section>",
+  "line": "Un trait qui dit : ça travaille",
+  "group": "matiere",
+  "rank": 60
+}

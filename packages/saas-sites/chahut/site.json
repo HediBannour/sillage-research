@@ -1,0 +1,41 @@
+{
+  "title": "Chahut",
+  "line": "Des salons de voix où l’on peut couper quelqu’un sans le vexer",
+  "summary": "Page d’accueil d’une application de salons vocaux. Des boules bavardes s’entassent dans une pièce, leur bouche suit la voix ; changer de salon repeint toute la page, et toucher quelqu’un lui met un sparadrap.",
+  "group": "collab",
+  "rank": 2,
+  "hero": "shader",
+  "moods": [
+    "light",
+    "futuristic"
+  ],
+  "inspired": {
+    "name": "Discord",
+    "href": "https://discord.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Des personnages, pas des captures",
+      "text": "Discord remplit son premier écran de mascottes en volume et d’un titre très large. Ici, les personnages sont le produit : chacun parle, saute, et se tait quand on le touche."
+    },
+    {
+      "part": "extra",
+      "title": "Le jeu avant l’argument",
+      "text": "Sa page alterne de grands panneaux où l’on s’amuse, avec peu de texte. Ici, une boîte à bruits de six têtes tient cette place."
+    },
+    {
+      "part": "foot",
+      "title": "Une dernière blague, puis le nom",
+      "text": "Discord prévient, tout en bas, que la page est finie, puis écrit son nom en géant. Ici aussi, le nom ferme la page, aussi large qu’elle."
+    }
+  ],
+  "mood": "Une cuisine un samedi soir. Orange franc, sarcelle, pâte à modeler, et tout le monde parle à la fois.",
+  "motion": "Une seule scène, mais sans repos : les bouches suivent les voix, les boules se bousculent. Le reste de la page ne bouge qu’au toucher.",
+  "niche": "Salons vocaux pour amis, clubs et communautés",
+  "uses": [
+    "Une application de voix ou de jeu en groupe",
+    "Un club, une association, une école",
+    "Un produit qui assume d’être drôle"
+  ]
+}

@@ -1,0 +1,187 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "plan-card",
+  "type": "registry:component",
+  "title": "Plan Card",
+  "description": "Le plan d'un agent avant qu'il n'agisse : on le lit, on déplace, réécrit ou retire une étape, puis on le lance et on le suit.",
+  "categories": [
+    "agent-ui",
+    "accord",
+    "clavier",
+    "pointeur"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/agent-ui/plan-card.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/agent-ui/plan-card.tsx",
+      "content": "\"use client\";\n\nimport { useId, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from \"react\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\nimport { composing } from \"@/lib/sillage/keys\";\n\nexport type PlanStepState = \"todo\" | \"doing\" | \"done\" | \"skipped\" | \"failed\";\n\nexport interface PlanStep {\n  id: string;\n  /** Ce que l'agent fera, en une phrase qui commence par un verbe. */\n  title: string;\n  /** Comment, ou sur quoi. */\n  detail?: string;\n  /** Avancement, une fois le plan lancé. `todo` par défaut. */\n  state?: PlanStepState;\n  /** L'agent s'arrêtera ici pour demander un accord. */\n  needsApproval?: boolean;\n}\n\nexport interface PlanCardProps extends Omit<ComponentProps<\"section\">, \"aria-labelledby\" | \"children\" | \"onChange\" | \"onPause\"> {\n  /** Le but, tel que l'agent l'a compris. */\n  goal: string;\n  /** Les étapes, dans l'ordre où l'agent les fera. */\n  steps: readonly PlanStep[];\n  /**\n   * `draft` : le plan se corrige. `running`, `paused`, `done` : il se suit.\n   * @default \"draft\"\n   */\n  status?: \"draft\" | \"running\" | \"paused\" | \"done\";\n  /** Reçoit le plan corrigé : étape déplacée, réécrite ou retirée. Sans lui, le plan ne se modifie pas. */\n  onChange?: (steps: PlanStep[]) => void;\n  /** Lance le plan, ou le reprend. */\n  onStart?: () => void;\n  /** Appelé quand la personne arrête un plan en cours. Sans lui, pas de bouton. */\n  onPause?: () => void;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  start: \"Lancer le plan\",\n  resume: \"Reprendre\",\n  pause: \"Mettre en pause\",\n  approval: \"Demandera votre accord\",\n  move: \"Déplacer l’étape\",\n  remove: \"Retirer l’étape\",\n  edit: \"Modifier l’étape\",\n  restore: \"Rétablir le plan proposé\",\n  changed: \"Plan corrigé par vous\",\n  moved: (title: string, at: number, count: number) => `${title}, en position ${at} sur ${count}`,\n  progress: (done: number, count: number) => `${done} sur ${count}`,\n  empty: \"Il ne reste aucune étape. Rétablissez le plan, ou demandez-en un autre.\",\n  states: { todo: \"à faire\", doing: \"en cours\", done: \"fait\", skipped: \"passée\", failed: \"en échec\" } satisfies Record<PlanStepState, string>,\n};\nconst FOCUS = \"outline-(--sr-mark) outline-offset-2 focus-visible:outline-2\";\nconst ICON = `grid size-8 shrink-0 place-items-center rounded-(--sr-radius-control) text-(--sr-ink-3) hover:bg-(--sr-lift) hover:text-(--sr-ink) ${FOCUS}`;\n\n/** Déplace un élément sans modifier la liste d'origine. Hors limites, la liste revient telle quelle. */\nexport function moveStep<T>(list: readonly T[], from: number, to: number): T[] {\n  const next = [...list];\n  if (from === to || from < 0 || to < 0 || from >= list.length || to >= list.length) return next;\n  next.splice(to, 0, ...next.splice(from, 1));\n  return next;\n}\n\n/** Ce qui se corrige dans un plan : l'ordre et les titres. L'avancement n'en fait pas partie. */\nconst signOf = (steps: readonly PlanStep[]) => JSON.stringify(steps.map((s) => [s.id, s.title]));\n\n/** Le plan d'un agent, avant qu'il n'agisse : on le lit, on le corrige, puis on le lance et on le suit. */\nexport function PlanCard({ goal, steps, status = \"draft\", onChange, onStart, onPause, labels, className = \"\", ...rest }: PlanCardProps) {\n  const text = { ...LABELS, ...labels };\n  const id = useId();\n  const list = useRef<HTMLOListElement>(null);\n  const reduced = useReducedMotion(list);\n  /** Le dernier plan venu de l'agent, et le dernier corrigé ici. Un plan qui s'écrit étape par étape n'est pas une correction. */\n  const [proposed, setProposed] = useState(steps);\n  const [mine, setMine] = useState(\"\");\n  const now = signOf(steps);\n  if (now !== mine && now !== signOf(proposed)) setProposed(steps);\n  const emit = (next: PlanStep[]) => {\n    setMine(signOf(next));\n    onChange?.(next);\n  };\n  const [editing, setEditing] = useState<string | null>(null);\n  const [held, setHeld] = useState<string | null>(null);\n  const [said, setSaid] = useState(\"\");\n  const tops = useRef(new Map<string, number>());\n  const draft = status === \"draft\" && onChange !== undefined;\n  const changed = draft && now === mine && now !== signOf(proposed);\n  const done = steps.filter((s) => s.state === \"done\" || s.state === \"skipped\").length;\n\n  // Chaque ligne glisse de son ancienne place à la nouvelle : l'œil suit l'étape, pas la liste.\n  useLayoutEffect(() => {\n    const next = new Map<string, number>();\n    for (const row of list.current?.querySelectorAll<HTMLElement>(\"[data-step]\") ?? []) {\n      const key = row.dataset.step ?? \"\";\n      const before = tops.current.get(key);\n      next.set(key, row.offsetTop);\n      if (reduced || before === undefined || before === row.offsetTop) continue;\n      row.animate([{ transform: `translateY(${before - row.offsetTop}px)` }, { transform: \"none\" }], { duration: 230, easing: \"cubic-bezier(0.16, 0.84, 0.32, 1)\" });\n    }\n    tops.current = next;\n  }, [steps, reduced]);\n\n  const shift = (from: number, to: number) => {\n    const step = steps[from];\n    if (!step || to < 0 || to >= steps.length || from === to) return;\n    emit(moveStep(steps, from, to));\n    setSaid(text.moved(step.title, to + 1, steps.length));\n  };\n  const remove = (at: number) => {\n    emit(steps.filter((_, i) => i !== at));\n    // Le focus passe à la ligne qui prend la place, sinon il retomberait en haut de la page.\n    requestAnimationFrame(() => {\n      const rows = list.current?.querySelectorAll<HTMLElement>(\"[data-remove]\");\n      (rows?.[Math.min(at, (rows.length || 1) - 1)] ?? list.current)?.focus();\n    });\n  };\n\n  /** Le champ laisse la place au titre : le focus y revient, sauf si la personne est déjà partie ailleurs. */\n  const settle = (field: HTMLInputElement, step: PlanStep) => {\n    field.blur();\n    requestAnimationFrame(() => list.current?.querySelector<HTMLElement>(`[data-step=\"${CSS.escape(step.id)}\"] [data-title]`)?.focus());\n  };\n  /** Un geste interrompu, ou Échap : le plan reprend l'ordre d'avant la prise. */\n  const origin = useRef<readonly PlanStep[] | null>(null);\n  const abandon = () => {\n    if (held === null) return;\n    setHeld(null);\n    if (origin.current && signOf(origin.current) !== now) emit([...origin.current]);\n  };\n  const onHandleKey = (event: KeyboardEvent, at: number) => {\n    if (event.key === \"Escape\" && held !== null) {\n      event.preventDefault();\n      event.stopPropagation();\n      return abandon();\n    }\n    const to = { ArrowUp: at - 1, ArrowDown: at + 1, Home: 0, End: steps.length - 1 }[event.key];\n    if (to === undefined) return;\n    event.preventDefault();\n    shift(at, to);\n  };\n  const drag = (event: PointerEvent<HTMLOListElement>) => {\n    if (held === null || !list.current) return;\n    // La vraie place de chaque ligne, pas celle de son glissement en cours : un geste rapide tombe juste.\n    const middles = [...list.current.querySelectorAll<HTMLElement>(\"[data-step]\")].map((row) => row.offsetTop + row.offsetHeight / 2);\n    const box = list.current.getBoundingClientRect();\n    // Dans un parent réduit ou agrandi, le pointeur ne compte pas comme la liste.\n    const y = (event.clientY - box.top) * (list.current.offsetHeight / box.height);\n    const from = steps.findIndex((s) => s.id === held);\n    // On échange quand le doigt a passé le milieu de la ligne voisine : pas d'aller-retour sur la limite.\n    let to = from;\n    while (y < (middles[to - 1] ?? -Infinity)) to--;\n    while (y > (middles[to + 1] ?? Infinity)) to++;\n    if (from >= 0) shift(from, to);\n  };\n\n  return (\n    <section {...rest} aria-labelledby={id} className={`rounded-(--sr-radius-panel) border border-(--sr-rule) bg-(--sr-surface) text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`}>\n      <header className=\"flex items-start justify-between gap-6 p-5 pb-4\">\n        <h3 id={id} className=\"text-(length:--sr-text-lg)/[1.4] font-medium text-balance\">{goal}</h3>\n        {status !== \"draft\" && <p className=\"shrink-0 pt-1 text-(--sr-ink-2) tabular-nums\"><bdi>{text.progress(done, steps.length)}</bdi></p>}\n      </header>\n\n      {steps.length === 0 && <p className=\"border-t border-(--sr-rule) px-5 py-6 text-(--sr-ink-2)\">{text.empty}</p>}\n      <ol\n        ref={list}\n        tabIndex={-1}\n        onPointerMove={drag}\n        onPointerUp={() => setHeld(null)}\n        onPointerCancel={abandon}\n        className={`relative outline-none ${held === null ? \"\" : \"cursor-grabbing\"}`}\n      >\n        {steps.map((step, i) => {\n          const state = step.state ?? \"todo\";\n          const quiet = state === \"skipped\" || (state === \"todo\" && status !== \"draft\");\n          return (\n            <li key={step.id} data-step={step.id} className={`relative flex items-start gap-3 border-t border-(--sr-rule) px-5 py-3 ${held === step.id ? \"z-10 bg-(--sr-lift)\" : \"bg-(--sr-surface)\"}`}>\n              {draft ? <span className=\"w-5 shrink-0 pt-1.5 text-end text-(--sr-ink-3) tabular-nums\">{i + 1}</span> : <Mark state={state} />}\n              <div className=\"min-w-0 flex-1 pt-1.5\">\n                {editing === step.id ? (\n                  <input\n                    autoFocus\n                    defaultValue={step.title}\n                    aria-label={`${text.edit}\\u00a0: ${step.title}`}\n                    onBlur={(e) => {\n                      const title = e.target.value.trim();\n                      if (title && title !== step.title) emit(steps.map((s) => (s.id === step.id ? { ...s, title } : s)));\n                      setEditing(null);\n                    }}\n                    onKeyDown={(e) => {\n                      if (composing(e) || (e.key !== \"Enter\" && e.key !== \"Escape\")) return;\n                      e.preventDefault();\n                      e.stopPropagation();\n                      if (e.key === \"Escape\") e.currentTarget.value = step.title;\n                      settle(e.currentTarget, step);\n                    }}\n                    className={`-mx-2 -my-1 w-full rounded-(--sr-radius-control) border border-(--sr-edge) bg-(--sr-card) px-2 py-1 font-medium pointer-coarse:text-(length:--sr-text-base)/[1.55] ${FOCUS}`}\n                  />\n                ) : draft ? (\n                  <button type=\"button\" data-title=\"\" onClick={() => setEditing(step.id)} className={`rounded-(--sr-radius-inner) text-start font-medium decoration-(--sr-rule-strong) underline-offset-4 hover:underline ${FOCUS}`}>\n                    {step.title}\n                    <span className=\"sr-only\">, {text.edit.toLowerCase()}</span>\n                  </button>\n                ) : (\n                  <p className={`font-medium ${quiet ? \"text-(--sr-ink-2)\" : \"\"} ${state === \"skipped\" ? \"line-through\" : \"\"}`}>\n                    {step.title}\n                    <span className=\"sr-only\">, {text.states[state]}</span>\n                  </p>\n                )}\n                {step.detail && <p className=\"mt-0.5 text-(--sr-ink-2)\">{step.detail}</p>}\n                {step.needsApproval && state !== \"done\" && (\n                  <p className=\"mt-1.5 flex items-center gap-1.5 text-(--sr-warn)\">\n                    <svg viewBox=\"0 0 16 16\" className=\"size-3.5\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.6\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n                      <path d=\"M5.5 7.5V3.3a1.2 1.2 0 0 1 2.4 0V7m0-1.2a1.2 1.2 0 0 1 2.4 0V7.4a1.2 1.2 0 0 1 2.3.3v2.6A4.2 4.2 0 0 1 8.4 14.5c-2 0-3-.9-3.9-2.6L3 9.2c-.5-1 .9-1.8 1.6-1l.9 1.1Z\" />\n                    </svg>\n                    {text.approval}\n                  </p>\n                )}\n              </div>\n              {draft && (\n                <div className=\"flex shrink-0\">\n                  <button type=\"button\" data-remove=\"\" aria-label={`${text.remove}\\u00a0: ${step.title}`} onClick={() => remove(i)} className={ICON}>\n                    <svg viewBox=\"0 0 16 16\" className=\"size-4\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" aria-hidden=\"true\">\n                      <path d=\"M4.5 4.5l7 7M11.5 4.5l-7 7\" />\n                    </svg>\n                  </button>\n                  <button\n                    type=\"button\"\n                    aria-label={`${text.move}\\u00a0: ${step.title}`}\n                    onKeyDown={(e) => onHandleKey(e, i)}\n                    onPointerDown={(e) => {\n                      if (e.button !== 0 || !e.isPrimary) return;\n                      origin.current = steps;\n                      // La liste tient le pointeur : la ligne, elle, change de place dans la page et le perdrait.\n                      list.current?.setPointerCapture(e.pointerId);\n                      setHeld(step.id);\n                    }}\n                    className={`${ICON} cursor-grab touch-none active:cursor-grabbing`}\n                  >\n                    <svg viewBox=\"0 0 16 16\" className=\"size-4\" fill=\"currentColor\" aria-hidden=\"true\">\n                      {[4, 8, 12].flatMap((y) => [6, 10].map((x) => <circle key={`${x}${y}`} cx={x} cy={y} r=\"1.1\" />))}\n                    </svg>\n                  </button>\n                </div>\n              )}\n            </li>\n          );\n        })}\n      </ol>\n\n      {status !== \"done\" && (\n        <footer className=\"flex flex-wrap items-center gap-x-4 gap-y-2 border-t border-(--sr-rule) px-5 py-4\">\n          {status === \"running\" ? (\n            onPause && <button type=\"button\" onClick={onPause} className={`min-h-10 rounded-(--sr-radius-control) border border-(--sr-edge) px-4 font-medium hover:bg-(--sr-lift) ${FOCUS}`}>{text.pause}</button>\n          ) : (\n            onStart && (\n              <button type=\"button\" disabled={steps.length === 0} onClick={onStart} className={`min-h-10 rounded-(--sr-radius-control) bg-(--sr-mark) px-4 font-medium text-(--sr-on-mark) hover:bg-(--sr-mark-hover) disabled:opacity-40 ${FOCUS}`}>\n                {status === \"paused\" ? text.resume : text.start}\n              </button>\n            )\n          )}\n          {changed && (\n            <p className=\"flex flex-wrap items-center gap-x-3 text-(--sr-ink-2)\">\n              {text.changed}\n              <button type=\"button\" onClick={() => {\n                  emit([...proposed]);\n                  list.current?.focus({ preventScroll: true });\n                }}\n                className={`min-h-8 rounded-(--sr-radius-inner) underline underline-offset-4 hover:text-(--sr-ink) ${FOCUS}`}>{text.restore}</button>\n            </p>\n          )}\n        </footer>\n      )}\n      <span role=\"status\" className=\"sr-only\">{said}</span>\n    </section>\n  );\n}\n\n/** La forme dit l'état : cercle vide, arc qui tourne, coche, tiret, croix. */\nfunction Mark({ state }: { state: PlanStepState }) {\n  const tone = { todo: \"text-(--sr-ink-3)\", doing: \"text-(--sr-mark)\", done: \"text-(--sr-good)\", skipped: \"text-(--sr-ink-3)\", failed: \"text-(--sr-bad)\" }[state];\n  return (\n    <svg\n      viewBox=\"0 0 16 16\"\n      aria-hidden=\"true\"\n      className={`mt-2 size-4 shrink-0 ${tone} ${state === \"doing\" ? \"animate-spin [animation-duration:1.1s] [animation-play-state:var(--sr-loop)]\" : \"\"}`}\n      fill=\"none\"\n      stroke=\"currentColor\"\n      strokeWidth=\"1.6\"\n      strokeLinecap=\"round\"\n      strokeLinejoin=\"round\"\n    >\n      {state === \"todo\" && <circle cx=\"8\" cy=\"8\" r=\"6\" strokeDasharray=\"2.4 2.3\" />}\n      {state === \"doing\" && (\n        <>\n          <circle cx=\"8\" cy=\"8\" r=\"6\" opacity=\"0.25\" />\n          <path d=\"M8 2a6 6 0 0 1 6 6\" />\n        </>\n      )}\n      {state === \"done\" && <path d=\"M3 8.5l3.5 3.5L13 4.5\" />}\n      {state === \"skipped\" && <path d=\"M4 8h8\" />}\n      {state === \"failed\" && <path d=\"M4 4l8 8M12 4l-8 8\" />}\n    </svg>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * Vrai si le système demande moins de mouvement, ou si l'élément vit sous un\n * conteneur `data-motion=\"reduce\"`. Se met à jour si l'un des deux change.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/keys.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/keys.ts",
+      "content": "/**\n * Vrai pendant une composition (japonais, chinois, accent mort) : Entrée y choisit un caractère, elle ne valide rien.\n * Safari ne le signale que par le code 229.\n */\nexport const composing = (event: { nativeEvent: { isComposing: boolean; keyCode: number } }) => event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229;\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-text-lg": "1.1875rem",
+        "--sr-radius-inner": "4px",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-loop": "running",
+        "--sr-surface": "#fafafb",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-good": "#176b41",
+        "--sr-warn": "#7d5200",
+        "--sr-bad": "#b32d16"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-surface": "#fafafb",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-good": "#176b41",
+        "--sr-warn": "#7d5200",
+        "--sr-bad": "#b32d16"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-surface": "#0b0b0d",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-mark-hover": "#d2d2d8",
+        "--sr-on-mark": "#050505",
+        "--sr-good": "#63cf97",
+        "--sr-warn": "#f0b64f",
+        "--sr-bad": "#ff8a70"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-loop": "paused"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-loop": "paused"
+      }
+    }
+  },
+  "meta": {
+    "family": "agent-ui",
+    "group": "Garder la main",
+    "file": "packages/ui/agent-ui/plan-card.tsx",
+    "export": "PlanCard",
+    "line": "Le plan se lit, se corrige, puis avance",
+    "when": "Une tâche longue ou à plusieurs étapes, où une erreur de compréhension coûterait plus cher que dix secondes de relecture.",
+    "avoid": "Une tâche en une seule action : Approval Card. Le détail de ce qui s'exécute : Agent Tree ou Trace Waterfall.",
+    "weight": {
+      "first": 3.5
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "goal",
+        "type": "string",
+        "required": true,
+        "description": "Le but, tel que l'agent l'a compris."
+      },
+      {
+        "name": "steps",
+        "type": "readonly PlanStep[]",
+        "required": true,
+        "description": "Les étapes, dans l'ordre où l'agent les fera."
+      },
+      {
+        "name": "status",
+        "type": "\"draft\" | \"running\" | \"paused\" | \"done\"",
+        "required": false,
+        "default": "\"draft\"",
+        "description": "`draft` : le plan se corrige. `running`, `paused`, `done` : il se suit."
+      },
+      {
+        "name": "onChange",
+        "type": "(steps: PlanStep[]) => void",
+        "required": false,
+        "description": "Reçoit le plan corrigé : étape déplacée, réécrite ou retirée. Sans lui, le plan ne se modifie pas."
+      },
+      {
+        "name": "onStart",
+        "type": "() => void",
+        "required": false,
+        "description": "Lance le plan, ou le reprend."
+      },
+      {
+        "name": "onPause",
+        "type": "() => void",
+        "required": false,
+        "description": "Appelé quand la personne arrête un plan en cours. Sans lui, pas de bouton."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "PlanStep",
+        "code": "interface PlanStep {\n  id: string;\n  /** Ce que l'agent fera, en une phrase qui commence par un verbe. */\n  title: string;\n  /** Comment, ou sur quoi. */\n  detail?: string;\n  /** Avancement, une fois le plan lancé. `todo` par défaut. */\n  state?: PlanStepState;\n  /** L'agent s'arrêtera ici pour demander un accord. */\n  needsApproval?: boolean;\n}"
+      },
+      {
+        "name": "PlanStepState",
+        "code": "type PlanStepState = \"todo\" | \"doing\" | \"done\" | \"skipped\" | \"failed\";"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  start: \"Lancer le plan\",\n  resume: \"Reprendre\",\n  pause: \"Mettre en pause\",\n  approval: \"Demandera votre accord\",\n  move: \"Déplacer l’étape\",\n  remove: \"Retirer l’étape\",\n  edit: \"Modifier l’étape\",\n  restore: \"Rétablir le plan proposé\",\n  changed: \"Plan corrigé par vous\",\n  moved: (title: string, at: number, count: number) => `${title}, en position ${at} sur ${count}`,\n  progress: (done: number, count: number) => `${done} sur ${count}`,\n  empty: \"Il ne reste aucune étape. Rétablissez le plan, ou demandez-en un autre.\",\n  states: { todo: \"à faire\", doing: \"en cours\", done: \"fait\", skipped: \"passée\", failed: \"en échec\" } satisfies Record<PlanStepState, string>,\n};"
+      }
+    ],
+    "usage": "<PlanCard goal=\"Migrer la facturation\" steps={steps} onChange={setSteps} onStart={run} />",
+    "prompt": "Ajoute PlanCard (Sillage Research) à ce projet React 19 et Tailwind v4. Le plan d'un agent avant qu'il n'agisse : on le lit, on déplace, réécrit ou retire une étape, puis on le lance et on le suit.\nFichier : packages/ui/agent-ui/plan-card.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/plan-card\nImport : import { PlanCard } from \"@/components/sillage/agent-ui/plan-card\"\nProps : goal: string; steps: readonly PlanStep[]; status?: \"draft\" | \"running\" | \"paused\" | \"done\"; onChange?: (steps: PlanStep[]) => void; onStart?: () => void; onPause?: () => void; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Une tâche longue ou à plusieurs étapes, où une erreur de compréhension coûterait plus cher que dix secondes de relecture.\nÀ éviter : Une tâche en une seule action : Approval Card. Le détail de ce qui s'exécute : Agent Tree ou Trace Waterfall.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- status : \"draft\""
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-contextual-command-bar",
+  "type": "registry:item",
+  "title": "Contextual Command Bar",
+  "description": "Le bon raccourci, sans connaître le menu",
+  "categories": [
+    "demos",
+    "navigation"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/command-palette"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Navigation et transitions ancrées",
+    "file": "packages/demos/03-contextual-command-bar.json",
+    "component": "command-palette",
+    "inspiration": "Raycast et Linear : Cmd+K, puis quelques lettres.",
+    "why": [
+      "Une seule entrée remplace la mémoire des menus : on tape ce que l'on veut faire.",
+      "La recherche tolère les accents et l'ordre des mots.",
+      "Le raccourci s'apprend tout seul : il est écrit à côté de chaque action."
+    ],
+    "when": "Un outil utilisé tous les jours, avec plus de vingt actions.",
+    "avoid": "Le seul chemin vers une action : qui ne connaît pas Cmd+K ne la trouverait jamais.",
+    "prompt": "Reproduis le geste « Contextual Command Bar » avec le composant command-palette de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/command-palette\nPourquoi il fonctionne :\n- Une seule entrée remplace la mémoire des menus : on tape ce que l'on veut faire.\n- La recherche tolère les accents et l'ordre des mots.\n- Le raccourci s'apprend tout seul : il est écrit à côté de chaque action.\nÀ utiliser : Un outil utilisé tous les jours, avec plus de vingt actions.\nÀ éviter : Le seul chemin vers une action : qui ne connaît pas Cmd+K ne la trouverait jamais.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

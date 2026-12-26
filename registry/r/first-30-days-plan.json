@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "first-30-days-plan",
+  "type": "registry:item",
+  "title": "Les trente premiers jours",
+  "description": "Prépare l'arrivée d'une nouvelle personne avec les accès avant le premier jour, une première contribution réelle la première semaine, des rendez-vous utiles, des attentes écrites à 30 jours et des questions pour corriger l'accueil. Utiliser quand quelqu'un arrive, change d'équipe ou revient d'une longue absence, ou quand les arrivées se passent mal. Ne pas utiliser pour recruter, ni pour l'accueil des clients d'un produit.",
+  "categories": [
+    "skills",
+    "rh"
+  ],
+  "files": [
+    {
+      "path": "skills/rh/first-30-days-plan/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/first-30-days-plan/SKILL.md",
+      "content": "---\nname: first-30-days-plan\ndescription: Prépare l'arrivée d'une nouvelle personne avec les accès avant le premier jour, une première contribution réelle la première semaine, des rendez-vous utiles, des attentes écrites à 30 jours et des questions pour corriger l'accueil. Utiliser quand quelqu'un arrive, change d'équipe ou revient d'une longue absence, ou quand les arrivées se passent mal. Ne pas utiliser pour recruter, ni pour l'accueil des clients d'un produit.\nmetadata:\n  domain: rh\n  version: \"1.0\"\n---\n\n# Les trente premiers jours\n\nLa première semaine dit à la personne si on l'attendait. Trois jours sans accès, puis quarante pages à lire, répondent non.\n\n## Quand l'activer\n\n- Une date d'arrivée est connue, un retour de congé long, « les nouveaux mettent six mois ».\n\n## Quand ne pas l'activer\n\n- La personne n'est pas encore choisie : `structured-hiring-loop`.\n- Un accueil de clients : `onboarding-first-value`.\n- La personne s'en va : `employee-offboarding`.\n\n## Procédure\n\n### 1. Écrire ce que « ça se passe bien » veut dire à 30 jours\n\nTrois phrases observables : « Traite seule les demandes simples. » « Sait à qui demander quoi. » « A proposé une amélioration. » Les donner **le premier jour**, pas au bilan.\n\n### 2. Préparer avant l'arrivée\n\nContrat et formalités, matériel, comptes essayés, place, repas du premier jour, un message avec l'heure, l'adresse et le nom de la personne qui accueille. Tester un compte neuf : la moitié des mauvais premiers jours se jouent là.\n\n### 3. Nommer deux personnes\n\n- **La responsable** : le cap, les attentes, 30 minutes par semaine.\n- **Le ou la référente** : les questions que l'on n'ose pas poser. Une heure par jour la première semaine, **retirée de sa charge**.\n\n### 4. Donner un vrai travail avant vendredi\n\nPetit, utile, terminé, visible. Corriger une page, traiter un cas, livrer une correction. Pas un exercice. La personne traverse ainsi tout le circuit : outil, relecture, livraison.\n\n### 5. Étaler l'information\n\n| Quand | Quoi |\n|---|---|\n| Jour 1 | Les gens, les accès, le pourquoi de l'équipe |\n| Semaine 1 | Le circuit d'un travail, de la demande à la fin |\n| Semaine 2 | Les clients : écouter trois échanges réels |\n| Semaine 3 | Les règles et outils plus rares, avec un cas |\n| Semaine 4 | Les projets en cours, l'histoire des décisions |\n\nUne réunion de présentation doit avoir une raison. Huit en deux jours ne laissent aucun souvenir.\n\n### 6. Recueillir l'œil neuf\n\nDemander de noter tout ce qui étonne, pendant un mois. Le lire ensemble au jour 10 et au jour 30, et **corriger au moins une chose**. Après, la personne ne le verra plus.\n\n### 7. Faire trois points\n\n- **Jour 5** : « Qu'est-ce qui t'a manqué ? »\n- **Jour 15** : ce qui va, ce qui bloque, une demande de chaque côté.\n- **Jour 30** : relire les trois phrases, **avec des faits**. Un doute se dit ici, pas la veille de la fin d'essai.\n\n### 8. Rendre\n\nLa liste d'avant l'arrivée avec un responsable par ligne, le plan des quatre semaines, la première tâche choisie, les trois phrases, les questions des trois points.\n\n## Exemples\n\n### Réussi : utile le jeudi\n\n> Awa rejoint le support. Lundi : accès testés vendredi, déjeuner à quatre. Mardi : écoute de six appels. Jeudi : elle réécrit un article d'aide qui l'a perdue elle-même ; il est publié. Au jour 30, onze demandes de moins sur ce sujet.\n\nSon regard neuf était l'outil.\n\n### Réussi : le retour de congé\n\n> Neuf mois d'absence. On ne refait pas l'accueil : une page « ce qui a changé et pourquoi », ses anciens projets avec leur sort, reprise progressive convenue.\n\n### Contre-exemple : la pile\n\n> Jour 1 : l'ordinateur arrive jeudi. « En attendant, lis le wiki. » 214 pages, dont la moitié date de 2021. Le référent est en congé.\n\nLa personne apprend surtout que rien n'était prêt.\n\n## Limites et modes d'échec\n\n- À distance, les questions ne se voient pas : doubler les points courts la première semaine.\n- Trente jours suffisent pour être utile, rarement pour être autonome dans un métier complexe.\n- La période d'essai a ses règles et délais : les vérifier avec les ressources humaines.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Ressources humaines",
+    "domain": "rh",
+    "file": "skills/rh/first-30-days-plan/SKILL.md",
+    "evals": "skills/rh/first-30-days-plan/eval.json",
+    "cases": 5,
+    "prompt": "Installe le skill « first-30-days-plan » (skills/rh/first-30-days-plan/SKILL.md) dans le dossier de skills de ce projet, puis applique-le à ma demande.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/first-30-days-plan"
+  }
+}

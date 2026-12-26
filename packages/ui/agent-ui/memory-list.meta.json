@@ -1,0 +1,15 @@
+{
+  "title": "Memory List",
+  "summary": "Ce qu'un assistant retient de vous, d'où il le tient, et de quoi le corriger ou le lui faire oublier.",
+  "line": "Ce qu'il sait, et d'où",
+  "group": "controle",
+  "rank": 62,
+  "tags": ["accord", "liste", "statut"],
+  "when": "Un assistant garde des informations d'une conversation à l'autre, et s'en sert sans le redire.",
+  "avoid": "Montrer ce que contient la conversation en cours : Context Window Meter. Citer la source d'une réponse : Streaming Citation.",
+  "detail": "Ce que l'assistant a déduit ne ressemble pas à ce que vous avez dit : la ligne le précise et demande si c'est juste. Une déduction fausse, personne ne pense à la chercher.",
+  "a11y": "Une liste, dont chaque bouton est rattaché à sa phrase. « Oublié » ne s'annonce qu'une fois l'effacement confirmé, et la ligne reste en place pour revenir en arrière.",
+  "keyboard": [["Entrée", "Enregistrer la correction"], ["Échap", "Laisser la phrase comme elle était"]],
+  "usage": "<MemoryList label=\"Ce que l'assistant retient\" items={memories} onForget={forget} onEdit={rewrite} onConfirm={confirm} />",
+  "mini": { "width": 420, "zoom": 0.8 }
+}

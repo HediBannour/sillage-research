@@ -1,0 +1,34 @@
+{
+  "title": "Agent Tree",
+  "summary": "Un agent et ceux à qui il délègue : qui travaille, qui a fini, qui attend une réponse.",
+  "tags": [
+    "clavier",
+    "attente"
+  ],
+  "when": "Plusieurs agents travaillent en parallèle et l'utilisateur doit repérer celui qui a besoin de lui.",
+  "avoid": "Un seul agent : Thinking Orb suffit. Pour analyser des durées, Trace Waterfall.",
+  "detail": "Un agent bloqué remonte en tête, hors de l'arbre, avec un bouton qui déplie la branche et y place le curseur. Le reste peut avancer sans surveillance, pas lui.",
+  "a11y": "Motif arbre complet, sens des flèches inversé en écriture de droite à gauche. L'état est écrit en texte pour les lecteurs d'écran.",
+  "keyboard": [
+    [
+      "↑ ↓",
+      "Agent précédent ou suivant"
+    ],
+    [
+      "← →",
+      "Replier, déplier, changer de niveau"
+    ],
+    [
+      "Entrée",
+      "Sélectionner"
+    ],
+    [
+      "Début, Fin",
+      "Premier ou dernier agent"
+    ]
+  ],
+  "usage": "<AgentTree label=\"Équipe d'agents\" root={run} value={id} onChange={setId} />",
+  "line": "Qui travaille, qui attend une réponse",
+  "group": "travail",
+  "rank": 60
+}

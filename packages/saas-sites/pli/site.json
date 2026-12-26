@@ -1,0 +1,42 @@
+{
+  "title": "Pli",
+  "line": "Le courrier de vos logiciels",
+  "summary": "Page d’accueil d’un service d’envoi de courriels. On change l’adresse et l’objet dans le code, on envoie : la lettre se plie, l’enveloppe se ferme et part, puis les nouvelles arrivent.",
+  "group": "dev",
+  "rank": 10,
+  "hero": "terminal",
+  "moods": [
+    "light",
+    "minimal",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Resend",
+    "href": "https://resend.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Un objet, et presque rien autour",
+      "text": "Resend ouvre sur un volume noir à peine éclairé. Ici, l’objet est une enveloppe dessinée au trait, et elle se ferme pour de vrai."
+    },
+    {
+      "part": "demo",
+      "title": "Essayer avant de s’inscrire",
+      "text": "Resend montre le message et ses évènements. Ici, on modifie les lignes de code, on envoie, et chaque nouvelle arrive à son heure."
+    },
+    {
+      "part": "extra",
+      "title": "Expliquer ce qui bloque",
+      "text": "La remise est le vrai sujet du métier. Trois interrupteurs, SPF, DKIM et DMARC, montrent ce qu’une boîte de réception en conclut."
+    }
+  ],
+  "mood": "Noir, blanc, et le liseré rouge et bleu des lettres par avion. Rien d’autre.",
+  "motion": "Une seule séquence, en quatre temps : plier, glisser, fermer, partir. Elle dure trois secondes.",
+  "niche": "Envoi de courriels par le code",
+  "uses": [
+    "Un service de messages ou de notifications",
+    "Une interface vendue à des développeurs",
+    "Un service de livraison"
+  ]
+}

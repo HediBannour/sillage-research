@@ -1,0 +1,203 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "spread-chart",
+  "type": "registry:component",
+  "title": "Spread Chart",
+  "description": "Every measurement, not their average. You move the accepted limit, and you read how many measurements go past it.",
+  "categories": [
+    "charts",
+    "mesure",
+    "geste",
+    "pointeur",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/charts/spread-chart.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/charts/spread-chart.tsx",
+      "content": "\"use client\";\n\nimport { useId, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from \"react\";\nimport { useProbe } from \"@/hooks/sillage/use-probe\";\nimport { acrossOf, INKED, logScaleOf, percentIn, scaleOf, writerIn } from \"@/lib/sillage/plot\";\n\nexport interface SpreadChartProps extends Omit<ComponentProps<\"figure\">, \"aria-labelledby\" | \"children\" | \"title\"> {\n  /** What is measured, written as a sentence. */\n  title: string;\n  /** Every measurement, one by one, in any order. */\n  data: readonly number[];\n  /** What is counted, in the plural: “calls”, “orders”. */\n  noun?: string;\n  /** The accepted limit. The person moves it to see how many measurements exceed it. */\n  limit?: number;\n  /** Called while the limit is moving. */\n  onLimitChange?: (limit: number) => void;\n  /** Limit at the start, if the component remembers it on its own. */\n  defaultLimit?: number;\n  /**\n   * Marks set on the measurements: 0.5 is the median, 0.95 the value that 95 measurements out of 100 do not exceed.\n   * @default [0.5, 0.95, 0.99]\n   */\n  marks?: readonly number[];\n  /**\n   * Each step of the axis multiplies instead of adding. For measurements that vary a hundredfold.\n   * @default false\n   */\n  log?: boolean;\n  /** Writes the measurements and the ticks. By default, the number as the language writes it. */\n  format?: (value: number) => string;\n  /**\n   * Height of the plotted area, in pixels.\n   * @default 180\n   */\n  height?: number;\n  /** Origin of the data. */\n  note?: string;\n  /** Interface texts. */\n  labels?: Partial<typeof LABELS>;\n  /** @default \"en-US\" */\n  locale?: string;\n  className?: string;\n}\n\nconst LABELS = {\n  noun: \"readings\",\n  browse: (title: string) => `Browse the distribution: ${title}`,\n  worst: (value: string) => `One in a hundred is over ${value}`,\n  most: (share: string, value: string) => `${share} under ${value}`,\n  between: (low: string, high: string) => `${low} to ${high}`,\n  beyond: (low: string) => `${low} and over`,\n  count: (count: string, noun: string, share: string) => `${count} ${noun}, ${share}`,\n  limit: \"Limit\",\n  passed: (share: string, limit: string) => `${share} stay under ${limit}`,\n  over: (count: string, noun: string) => `${count} ${noun} over it`,\n  none: \"none over it\",\n  empty: \"No data for this period.\",\n};\n\n/** The smallest measurement that `share` of the measurements do not exceed. `sorted` goes from smallest to largest. */\nexport function quantileOf(sorted: readonly number[], share: number): number {\n  return sorted[Math.min(sorted.length - 1, Math.max(0, Math.ceil(share * sorted.length - 1e-9) - 1))] ?? 0;\n}\n\n/** How many measurements do not exceed `limit`. */\nexport function countUnder(sorted: readonly number[], limit: number): number {\n  let [low, high] = [0, sorted.length];\n  while (low < high) {\n    const middle = (low + high) >> 1;\n    if ((sorted[middle] ?? 0) <= limit) low = middle + 1;\n    else high = middle;\n  }\n  return low;\n}\n\n/** A step made by hand: two digits are enough for a limit, “1.2 s” and not “1.2043 s”. */\nexport function roundLimit(value: number): number {\n  if (value <= 0) return 0;\n  const power = 10 ** (Math.floor(Math.log10(value)) - 1);\n  return Number((Math.round(value / power) * power).toPrecision(6));\n}\n\nconst COLUMNS = 64;\n\n/** An average hides the worst waits. Here every measurement can be seen, and you set by hand the one you accept. */\nexport function SpreadChart({ title, data, noun, limit, onLimitChange, defaultLimit, marks = [0.5, 0.95, 0.99], log = false, format, height = 180, note, labels, locale = \"en-US\", className = \"\", ...rest }: SpreadChartProps) {\n  const words = { ...LABELS, ...labels };\n  const id = useId();\n  const [inner, setInner] = useState(defaultLimit);\n  const line = limit ?? inner;\n  const write = format ?? writerIn(locale);\n  const count = writerIn(locale, 0);\n  const share = percentIn(locale, 1);\n  const sorted = data.filter((v) => Number.isFinite(v) && (!log || v > 0)).sort((a, b) => a - b);\n  const total = sorted.length;\n  const things = noun ?? words.noun;\n\n  // A few giant measurements would crush all the others against the edge: past a point, they share the last column.\n  const most = sorted.at(-1) ?? 1;\n  const wide = quantileOf(sorted, 0.99);\n  const cut = !log && most > wide * 1.6;\n  const scale = log ? logScaleOf([...sorted, ...(line ? [line] : [])], locale, format) : scaleOf([Math.min(0, sorted[0] ?? 0), cut ? wide * 1.15 : most, ...(line ? [line] : [])], locale, format);\n  const { low, high } = scale;\n  const unit = (v: number) => (log ? Math.log10(Math.max(v, 1e-12)) : v);\n  const value = (x: number) => (log ? 10 ** (low + (x / 100) * (high - low)) : low + (x / 100) * (high - low));\n  const x = (v: number) => Math.max(0, Math.min(100, acrossOf(unit(v), low, high)));\n  const bins = Array.from({ length: COLUMNS }, () => 0);\n  for (const v of sorted) {\n    const at = Math.min(COLUMNS - 1, Math.floor((x(v) / 100) * COLUMNS));\n    bins[at] = (bins[at] ?? 0) + 1;\n  }\n  const tall = Math.max(1, ...bins);\n  const edge = (i: number) => value((i / COLUMNS) * 100);\n  const spans = cut && most > value(100);\n  const nameOf = (i: number) => (spans && i === COLUMNS - 1 ? words.beyond(write(edge(i))) : words.between(write(edge(i)), write(edge(i + 1))));\n  const amount = (i: number) => words.count(count(bins[i] ?? 0), things, share((bins[i] ?? 0) / (total || 1)));\n  const { at, bind } = useProbe({ count: COLUMNS, bands: true, label: words.browse(title), read: (i) => `${nameOf(i)}: ${amount(i)}` });\n\n  const under = line === undefined ? total : countUnder(sorted, line);\n  const move = (next: number) => {\n    const kept = Math.max(value(0), Math.min(value(100), roundLimit(next)));\n    setInner(kept);\n    onLimitChange?.(kept);\n  };\n  const drag = (event: PointerEvent<HTMLElement>) => {\n    const box = event.currentTarget.parentElement?.getBoundingClientRect();\n    if (box?.width) move(value(((event.clientX - box.left) / box.width) * 100));\n  };\n  const press = (event: KeyboardEvent) => {\n    if (line === undefined) return;\n    const by = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 6, PageDown: -6 }[event.key];\n    const to = event.key === \"Home\" ? 0 : event.key === \"End\" ? 100 : by === undefined ? undefined : x(line) + (by * 100) / 96;\n    if (to === undefined) return;\n    event.preventDefault();\n    move(value(to));\n  };\n  const said = line === undefined ? \"\" : words.passed(share(under / (total || 1)), write(line));\n\n  if (total === 0) {\n    return (\n      <figure {...rest} className={`text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`} aria-labelledby={id}>\n        <figcaption id={id} className=\"text-(length:--sr-text-base)/[1.55] font-medium\">{title}</figcaption>\n        <p className=\"mt-4 border-t border-(--sr-rule) py-6 text-(--sr-ink-2)\">{words.empty}</p>\n      </figure>\n    );\n  }\n  const bars = (tone: string) =>\n    bins.map((n, i) => (\n      <span key={i} className=\"flex h-full flex-1 items-end\">\n        {n > 0 && <span className={`mx-[max(0.5px,8%)] w-full origin-bottom rounded-t-[1.5px] transition-[scale] duration-(--sr-dur-slow) ease-(--sr-ease-enter) starting:scale-y-0 ${tone} ${INKED} ${at === null || at === i ? \"\" : \"opacity-45\"}`} style={{ height: `max(2px, ${(n / tall) * 100}%)` }} />}\n      </span>\n    ));\n  const split = line === undefined ? 100 : x(line);\n  return (\n    <figure {...rest} className={`@container text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`} aria-labelledby={id}>\n      <figcaption id={id} className=\"text-(length:--sr-text-base)/[1.55] font-medium text-balance\">{title}</figcaption>\n      <p aria-hidden=\"true\" className=\"mt-1 min-h-6 text-(--sr-ink-2)\">\n        <bdi>{at === null ? words.worst(write(quantileOf(sorted, 0.99))) : nameOf(at)}</bdi>\n        {at !== null && <bdi className=\"ps-3 text-(--sr-ink) tabular-nums\">{amount(at)}</bdi>}\n      </p>\n      <div dir=\"ltr\" className=\"mt-3\">\n        {/* Band of the marks and the handle, above the columns. */}\n        <div className=\"relative\">\n          <div {...bind} className=\"relative touch-pan-y rounded-(--sr-radius-inner) outline-(--sr-mark) outline-offset-4 focus-visible:outline-2\" style={{ height }}>\n            <div aria-hidden=\"true\" className=\"absolute inset-0 top-9 flex\" style={{ clipPath: `inset(0 ${100 - split}% 0 0)` }}>{bars(\"bg-(--sr-series-1)\")}</div>\n            <div aria-hidden=\"true\" className=\"absolute inset-0 top-9 flex\" style={{ clipPath: `inset(0 0 0 ${split}%)` }}>{bars(\"bg-(--sr-bad)\")}</div>\n            <span aria-hidden=\"true\" className=\"absolute inset-x-0 bottom-0 border-b border-(--sr-edge)\" />\n            {marks.map((m, i) => {\n              const v = quantileOf(sorted, m);\n              const near = i > 0 && x(v) - x(quantileOf(sorted, marks[i - 1] ?? 0)) < 9 && i % 2 === 1;\n              return (\n                <span key={m} aria-hidden=\"true\" className={`absolute bottom-0 border-s border-(--sr-ink-3) ${near ? \"top-9\" : \"top-5\"}`} style={{ left: `${x(v)}%` }}>\n                  <span className=\"absolute bottom-full -translate-x-1/2 text-(length:--sr-text-xs)/[1.4] whitespace-nowrap text-(--sr-ink-2) tabular-nums\">{share(m)}</span>\n                </span>\n              );\n            })}\n          </div>\n          {line !== undefined && (\n            <span\n              role=\"slider\"\n              tabIndex={0}\n              aria-label={words.limit}\n              aria-valuemin={value(0)}\n              aria-valuemax={value(100)}\n              aria-valuenow={line}\n              aria-valuetext={`${write(line)}. ${said}`}\n              onPointerDown={(e) => {\n                if (e.button !== 0 || !e.isPrimary) return;\n                e.currentTarget.setPointerCapture(e.pointerId);\n              }}\n              onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && drag(e)}\n              onKeyDown={press}\n              className=\"group absolute inset-y-0 z-10 w-8 -translate-x-1/2 cursor-ew-resize touch-none outline-none\"\n              style={{ left: `${split}%` }}\n            >\n              <span className={`absolute top-9 bottom-0 start-1/2 w-0.5 -translate-x-1/2 bg-(--sr-mark) ${INKED}`} />\n              <span className=\"absolute start-1/2 bottom-0 grid h-7 w-4 -translate-x-1/2 translate-y-1/2 place-items-center rounded-full bg-(--sr-mark) outline-2 outline-(--sr-paper) group-focus-visible:outline-(--sr-mark) group-focus-visible:outline-offset-2\">\n                <span className=\"h-2.5 w-1 border-x border-(--sr-on-mark)\" />\n              </span>\n            </span>\n          )}\n        </div>\n        <div aria-hidden=\"true\" className=\"relative mt-5 h-4 text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-3) tabular-nums\">\n          {scale.marks.map((t, i) => (\n            <span key={t.at} className=\"absolute whitespace-nowrap @max-sm:nth-[even]:hidden\" style={{ left: `${acrossOf(t.at, low, high)}%`, translate: i === 0 ? \"0\" : i === scale.marks.length - 1 ? \"-100%\" : \"-50%\" }}>{t.text}</span>\n          ))}\n        </div>\n      </div>\n      {line !== undefined && (\n        <p className=\"mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1\">\n          <output className=\"font-medium tabular-nums\"><bdi>{said}</bdi></output>\n          <span className={`tabular-nums ${under === total ? \"text-(--sr-ink-2)\" : \"text-(--sr-bad)\"}`}><bdi>{under === total ? words.none : words.over(count(total - under), things)}</bdi></span>\n        </p>\n      )}\n      <ul className=\"mt-3 flex flex-wrap gap-x-6 gap-y-1 border-t border-(--sr-rule) pt-3 text-(--sr-ink-2) tabular-nums\">\n        {marks.map((m) => <li key={m}><bdi>{words.most(share(m), write(quantileOf(sorted, m)))}</bdi></li>)}\n      </ul>\n      {note && <p className=\"mt-4 text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-2)\">{note}</p>}\n    </figure>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-probe.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-probe.ts",
+      "content": "import { useState, type KeyboardEvent, type PointerEvent } from \"react\";\n\nexport interface ProbeOptions {\n  /** Number of points or columns. */\n  count: number;\n  /** Name of the reading, “Browse the measures: Orders”. */\n  label: string;\n  /** Sentence read for a rank. */\n  read: (index: number) => string;\n  /** True for columns: the finger aims at an interval, not a point. */\n  bands?: boolean;\n}\n\n/** Read a chart point by point, with the mouse, a finger or the arrow keys. To be set on the plotted area. */\nexport function useProbe({ count, label, read, bands = false }: ProbeOptions) {\n  const [at, setAt] = useState<number | null>(null);\n  const clamp = (i: number) => Math.max(0, Math.min(count - 1, i));\n  const follow = (event: PointerEvent<HTMLElement>) => {\n    const box = event.currentTarget.getBoundingClientRect();\n    const share = (event.clientX - box.left) / box.width;\n    setAt(clamp(bands ? Math.floor(share * count) : Math.round(share * (count - 1))));\n  };\n  const here = at ?? count - 1;\n  const bind = {\n    role: \"slider\",\n    tabIndex: 0,\n    \"aria-label\": label,\n    \"aria-valuemin\": 0,\n    \"aria-valuemax\": Math.max(0, count - 1),\n    \"aria-valuenow\": here,\n    \"aria-valuetext\": count ? read(here) : undefined,\n    onPointerMove: follow,\n    onPointerDown: follow,\n    // Once the finger is lifted, the value stays readable: it goes away when touching elsewhere, or if the gesture was scrolling the page.\n    onPointerLeave: (event: PointerEvent) => event.pointerType !== \"touch\" && setAt(null),\n    onPointerCancel: () => setAt(null),\n    onBlur: () => setAt(null),\n    onKeyDown: (event: KeyboardEvent) => {\n      if (event.key === \"Escape\") return setAt(null);\n      const next = { ArrowLeft: here - 1, ArrowDown: here - 1, ArrowRight: here + 1, ArrowUp: here + 1, Home: 0, End: count - 1 }[event.key];\n      if (next === undefined) return;\n      event.preventDefault();\n      // The first arrow press shows the last point, it does not skip it.\n      setAt(at === null && event.key.startsWith(\"Arrow\") ? here : clamp(next));\n    },\n  };\n  return { at, setAt, bind };\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/plot.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/plot.ts",
+      "content": "/** plot: the little calculation a chart needs. Everything is expressed as a percentage of the plotted area, so nothing has to be measured. */\n\n/**\n * To be set on what the chart's ink draws with a background: bar, point, cell.\n * Without it, the browser erases it in print, and Windows in high contrast.\n */\nexport const INKED = \"forced-color-adjust-none [print-color-adjust:exact]\";\n\n/**\n * Round ticks that cover the interval: 1, 2 or 5 times a power of ten, and 25, 250…\n * Never 2.5: rounded, 2.5 and 7.5 would be written 3 and 8, wrong ticks.\n * `least` is the smallest step allowed: 1 for things you count.\n */\nexport function ticksOf(low: number, high: number, least = 0): number[] {\n  const span = high - low || Math.abs(high) || 1;\n  const raw = Math.max(span / 4, least);\n  const power = 10 ** Math.floor(Math.log10(raw));\n  const step = ([1, 2, power === 1 ? 5 : 2.5, 5, 10].find((m) => m * power >= raw * 0.999) ?? 10) * power;\n  const first = Math.floor(low / step + 1e-9);\n  const last = Math.ceil(high / step - 1e-9);\n  return Array.from({ length: last - first + 1 }, (_, i) => Number(((first + i) * step).toPrecision(12)));\n}\n\n/** The smallest step that makes sense: the unit if every value is whole. */\nexport const leastOf = (values: readonly number[]) => (values.every(Number.isInteger) ? 1 : 0);\n\n/** A number in full, as this language writes it: that is what you want to read when aiming at a point. */\nexport function writerIn(locale: string, digits = 2): (value: number) => string {\n  const full = new Intl.NumberFormat(locale, { maximumFractionDigits: digits });\n  return (value) => full.format(value);\n}\n\n/** A share from 0 to 1: “12 %” in French, “12%” in English. */\nexport function percentIn(locale: string, digits = 0): (share: number) => string {\n  const full = new Intl.NumberFormat(locale, { style: \"percent\", maximumFractionDigits: digits });\n  return (share) => full.format(share);\n}\n\nexport interface PlotScale {\n  low: number;\n  high: number;\n  marks: { at: number; text: string }[];\n  /** Margin on the left, for the longest tick. */\n  gutter: string;\n}\n\n/**\n * Ticks and how they are written. Without `format`, they are written short as long as that is exact: “12.5K”, but “12,025”.\n * With a `format` that rounds, the step grows until no two ticks are written the same.\n */\nexport function scaleOf(values: readonly number[], locale: string, format?: (value: number) => string): PlotScale {\n  const known = values.filter(Number.isFinite);\n  const [min, max] = known.length ? [Math.min(...known), Math.max(...known)] : [0, 1];\n  const full = writerIn(locale, 6);\n  const short = new Intl.NumberFormat(locale, { notation: \"compact\", maximumFractionDigits: 1 });\n  let least = leastOf(known);\n  for (let turn = 0; ; turn++) {\n    const at = ticksOf(min, max, least);\n    // The largest gives the unit: thousand, million. Short only if no tick loses a digit.\n    const unit = 10 ** (3 * Math.floor(Math.log10(Math.max(1, ...at.map(Math.abs))) / 3));\n    const exact = unit > 1 && at.every((v) => Number.isInteger(Number(((v / unit) * 10).toPrecision(9))) && (v === 0 || Math.abs(v) >= unit));\n    const texts = at.map(format ?? (exact ? (v) => short.format(v) : full));\n    if (turn > 4 || new Set(texts).size === texts.length) {\n      return { low: at[0] ?? 0, high: at.at(-1) ?? 1, marks: at.map((v, i) => ({ at: v, text: texts[i] ?? \"\" })), gutter: gutterOf(texts) };\n    }\n    least = ((at[1] ?? 1) - (at[0] ?? 0)) * 1.5;\n  }\n}\n\n/**\n * Scale where each step multiplies: 100, 1,000, 10,000. For prices or durations that vary a hundredfold.\n * Everything in it is a power of ten: `heightOf(Math.log10(value), low, high)`.\n */\nexport function logScaleOf(values: readonly number[], locale: string, format?: (value: number) => string): PlotScale {\n  const known = values.filter((v) => Number.isFinite(v) && v > 0);\n  const [min, max] = known.length ? [Math.min(...known), Math.max(...known)] : [1, 10];\n  const [from, to] = [Math.floor(Math.log10(min) + 1e-9), Math.ceil(Math.log10(max) - 1e-9)];\n  // About five ticks: the fewer powers there are, the more of their parts are shown.\n  const span = Math.log10(max) - Math.log10(min);\n  const steps = span <= 1.2 ? [1, 2, 5] : span <= 2.4 ? [1, 3] : [1];\n  const all = Array.from({ length: Math.max(1, to - from) + 1 }, (_, i) => steps.map((m) => Number((m * 10 ** (from + i)).toPrecision(12)))).flat();\n  const at = all.slice(all.findLastIndex((v) => v <= min * 1.0001), all.findIndex((v) => v >= max * 0.9999) + 1 || undefined);\n  const shown = at.length > 1 ? at : all.slice(0, 2);\n  const texts = shown.map(format ?? writerIn(locale, 6));\n  return { low: Math.log10(shown[0] ?? 1), high: Math.log10(shown.at(-1) ?? 10), marks: shown.map((v, i) => ({ at: Math.log10(v), text: texts[i] ?? \"\" })), gutter: gutterOf(texts) };\n}\n\n/** Margin the ticks need, from the longest one: “€15,000” does not leave the frame. */\nexport const gutterOf = (labels: readonly string[]) => `${Math.max(2.75, Math.max(0, ...labels.map((l) => l.length)) * 0.45 + 0.75)}rem`;\n\n/** Place of a value between two bounds, as a percentage from the top. */\nexport const heightOf = (value: number, low: number, high: number) => 100 - ((value - low) / (high - low || 1)) * 100;\n\n/** Place of a value between two bounds, as a percentage from the left. */\nexport const acrossOf = (value: number, low: number, high: number) => ((value - low) / (high - low || 1)) * 100;\n\nexport type PlotPoint = readonly [x: number, y: number];\n\n/**\n * Path of a broken line. A missing point cuts the line instead of inventing a value.\n * A single point between two gaps stays visible: a stroke of zero length, which rounded ends draw as a dot.\n */\nexport function lineOf(points: readonly (PlotPoint | null)[]): string {\n  return points\n    .map((p, i) => {\n      if (!p) return \"\";\n      const place = `${p[0].toFixed(2)} ${p[1].toFixed(2)}`;\n      return points[i - 1] ? `L${place}` : points[i + 1] ? `M${place}` : `M${place}h0`;\n    })\n    .join(\"\");\n}\n\n/** Moves labels that are too close apart, without taking them out of the frame: each one keeps its rank, at least `gap` percent from its neighbor. */\nexport function spreadOf(places: readonly number[], gap: number): number[] {\n  const order = places.map((_, i) => i).sort((a, b) => (places[a] ?? 0) - (places[b] ?? 0));\n  const put = [...places];\n  order.forEach((i, rank) => {\n    const above = order[rank - 1];\n    if (above !== undefined) put[i] = Math.max(put[i] ?? 0, (put[above] ?? 0) + gap);\n  });\n  [...order].reverse().forEach((i, rank, back) => {\n    const below = back[rank - 1];\n    put[i] = Math.min(put[i] ?? 0, below === undefined ? 100 : (put[below] ?? 0) - gap);\n  });\n  return put;\n}\n\n/** Ranks written under the axis: the first, the last, and the middle one. Without duplicates when there are few points. */\nexport const feetOf = (last: number, middle = Math.round(last / 2)) => [...new Set([0, middle, last])].filter((i) => i >= 0 && i <= last);\n\n/** Area between two lines of the same length. */\nexport const bandOf = (top: readonly PlotPoint[], bottom: readonly PlotPoint[]) => `${lineOf(top)}${lineOf([...bottom].reverse()).replace(\"M\", \"L\")}Z`;\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-radius-inner": "4px",
+        "--sr-dur-slow": "380ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-paper": "#ffffff",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff",
+        "--sr-bad": "#b32d16",
+        "--sr-series-1": "#1f78b4"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-paper": "#ffffff",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff",
+        "--sr-bad": "#b32d16",
+        "--sr-series-1": "#1f78b4"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-paper": "#050505",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-on-mark": "#050505",
+        "--sr-bad": "#ff8a70",
+        "--sr-series-1": "#4aa3df"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-slow": "120ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-slow": "120ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "charts",
+    "group": "Compare and break down",
+    "file": "packages/ui/charts/spread-chart.tsx",
+    "export": "SpreadChart",
+    "line": "The worst waits no longer hide",
+    "when": "Durations, amounts, sizes: whenever the average does not tell what the worst-served people go through.",
+    "avoid": "Following a value over time: Line Chart. Comparing categories: Bar Chart.",
+    "weight": {
+      "first": 3.6
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "description": "What is measured, written as a sentence."
+      },
+      {
+        "name": "data",
+        "type": "readonly number[]",
+        "required": true,
+        "description": "Every measurement, one by one, in any order."
+      },
+      {
+        "name": "noun",
+        "type": "string",
+        "required": false,
+        "description": "What is counted, in the plural: “calls”, “orders”."
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "required": false,
+        "description": "The accepted limit. The person moves it to see how many measurements exceed it."
+      },
+      {
+        "name": "onLimitChange",
+        "type": "(limit: number) => void",
+        "required": false,
+        "description": "Called while the limit is moving."
+      },
+      {
+        "name": "defaultLimit",
+        "type": "number",
+        "required": false,
+        "description": "Limit at the start, if the component remembers it on its own."
+      },
+      {
+        "name": "marks",
+        "type": "readonly number[]",
+        "required": false,
+        "default": "[0.5, 0.95, 0.99]",
+        "description": "Marks set on the measurements: 0.5 is the median, 0.95 the value that 95 measurements out of 100 do not exceed."
+      },
+      {
+        "name": "log",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Each step of the axis multiplies instead of adding. For measurements that vary a hundredfold."
+      },
+      {
+        "name": "format",
+        "type": "(value: number) => string",
+        "required": false,
+        "description": "Writes the measurements and the ticks. By default, the number as the language writes it."
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "required": false,
+        "default": "180",
+        "description": "Height of the plotted area, in pixels."
+      },
+      {
+        "name": "note",
+        "type": "string",
+        "required": false,
+        "description": "Origin of the data."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Interface texts."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": "\"en-US\"",
+        "description": "Language of numbers and dates."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  noun: \"readings\",\n  browse: (title: string) => `Browse the distribution: ${title}`,\n  worst: (value: string) => `One in a hundred is over ${value}`,\n  most: (share: string, value: string) => `${share} under ${value}`,\n  between: (low: string, high: string) => `${low} to ${high}`,\n  beyond: (low: string) => `${low} and over`,\n  count: (count: string, noun: string, share: string) => `${count} ${noun}, ${share}`,\n  limit: \"Limit\",\n  passed: (share: string, limit: string) => `${share} stay under ${limit}`,\n  over: (count: string, noun: string) => `${count} ${noun} over it`,\n  none: \"none over it\",\n  empty: \"No data for this period.\",\n};"
+      }
+    ],
+    "usage": "<SpreadChart title=\"Response time\" data={times} noun=\"calls\" defaultLimit={1000} format={duration} />",
+    "prompt": "Add SpreadChart (Sillage Research) to this React 19 and Tailwind v4 project. Every measurement, not their average. You move the accepted limit, and you read how many measurements go past it.\nFile: packages/ui/charts/spread-chart.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/spread-chart\nImport: import { SpreadChart } from \"@/components/sillage/charts/spread-chart\"\nProps: title: string; data: readonly number[]; noun?: string; limit?: number; onLimitChange?: (limit: number) => void; defaultLimit?: number; marks?: readonly number[]; log?: boolean; format?: (value: number) => string; height?: number; note?: string; labels?: Partial<typeof LABELS>; locale?: string; className?: string\nChosen settings:\n{{reglages}}\nUse it when: Durations, amounts, sizes: whenever the average does not tell what the worst-served people go through.\nAvoid it when: Following a value over time: Line Chart. Comparing categories: Bar Chart.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- marks: [0.5, 0.95, 0.99]\n- log: false\n- height: 180\n- locale: \"en-US\""
+  }
+}

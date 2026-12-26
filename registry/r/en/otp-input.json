@@ -1,0 +1,205 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "otp-input",
+  "type": "registry:component",
+  "title": "OTP Input",
+  "description": "Typing a code received by text message or email: boxes on screen, a single real field underneath.",
+  "categories": [
+    "interactions",
+    "formulaire",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/otp-input.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/otp-input.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useRef, useState, type ComponentProps, type PointerEvent, type ReactNode } from \"react\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\n\nexport type OtpStatus = \"idle\" | \"checking\" | \"error\" | \"success\";\n\nexport interface OtpInputProps extends Omit<ComponentProps<\"div\">, \"autoFocus\" | \"children\" | \"id\" | \"onChange\"> {\n  /** What has to be entered: “Code received by text message”. */\n  label: string;\n  /**\n   * Number of characters.\n   * @default 6\n   */\n  length?: number;\n  /**\n   * Size of a group. 0: no group.\n   * @default 3\n   */\n  group?: number;\n  /**\n   * Accepted characters.\n   * @default \"digits\"\n   */\n  kind?: \"digits\" | \"letters-digits\";\n  /** Value, if you control it. */\n  value?: string;\n  /** Called at each sign, with the code as it is. */\n  onChange?: (code: string) => void;\n  /** Called when the last box is filled. A code corrected in the middle waits for Enter: it does not leave at every digit. */\n  onComplete?: (code: string) => void;\n  /**\n   * What becomes of the code. In `success`, the boxes join.\n   * @default \"idle\"\n   */\n  status?: OtpStatus;\n  /** Sentence under the field: the help, the error or the confirmation. Announced when it changes. */\n  message?: ReactNode;\n  /** @default false */\n  autoFocus?: boolean;\n  /** Identifier of the field. */\n  id?: string;\n  /** Name of the field in a form. */\n  name?: string;\n  required?: boolean;\n  disabled?: boolean;\n  className?: string;\n}\n\n/** Keeps the useful characters of what is typed or pasted: “482 913” or “Code: 482-913” give 482913. */\nexport function cleanCode(text: string, length: number, kind: \"digits\" | \"letters-digits\" = \"digits\"): string {\n  const parts = [...text.matchAll(kind === \"digits\" ? /\\d+/g : /[A-Za-z\\d]+/g)];\n  // A whole message may have been pasted: a code of the right length is looked for first, in one block or cut by a space or a hyphen.\n  for (let from = 0; from < parts.length; from++) {\n    let code = \"\";\n    let end = parts[from]?.index ?? 0;\n    for (const part of parts.slice(from)) {\n      if (code && !/^[ -]$/.test(text.slice(end, part.index))) break;\n      code += part[0];\n      end = part.index + part[0].length;\n      if (code.length >= length) break;\n    }\n    // Letters alone are a word, not a code: “Your code” does not count.\n    if (code.length === length && /\\d/.test(code)) return code.toUpperCase();\n  }\n  return parts.map((p) => p[0]).join(\"\").toUpperCase().slice(0, length);\n}\n\n/** A one-time code: a single real field, drawn as boxes. */\nexport function OtpInput({\n  label,\n  length = 6,\n  group = 3,\n  kind = \"digits\",\n  value,\n  onChange,\n  onComplete,\n  status = \"idle\",\n  message,\n  autoFocus = false,\n  id,\n  name,\n  required = false,\n  disabled = false,\n  className = \"\",\n  ...rest\n}: OtpInputProps) {\n  const own = useId();\n  const input = useRef<HTMLInputElement>(null);\n  const row = useRef<HTMLDivElement>(null);\n  const reduced = useReducedMotion(row);\n  const [typed, setTyped] = useState(\"\");\n  const [cursor, setCursor] = useState<{ from: number; to: number } | null>(null);\n  const code = cleanCode(value ?? typed, length, kind);\n  const locked = disabled || status === \"checking\" || status === \"success\";\n  const sent = useRef(\"\");\n\n  const readCursor = () => {\n    const el = input.current;\n    if (!el || document.activeElement !== el) return setCursor(null);\n    setCursor({ from: el.selectionStart ?? code.length, to: el.selectionEnd ?? code.length });\n  };\n\n  const send = (whole: string) => {\n    sent.current = whole;\n    onComplete?.(whole);\n  };\n  const take = (next: string) => {\n    setTyped(next);\n    if (next === code) return;\n    onChange?.(next);\n    if (next.length < length) sent.current = \"\";\n    else if (code.length < length) send(next);\n  };\n\n  // Refused: the field shakes its head, then everything is selected. The next keystroke replaces the code.\n  useEffect(() => {\n    if (status !== \"error\") return;\n    input.current?.focus();\n    input.current?.select();\n    setCursor({ from: 0, to: input.current?.value.length ?? 0 });\n    if (reduced) return;\n    const nudge = [0, -5, 4, -2, 1, 0].map((x) => ({ transform: `translateX(${x}px)` }));\n    row.current?.animate(nudge, { duration: 320, easing: \"linear\" });\n  }, [status, reduced]);\n\n  /** A click on a filled box selects it; elsewhere, typing resumes at the first empty box. */\n  const press = (event: PointerEvent<HTMLInputElement>) => {\n    if (locked || !row.current) return;\n    event.preventDefault();\n    const cells = [...row.current.querySelectorAll<HTMLElement>(\"[data-cell]\")];\n    const at = cells.findIndex((cell) => {\n      const box = cell.getBoundingClientRect();\n      return event.clientX >= box.left && event.clientX <= box.right;\n    });\n    input.current?.focus();\n    if (at >= 0 && at < code.length) input.current?.setSelectionRange(at, at + 1);\n    else input.current?.setSelectionRange(code.length, code.length);\n    readCursor();\n  };\n\n  const joined = status === \"success\";\n  const tone = status === \"error\" ? \"border-(--sr-bad)\" : joined ? \"border-transparent\" : \"border-(--sr-edge)\";\n  return (\n    <div {...rest} className={`inline-flex [:where(&)]:max-w-full flex-col ${className}`}>\n      <label htmlFor={id ?? own} className={`text-(length:--sr-text-sm)/[1.45] font-medium text-(--sr-ink) ${disabled ? \"opacity-50\" : \"\"}`}>\n        {label}\n      </label>\n      <div ref={row} className={`relative mt-3 flex ${disabled ? \"opacity-50\" : \"\"}`} dir=\"ltr\">\n        {Array.from({ length }, (_, i) => {\n          const char = code[i];\n          const last = Math.min(code.length, length - 1);\n          const active = cursor !== null && !locked && (cursor.from === cursor.to ? i === Math.min(cursor.from, last) : i >= cursor.from && i < cursor.to);\n          const breakBefore = group > 0 && i > 0 && i % group === 0;\n          return (\n            <span\n              key={i}\n              data-cell=\"\"\n              aria-hidden=\"true\"\n              className={`relative flex h-14 w-11 min-w-0 shrink items-center justify-center overflow-hidden border text-(length:--sr-text-xl)/[1.2] font-medium text-(--sr-ink) tabular-nums transition-[margin,border-radius,border-color,background-color] duration-(--sr-dur-slow) ease-(--sr-ease-enter) ${tone} ${\n                active ? \"z-10 outline-2 -outline-offset-1 outline-(--sr-mark)\" : \"\"\n              } ${joined ? \"bg-(--sr-good-wash)\" : \"bg-(--sr-card)\"}`}\n              style={{\n                marginInlineStart: i === 0 || joined ? 0 : breakBefore ? 20 : 6,\n                borderRadius: joined\n                  ? `${i === 0 ? \"var(--sr-radius-control)\" : 0} ${i === length - 1 ? \"var(--sr-radius-control) var(--sr-radius-control)\" : \"0 0\"} ${i === 0 ? \"var(--sr-radius-control)\" : 0}`\n                  : \"var(--sr-radius-control)\",\n              }}\n            >\n              {char ? (\n                <span\n                  key={char}\n                  className={`transition-[translate,opacity] duration-(--sr-dur-base) ease-(--sr-ease-settle) starting:translate-y-3 starting:opacity-0 motion-reduce:transition-none ${status === \"checking\" ? \"animate-pulse [animation-play-state:var(--sr-loop)]\" : \"\"}`}\n                  style={status === \"checking\" ? { animationDelay: `${i * 90}ms` } : undefined}\n                >\n                  {char}\n                </span>\n              ) : (\n                active && <span className=\"h-6 w-0.5 animate-pulse rounded-full bg-(--sr-ink) [animation-play-state:var(--sr-loop)]\" />\n              )}\n            </span>\n          );\n        })}\n        <span aria-hidden=\"true\" className={`pointer-events-none absolute inset-0 rounded-(--sr-radius-control) border border-(--sr-good) transition-opacity duration-(--sr-dur-slow) ${joined ? \"\" : \"opacity-0\"}`} />\n        <input\n          ref={input}\n          id={id ?? own}\n          name={name}\n          required={required}\n          disabled={disabled}\n          minLength={length}\n          type=\"text\"\n          inputMode={kind === \"digits\" ? \"numeric\" : \"text\"}\n          autoComplete=\"one-time-code\"\n          autoCapitalize=\"characters\"\n          autoCorrect=\"off\"\n          spellCheck={false}\n          autoFocus={autoFocus}\n          readOnly={locked}\n          value={code}\n          aria-invalid={status === \"error\"}\n          aria-describedby={message ? `${own}-message` : undefined}\n          onChange={(event) => {\n            take(cleanCode(event.target.value, length, kind));\n            requestAnimationFrame(readCursor);\n          }}\n          onPaste={(event) => {\n            event.preventDefault();\n            const pasted = cleanCode(event.clipboardData.getData(\"text\"), length, kind);\n            if (!pasted || locked) return;\n            take(pasted);\n            // Pasted over a complete code: it is a new code, not a correction.\n            if (pasted.length === length && code.length === length && pasted !== code) send(pasted);\n          }}\n          onKeyDown={(event) => {\n            if (event.key !== \"Enter\" || code.length < length || locked || code === sent.current) return;\n            event.preventDefault();\n            send(code);\n          }}\n          onSelect={readCursor}\n          onFocus={readCursor}\n          onBlur={() => setCursor(null)}\n          onPointerDown={press}\n          className=\"absolute inset-0 z-20 size-full cursor-text text-(length:--sr-text-base)/[1.55] opacity-0\"\n        />\n      </div>\n      <p id={`${own}-message`} role=\"status\" className={`mt-3 min-h-5 text-(length:--sr-text-sm)/[1.45] ${status === \"error\" ? \"text-(--sr-bad)\" : status === \"success\" ? \"text-(--sr-good)\" : \"text-(--sr-ink-2)\"}`}>\n        {message}\n      </p>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * True if the system asks for less motion, or if the element lives under a\n * `data-motion=\"reduce\"` container. Updates if either one changes.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-text-xl": "1.5rem",
+        "--sr-radius-control": "8px",
+        "--sr-dur-base": "230ms",
+        "--sr-dur-slow": "380ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-ease-settle": "linear( 0, 0.041, 0.139, 0.264, 0.397, 0.524, 0.639, 0.737, 0.817, 0.88, 0.929, 0.964, 0.988, 1.004, 1.013, 1.018, 1.02, 1.019, 1.018, 1.015, 1.013, 1.01, 1 )",
+        "--sr-loop": "running",
+        "--sr-card": "#f2f2f4",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-good": "#176b41",
+        "--sr-good-wash": "#e1f3e8",
+        "--sr-bad": "#b32d16"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-card": "#f2f2f4",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-good": "#176b41",
+        "--sr-good-wash": "#e1f3e8",
+        "--sr-bad": "#b32d16"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-card": "#111114",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-good": "#63cf97",
+        "--sr-good-wash": "#10241a",
+        "--sr-bad": "#ff8a70"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms",
+          "--sr-dur-slow": "120ms",
+          "--sr-ease-settle": "linear",
+          "--sr-loop": "paused"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms",
+        "--sr-dur-slow": "120ms",
+        "--sr-ease-settle": "linear",
+        "--sr-loop": "paused"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Filling in a field",
+    "file": "packages/ui/interactions/otp-input.tsx",
+    "export": "OtpInput",
+    "line": "Six boxes, a single gesture",
+    "when": "A short code to copy over: sign-in, payment, pairing a device.",
+    "avoid": "A password, a long number, a code people must be able to read back in full: an ordinary field.",
+    "weight": {
+      "first": 2.3
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "What has to be entered: “Code received by text message”."
+      },
+      {
+        "name": "length",
+        "type": "number",
+        "required": false,
+        "default": "6",
+        "description": "Number of characters."
+      },
+      {
+        "name": "group",
+        "type": "number",
+        "required": false,
+        "default": "3",
+        "description": "Size of a group. 0: no group."
+      },
+      {
+        "name": "kind",
+        "type": "\"digits\" | \"letters-digits\"",
+        "required": false,
+        "default": "\"digits\"",
+        "description": "Accepted characters."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": false,
+        "description": "Value, if you control it."
+      },
+      {
+        "name": "onChange",
+        "type": "(code: string) => void",
+        "required": false,
+        "description": "Called at each sign, with the code as it is."
+      },
+      {
+        "name": "onComplete",
+        "type": "(code: string) => void",
+        "required": false,
+        "description": "Called when the last box is filled. A code corrected in the middle waits for Enter: it does not leave at every digit."
+      },
+      {
+        "name": "status",
+        "type": "OtpStatus",
+        "required": false,
+        "default": "\"idle\"",
+        "description": "What becomes of the code. In `success`, the boxes join."
+      },
+      {
+        "name": "message",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Sentence under the field: the help, the error or the confirmation. Announced when it changes."
+      },
+      {
+        "name": "autoFocus",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Takes focus on arrival."
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "description": "Identifier of the field."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "Name of the field in a form."
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "required": false,
+        "description": "A form can't be sent while the field is empty."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": "Visible, but does nothing."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "OtpStatus",
+        "code": "type OtpStatus = \"idle\" | \"checking\" | \"error\" | \"success\";"
+      }
+    ],
+    "usage": "<OtpInput label=\"Code received by text message\" onComplete={verify} status={status} message={message} />",
+    "prompt": "Add OtpInput (Sillage Research) to this React 19 and Tailwind v4 project. Typing a code received by text message or email: boxes on screen, a single real field underneath.\nFile: packages/ui/interactions/otp-input.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/otp-input\nImport: import { OtpInput } from \"@/components/sillage/interactions/otp-input\"\nProps: label: string; length?: number; group?: number; kind?: \"digits\" | \"letters-digits\"; value?: string; onChange?: (code: string) => void; onComplete?: (code: string) => void; status?: OtpStatus; message?: ReactNode; autoFocus?: boolean; id?: string; name?: string; required?: boolean; disabled?: boolean; className?: string\nChosen settings:\n{{reglages}}\nUse it when: A short code to copy over: sign-in, payment, pairing a device.\nAvoid it when: A password, a long number, a code people must be able to read back in full: an ordinary field.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- length: 6\n- group: 3\n- kind: \"digits\"\n- status: \"idle\"\n- autoFocus: false"
+  }
+}

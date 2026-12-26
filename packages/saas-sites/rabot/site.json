@@ -1,0 +1,41 @@
+{
+  "title": "Rabot",
+  "line": "Le suivi des tâches, une touche par geste",
+  "summary": "Page d’accueil d’un outil de suivi pour équipes qui livrent. La liste se conduit au clavier, une touche par geste ; une tâche finie s’enroule comme un copeau et tombe de l’établi.",
+  "group": "dev",
+  "rank": 2,
+  "hero": "product",
+  "moods": [
+    "dark",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Linear",
+    "href": "https://linear.app"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "L’interface sert d’image",
+      "text": "Sous une phrase courte, Linear laisse son vrai écran remplir le premier regard. Ici, la liste est déjà là, sous le titre : on clique dedans, et chaque touche répond."
+    },
+    {
+      "part": "proof",
+      "title": "Une pause claire dans le sombre",
+      "text": "Sa longue page noire est coupée par des citations posées sur des pans clairs. Ici, un bandeau de cuivre joue ce rôle."
+    },
+    {
+      "part": "demo",
+      "title": "Un geste, une touche",
+      "text": "Linear se conduit sans souris. Chaque bouton de la démonstration porte sa touche, et la touche fait exactement ce que fait le bouton."
+    }
+  ],
+  "mood": "Un noyer sombre, du cuivre, le fil du bois en fond de titre. Un atelier plutôt qu’un cockpit.",
+  "motion": "Un seul moment fort : le copeau d’une tâche terminée. Tout le reste change en un dixième de seconde.",
+  "niche": "Suivi de projet pour équipes produit",
+  "uses": [
+    "Un gestionnaire de tâches ou de tickets",
+    "Un outil professionnel qui se pilote au clavier",
+    "Une application de bureau dense"
+  ]
+}

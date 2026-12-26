@@ -1,0 +1,14 @@
+{
+  "title": "Pixel Noise Dissolve",
+  "summary": "Un contenu se dissout dans le suivant, grain par grain : texte, image ou interface entière.",
+  "line": "Un état se défait dans le suivant",
+  "group": "passage",
+  "rank": 85,
+  "tags": ["css", "image"],
+  "when": "Deux états d'un même endroit : brouillon et version finale, avant et après, deux réglages d'une même vue.",
+  "avoid": "Un changement qui arrive dix fois par minute. Un texte que l'on est en train de lire.",
+  "detail": "Aucun canvas à l'écran : l'ancien contenu reste du HTML, percé par un masque. Les grains sont triés par rang, donc chaque étape en retire le même nombre et la dissolution garde une vitesse égale.",
+  "a11y": "Le nouvel état est dans la page dès la première image ; l'ancien est inerte et masqué aux lecteurs d'écran. En mouvement réduit, le changement est immédiat.",
+  "usage": "<PixelNoiseDissolve state={version}>\n  <Preview version={version} />\n</PixelNoiseDissolve>",
+  "mini": { "width": 384, "zoom": 0.86 }
+}

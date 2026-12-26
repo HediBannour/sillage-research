@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magnetic-hover",
+  "type": "registry:item",
+  "title": "Magnetic hover",
+  "description": "Am I close enough to click?",
+  "categories": [
+    "transitions",
+    "css",
+    "pointeur"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/magnetic-hover/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/magnetic-hover.css",
+      "content": "/* magnetic-hover — the button leans toward the pointer before it arrives. Nine invisible areas, no script. */\n:root {\n  --magnetic-hover-travel: var(--sr-shift-1, 4px); /* travel of the button */\n  --magnetic-hover-reach: 18px; /* distance at which the attraction starts */\n  --magnetic-hover-duration: 420ms;\n}\n/* The click area does not move: only the visual (span) does. Otherwise, the button would run away from the pointer. */\n.magnetic-hover {\n  position: relative;\n  display: inline-grid;\n  padding: var(--magnetic-hover-reach);\n  margin: calc(var(--magnetic-hover-reach) * -1);\n}\n.magnetic-hover > span {\n  translate: calc(var(--x, 0) * var(--magnetic-hover-travel)) calc(var(--y, 0) * var(--magnetic-hover-travel));\n  transition: translate var(--magnetic-hover-duration) var(--sr-ease-settle, ease-out);\n}\n/* The label moves a little further than the background. */\n.magnetic-hover > span > span {\n  display: inline-block;\n  translate: calc(var(--x, 0) * var(--magnetic-hover-travel) * 0.4) calc(var(--y, 0) * var(--magnetic-hover-travel) * 0.4);\n  transition: inherit;\n}\n/* Three columns and three rows, in reading order. */\n.magnetic-hover > i {\n  position: absolute;\n  z-index: 1;\n  width: 33.4%;\n  height: 33.4%;\n}\n.magnetic-hover > i:nth-child(3n + 2) {\n  left: 33.3%;\n}\n.magnetic-hover > i:nth-child(3n) {\n  left: 66.6%;\n}\n.magnetic-hover > i:nth-child(n + 4) {\n  top: 33.3%;\n}\n.magnetic-hover > i:nth-child(n + 7) {\n  top: 66.6%;\n}\n@media (hover: hover) {\n  .magnetic-hover:has(> i:nth-child(3n + 1):hover) {\n    --x: -1;\n  }\n  .magnetic-hover:has(> i:nth-child(3n):hover) {\n    --x: 1;\n  }\n  .magnetic-hover:has(> i:nth-child(-n + 3):hover) {\n    --y: -1;\n  }\n  .magnetic-hover:has(> i:nth-child(n + 7):hover) {\n    --y: 1;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .magnetic-hover > span,\n  .magnetic-hover > span > span {\n    translate: none;\n  }\n}\n[data-motion=\"reduce\"] .magnetic-hover > span,\n[data-motion=\"reduce\"] .magnetic-hover > span > span {\n  translate: none;\n}\n\n/* Expected HTML:\n\n<button class=\"magnetic-hover\" type=\"button\">\n  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>\n  <span class=\"button\"><span>Compose</span></span>\n</button>\n*/\n"
+    }
+  ],
+  "docs": "One CSS file, to import once: sillage/transitions/magnetic-hover.css. The expected HTML is at the end.",
+  "meta": {
+    "family": "transitions",
+    "group": "Hover",
+    "file": "craft/transitions/magnetic-hover/transition.css",
+    "line": "The button leans toward the pointer",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--magnetic-hover-travel",
+        "value": "var(--sr-shift-1, 4px)",
+        "description": "travel of the button"
+      },
+      {
+        "name": "--magnetic-hover-reach",
+        "value": "18px",
+        "description": "distance at which the attraction starts"
+      },
+      {
+        "name": "--magnetic-hover-duration",
+        "value": "420ms",
+        "description": ""
+      }
+    ],
+    "usage": "<button class=\"magnetic-hover\" type=\"button\">\n  <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>\n  <span class=\"button\"><span>Compose</span></span>\n</button>",
+    "prompt": "Apply the Sillage Research transition “Magnetic hover” to the element concerned. It answers this question: Am I close enough to click?\nFile: craft/transitions/magnetic-hover/transition.css\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/magnetic-hover\nVariables: --magnetic-hover-travel, --magnetic-hover-reach, --magnetic-hover-duration\nChosen settings:\n{{reglages}}\nKeep the prefers-reduced-motion block.",
+    "defaults": "- --magnetic-hover-travel: var(--sr-shift-1, 4px)\n- --magnetic-hover-reach: 18px\n- --magnetic-hover-duration: 420ms"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "title": "Live Globe",
+  "summary": "La Terre en points, éclairée comme elle l'est en ce moment, où chaque évènement fait partir une onde.",
+  "line": "Des évènements réels, là où ils arrivent",
+  "group": "point",
+  "tags": [
+    "canvas",
+    "mesure",
+    "pointeur"
+  ],
+  "rank": 5,
+  "span": 1,
+  "mini": {
+    "fill": true
+  },
+  "when": "Montrer d'où viennent des visites, des commandes ou des appels, quand la géographie dit quelque chose.",
+  "avoid": "Comparer des pays entre eux : une liste triée ou un Bar Chart se lit mieux. Placer une adresse précise : les côtes sont justes à un degré et demi près.",
+  "detail": "Les côtes viennent de Natural Earth, dans le domaine public, et tiennent en 4 800 caractères. Le côté sombre est celui où il fait nuit à cet instant : la position du soleil est calculée, pas dessinée.",
+  "a11y": "Le globe est doublé d'une liste des lieux et de leurs valeurs, lue par les lecteurs d'écran. En mouvement réduit, il ne tourne pas seul et l'onde devient un cercle fixe.",
+  "usage": "<LiveGlobe label=\"Visites en cours\" data={places} pulse={last} unit={[\"visite\", \"visites\"]} className=\"h-96 w-full\" />"
+}

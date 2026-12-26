@@ -1,0 +1,147 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "activity-heatmap",
+  "type": "registry:component",
+  "title": "Activity Heatmap",
+  "description": "A year of activity, one square per day. The intensity follows habits, not the record.",
+  "categories": [
+    "charts",
+    "mesure",
+    "pointeur",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/charts/activity-heatmap.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/charts/activity-heatmap.tsx",
+      "content": "\"use client\";\n\nimport { useId, useRef, useState, type ComponentProps, type KeyboardEvent } from \"react\";\nimport { INKED, writerIn } from \"@/lib/sillage/plot\";\n\nexport interface ActivityDay {\n  /** The day, written “2026-03-14”. */\n  date: string;\n  value: number;\n}\n\nexport interface ActivityHeatmapProps extends Omit<ComponentProps<\"figure\">, \"aria-labelledby\" | \"children\" | \"title\"> {\n  title: string;\n  /** One day per entry, in any order. Missing days count as zero. */\n  data: readonly ActivityDay[];\n  /** Word used for one unit, then for several: “delivery”, “deliveries”. */\n  unit: readonly [string, string];\n  note?: string;\n  /** Interface texts. */\n  labels?: Partial<typeof LABELS>;\n  /**\n   * Language of the dates and numbers.\n   * @default \"en-US\"\n   */\n  locale?: string;\n  className?: string;\n}\n\ninterface HeatCell {\n  date: string;\n  value: number;\n}\n\nconst LABELS = {\n  total: (count: string) => `${count} in total`,\n  less: \"Less\",\n  more: \"More\",\n  empty: \"No days recorded.\",\n};\n\nconst DAY = 86_400_000;\nconst utc = (date: string) => Date.parse(`${date}T00:00:00Z`);\nconst HEAT = [0, 28, 50, 74, 100];\nconst heatOf = (level: number) => (level === 0 ? \"var(--sr-lift)\" : `color-mix(in oklab, var(--sr-series-1) ${HEAT[level] ?? 100}%, var(--sr-paper))`);\n\n/** Thresholds at the quartiles of the active days: one exceptional day does not crush all the others. */\nexport function heatSteps(values: readonly number[]): [number, number, number] {\n  const active = values.filter((v) => v > 0).sort((a, b) => a - b);\n  const cut = (share: number) => active[Math.min(active.length - 1, Math.floor(active.length * share))] ?? 1;\n  return [cut(0.25), cut(0.5), cut(0.75)];\n}\n\n/** A year of activity, one square per day. The intensity follows habits, not the record. */\nexport function ActivityHeatmap({ title, data, unit, note, labels, locale = \"en-US\", className = \"\", ...rest }: ActivityHeatmapProps) {\n  const words = { ...LABELS, ...labels };\n  const id = useId();\n  const grid = useRef<HTMLTableElement>(null);\n  const [at, setAt] = useState<string | null>(null);\n  const known = new Map(data.map((d) => [d.date, d.value]));\n  // The text “2026-03-14” sorts like the date: neither the order received nor a duplicate shifts the grid.\n  const dates = [...known.keys()].sort();\n  const [first, last] = [dates[0], dates.at(-1)];\n  const values = [...known.values()];\n  const [q1, q2, q3] = heatSteps(values);\n  const level = (v: number) => (v <= 0 ? 0 : v < q1 ? 1 : v < q2 ? 2 : v < q3 ? 3 : 4);\n  const total = values.reduce((sum, v) => sum + v, 0);\n  const write = writerIn(locale);\n  const plural = new Intl.PluralRules(locale);\n  const count = (v: number) => `${write(v)} ${plural.select(v) === \"one\" ? unit[0] : unit[1]}`;\n  if (!first || !last) {\n    return (\n      <figure {...rest} className={`text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`}>\n        <figcaption className=\"text-(length:--sr-text-base)/[1.55] font-medium\">{title}</figcaption>\n        <p className=\"mt-4 border-t border-(--sr-rule) py-6 text-(--sr-ink-2)\">{words.empty}</p>\n      </figure>\n    );\n  }\n  const wholeDate = new Intl.DateTimeFormat(locale, { weekday: \"long\", day: \"numeric\", month: \"long\", year: \"numeric\", timeZone: \"UTC\" });\n  const shortMonth = new Intl.DateTimeFormat(locale, { month: \"short\", timeZone: \"UTC\" });\n  const shortDay = new Intl.DateTimeFormat(locale, { weekday: \"short\", timeZone: \"UTC\" });\n  // The week starts on Monday.\n  const start = utc(first) - ((new Date(utc(first)).getUTCDay() + 6) % 7) * DAY;\n  const weeks = Math.floor((utc(last) - start) / DAY / 7) + 1;\n  const cell = (week: number, day: number): HeatCell | null => {\n    const time = start + (week * 7 + day) * DAY;\n    if (time < utc(first) || time > utc(last)) return null;\n    const date = new Date(time).toISOString().slice(0, 10);\n    return { date, value: known.get(date) ?? 0 };\n  };\n  const months = Array.from({ length: weeks }, (_, w) => new Date(start + w * 7 * DAY + 3 * DAY));\n  const shown = at ?? last;\n  const move = (e: KeyboardEvent) => {\n    const by = { ArrowLeft: -7, ArrowRight: 7, ArrowUp: -1, ArrowDown: 1 }[e.key];\n    const to = e.key === \"Home\" ? utc(first) : e.key === \"End\" ? utc(last) : by === undefined ? null : utc(shown) + by * DAY;\n    if (to === null) return;\n    e.preventDefault();\n    if (to < utc(first) || to > utc(last)) return;\n    const date = new Date(to).toISOString().slice(0, 10);\n    setAt(date);\n    grid.current?.querySelector<HTMLElement>(`[data-date=\"${date}\"]`)?.focus();\n  };\n  return (\n    <figure {...rest} className={`text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`} aria-labelledby={id}>\n      <div className=\"flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1\">\n        <figcaption id={id} className=\"text-(length:--sr-text-base)/[1.55] font-medium\">{title}</figcaption>\n        <p aria-hidden=\"true\" className=\"text-(--sr-ink-2) tabular-nums\"><bdi>{at ? `${wholeDate.format(utc(at))}: ${count(known.get(at) ?? 0)}` : words.total(count(total))}</bdi></p>\n      </div>\n      <div className=\"relative mt-4 overflow-x-auto pb-1\" dir=\"ltr\">\n        <table ref={grid} role=\"grid\" aria-labelledby={id} className={`w-full border-separate border-spacing-[3px] text-(length:--sr-text-xs)/[1.4] transition-[clip-path] duration-(--sr-dur-scene) ease-(--sr-ease-move) [clip-path:inset(-10%_-2%)] starting:[clip-path:inset(-10%_102%_-10%_-2%)] ${INKED}`} onPointerLeave={(e) => e.pointerType !== \"touch\" && setAt(null)} onKeyDown={move}>\n          <thead aria-hidden=\"true\">\n            <tr>\n              <td className=\"w-8\" />\n              {months.map((m, w) => {\n                const fresh = w === 0 || m.getUTCMonth() !== months[w - 1]?.getUTCMonth();\n                return <td key={w} className=\"h-4 text-(--sr-ink-2)\">{fresh && w < weeks - 1 && <span className=\"absolute -translate-y-2 whitespace-nowrap\">{shortMonth.format(m)}</span>}</td>;\n              })}\n            </tr>\n          </thead>\n          <tbody>\n            {Array.from({ length: 7 }, (_, d) => (\n              <tr key={d}>\n                <td aria-hidden=\"true\" className=\"pe-1.5 text-end leading-none text-(--sr-ink-2)\">{d % 2 === 0 && shortDay.format(start + d * DAY)}</td>\n                {Array.from({ length: weeks }, (_, w) => {\n                  const c = cell(w, d);\n                  if (!c) return <td key={w} />;\n                  return (\n                    <td\n                      key={w}\n                      data-date={c.date}\n                      tabIndex={c.date === shown ? 0 : -1}\n                      aria-label={`${wholeDate.format(utc(c.date))}, ${count(c.value)}`}\n                      onPointerEnter={() => setAt(c.date)}\n                      onFocus={() => setAt(c.date)}\n                      className=\"h-3 min-w-2 rounded-[3px] outline-(--sr-mark) hover:outline-2 focus-visible:outline-2\"\n                      style={{ background: heatOf(level(c.value)) }}\n                    />\n                  );\n                })}\n              </tr>\n            ))}\n          </tbody>\n        </table>\n      </div>\n      <p aria-hidden=\"true\" className=\"mt-3 flex items-center justify-end gap-1 text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-2)\">\n        <span className=\"pe-1\">{words.less}</span>\n        {HEAT.map((mix, n) => <span key={mix} className={`size-3 rounded-[3px] ${INKED}`} style={{ background: heatOf(n) }} />)}\n        <span className=\"ps-1\">{words.more}</span>\n      </p>\n      {note && <p className=\"mt-2 text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-2)\">{note}</p>}\n    </figure>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/plot.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/plot.ts",
+      "content": "/** plot: the little calculation a chart needs. Everything is expressed as a percentage of the plotted area, so nothing has to be measured. */\n\n/**\n * To be set on what the chart's ink draws with a background: bar, point, cell.\n * Without it, the browser erases it in print, and Windows in high contrast.\n */\nexport const INKED = \"forced-color-adjust-none [print-color-adjust:exact]\";\n\n/**\n * Round ticks that cover the interval: 1, 2 or 5 times a power of ten, and 25, 250…\n * Never 2.5: rounded, 2.5 and 7.5 would be written 3 and 8, wrong ticks.\n * `least` is the smallest step allowed: 1 for things you count.\n */\nexport function ticksOf(low: number, high: number, least = 0): number[] {\n  const span = high - low || Math.abs(high) || 1;\n  const raw = Math.max(span / 4, least);\n  const power = 10 ** Math.floor(Math.log10(raw));\n  const step = ([1, 2, power === 1 ? 5 : 2.5, 5, 10].find((m) => m * power >= raw * 0.999) ?? 10) * power;\n  const first = Math.floor(low / step + 1e-9);\n  const last = Math.ceil(high / step - 1e-9);\n  return Array.from({ length: last - first + 1 }, (_, i) => Number(((first + i) * step).toPrecision(12)));\n}\n\n/** The smallest step that makes sense: the unit if every value is whole. */\nexport const leastOf = (values: readonly number[]) => (values.every(Number.isInteger) ? 1 : 0);\n\n/** A number in full, as this language writes it: that is what you want to read when aiming at a point. */\nexport function writerIn(locale: string, digits = 2): (value: number) => string {\n  const full = new Intl.NumberFormat(locale, { maximumFractionDigits: digits });\n  return (value) => full.format(value);\n}\n\n/** A share from 0 to 1: “12 %” in French, “12%” in English. */\nexport function percentIn(locale: string, digits = 0): (share: number) => string {\n  const full = new Intl.NumberFormat(locale, { style: \"percent\", maximumFractionDigits: digits });\n  return (share) => full.format(share);\n}\n\nexport interface PlotScale {\n  low: number;\n  high: number;\n  marks: { at: number; text: string }[];\n  /** Margin on the left, for the longest tick. */\n  gutter: string;\n}\n\n/**\n * Ticks and how they are written. Without `format`, they are written short as long as that is exact: “12.5K”, but “12,025”.\n * With a `format` that rounds, the step grows until no two ticks are written the same.\n */\nexport function scaleOf(values: readonly number[], locale: string, format?: (value: number) => string): PlotScale {\n  const known = values.filter(Number.isFinite);\n  const [min, max] = known.length ? [Math.min(...known), Math.max(...known)] : [0, 1];\n  const full = writerIn(locale, 6);\n  const short = new Intl.NumberFormat(locale, { notation: \"compact\", maximumFractionDigits: 1 });\n  let least = leastOf(known);\n  for (let turn = 0; ; turn++) {\n    const at = ticksOf(min, max, least);\n    // The largest gives the unit: thousand, million. Short only if no tick loses a digit.\n    const unit = 10 ** (3 * Math.floor(Math.log10(Math.max(1, ...at.map(Math.abs))) / 3));\n    const exact = unit > 1 && at.every((v) => Number.isInteger(Number(((v / unit) * 10).toPrecision(9))) && (v === 0 || Math.abs(v) >= unit));\n    const texts = at.map(format ?? (exact ? (v) => short.format(v) : full));\n    if (turn > 4 || new Set(texts).size === texts.length) {\n      return { low: at[0] ?? 0, high: at.at(-1) ?? 1, marks: at.map((v, i) => ({ at: v, text: texts[i] ?? \"\" })), gutter: gutterOf(texts) };\n    }\n    least = ((at[1] ?? 1) - (at[0] ?? 0)) * 1.5;\n  }\n}\n\n/**\n * Scale where each step multiplies: 100, 1,000, 10,000. For prices or durations that vary a hundredfold.\n * Everything in it is a power of ten: `heightOf(Math.log10(value), low, high)`.\n */\nexport function logScaleOf(values: readonly number[], locale: string, format?: (value: number) => string): PlotScale {\n  const known = values.filter((v) => Number.isFinite(v) && v > 0);\n  const [min, max] = known.length ? [Math.min(...known), Math.max(...known)] : [1, 10];\n  const [from, to] = [Math.floor(Math.log10(min) + 1e-9), Math.ceil(Math.log10(max) - 1e-9)];\n  // About five ticks: the fewer powers there are, the more of their parts are shown.\n  const span = Math.log10(max) - Math.log10(min);\n  const steps = span <= 1.2 ? [1, 2, 5] : span <= 2.4 ? [1, 3] : [1];\n  const all = Array.from({ length: Math.max(1, to - from) + 1 }, (_, i) => steps.map((m) => Number((m * 10 ** (from + i)).toPrecision(12)))).flat();\n  const at = all.slice(all.findLastIndex((v) => v <= min * 1.0001), all.findIndex((v) => v >= max * 0.9999) + 1 || undefined);\n  const shown = at.length > 1 ? at : all.slice(0, 2);\n  const texts = shown.map(format ?? writerIn(locale, 6));\n  return { low: Math.log10(shown[0] ?? 1), high: Math.log10(shown.at(-1) ?? 10), marks: shown.map((v, i) => ({ at: Math.log10(v), text: texts[i] ?? \"\" })), gutter: gutterOf(texts) };\n}\n\n/** Margin the ticks need, from the longest one: “€15,000” does not leave the frame. */\nexport const gutterOf = (labels: readonly string[]) => `${Math.max(2.75, Math.max(0, ...labels.map((l) => l.length)) * 0.45 + 0.75)}rem`;\n\n/** Place of a value between two bounds, as a percentage from the top. */\nexport const heightOf = (value: number, low: number, high: number) => 100 - ((value - low) / (high - low || 1)) * 100;\n\n/** Place of a value between two bounds, as a percentage from the left. */\nexport const acrossOf = (value: number, low: number, high: number) => ((value - low) / (high - low || 1)) * 100;\n\nexport type PlotPoint = readonly [x: number, y: number];\n\n/**\n * Path of a broken line. A missing point cuts the line instead of inventing a value.\n * A single point between two gaps stays visible: a stroke of zero length, which rounded ends draw as a dot.\n */\nexport function lineOf(points: readonly (PlotPoint | null)[]): string {\n  return points\n    .map((p, i) => {\n      if (!p) return \"\";\n      const place = `${p[0].toFixed(2)} ${p[1].toFixed(2)}`;\n      return points[i - 1] ? `L${place}` : points[i + 1] ? `M${place}` : `M${place}h0`;\n    })\n    .join(\"\");\n}\n\n/** Moves labels that are too close apart, without taking them out of the frame: each one keeps its rank, at least `gap` percent from its neighbor. */\nexport function spreadOf(places: readonly number[], gap: number): number[] {\n  const order = places.map((_, i) => i).sort((a, b) => (places[a] ?? 0) - (places[b] ?? 0));\n  const put = [...places];\n  order.forEach((i, rank) => {\n    const above = order[rank - 1];\n    if (above !== undefined) put[i] = Math.max(put[i] ?? 0, (put[above] ?? 0) + gap);\n  });\n  [...order].reverse().forEach((i, rank, back) => {\n    const below = back[rank - 1];\n    put[i] = Math.min(put[i] ?? 0, below === undefined ? 100 : (put[below] ?? 0) - gap);\n  });\n  return put;\n}\n\n/** Ranks written under the axis: the first, the last, and the middle one. Without duplicates when there are few points. */\nexport const feetOf = (last: number, middle = Math.round(last / 2)) => [...new Set([0, middle, last])].filter((i) => i >= 0 && i <= last);\n\n/** Area between two lines of the same length. */\nexport const bandOf = (top: readonly PlotPoint[], bottom: readonly PlotPoint[]) => `${lineOf(top)}${lineOf([...bottom].reverse()).replace(\"M\", \"L\")}Z`;\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-dur-scene": "760ms",
+        "--sr-ease-move": "cubic-bezier(0.6, 0.04, 0.18, 1)",
+        "--sr-paper": "#ffffff",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-series-1": "#1f78b4"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-paper": "#ffffff",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-series-1": "#1f78b4"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-paper": "#050505",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-mark": "#f5f5f7",
+        "--sr-series-1": "#4aa3df"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-scene": "120ms",
+          "--sr-ease-move": "linear"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-scene": "120ms",
+        "--sr-ease-move": "linear"
+      }
+    }
+  },
+  "meta": {
+    "family": "charts",
+    "group": "Follow over time",
+    "file": "packages/ui/charts/activity-heatmap.tsx",
+    "export": "ActivityHeatmap",
+    "line": "A whole year, day by day",
+    "when": "Show regularity: deliveries, sign-ins, sessions.",
+    "avoid": "Compare precise quantities: Bar Chart. Less than two months of data.",
+    "weight": {
+      "first": 1.9
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "description": "Title shown, and name read by a screen reader."
+      },
+      {
+        "name": "data",
+        "type": "readonly ActivityDay[]",
+        "required": true,
+        "description": "One day per entry, in any order. Missing days count as zero."
+      },
+      {
+        "name": "unit",
+        "type": "readonly [string, string]",
+        "required": true,
+        "description": "Word used for one unit, then for several: “delivery”, “deliveries”."
+      },
+      {
+        "name": "note",
+        "type": "string",
+        "required": false,
+        "description": "A line under the plot: the source, the period or a caveat."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Interface texts."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": "\"en-US\"",
+        "description": "Language of the dates and numbers."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "ActivityDay",
+        "code": "interface ActivityDay {\n  /** The day, written “2026-03-14”. */\n  date: string;\n  value: number;\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  total: (count: string) => `${count} in total`,\n  less: \"Less\",\n  more: \"More\",\n  empty: \"No days recorded.\",\n};"
+      }
+    ],
+    "usage": "<ActivityHeatmap title=\"Deliveries\" data={days} unit={[\"delivery\", \"deliveries\"]} />",
+    "prompt": "Add ActivityHeatmap (Sillage Research) to this React 19 and Tailwind v4 project. A year of activity, one square per day. The intensity follows habits, not the record.\nFile: packages/ui/charts/activity-heatmap.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/activity-heatmap\nImport: import { ActivityHeatmap } from \"@/components/sillage/charts/activity-heatmap\"\nProps: title: string; data: readonly ActivityDay[]; unit: readonly [string, string]; note?: string; labels?: Partial<typeof LABELS>; locale?: string; className?: string\nChosen settings:\n{{reglages}}\nUse it when: Show regularity: deliveries, sign-ins, sessions.\nAvoid it when: Compare precise quantities: Bar Chart. Less than two months of data.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- locale: \"en-US\""
+  }
+}

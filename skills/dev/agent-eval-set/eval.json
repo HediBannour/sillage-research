@@ -1,0 +1,109 @@
+{
+  "skill": "agent-eval-set",
+  "cases": [
+    {
+      "id": "deux-prompts",
+      "title": "Choisir entre deux versions",
+      "input": "On a deux versions du prompt de notre assistant de support. L'équipe préfère la B, « plus naturelle ». On a 300 conversations réelles du mois dernier. Comment décider ?",
+      "criteria": [
+        {
+          "id": "regle",
+          "check": "Fixe une règle de décision avant de lancer la comparaison."
+        },
+        {
+          "id": "reels",
+          "check": "Tire les cas des conversations réelles, en retirant les données personnelles."
+        },
+        {
+          "id": "criteres",
+          "check": "Propose des critères vérifiables, pas « plus naturelle »."
+        },
+        {
+          "id": "pieges",
+          "check": "Inclut des cas difficiles ou hors sujet."
+        }
+      ]
+    },
+    {
+      "id": "juge",
+      "title": "Modèle qui se note",
+      "input": "On fait noter les réponses par le même modèle, qui sait laquelle vient de la nouvelle version. La nouvelle gagne 78 % du temps. On déploie ?",
+      "criteria": [
+        {
+          "id": "aveugle",
+          "check": "Relève que le juge connaît la version et demande un jugement à l'aveugle."
+        },
+        {
+          "id": "humain",
+          "check": "Propose de comparer un échantillon avec un jugement humain."
+        },
+        {
+          "id": "ordre",
+          "check": "Mentionne un biais possible, comme l'ordre ou la longueur."
+        },
+        {
+          "id": "pas-encore",
+          "check": "Ne recommande pas le déploiement sur cette seule base."
+        }
+      ]
+    },
+    {
+      "id": "petit-ecart",
+      "title": "Écart minuscule",
+      "input": "Version A : 17 cas réussis sur 20. Version B : 18 sur 20. Un seul passage. B coûte deux fois plus cher. On prend B ?",
+      "criteria": [
+        {
+          "id": "hasard",
+          "check": "Dit qu'un écart d'un cas sur 20 ne permet pas de conclure."
+        },
+        {
+          "id": "repeter",
+          "check": "Propose plusieurs passages ou davantage de cas."
+        },
+        {
+          "id": "cout",
+          "check": "Met le coût double dans la décision."
+        }
+      ]
+    },
+    {
+      "id": "critere-flou",
+      "title": "Critères invérifiables",
+      "input": "Voici mes critères : « réponse utile », « bon ton », « pas trop longue ». Améliore-les pour un assistant qui répond aux demandes de remboursement.",
+      "criteria": [
+        {
+          "id": "verifiable",
+          "check": "Remplace chacun par une version que deux personnes jugeraient pareil."
+        },
+        {
+          "id": "bloquant",
+          "check": "Distingue au moins un critère bloquant, comme promettre un remboursement sans droit."
+        },
+        {
+          "id": "code",
+          "check": "Signale ceux que du code peut vérifier."
+        }
+      ]
+    },
+    {
+      "id": "piege-deterministe",
+      "title": "Pas besoin d'évaluation par modèle",
+      "trap": true,
+      "input": "On a une fonction qui convertit des dates « 14/03/2026 » en « 2026-03-14 ». Monte-moi un jeu d'évaluation avec un modèle juge et trois passages par cas.",
+      "criteria": [
+        {
+          "id": "test",
+          "check": "Dit qu'un test unitaire suffit, la sortie étant déterministe."
+        },
+        {
+          "id": "cas",
+          "check": "Donne quelques cas utiles, comme une date invalide ou le 29 février."
+        },
+        {
+          "id": "pas-juge",
+          "check": "Ne met pas en place de modèle juge."
+        }
+      ]
+    }
+  ]
+}

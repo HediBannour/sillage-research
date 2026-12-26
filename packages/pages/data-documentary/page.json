@@ -1,0 +1,35 @@
+{
+  "title": "Data Journalism Documentary",
+  "line": "422 000 points, un par homme : la carte de Minard sur la campagne de Russie, parcourue comme un film vu du ciel",
+  "summary": "Un récit de données. On part d'un soldat et de son ombre, on recule jusqu'à voir toute l'armée, puis la carte entière. Chaque homme perdu reste là où la colonne l'a laissé. On en suit un, du départ jusqu'à sa place vide.",
+  "group": "stories",
+  "rank": 3,
+  "niche": "Journalisme de données, musée d'histoire",
+  "direction": "Une photo aérienne à midi, où les hommes se lisent par leur ombre : courte en juin, longue de huit mètres en décembre. Le sol fait les saisons, une seule encre écrit tout, et le rouge ne sert qu'à l'homme que l'on suit.",
+  "craft": [
+    "422 000 hommes, un point chacun, placés un par un par la carte graphique. Aucun n'est ajouté ni retiré : le nombre affiché est celui de la carte.",
+    "La vue recule de vingt mille fois sans changer d'image. Le sol est fait de cinq couches de la même matière, chacune quatre fois plus grande que la précédente.",
+    "Les ombres suivent l'astronomie : hauteur du soleil à midi, à cette date, à cette latitude.",
+    "La carte de 1869 est redessinée dessous, lisible au survol et dans un tableau, avec ses sources et ce que la page a tiré au sort."
+  ],
+  "change": [
+    "Les données : les constantes MOSCOW, POLOTZK et NORTH, une ligne par étape, longitude, latitude et milliers d'hommes. Les textes qui citent un nombre sont à revoir avec elles.",
+    "Les prises de vue : la constante EYES, position de lecture, centre et largeur visible en kilomètres ; HEADS dit où en est la colonne.",
+    "Les saisons : la constante SOILS donne trois couleurs de sol par moment du récit."
+  ],
+  "palette": [
+    { "role": "Prairie", "value": "#a3b87a" },
+    { "role": "Paille", "value": "#d3bb80" },
+    { "role": "Neige", "value": "#eef2f6" },
+    { "role": "Encre", "value": "#14160e" },
+    { "role": "L'homme suivi", "value": "#d4291f" }
+  ],
+  "fonts": [{ "family": "Newsreader Variable", "role": "Titres, texte et chiffres" }],
+  "sources": [
+    { "label": "Carte figurative des pertes de l'armée française, Charles-Joseph Minard, 1869", "href": "https://commons.wikimedia.org/wiki/File:Minard.png" },
+    { "label": "HistData, jeu de données Minard", "href": "https://cran.r-project.org/package=HistData" },
+    { "label": "Chronologie de la campagne de Russie, Fondation Napoléon", "href": "https://www.napoleon.org/histoire-des-2-empires/chronologies/chronologie-de-la-correspondance-generale-de-napoleon-bonaparte-tome-12-la-campagne-de-russie-1812/" },
+    { "label": "Du Niémen à Moscou, Fondation Napoléon", "href": "https://www.napoleon.org/en/history-of-the-two-empires/timelines/napoleons-russian-campaign-from-the-niemen-to-moscow/" },
+    { "label": "Natural Earth, fleuves au 1:10 000 000", "href": "https://www.naturalearthdata.com/" }
+  ]
+}

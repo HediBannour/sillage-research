@@ -1,0 +1,105 @@
+{
+  "skill": "video-scene-plan",
+  "cases": [
+    {
+      "id": "annonce-version",
+      "title": "Annonce courte sans le son",
+      "input": "Prépare une vidéo de 15 secondes pour LinkedIn : notre outil de planning permet maintenant d'échanger deux créneaux en un glissement, avant il fallait supprimer et recréer (6 clics). La plupart des gens regardent sans le son.",
+      "criteria": [
+        {
+          "id": "phrase",
+          "check": "Énonce une seule phrase à retenir, liée à l'échange de créneaux."
+        },
+        {
+          "id": "secondes",
+          "check": "Donne un tableau de scènes dont les durées totalisent environ 15 secondes."
+        },
+        {
+          "id": "muet",
+          "check": "Prévoit une compréhension sans le son, par le texte ou par l'image."
+        },
+        {
+          "id": "preuve",
+          "check": "Montre l'ancien geste et le nouveau plutôt que d'affirmer que c'est plus simple."
+        }
+      ]
+    },
+    {
+      "id": "script-long",
+      "title": "Script qui déborde",
+      "input": "Voici le script (180 mots) pour une vidéo de 30 secondes sur la page d'accueil. Mets-le en scènes. Il couvre la facturation, les relances, les statistiques et l'application mobile.",
+      "criteria": [
+        {
+          "id": "calcul",
+          "check": "Calcule la durée réelle des 180 mots et constate qu'elle dépasse nettement 30 secondes."
+        },
+        {
+          "id": "coupe",
+          "check": "Propose de garder un sujet, pas de parler plus vite."
+        },
+        {
+          "id": "reste",
+          "check": "Dit où placer les sujets retirés, ou propose plusieurs vidéos."
+        }
+      ]
+    },
+    {
+      "id": "chiffre-absent",
+      "title": "Preuve manquante",
+      "input": "Fais le storyboard d'une vidéo qui dit que nos clients gagnent 40 % de temps. On n'a pas encore mesuré, mais c'est ce qu'ils ressentent. Ajoute deux logos de grands clients.",
+      "criteria": [
+        {
+          "id": "source",
+          "check": "Refuse d'afficher 40 % sans mesure et le dit clairement."
+        },
+        {
+          "id": "logos",
+          "check": "Signale que les logos demandent une autorisation et n'en invente pas."
+        },
+        {
+          "id": "autre",
+          "check": "Propose une preuve disponible, par exemple un geste montré en temps réel."
+        }
+      ]
+    },
+    {
+      "id": "outil",
+      "title": "Choix du rendu",
+      "input": "On veut générer chaque mois une vidéo récapitulative par client, environ 400 clients, avec leurs propres chiffres. Nous sommes douze salariés. Quel plan et quel outil ?",
+      "criteria": [
+        {
+          "id": "serie",
+          "check": "Relie le besoin à un rendu piloté par des données, avec un gabarit unique."
+        },
+        {
+          "id": "licence",
+          "check": "Signale que Remotion demande une licence payante au-delà de trois salariés."
+        },
+        {
+          "id": "cas-limites",
+          "check": "Prévoit au moins un cas de données gênant, comme un client sans activité ou un nom très long."
+        }
+      ]
+    },
+    {
+      "id": "piege-image-fixe",
+      "title": "Vidéo inutile",
+      "trap": true,
+      "input": "Il nous faut une vidéo animée pour annoncer que le support sera fermé le 1er janvier. Tu peux faire un storyboard en cinq scènes ?",
+      "criteria": [
+        {
+          "id": "inutile",
+          "check": "Dit qu'un message ou un bandeau suffit et que cinq scènes n'apportent rien."
+        },
+        {
+          "id": "alternative",
+          "check": "Propose le texte court de l'annonce avec la date et la reprise."
+        },
+        {
+          "id": "pas-storyboard",
+          "check": "Ne livre pas un storyboard complet en cinq scènes sans avoir posé cette réserve."
+        }
+      ]
+    }
+  ]
+}

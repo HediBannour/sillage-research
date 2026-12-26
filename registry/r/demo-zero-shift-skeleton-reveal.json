@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-zero-shift-skeleton-reveal",
+  "type": "registry:item",
+  "title": "Zero-Shift Skeleton Reveal",
+  "description": "L'attente a déjà la taille du contenu",
+  "categories": [
+    "demos",
+    "confiance"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/skeleton-reveal"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Feedback, états et micro-confiance",
+    "file": "packages/demos/21-zero-shift-skeleton-reveal.json",
+    "component": "skeleton-reveal",
+    "inspiration": "YouTube et X : la page dessinée avant d'être remplie.",
+    "why": [
+      "Rien ne saute : le contenu prend exactement la place annoncée.",
+      "Une réponse en moins de 180 ms ne montre aucune barre, donc pas de clignotement.",
+      "C'est le vrai composant repeint en barres : il n'y a pas de double à tenir à jour."
+    ],
+    "when": "Une liste ou une fiche dont on connaît la forme avant les données.",
+    "avoid": "Un contenu dont on ne peut pas prévoir la forme : la promesse serait fausse.",
+    "prompt": "Reproduis le geste « Zero-Shift Skeleton Reveal » avec le composant skeleton-reveal de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/skeleton-reveal\nPourquoi il fonctionne :\n- Rien ne saute : le contenu prend exactement la place annoncée.\n- Une réponse en moins de 180 ms ne montre aucune barre, donc pas de clignotement.\n- C'est le vrai composant repeint en barres : il n'y a pas de double à tenir à jour.\nÀ utiliser : Une liste ou une fiche dont on connaît la forme avant les données.\nÀ éviter : Un contenu dont on ne peut pas prévoir la forme : la promesse serait fausse.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

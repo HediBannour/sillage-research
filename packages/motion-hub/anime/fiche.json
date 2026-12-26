@@ -1,0 +1,31 @@
+{
+  "title": "Anime.js",
+  "group": "interface",
+  "rank": 2,
+  "package": "animejs",
+  "released": "2026-12-16",
+  "license": "MIT",
+  "repo": "https://github.com/juliangarnier/anime",
+  "summary": "Des chronologies précises sur du HTML et du SVG, sans cadre de travail imposé.",
+  "line": "Chronologies, SVG et décalages",
+  "runs": "Navigateur",
+  "strengths": [
+    "Une chronologie se lit de haut en bas, se met en pause et se rejoue.",
+    "`stagger` calcule un retard depuis un point, une grille ou une direction.",
+    "Chaque fonction s'importe seule : vous ne payez que ce que vous employez."
+  ],
+  "limits": [
+    "Rien n'est prévu pour React : créez dans un effet, puis appelez `revert` en partant.",
+    "Une longue chronologie devient vite un second code à maintenir. Au-delà de dix étapes, un film tient mieux."
+  ],
+  "fits": [
+    { "need": "dessin", "best": true, "why": "Trace, déforme et suit des chemins SVG, sur une seule chronologie." },
+    { "need": "interface", "why": "Le bon choix hors de React, ou pour une entrée réglée au cadre près." },
+    { "need": "valeur", "why": "Anime n'importe quel objet JavaScript." }
+  ],
+  "recipes": [
+    { "id": "blueprint-draw", "title": "Un plan qui se dessine", "note": "Les traits d'abord, les cotes ensuite, sur une seule chronologie que l'on peut rejouer.", "file": "blueprint-draw.ts", "live": true },
+    { "id": "grid-ripple", "title": "Une onde dans une grille", "note": "Touchez un point. Le retard de chacun est sa distance au départ.", "file": "grid-ripple.ts", "live": true },
+    { "id": "word-rise", "title": "Un titre qui se pose mot à mot", "note": "Le découpage est défait à la fin : le HTML d'origine revient tel quel.", "file": "word-rise.ts", "live": true }
+  ]
+}

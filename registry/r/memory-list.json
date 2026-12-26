@@ -1,0 +1,187 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "memory-list",
+  "type": "registry:component",
+  "title": "Memory List",
+  "description": "Ce qu'un assistant retient de vous, d'où il le tient, et de quoi le corriger ou le lui faire oublier.",
+  "categories": [
+    "agent-ui",
+    "accord",
+    "liste",
+    "statut"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/agent-ui/memory-list.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/agent-ui/memory-list.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useImperativeHandle, useRef, useState, type ComponentProps, type FormEvent } from \"react\";\nimport { keepFocus } from \"@/lib/sillage/keep-focus\";\nimport { composing } from \"@/lib/sillage/keys\";\n\nexport interface Memory {\n  id: string;\n  /** Ce qui est retenu, en une phrase. */\n  text: string;\n  /** D'où l'agent le tient : « Dit par vous le 3 mars ». */\n  source: string;\n  /** L'échange d'origine. */\n  href?: string;\n  /** Déduit par l'agent, jamais dit. La liste demande si c'est juste. */\n  guessed?: boolean;\n}\n\nexport interface MemoryListProps extends Omit<ComponentProps<\"section\">, \"aria-labelledby\" | \"children\"> {\n  /** Nom de la liste : « Ce que Léo retient de vous ». */\n  label: string;\n  /** Les souvenirs, dans l'ordre où vous voulez qu'on les lise. */\n  items: readonly Memory[];\n  /** Efface pour de bon. Rendez une promesse : la ligne ne dit « Oublié » qu'une fois l'effacement confirmé. */\n  onForget: (id: string) => unknown;\n  /** Remet un souvenir que l'on vient d'oublier. Absent, il n'y a pas de retour. */\n  onRestore?: (memory: Memory) => unknown;\n  /** Enregistre la phrase corrigée. */\n  onEdit: (id: string, text: string) => unknown;\n  /** La personne confirme ce que l'agent avait déduit. */\n  onConfirm?: (id: string) => unknown;\n  /** Vrai : l'agent ne retient plus rien de nouveau. */\n  paused?: boolean;\n  /** Rendez une promesse : si elle échoue, l'interrupteur revient et la liste le dit. Absent, la mémoire ne se met pas en pause. */\n  onPausedChange?: (paused: boolean) => unknown;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  learn: \"Retenir de nouvelles choses\",\n  paused: \"En pause\\u00a0: rien de nouveau n’est retenu. Ce qui est écrit ici sert encore.\",\n  guessed: \"Déduit, jamais dit\",\n  right: \"C’est juste\",\n  wrong: \"C’est faux\",\n  edit: \"Corriger\",\n  forget: \"Oublier\",\n  field: \"La phrase retenue\",\n  save: \"Enregistrer\",\n  cancel: \"Annuler\",\n  forgotten: \"Oublié\",\n  restore: \"Remettre\",\n  busy: \"Un instant…\",\n  failed: \"Rien n’a changé. Vous pouvez recommencer.\",\n  still: \"L’effacement a échoué. C’est toujours retenu.\",\n  empty: \"Rien n’est retenu pour l’instant.\",\n};\n\nconst FOCUS = \"outline-(--sr-mark) outline-offset-2 focus-visible:outline-2\";\nconst BUTTON = `inline-flex min-h-8 items-center justify-center rounded-(--sr-radius-control) px-2.5 font-medium disabled:opacity-50 pointer-coarse:min-h-11 ${FOCUS}`;\nconst QUIET = `${BUTTON} text-(--sr-ink-2) hover:bg-(--sr-lift) hover:text-(--sr-ink)`;\nconst LINED = `${BUTTON} border border-(--sr-edge) hover:bg-(--sr-lift)`;\n\n/** Ce qu'un agent retient, d'où il le tient, et de quoi le corriger ou le lui faire oublier. */\nexport function MemoryList({ label, items, onForget, onRestore, onEdit, onConfirm, paused = false, onPausedChange, labels, className = \"\", ref, ...rest }: MemoryListProps) {\n  const words = { ...LABELS, ...labels };\n  const id = useId();\n  const root = useRef<HTMLElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLElement, []);\n  const alive = useRef(true);\n  /** Le choix en route vers le serveur. L'interrupteur bouge déjà ; la phrase, elle, attend que ce soit vrai. */\n  const [wanted, setWanted] = useState<boolean | null>(null);\n  const [stuck, setStuck] = useState(false);\n  useEffect(() => {\n    alive.current = true;\n    return () => void (alive.current = false);\n  }, []);\n  const pause = async () => {\n    if (wanted !== null) return;\n    setStuck(false);\n    setWanted(!paused);\n    let ok = true;\n    try {\n      await onPausedChange?.(!paused);\n    } catch {\n      ok = false;\n    }\n    if (!alive.current) return;\n    setWanted(null);\n    setStuck(!ok);\n  };\n  /** Les souvenirs effacés gardent leur ligne : on lit ce qui vient de partir, et on peut le remettre. */\n  const [gone, setGone] = useState<{ memory: Memory; at: number }[]>([]);\n  const rows = [...items];\n  const ghosts = gone.filter(({ memory }) => !items.some((one) => one.id === memory.id));\n  for (const { memory, at } of [...ghosts].sort((a, b) => a.at - b.at)) rows.splice(Math.min(at, rows.length), 0, memory);\n\n  return (\n    <section {...rest} ref={root} aria-labelledby={`${id}-label`} className={`[:where(&)]:w-full text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`}>\n      <div className=\"mb-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-2\">\n        <h3 id={`${id}-label`} className=\"text-(length:--sr-text-base)/[1.55] font-medium\">{label}</h3>\n        {onPausedChange && (\n          <button type=\"button\" role=\"switch\" aria-checked={!(wanted ?? paused)} aria-busy={wanted !== null || undefined} onClick={() => void pause()} className={`group/switch flex min-h-8 items-center gap-3 rounded-(--sr-radius-control) text-(--sr-ink-2) hover:text-(--sr-ink) pointer-coarse:min-h-11 ${FOCUS}`}>\n            {words.learn}\n            <span aria-hidden=\"true\" className=\"relative h-5 w-9 shrink-0 rounded-full bg-(--sr-edge) outline outline-transparent -outline-offset-1 transition-colors duration-(--sr-dur-base) group-aria-checked/switch:bg-(--sr-mark) forced-colors:group-aria-checked/switch:bg-[Highlight]\">\n              <span className=\"absolute start-0.5 top-0.5 size-4 rounded-full bg-(--sr-paper) transition-[inset-inline-start,background-color] duration-(--sr-dur-base) ease-(--sr-ease-enter) group-aria-checked/switch:start-4.5 group-aria-checked/switch:bg-(--sr-on-mark) forced-colors:bg-[ButtonText]\" />\n            </span>\n          </button>\n        )}\n      </div>\n      <p role=\"status\" className={`mb-3 empty:sr-only ${stuck ? \"text-(--sr-bad)\" : \"text-(--sr-ink-2)\"}`}>{stuck ? words.failed : paused ? words.paused : \"\"}</p>\n      {rows.length === 0 ? (\n        <p className=\"border-y border-(--sr-rule) py-6 text-(--sr-ink-2)\">{words.empty}</p>\n      ) : (\n        <ul className=\"divide-y divide-(--sr-rule) border-y border-(--sr-rule)\">\n          {rows.map((memory, at) => (\n            <Row\n              key={memory.id}\n              memory={memory}\n              words={words}\n              forgotten={!items.some((one) => one.id === memory.id)}\n              onForget={async () => {\n                await onForget(memory.id);\n                setGone((all) => [...all.filter((one) => one.memory.id !== memory.id), { memory, at }]);\n              }}\n              onRestore={onRestore && (async () => {\n                await onRestore(memory);\n                setGone((all) => all.filter((one) => one.memory.id !== memory.id));\n              })}\n              onEdit={(text) => onEdit(memory.id, text)}\n              onConfirm={onConfirm && (() => onConfirm(memory.id))}\n            />\n          ))}\n        </ul>\n      )}\n    </section>\n  );\n}\n\ninterface RowProps {\n  memory: Memory;\n  words: typeof LABELS;\n  forgotten: boolean;\n  onForget: () => unknown;\n  onRestore?: () => unknown;\n  onEdit: (text: string) => unknown;\n  onConfirm?: () => unknown;\n}\nfunction Row({ memory, words, forgotten, onForget, onRestore, onEdit, onConfirm }: RowProps) {\n  const id = useId();\n  const box = useRef<HTMLLIElement>(null);\n  const field = useRef<HTMLTextAreaElement>(null);\n  const alive = useRef(true);\n  const [draft, setDraft] = useState<string | null>(null);\n  const [busy, setBusy] = useState(false);\n  const [failed, setFailed] = useState(\"\");\n  const editing = draft !== null;\n  useEffect(() => {\n    alive.current = true;\n    return () => void (alive.current = false);\n  }, []);\n  useEffect(() => {\n    if (!editing) return;\n    field.current?.focus();\n    field.current?.setSelectionRange(field.current.value.length, field.current.value.length);\n  }, [editing]);\n\n  /** Le bouton pressé a pu disparaître : le focus reste sur cette ligne, sauf si la personne est partie ailleurs. */\n  const back = () => keepFocus(() => box.current?.querySelector<HTMLElement>(\"[data-first]\") ?? box.current);\n  const run = async (work: () => unknown, trouble: string, then?: () => void) => {\n    if (busy) return;\n    setBusy(true);\n    setFailed(\"\");\n    let ok = true;\n    try {\n      await work();\n    } catch {\n      ok = false;\n    }\n    if (!alive.current) return;\n    setBusy(false);\n    if (ok) then?.();\n    else setFailed(trouble);\n    back();\n  };\n  const cancel = () => {\n    setDraft(null);\n    setFailed(\"\");\n    back();\n  };\n  const save = (event?: FormEvent) => {\n    event?.preventDefault();\n    const text = draft?.trim() ?? \"\";\n    // Vidée ou inchangée : rien à enregistrer. Effacer passe par « Oublier », qui le dit.\n    if (!text || text === memory.text) return cancel();\n    void run(() => onEdit(text), words.failed, () => setDraft(null));\n  };\n\n  return (\n    <li ref={box} tabIndex={-1} aria-busy={busy || undefined} className={`py-3 ${FOCUS}`}>\n      {editing ? (\n        <form onSubmit={save} className=\"grid gap-2\">\n          <textarea\n            ref={field}\n            dir={draft ? \"auto\" : undefined}\n            rows={1}\n            value={draft}\n            readOnly={busy}\n            aria-label={words.field}\n            onChange={(e) => setDraft(e.target.value)}\n            onKeyDown={(e) => {\n              if (composing(e)) return;\n              if (e.key === \"Enter\" && !e.shiftKey) save(e);\n              if (e.key !== \"Escape\") return;\n              e.preventDefault();\n              e.stopPropagation();\n              cancel();\n            }}\n            className=\"field-sizing-content max-h-40 min-h-11 w-full resize-none rounded-(--sr-radius-control) border border-(--sr-edge) bg-(--sr-card) px-3 py-2.5 leading-5 outline-(--sr-mark) outline-offset-2 focus-visible:outline-2 pointer-coarse:text-(length:--sr-text-base)/[1.55]\"\n          />\n          <div className=\"flex flex-wrap gap-2\">\n            <button type=\"submit\" disabled={busy} className={`${BUTTON} bg-(--sr-mark) text-(--sr-on-mark) hover:bg-(--sr-mark-hover)`}>{words.save}</button>\n            <button type=\"button\" disabled={busy} onClick={cancel} className={QUIET}>{words.cancel}</button>\n          </div>\n        </form>\n      ) : (\n        <div className=\"flex flex-wrap items-start justify-between gap-x-6 gap-y-2\">\n          <div className=\"min-w-0 flex-1 basis-64\">\n            <p id={`${id}-text`} className={`text-pretty wrap-anywhere ${forgotten ? \"text-(--sr-ink-2) line-through\" : \"\"}`}><bdi>{memory.text}</bdi></p>\n            <p className=\"mt-0.5 text-(--sr-ink-2)\">\n              {forgotten ? words.forgotten : (\n                <>\n                  {memory.guessed && `${words.guessed}. `}\n                  {memory.href ? <a href={memory.href} className={`-my-1 inline-block rounded-(--sr-radius-inner) py-1 underline decoration-(--sr-edge) underline-offset-4 hover:text-(--sr-ink) hover:decoration-current ${FOCUS}`}>{memory.source}</a> : memory.source}\n                </>\n              )}\n            </p>\n          </div>\n          <div className=\"-me-2.5 flex flex-wrap items-center gap-1\">\n            {forgotten ? (\n              onRestore && <button type=\"button\" data-first=\"\" disabled={busy} aria-describedby={`${id}-text`} onClick={() => void run(onRestore, words.failed)} className={LINED}>{words.restore}</button>\n            ) : memory.guessed && onConfirm ? (\n              <>\n                <button type=\"button\" data-first=\"\" disabled={busy} aria-describedby={`${id}-text`} onClick={() => void run(onConfirm, words.failed)} className={LINED}>{words.right}</button>\n                <button type=\"button\" disabled={busy} aria-describedby={`${id}-text`} onClick={() => void run(onForget, words.still)} className={LINED}>{words.wrong}</button>\n                <button type=\"button\" disabled={busy} aria-describedby={`${id}-text`} onClick={() => setDraft(memory.text)} className={QUIET}>{words.edit}</button>\n              </>\n            ) : (\n              <>\n                <button type=\"button\" data-first=\"\" disabled={busy} aria-describedby={`${id}-text`} onClick={() => setDraft(memory.text)} className={`-ms-2.5 ${QUIET}`}>{words.edit}</button>\n                <button type=\"button\" disabled={busy} aria-describedby={`${id}-text`} onClick={() => void run(onForget, words.still)} className={QUIET}>{words.forget}</button>\n              </>\n            )}\n          </div>\n        </div>\n      )}\n      <p role=\"status\" className={failed ? \"mt-1 text-(--sr-bad)\" : \"sr-only\"}>{failed || (busy ? words.busy : forgotten ? words.forgotten : \"\")}</p>\n    </li>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/keep-focus.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/keep-focus.ts",
+      "content": "/**\n * Le bouton pressé peut partir avec ce qu'il a changé, et le clavier retomberait en haut de la page.\n * Pendant une demi-seconde d'images, un focus perdu revient à `target`. Posé ailleurs par la personne, il y reste.\n * Une seule image ne suffit pas : après une attente, React peut redessiner plus tard, et le parent plus tard encore.\n */\nexport function keepFocus(target: () => HTMLElement | null | undefined, frames = 30) {\n  requestAnimationFrame(() => {\n    if (document.activeElement === document.body) target()?.focus({ preventScroll: true });\n    if (frames > 1) keepFocus(target, frames - 1);\n  });\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/keys.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/keys.ts",
+      "content": "/**\n * Vrai pendant une composition (japonais, chinois, accent mort) : Entrée y choisit un caractère, elle ne valide rien.\n * Safari ne le signale que par le code 229.\n */\nexport const composing = (event: { nativeEvent: { isComposing: boolean; keyCode: number } }) => event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229;\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-radius-inner": "4px",
+        "--sr-radius-control": "8px",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-paper": "#ffffff",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-bad": "#b32d16"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-paper": "#ffffff",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-bad": "#b32d16"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-paper": "#050505",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-mark-hover": "#d2d2d8",
+        "--sr-on-mark": "#050505",
+        "--sr-bad": "#ff8a70"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "agent-ui",
+    "group": "Garder la main",
+    "file": "packages/ui/agent-ui/memory-list.tsx",
+    "export": "MemoryList",
+    "line": "Ce qu'il sait, et d'où",
+    "when": "Un assistant garde des informations d'une conversation à l'autre, et s'en sert sans le redire.",
+    "avoid": "Montrer ce que contient la conversation en cours : Context Window Meter. Citer la source d'une réponse : Streaming Citation.",
+    "weight": {
+      "first": 2.6
+    },
+    "needs": [
+      {
+        "what": "Champ qui grandit avec le texte",
+        "since": "Chrome et Edge 123, Firefox 152, Safari 26.2",
+        "without": "Il garde sa hauteur et défile."
+      }
+    ],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Nom de la liste : « Ce que Léo retient de vous »."
+      },
+      {
+        "name": "items",
+        "type": "readonly Memory[]",
+        "required": true,
+        "description": "Les souvenirs, dans l'ordre où vous voulez qu'on les lise."
+      },
+      {
+        "name": "onForget",
+        "type": "(id: string) => unknown",
+        "required": true,
+        "description": "Efface pour de bon. Rendez une promesse : la ligne ne dit « Oublié » qu'une fois l'effacement confirmé."
+      },
+      {
+        "name": "onRestore",
+        "type": "(memory: Memory) => unknown",
+        "required": false,
+        "description": "Remet un souvenir que l'on vient d'oublier. Absent, il n'y a pas de retour."
+      },
+      {
+        "name": "onEdit",
+        "type": "(id: string, text: string) => unknown",
+        "required": true,
+        "description": "Enregistre la phrase corrigée."
+      },
+      {
+        "name": "onConfirm",
+        "type": "(id: string) => unknown",
+        "required": false,
+        "description": "La personne confirme ce que l'agent avait déduit."
+      },
+      {
+        "name": "paused",
+        "type": "boolean",
+        "required": false,
+        "description": "Vrai : l'agent ne retient plus rien de nouveau."
+      },
+      {
+        "name": "onPausedChange",
+        "type": "(paused: boolean) => unknown",
+        "required": false,
+        "description": "Rendez une promesse : si elle échoue, l'interrupteur revient et la liste le dit. Absent, la mémoire ne se met pas en pause."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "Memory",
+        "code": "interface Memory {\n  id: string;\n  /** Ce qui est retenu, en une phrase. */\n  text: string;\n  /** D'où l'agent le tient : « Dit par vous le 3 mars ». */\n  source: string;\n  /** L'échange d'origine. */\n  href?: string;\n  /** Déduit par l'agent, jamais dit. La liste demande si c'est juste. */\n  guessed?: boolean;\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  learn: \"Retenir de nouvelles choses\",\n  paused: \"En pause\\u00a0: rien de nouveau n’est retenu. Ce qui est écrit ici sert encore.\",\n  guessed: \"Déduit, jamais dit\",\n  right: \"C’est juste\",\n  wrong: \"C’est faux\",\n  edit: \"Corriger\",\n  forget: \"Oublier\",\n  field: \"La phrase retenue\",\n  save: \"Enregistrer\",\n  cancel: \"Annuler\",\n  forgotten: \"Oublié\",\n  restore: \"Remettre\",\n  busy: \"Un instant…\",\n  failed: \"Rien n’a changé. Vous pouvez recommencer.\",\n  still: \"L’effacement a échoué. C’est toujours retenu.\",\n  empty: \"Rien n’est retenu pour l’instant.\",\n};"
+      }
+    ],
+    "usage": "<MemoryList label=\"Ce que l'assistant retient\" items={memories} onForget={forget} onEdit={rewrite} onConfirm={confirm} />",
+    "prompt": "Ajoute MemoryList (Sillage Research) à ce projet React 19 et Tailwind v4. Ce qu'un assistant retient de vous, d'où il le tient, et de quoi le corriger ou le lui faire oublier.\nFichier : packages/ui/agent-ui/memory-list.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/memory-list\nImport : import { MemoryList } from \"@/components/sillage/agent-ui/memory-list\"\nProps : label: string; items: readonly Memory[]; onForget: (id: string) => unknown; onRestore?: (memory: Memory) => unknown; onEdit: (id: string, text: string) => unknown; onConfirm?: (id: string) => unknown; paused?: boolean; onPausedChange?: (paused: boolean) => unknown; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Un assistant garde des informations d'une conversation à l'autre, et s'en sert sans le redire.\nÀ éviter : Montrer ce que contient la conversation en cours : Context Window Meter. Citer la source d'une réponse : Streaming Citation.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- ceux d'origine"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-personality-picker-carousel",
+  "type": "registry:item",
+  "title": "Personality Picker Carousel",
+  "description": "Choisir en faisant glisser, un par cran",
+  "categories": [
+    "demos",
+    "saisie"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/picker-carousel"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Sélection et saisie tactile",
+    "file": "packages/demos/07-personality-picker-carousel.json",
+    "component": "picker-carousel",
+    "inspiration": "Bevel, repéré dans l'index open-ui de 21ar : le choix d'un personnage par balayage.",
+    "why": [
+      "Le choix est au centre et en grand : il n'y a rien à cocher ni à confirmer.",
+      "Les voisins dépassent sur les côtés, donc on sait qu'il en reste.",
+      "L'élan s'arrête toujours sur une option, jamais entre deux."
+    ],
+    "when": "Trois à huit options qui se distinguent par leur aspect ou leur ton.",
+    "avoid": "Une longue liste, ou des options à comparer point par point.",
+    "prompt": "Reproduis le geste « Personality Picker Carousel » avec le composant picker-carousel de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/picker-carousel\nPourquoi il fonctionne :\n- Le choix est au centre et en grand : il n'y a rien à cocher ni à confirmer.\n- Les voisins dépassent sur les côtés, donc on sait qu'il en reste.\n- L'élan s'arrête toujours sur une option, jamais entre deux.\nÀ utiliser : Trois à huit options qui se distinguent par leur aspect ou leur ton.\nÀ éviter : Une longue liste, ou des options à comparer point par point.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

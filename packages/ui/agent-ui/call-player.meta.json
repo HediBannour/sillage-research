@@ -1,0 +1,16 @@
+{
+  "title": "Call Player",
+  "summary": "Un appel d'agent vocal, écouté et lu en même temps, avec une piste par voix et les attentes trop longues.",
+  "line": "On voit où l'agent a fait attendre",
+  "group": "travail",
+  "rank": 36,
+  "span": 2,
+  "tags": ["son", "texte", "mesure", "clavier"],
+  "when": "On relit des appels passés par un agent vocal, un entretien ou une réunion transcrite.",
+  "avoid": "Une musique ou une vidéo : les contrôles du navigateur suffisent. Un appel en cours : Voice Composer.",
+  "detail": "Entre la fin d'une question et la réponse, un silence de plus de deux secondes est hachuré. C'est ce que la personne au bout du fil a ressenti, et aucune moyenne ne le montre. Un clic sur un mot écoute à partir de lui.",
+  "a11y": "La piste est un curseur : elle annonce l'heure, la voix et la phrase. Chaque phrase a son bouton d'écoute. Sans enregistrement, la transcription reste lisible en entier.",
+  "keyboard": [["Espace", "Écouter, mettre en pause"], ["← →", "Cinq secondes"], ["Page ↑ ↓", "Phrase suivante, précédente"], ["Début, Fin", "Aller au bout"]],
+  "usage": "<CallPlayer label=\"Appel du 14 mars\" src={call.audio} duration={call.seconds} turns={call.turns} events={call.tools} />",
+  "mini": { "width": 700, "zoom": 0.98 }
+}

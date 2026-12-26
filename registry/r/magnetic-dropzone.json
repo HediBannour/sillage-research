@@ -1,0 +1,188 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "magnetic-dropzone",
+  "type": "registry:component",
+  "title": "Magnetic Dropzone",
+  "description": "Une zone de dépôt qui s'ouvre vers le fichier qu'on approche et refuse avant le lâcher.",
+  "categories": [
+    "interactions",
+    "pointeur",
+    "formulaire"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/magnetic-dropzone.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/magnetic-dropzone.tsx",
+      "content": "\"use client\";\n\nimport { useCallback, useEffect, useId, useRef, useState, type ClipboardEvent, type ComponentProps, type DragEvent } from \"react\";\nimport { concerns } from \"@/lib/sillage/inert-zone\";\n\nexport interface MagneticDropzoneProps extends Omit<ComponentProps<\"div\">, \"children\" | \"onPaste\"> {\n  /** Envoie un fichier. Rejeter la promesse affiche l'erreur ; `signal` s'interrompt si l'utilisateur annule. */\n  onUpload: (file: File, context: { signal: AbortSignal; onProgress: (ratio: number) => void }) => Promise<void>;\n  /** Types acceptés, au format de l'attribut HTML : \".pdf,image/*\". */\n  accept?: string;\n  /** Poids maximal par fichier, en octets. */\n  maxBytes?: number;\n  /**\n   * Accepte plusieurs fichiers.\n   * @default true\n   */\n  multiple?: boolean;\n  /** Ce qui est attendu, en clair : « PDF, 10 Mo au plus ». */\n  hint?: string;\n  /** Appelé quand un fichier déjà envoyé est retiré de la liste, pour l'effacer aussi de votre côté. */\n  onRemove?: (file: File) => void;\n  disabled?: boolean;\n  /** @default \"fr-FR\" */\n  locale?: string;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  idle: \"Déposer des fichiers ici\",\n  armed: (n: number) => (n > 1 ? `Déposer ${n} fichiers` : \"Déposer le fichier\"),\n  refused: \"Ce type de fichier n’est pas accepté\",\n  browse: \"Parcourir\",\n  or: \"ou coller depuis le presse-papiers\",\n  cancel: \"Annuler\",\n  retry: \"Réessayer\",\n  remove: \"Retirer\",\n  done: \"Envoyé\",\n  tooBig: (max: string) => `Trop lourd\\u00a0: ${max} au plus`,\n  wrongType: \"Type de fichier refusé\",\n  failed: \"Envoi interrompu\",\n  units: [\"o\", \"Ko\", \"Mo\", \"Go\"] as readonly string[],\n};\n\ntype Phase = \"sending\" | \"done\" | \"failed\" | \"refused\";\ninterface Item {\n  id: number;\n  file: File;\n  phase: Phase;\n  ratio: number;\n  message?: string;\n}\ntype Pull = \"idle\" | \"armed\" | \"over\" | \"refused\";\n\nexport function formatBytes(bytes: number, units: readonly string[] = LABELS.units, locale = \"fr-FR\"): string {\n  let power = 0;\n  // 999 950 octets s'arrondissent à 1 000 Ko : on passe à l'unité suivante avant d'écrire.\n  while (power < units.length - 1 && Math.round((bytes / 1000 ** power) * 10) >= 10000) power++;\n  return `${(bytes / 1000 ** power).toLocaleString(locale, { maximumFractionDigits: power ? 1 : 0 })} ${units[power]}`;\n}\n\n/** Pendant le glisser, le navigateur donne le type mais pas le nom : on traduit les extensions courantes. */\nconst TYPES: Record<string, string> = {\n  \".pdf\": \"application/pdf\",\n  \".csv\": \"text/csv\",\n  \".txt\": \"text/plain\",\n  \".json\": \"application/json\",\n  \".zip\": \"application/zip\",\n  \".png\": \"image/png\",\n  \".jpg\": \"image/jpeg\",\n  \".jpeg\": \"image/jpeg\",\n  \".webp\": \"image/webp\",\n  \".docx\": \"application/vnd.openxmlformats-officedocument.wordprocessingml.document\",\n  \".xlsx\": \"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet\",\n};\n\n/** Même règle que l'attribut `accept` : extension, type exact ou famille. Sans nom ni type connu, laisse passer. */\nexport function accepts(accept: string | undefined, type: string, name?: string): boolean {\n  if (!accept) return true;\n  return accept.split(\",\").some((raw) => {\n    const rule = raw.trim().toLowerCase();\n    if (rule.startsWith(\".\")) {\n      if (name !== undefined) return name.toLowerCase().endsWith(rule);\n      return type === \"\" || !TYPES[rule] || TYPES[rule] === type;\n    }\n    if (rule.endsWith(\"/*\")) return type.startsWith(rule.slice(0, -1));\n    return type === rule;\n  });\n}\n\nconst FOCUS = \"outline-(--sr-mark) outline-offset-2 focus-visible:outline-2\";\n/** Un texte ou un lien que l'on fait glisser n'est pas un fichier : la zone l'ignore. */\nconst hasFiles = (parcel: DataTransfer | null) => parcel?.types.includes(\"Files\") ?? false;\n\n/** Zone de dépôt qui s'ouvre vers le fichier qu'on approche, et refuse avant le lâcher. */\nexport function MagneticDropzone({ onUpload, accept, maxBytes, multiple = true, hint, onRemove, disabled = false, locale = \"fr-FR\", labels, className = \"\", ...rest }: MagneticDropzoneProps) {\n  const words = { ...LABELS, ...labels };\n  const weigh = (bytes: number) => formatBytes(bytes, words.units, locale);\n  const percent = new Intl.NumberFormat(locale, { style: \"percent\" });\n  const id = useId();\n  const zone = useRef<HTMLDivElement>(null);\n  const frame = useRef<HTMLDivElement>(null);\n  const input = useRef<HTMLInputElement>(null);\n  const [items, setItems] = useState<Item[]>([]);\n  const [pull, setPull] = useState<Pull>(\"idle\");\n  const [count, setCount] = useState(0);\n  const serial = useRef(0);\n  const aborts = useRef(new Map<number, AbortController>());\n\n  useEffect(() => {\n    const running = aborts.current;\n    return () => running.forEach((a) => a.abort());\n  }, []);\n\n  // La zone réagit dès qu'un fichier entre dans la fenêtre, pas seulement au-dessus d'elle.\n  useEffect(() => {\n    let depth = 0;\n    const isFile = (e: globalThis.DragEvent) => hasFiles(e.dataTransfer) && concerns(e, zone.current);\n    const lean = (x: number, y: number) => {\n      const el = zone.current;\n      const inner = frame.current;\n      if (!el || !inner) return;\n      const box = el.getBoundingClientRect();\n      const dx = x - (box.left + box.width / 2);\n      const dy = y - (box.top + box.height / 2);\n      const outside = Math.hypot(Math.max(0, Math.abs(dx) - box.width / 2), Math.max(0, Math.abs(dy) - box.height / 2));\n      const force = Math.exp(-outside / 220); // 1 au contact, presque rien à 600 px\n      const far = Math.hypot(dx, dy) || 1;\n      inner.style.setProperty(\"--pull-x\", `${(dx / far) * 9 * force}px`);\n      inner.style.setProperty(\"--pull-y\", `${(dy / far) * 9 * force}px`);\n      inner.style.setProperty(\"--pull\", force.toFixed(3));\n    };\n    const enter = (e: globalThis.DragEvent) => {\n      if (disabled || !isFile(e)) return;\n      depth++;\n      const files = [...(e.dataTransfer?.items ?? [])].filter((i) => i.kind === \"file\");\n      setCount(files.length);\n      // Le navigateur donne le type avant le lâcher, pas le nom : les règles par extension attendent.\n      const allowed = files.length === 0 || files.some((f) => f.type === \"\" || accepts(accept, f.type));\n      setPull((p) => (allowed ? (p === \"over\" ? p : \"armed\") : \"refused\"));\n    };\n    const reset = () => {\n      depth = 0;\n      setPull(\"idle\");\n      frame.current?.style.setProperty(\"--pull\", \"0\");\n      frame.current?.style.setProperty(\"--pull-x\", \"0px\");\n      frame.current?.style.setProperty(\"--pull-y\", \"0px\");\n    };\n    const leave = (e: globalThis.DragEvent) => {\n      if (isFile(e) && --depth <= 0) reset();\n    };\n    const over = (e: globalThis.DragEvent) => {\n      if (!isFile(e)) return;\n      e.preventDefault(); // un fichier lâché à côté ne doit pas remplacer la page\n      if (!disabled) lean(e.clientX, e.clientY);\n    };\n    const drop = (e: globalThis.DragEvent) => {\n      if (isFile(e)) e.preventDefault();\n      reset();\n    };\n    window.addEventListener(\"dragenter\", enter);\n    window.addEventListener(\"dragleave\", leave);\n    window.addEventListener(\"dragover\", over);\n    window.addEventListener(\"drop\", drop);\n    return () => {\n      window.removeEventListener(\"dragenter\", enter);\n      window.removeEventListener(\"dragleave\", leave);\n      window.removeEventListener(\"dragover\", over);\n      window.removeEventListener(\"drop\", drop);\n    };\n  }, [accept, disabled]);\n\n  const patch = useCallback((key: number, change: Partial<Item>) => {\n    setItems((all) => all.map((i) => (i.id === key ? { ...i, ...change } : i)));\n  }, []);\n  const send = useCallback(\n    async (key: number, file: File) => {\n      const abort = new AbortController();\n      aborts.current.set(key, abort);\n      patch(key, { phase: \"sending\", ratio: 0, message: undefined });\n      try {\n        await onUpload(file, { signal: abort.signal, onProgress: (ratio) => patch(key, { ratio: Math.min(1, Math.max(0, ratio)) }) });\n        if (!abort.signal.aborted) patch(key, { phase: \"done\", ratio: 1 });\n      } catch (error) {\n        if (!abort.signal.aborted) patch(key, { phase: \"failed\", message: error instanceof Error && error.message ? error.message : undefined });\n      } finally {\n        aborts.current.delete(key);\n      }\n    },\n    [onUpload, patch],\n  );\n  const add = (files: Iterable<File>) => {\n    if (disabled) return;\n    const list = [...files].slice(0, multiple ? undefined : 1);\n    const next = list.map((file): Item => {\n      const problem = !accepts(accept, file.type, file.name)\n        ? words.wrongType\n        : maxBytes !== undefined && file.size > maxBytes\n          ? words.tooBig(weigh(maxBytes))\n          : undefined;\n      return { id: ++serial.current, file, phase: problem ? \"refused\" : \"sending\", ratio: 0, message: problem };\n    });\n    // Un seul fichier admis : le nouveau remplace l'ancien, dont l'envoi s'arrête.\n    if (!multiple && next.length > 0) aborts.current.forEach((a) => a.abort());\n    setItems((all) => (multiple || next.length === 0 ? [...next, ...all] : next));\n    for (const item of next) if (item.phase === \"sending\") void send(item.id, item.file);\n  };\n  const drop = (event: DragEvent) => {\n    event.preventDefault();\n    add(event.dataTransfer.files);\n  };\n  const paste = (event: ClipboardEvent) => {\n    if (event.clipboardData.files.length === 0) return;\n    event.preventDefault();\n    add(event.clipboardData.files);\n  };\n  const remove = (item: Item) => {\n    aborts.current.get(item.id)?.abort();\n    setItems((all) => all.filter((i) => i.id !== item.id));\n    if (item.phase === \"done\") onRemove?.(item.file);\n    // La ligne s'en va avec son bouton : le focus passe à « Parcourir », il ne se perd pas.\n    zone.current?.querySelector(\"button\")?.focus({ preventScroll: true });\n  };\n\n  const title = pull === \"refused\" ? words.refused : pull === \"idle\" ? words.idle : words.armed(count);\n  const tone = pull === \"refused\" ? \"text-(--sr-bad)\" : pull === \"idle\" ? \"text-(--sr-edge)\" : \"text-(--sr-mark)\";\n  return (\n    <div {...rest} className={`text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`} onPaste={paste}>\n      {/* La zone prend le focus au clic : on y colle une capture sans passer par le bouton. */}\n      <div\n        ref={zone}\n        tabIndex={disabled ? undefined : -1}\n        onDragEnter={(e) => !disabled && hasFiles(e.dataTransfer) && setPull((p) => (p === \"refused\" ? p : \"over\"))}\n        onDrop={drop}\n        className={`relative rounded-(--sr-radius-panel) outline-none ${disabled ? \"opacity-50\" : \"\"} px-6 py-10 transition-colors duration-(--sr-dur-quick) ${\n          pull === \"refused\" ? \"bg-(--sr-bad-wash)\" : pull === \"over\" ? \"bg-(--sr-mark-wash)\" : \"bg-(--sr-card)\"\n        }`}\n      >\n        {/* Quatre équerres, comme des repères de coupe : elles s'écartent et penchent vers le fichier */}\n        <div\n          ref={frame}\n          aria-hidden=\"true\"\n          className={`pointer-events-none absolute inset-3 transition-[translate,scale,color] duration-(--sr-dur-base) ease-(--sr-ease-settle) ${tone}`}\n          style={{\n            translate: \"calc(var(--pull-x, 0px) * var(--sr-travel)) calc(var(--pull-y, 0px) * var(--sr-travel))\",\n            scale: \"calc(1 + 0.025 * var(--pull, 0) * var(--sr-travel))\",\n          }}\n        >\n          {[\"start-0 top-0 border-s-2 border-t-2\", \"end-0 top-0 border-e-2 border-t-2\", \"start-0 bottom-0 border-s-2 border-b-2\", \"end-0 bottom-0 border-e-2 border-b-2\"].map((corner) => (\n            <span key={corner} className={`absolute size-5 border-current ${corner}`} />\n          ))}\n        </div>\n        <div className=\"relative flex flex-col items-center gap-3 text-center\">\n          <p id={`${id}-title`} aria-live=\"polite\" className={`text-(length:--sr-text-lg)/[1.4] font-medium ${pull === \"refused\" ? \"text-(--sr-bad)\" : \"\"}`}>\n            {title}\n          </p>\n          {hint && <p id={`${id}-hint`} className=\"text-(--sr-ink-2)\">{hint}</p>}\n          <p className=\"flex flex-wrap items-center justify-center gap-2 text-(--sr-ink-2)\">\n            <button\n              type=\"button\"\n              disabled={disabled}\n              aria-describedby={hint ? `${id}-hint` : undefined}\n              onClick={() => input.current?.click()}\n              className={`min-h-10 rounded-(--sr-radius-control) border border-(--sr-edge) bg-(--sr-surface) px-4 font-medium text-(--sr-ink) hover:bg-(--sr-lift) ${FOCUS}`}\n            >\n              {words.browse}\n            </button>\n            {words.or}\n          </p>\n          <input\n            ref={input}\n            type=\"file\"\n            accept={accept}\n            multiple={multiple}\n            tabIndex={-1}\n            aria-labelledby={`${id}-title`}\n            className=\"sr-only\"\n            onChange={(e) => {\n              add(e.target.files ?? []);\n              e.target.value = \"\"; // permet de reprendre le même fichier après un échec\n            }}\n          />\n        </div>\n      </div>\n\n      {items.length > 0 && (\n        <ul className=\"mt-3\">\n          {items.map((item) => (\n            <li\n              key={item.id}\n              className=\"grid transition-[grid-template-rows,opacity] duration-(--sr-dur-base) ease-(--sr-ease-move) [grid-template-rows:1fr] starting:opacity-0 starting:[grid-template-rows:0fr]\"\n            >\n              <div className=\"min-h-0 overflow-hidden\">\n                <div className=\"flex items-center gap-4 py-2\">\n                  <div className=\"min-w-0 flex-1\">\n                    <p className=\"flex items-baseline justify-between gap-4\">\n                      <span className=\"truncate\">{item.file.name}</span>\n                      <span className=\"shrink-0 text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-2) tabular-nums\">\n                        <bdi>{item.phase === \"sending\" ? percent.format(item.ratio) : item.phase === \"done\" ? `${words.done}, ${weigh(item.file.size)}` : weigh(item.file.size)}</bdi>\n                      </span>\n                    </p>\n                    {item.phase === \"failed\" || item.phase === \"refused\" ? (\n                      <p role=\"alert\" className=\"text-(--sr-bad)\">{item.message ?? words.failed}</p>\n                    ) : (\n                      <span\n                        role=\"progressbar\"\n                        aria-label={item.file.name}\n                        aria-valuenow={Math.round(item.ratio * 100)}\n                        className=\"mt-1.5 block h-1 overflow-hidden rounded-full bg-(--sr-rule) forced-color-adjust-none\"\n                      >\n                        <span\n                          className={`block h-full origin-left transition-[transform,background-color] duration-(--sr-dur-quick) rtl:origin-right ${item.phase === \"done\" ? \"bg-(--sr-good)\" : \"bg-(--sr-mark)\"}`}\n                          style={{ transform: `scaleX(${item.ratio})` }}\n                        />\n                      </span>\n                    )}\n                  </div>\n                  {item.phase === \"failed\" && (\n                    <button type=\"button\" onClick={() => void send(item.id, item.file)} className={`min-h-8 rounded-(--sr-radius-inner) px-2 font-medium ${FOCUS}`}>\n                      {words.retry}\n                    </button>\n                  )}\n                  <button type=\"button\" onClick={() => remove(item)} className={`min-h-8 rounded-(--sr-radius-inner) px-2 text-(--sr-ink-2) hover:text-(--sr-ink) ${FOCUS}`}>\n                    {item.phase === \"sending\" ? words.cancel : words.remove}\n                    <span className=\"sr-only\"> {item.file.name}</span>\n                  </button>\n                </div>\n              </div>\n            </li>\n          ))}\n        </ul>\n      )}\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/inert-zone.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/inert-zone.ts",
+      "content": "/** La zone inerte où se trouve un élément, ou `null`. Personne n'y touche, mais une page peut y faire jouer une pièce toute seule. */\nexport const inertZone = (node: EventTarget | null): Element | null => (node instanceof Element ? node.closest(\"[inert]\") : null);\n\n/** Vrai si cet évènement regarde cet élément. Rien ne passe d'une zone inerte à la page, ni de la page à elle. */\nexport const concerns = (event: Event, el: Element | null) => inertZone(event.target) === inertZone(el);\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-lg": "1.1875rem",
+        "--sr-radius-inner": "4px",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-quick": "150ms",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-move": "cubic-bezier(0.6, 0.04, 0.18, 1)",
+        "--sr-ease-settle": "linear( 0, 0.041, 0.139, 0.264, 0.397, 0.524, 0.639, 0.737, 0.817, 0.88, 0.929, 0.964, 0.988, 1.004, 1.013, 1.018, 1.02, 1.019, 1.018, 1.015, 1.013, 1.01, 1 )",
+        "--sr-travel": "1",
+        "--sr-surface": "#fafafb",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-wash": "#e6e6ea",
+        "--sr-good": "#176b41",
+        "--sr-bad": "#b32d16",
+        "--sr-bad-wash": "#fce8e3"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-surface": "#fafafb",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-wash": "#e6e6ea",
+        "--sr-good": "#176b41",
+        "--sr-bad": "#b32d16",
+        "--sr-bad-wash": "#fce8e3"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-surface": "#0b0b0d",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-mark-wash": "#222227",
+        "--sr-good": "#63cf97",
+        "--sr-bad": "#ff8a70",
+        "--sr-bad-wash": "#2d1510"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms",
+          "--sr-dur-base": "100ms",
+          "--sr-ease-move": "linear",
+          "--sr-ease-settle": "linear",
+          "--sr-travel": "0"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms",
+        "--sr-dur-base": "100ms",
+        "--sr-ease-move": "linear",
+        "--sr-ease-settle": "linear",
+        "--sr-travel": "0"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Remplir un champ",
+    "file": "packages/ui/interactions/magnetic-dropzone.tsx",
+    "export": "MagneticDropzone",
+    "line": "Le refus arrive avant le lâcher",
+    "when": "Déposer un ou plusieurs fichiers, avec un envoi qui prend du temps ou peut échouer.",
+    "avoid": "Un unique petit fichier dans un formulaire court : un champ fichier standard est plus clair.",
+    "weight": {
+      "first": 3.3
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "onUpload",
+        "type": "(file: File, context: { signal: AbortSignal; onProgress: (ratio: number) => void }) => Promise<void>",
+        "required": true,
+        "description": "Envoie un fichier. Rejeter la promesse affiche l'erreur ; `signal` s'interrompt si l'utilisateur annule."
+      },
+      {
+        "name": "accept",
+        "type": "string",
+        "required": false,
+        "description": "Types acceptés, au format de l'attribut HTML : \".pdf,image/*\"."
+      },
+      {
+        "name": "maxBytes",
+        "type": "number",
+        "required": false,
+        "description": "Poids maximal par fichier, en octets."
+      },
+      {
+        "name": "multiple",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Accepte plusieurs fichiers."
+      },
+      {
+        "name": "hint",
+        "type": "string",
+        "required": false,
+        "description": "Ce qui est attendu, en clair : « PDF, 10 Mo au plus »."
+      },
+      {
+        "name": "onRemove",
+        "type": "(file: File) => void",
+        "required": false,
+        "description": "Appelé quand un fichier déjà envoyé est retiré de la liste, pour l'effacer aussi de votre côté."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": "Visible, mais sans effet."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": "\"fr-FR\"",
+        "description": "Langue des nombres et des dates."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  idle: \"Déposer des fichiers ici\",\n  armed: (n: number) => (n > 1 ? `Déposer ${n} fichiers` : \"Déposer le fichier\"),\n  refused: \"Ce type de fichier n’est pas accepté\",\n  browse: \"Parcourir\",\n  or: \"ou coller depuis le presse-papiers\",\n  cancel: \"Annuler\",\n  retry: \"Réessayer\",\n  remove: \"Retirer\",\n  done: \"Envoyé\",\n  tooBig: (max: string) => `Trop lourd\\u00a0: ${max} au plus`,\n  wrongType: \"Type de fichier refusé\",\n  failed: \"Envoi interrompu\",\n  units: [\"o\", \"Ko\", \"Mo\", \"Go\"] as readonly string[],\n};"
+      }
+    ],
+    "usage": "<MagneticDropzone accept=\".pdf,image/*\" maxBytes={10_000_000} hint=\"PDF ou image, 10 Mo au plus\" onUpload={upload} />",
+    "prompt": "Ajoute MagneticDropzone (Sillage Research) à ce projet React 19 et Tailwind v4. Une zone de dépôt qui s'ouvre vers le fichier qu'on approche et refuse avant le lâcher.\nFichier : packages/ui/interactions/magnetic-dropzone.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/magnetic-dropzone\nImport : import { MagneticDropzone } from \"@/components/sillage/interactions/magnetic-dropzone\"\nProps : onUpload: (file: File, context: { signal: AbortSignal; onProgress: (ratio: number) => void }) => Promise<void>; accept?: string; maxBytes?: number; multiple?: boolean; hint?: string; onRemove?: (file: File) => void; disabled?: boolean; locale?: string; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Déposer un ou plusieurs fichiers, avec un envoi qui prend du temps ou peut échouer.\nÀ éviter : Un unique petit fichier dans un formulaire court : un champ fichier standard est plus clair.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- multiple : true\n- locale : \"fr-FR\""
+  }
+}

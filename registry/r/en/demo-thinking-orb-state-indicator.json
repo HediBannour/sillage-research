@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-thinking-orb-state-indicator",
+  "type": "registry:item",
+  "title": "Thinking Orb State Indicator",
+  "description": "Five states, a single shape",
+  "categories": [
+    "demos",
+    "agents"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/thinking-orb"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "AI and agent interfaces",
+    "file": "packages/demos/18-thinking-orb-state-indicator.json",
+    "component": "thinking-orb",
+    "inspiration": "Libraries.dev and Siri: a presence whose behavior changes.",
+    "why": [
+      "At rest, listening, thinking, done, in error: each state has its movement, not only its color.",
+      "The state is also written, so a screen reader reads it.",
+      "Always in the same place: people learn to watch it out of the corner of their eye."
+    ],
+    "when": "An assistant on screen for the whole conversation.",
+    "avoid": "A wait whose length is known: a progress bar informs better.",
+    "prompt": "Recreate the “Thinking Orb State Indicator” gesture with the thinking-orb component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/thinking-orb\nWhy it works:\n- At rest, listening, thinking, done, in error: each state has its movement, not only its color.\n- The state is also written, so a screen reader reads it.\n- Always in the same place: people learn to watch it out of the corner of their eye.\nUse it for: An assistant on screen for the whole conversation.\nAvoid it for: A wait whose length is known: a progress bar informs better.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

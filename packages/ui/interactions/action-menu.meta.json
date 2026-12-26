@@ -1,0 +1,15 @@
+{
+  "title": "Action Menu",
+  "summary": "Un menu que l'on ouvre d'un clic, ou que l'on traverse d'un seul geste : appuyer, glisser, relâcher.",
+  "line": "Appuyer, glisser, relâcher",
+  "group": "ouverture",
+  "rank": 50,
+  "tags": ["pointeur", "clavier", "geste", "liste"],
+  "when": "Trois à une dizaine d'actions secondaires sur un même objet.",
+  "avoid": "L'action principale de l'écran : un bouton visible. Un choix parmi des valeurs : Combo Box.",
+  "detail": "Un clic ouvre et laisse le menu en place. Un appui suivi d'un glissement choisit au relâchement, en un seul geste. Taper les premières lettres mène aussi à l'action.",
+  "a11y": "Rôles menu et entrée de menu. Les flèches bouclent, Échap ferme et rend le focus au bouton. Une action dangereuse est la dernière, et son nom dit ce qu'elle fait.",
+  "keyboard": [["↑ ↓", "Action précédente, suivante"], ["Début, Fin", "Première, dernière"], ["Lettres", "Aller à l'action"], ["Échap", "Fermer"]],
+  "usage": "<ActionMenu groups={[[{ id: \"dup\", label: \"Dupliquer\", onSelect: duplicate }]]}>Actions</ActionMenu>",
+  "mini": { "width": 260 }
+}

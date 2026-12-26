@@ -1,0 +1,17 @@
+{
+  "title": "Developer / API Platform",
+  "rank": 4,
+  "line": "Créer une clé, voir ses appels arriver, savoir ce que l’on paiera",
+  "summary": "L’espace développeur d’une API : des clés montrées une seule fois, un journal en direct, l’usage par point d’accès, une facture estimée avant la fin du mois et une documentation qui contient déjà votre clé.",
+  "states": [
+    { "id": "live", "label": "En service" },
+    { "id": "empty", "label": "Premier jour" },
+    { "id": "incident", "label": "Incident en cours" }
+  ],
+  "launch": [
+    "Montez `<App />` sur une route qui occupe toute la fenêtre, et donnez-lui ce qu’elle a déjà chargé avec `initial` : les clés, l’usage du mois, les derniers appels et l’offre en cours.",
+    "Écrivez `createKey()`, `revokeKey()` et `choosePlan()` sur le modèle de `Platform`, dans `platform.ts`. Tirez la clé côté serveur, au besoin avec `makeKey()` de `keys.ts`, et n’y gardez que son empreinte.",
+    "Rendez chaque appel reçu par `follow()`. Il s’ajoute au journal, et à l’usage du jour s’il se facture.",
+    "Recopiez votre grille dans `PLANS` et vos points d’accès dans `ENDPOINTS`, de `billing.ts` : l’estimation, le conseil et les offres en viennent tous. Puis supprimez `sample.ts`."
+  ]
+}

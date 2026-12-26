@@ -1,0 +1,33 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "set-onboarding",
+  "type": "registry:block",
+  "title": "A first day",
+  "description": "Get in, do the first useful things, and never land on a page that says nothing.",
+  "categories": [
+    "sets"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/sign-in",
+    "HediBannour/sillage-research/en/setup-checklist",
+    "HediBannour/sillage-research/en/empty-state",
+    "HediBannour/sillage-research/en/notice-banner",
+    "HediBannour/sillage-research/en/consent-banner"
+  ],
+  "docs": "5 pieces installed in components/sillage. Each one has its example on its page.",
+  "meta": {
+    "family": "sets",
+    "file": "sillage.config.json",
+    "line": "Get in, do the first useful things, and never land on a page that says nothing.",
+    "pieces": [
+      "sign-in",
+      "setup-checklist",
+      "empty-state",
+      "notice-banner",
+      "consent-banner"
+    ],
+    "when": "A screen that brings together 5 pieces made to work side by side.",
+    "prompt": "Build this screen with 5 pieces from Sillage Research (MIT license), in this React 19 and Tailwind v4 project: a first day. Get in, do the first useful things, and never land on a page that says nothing.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/set-onboarding\n- SignIn, import { SignIn } from \"@/components/sillage/interactions/sign-in\". Signing in without a password: an address, a code sent to it, or the device's passkey. The page never says whether an account exists.\n- SetupChecklist, import { SetupChecklist } from \"@/components/sillage/interactions/setup-checklist\". The first steps in a product: one step open at a time, ticked by what is actually done.\n- EmptyState, import { EmptyState } from \"@/components/sillage/interactions/empty-state\". An empty page that says why: nothing exists yet, filters hide everything, access is missing, or loading failed.\n- NoticeBanner, import { NoticeBanner } from \"@/components/sillage/interactions/notice-banner\". A message at the top of the application: incident, declined payment, planned outage. One at a time, the most serious in front.\n- ConsentBanner, import { ConsentBanner } from \"@/components/sillage/interactions/consent-banner\". The cookie choice on a single page: each use with its own switch, off to begin with, and two buttons of equal weight.\nFirst decide what the person comes to do on this screen, and put it first. Replace the sample data with the project's own, without inventing names or figures. Check the screen at 320 px, with the keyboard, in light and dark.",
+    "defaults": "- the original ones"
+  }
+}

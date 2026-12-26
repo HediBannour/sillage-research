@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-collapsible-trace-waterfall",
+  "type": "registry:item",
+  "title": "Collapsible Trace Waterfall",
+  "description": "Où est passé le temps, d'un coup d'œil",
+  "categories": [
+    "demos",
+    "agents"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/trace-waterfall"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Interfaces IA et agents",
+    "file": "packages/demos/15-collapsible-trace-waterfall.json",
+    "component": "trace-waterfall",
+    "inspiration": "affectUI et LangSmith : la cascade des appels d'un agent.",
+    "why": [
+      "La longueur dit la durée : l'étape lente se repère sans lire un chiffre.",
+      "Le chemin critique isole les étapes que l'on attendait vraiment : accélérer les autres ne servirait à rien.",
+      "Un échec se voit au nom, au signe et au mot, jamais à la seule couleur."
+    ],
+    "when": "Comprendre une exécution lente, chère ou ratée.",
+    "avoid": "Montrer à un client ce que fait l'agent : Progressive Reasoning Steps est plus lisible.",
+    "prompt": "Reproduis le geste « Collapsible Trace Waterfall » avec le composant trace-waterfall de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/trace-waterfall\nPourquoi il fonctionne :\n- La longueur dit la durée : l'étape lente se repère sans lire un chiffre.\n- Le chemin critique isole les étapes que l'on attendait vraiment : accélérer les autres ne servirait à rien.\n- Un échec se voit au nom, au signe et au mot, jamais à la seule couleur.\nÀ utiliser : Comprendre une exécution lente, chère ou ratée.\nÀ éviter : Montrer à un client ce que fait l'agent : Progressive Reasoning Steps est plus lisible.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

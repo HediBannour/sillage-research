@@ -1,0 +1,15 @@
+{
+  "title": "Empty State",
+  "summary": "Une page vide qui dit pourquoi : rien n'existe encore, des filtres cachent tout, l'accès manque, ou le chargement a raté.",
+  "line": "Vide, mais on sait pourquoi",
+  "group": "accueil",
+  "rank": 45,
+  "tags": ["statut", "liste", "attente"],
+  "when": "Une liste, un tableau ou un écran peut n'avoir rien à montrer. Les quatre raisons ne se disent pas pareil, et ne se réparent pas pareil.",
+  "avoid": "Pendant le chargement : tant que la réponse n'est pas là, ce n'est pas vide. Skeleton Reveal garde la place.",
+  "detail": "« Aucun résultat » laisse chercher seul. Ici, chaque filtre dit combien de lignes reviendraient sans lui : on enlève le bon du premier coup.",
+  "a11y": "Le constat est annoncé, un échec tout de suite, le reste à son tour. Une fois la demande envoyée, la réponse prend la place du bouton et le focus n'a pas bougé.",
+  "keyboard": [["Tab", "D'un filtre à l'autre, puis aux actions"]],
+  "usage": "<EmptyState kind=\"filtered\" title=\"Aucune facture ne correspond\" filters={filters} onRemove={removeFilter} />",
+  "mini": { "width": 326, "zoom": 1 }
+}

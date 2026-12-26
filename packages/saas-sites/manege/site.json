@@ -1,0 +1,41 @@
+{
+  "title": "Manège",
+  "line": "Vos commandes montent, vos outils tournent",
+  "summary": "Page d’accueil d’un éditeur de scénarios. Un manège tourne dans la nuit : chaque nacelle est un module, douze commandes passent de l’une à l’autre et se comptent ; on coupe une nacelle, tout ce qui la suit s’éteint.",
+  "group": "automation",
+  "rank": 2,
+  "hero": "shader",
+  "moods": [
+    "dark",
+    "futuristic"
+  ],
+  "inspired": {
+    "name": "Make",
+    "href": "https://www.make.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Le mécanisme devient un paysage",
+      "text": "Make incline ses modules ronds et colorés dans un décor en trois dimensions, reliés par des lignes. Ici, ils tournent sur un manège, dans l’ordre où ils travaillent."
+    },
+    {
+      "part": "features",
+      "title": "Une carte par capacité, toutes de la même famille",
+      "text": "Ses capacités tiennent dans une mosaïque de cartes violettes. Ici, elles défilent comme des nacelles, chacune avec ses ampoules."
+    },
+    {
+      "part": "proof",
+      "title": "Une seule voix, en grand",
+      "text": "Au milieu d’une page très animée, une citation occupe toute la largeur. Ici aussi, une parole suffit, et la lumière baisse autour."
+    }
+  ],
+  "mood": "Une nuit sarcelle, des ampoules roses et crème, un reflet au sol. La fête foraine sans le bruit.",
+  "motion": "Le manège tourne lentement et accélère quand on lance un tour. Les paquets sautent d’une nacelle à l’autre, le pompon se balance si on le pousse.",
+  "niche": "Scénarios visuels et automatisation",
+  "uses": [
+    "Un éditeur visuel de processus",
+    "Une plateforme à nombreux connecteurs",
+    "Un produit qui gagne à montrer ce qui circule"
+  ]
+}

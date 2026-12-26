@@ -1,0 +1,16 @@
+{
+  "title": "Before / After Proof",
+  "summary": "Deux versions superposées et une limite que l'on déplace, avec un bouton pour voir chacune en entier.",
+  "line": "La preuve se tire à la main",
+  "group": "vitrine",
+  "rank": 42,
+  "span": 2,
+  "tags": ["geste", "clavier", "image"],
+  "when": "Montrer un écart que l'on peut voir : une retouche, une refonte, une réponse avec et sans méthode.",
+  "avoid": "Deux contenus de formes différentes : ils se lisent mieux côte à côte.",
+  "detail": "Les deux côtés sont du contenu réel, pas des captures : un texte se sélectionne et un bouton se clique, des deux côtés de la limite. Seule la poignée se tire.",
+  "a11y": "La limite est un curseur nommé que les flèches déplacent. Les boutons montrent chaque version entière, sans aucun geste. Si Tab mène à un élément caché, la limite s'écarte pour le montrer.",
+  "keyboard": [["← →", "Déplacer la limite"], ["Début, Fin", "Une seule version"]],
+  "usage": "<BeforeAfter sides={[\"Sans skill\", \"Avec skill\"]} before={<Before />} after={<After />} />",
+  "mini": { "width": 560, "zoom": 0.78 }
+}

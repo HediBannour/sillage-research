@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "refund-decision",
+  "type": "registry:item",
+  "title": "Refund, or not",
+  "description": "Helps decide quickly and evenly on a refund, a credit note, an exchange or a refusal, by separating the law, the house rule and the gesture, then writes a clear answer. Use when a request falls outside the frame, when two agents decide differently, or to write a refund rule. Do not use for proven fraud, a dispute in court or an amount beyond your authority.",
+  "categories": [
+    "skills",
+    "support"
+  ],
+  "files": [
+    {
+      "path": "en/skills/refund-decision/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/refund-decision/SKILL.md",
+      "content": "---\nname: refund-decision\ndescription: Helps decide quickly and evenly on a refund, a credit note, an exchange or a refusal, by separating the law, the house rule and the gesture, then writes a clear answer. Use when a request falls outside the frame, when two agents decide differently, or to write a refund rule. Do not use for proven fraud, a dispute in court or an amount beyond your authority.\nmetadata:\n  domain: support\n  version: \"1.0\"\n  translated-from: \"fr-03ec19c66fc7\"\n---\n\n# Refund, or not\n\nThree questions get mixed up in a refund request. **Is it a right? Is it our rule? Is it a gesture?** Confusing them leads to refusing a right, or giving in to whoever shouts loudest.\n\n## When to use it\n\n- Request outside the time limit, borderline case, decisions that vary from one agent to another.\n\n## When not to use it\n\n- Proven fraud, open chargeback, lawyer's letter: dedicated route.\n- The complaint is public: `public-review-reply` for the visible reply, this method for the decision.\n- Ten identical requests this morning: it is an incident, not ten refunds.\n\n## Procedure\n\n### 1. Rephrase the request\n\nWhat does the person want: the money, the service, to be heard? “I want a refund” sometimes means “I want it to work by Saturday”.\n\n### 2. Gather four facts\n\nDate and channel of purchase, private individual or business, condition and use, **what we had promised**: sales page, email, conversation. Ask only once for everything that is missing.\n\n### 3. Look at the law\n\nFor a private individual in the European Union:\n\n- **Distance purchase**: 14 days to change their mind, without a reason. Exceptions: made to measure, perishable, digital content started with express consent, service fully performed…\n- **Defect**: legal guarantee of conformity, two years for a new item. Repair or replacement first, then refund.\n- **Promise not kept**: it counts, even if the terms and conditions say otherwise.\n\nIf it is a right, the house rule does not apply. We refund, without negotiating. A “no refunds” clause does not erase it.\n\n### 4. Apply the house rule\n\nWritten, public, the same for everyone. If the rule gives an absurd result, decide the case **and** report the rule.\n\n### 5. Decide on the gesture\n\n| Trouble caused | Our fault | Shared fault | Not our fault |\n|---|---|---|---|\n| Great | Refund, and repair | Part of it or a credit, their choice | Concrete help, gesture possible |\n| Small | Repair, apologize | Help | Clear refusal |\n\nEquality test: “Would I do the same for someone polite who does not have 20,000 followers?”\n\n### 6. Reply in the right order\n\n1. **The decision**, first sentence. “We are refunding you €48.” or “We cannot refund this order.”\n2. The reason, one sentence, without jargon.\n3. The time and the means.\n4. In case of refusal: what is possible, and how to contest. In France, a private individual can go to a consumer mediator.\n\n### 7. Note it for later\n\nReason in one word, amount, fault. Ten times the same reason: the problem is in the product or the sales page.\n\n### 8. Deliver\n\nThe decision and its basis (right, rule or gesture), the reply ready to send, the internal note, and the rule to correct, if any.\n\n## Examples\n\n### Good: a right acknowledged\n\n> Shoes bought online, received 9 days ago, tried on. Our terms say “no returns”. Decision: right to change one's mind. “We are refunding you the €89 and the original delivery costs.” Note: the terms have to be corrected.\n\n### Good: a useful no\n\n> A business, 8 months of use, wants six months back. Neither right, nor rule, nor fault. “We cannot refund the months you have used. Your subscription stops tonight at no cost, and here is the export of your data.”\n\n### Counterexample: the vague no\n\n> “We understand your frustration. Your request has been passed on. Unfortunately our policy…” Then a refund when the person complains in public.\n\nNobody understood the rule, except that you have to shout.\n\n## Limits and failure modes\n\n- The rules cited are general and vary with the country and the product: check them at the source before writing a rule.\n- A refund does not repair harm. An accident or a major loss goes to the person in charge.\n- An agent must have an amount they can decide on alone. Without it, this skill only makes emails more polite.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Support",
+    "domain": "support",
+    "file": "en/skills/refund-decision/SKILL.md",
+    "evals": "skills/support/refund-decision/eval.json",
+    "cases": 5,
+    "prompt": "Install the skill “refund-decision” (en/skills/refund-decision/SKILL.md) in this project's skills folder, then apply it to my request.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/refund-decision"
+  }
+}

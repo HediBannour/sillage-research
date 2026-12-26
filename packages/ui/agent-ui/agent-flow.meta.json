@@ -1,0 +1,16 @@
+{
+  "title": "Agent Flow",
+  "summary": "Le schéma d'un travail à plusieurs agents, pendant qu'il tourne : qui transmet à qui, ce qui passe, où ça bloque.",
+  "line": "Le schéma se range et suit le travail",
+  "group": "travail",
+  "rank": 58,
+  "span": 2,
+  "tags": ["clavier", "geste", "attente", "statut"],
+  "when": "Des agents se transmettent leur travail, avec des branches qui se rejoignent ou des reprises.",
+  "avoid": "Un agent qui délègue et attend les réponses : Agent Tree. Des durées à analyser : Trace Waterfall. Un schéma que l'on dessine à la main : ce n'est pas un éditeur.",
+  "detail": "On donne les étapes et les liens, jamais de positions : le schéma se range seul, et se tourne à la verticale sur un téléphone. Un lien qui revient en arrière passe à l'écart, en pointillé. Viser une étape isole tout ce qui l'alimente et tout ce qu'elle alimente. La vue suit le travail jusqu'à ce qu'on la déplace.",
+  "a11y": "Chaque étape dit son nom, son état, ce qu'elle fait, de qui elle reçoit et à qui elle transmet. Un blocage est annoncé. La molette seule fait défiler la page.",
+  "keyboard": [["Flèches", "Suivre les liens, ou changer de branche"], ["Début, Fin", "Première, dernière étape"], ["Entrée", "Choisir une étape"], ["+ −", "Agrandir, réduire"], ["0", "Suivre de nouveau le travail"]],
+  "usage": "<AgentFlow label=\"Rédaction de l'étude\" nodes={steps} links={links} value={id} onChange={setId} />",
+  "mini": { "width": 800, "zoom": 0.86 }
+}

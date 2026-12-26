@@ -1,0 +1,16 @@
+{
+  "title": "Live Theme Switcher",
+  "summary": "Thème, lumière et arrondi, réglés en direct. Chaque pastille est un vrai morceau d'interface, peint par ses propres variables.",
+  "line": "Changez les variables, tout suit",
+  "group": "vitrine",
+  "rank": 32,
+  "span": 2,
+  "tags": ["css", "formulaire"],
+  "when": "Une page de préférences, ou un outil où chaque client a son apparence.",
+  "avoid": "Donner le choix d'une couleur libre sans contrôle : les contrastes ne seraient plus tenus.",
+  "detail": "Rien n'est redessiné : les réglages reposent des variables CSS sur un conteneur, et tout ce qu'il contient suit dans la même image. Les autres pages gardent leur thème.",
+  "a11y": "Des boutons radio et un curseur natifs, groupés et nommés. Les flèches changent de thème. Les contrastes d'un nouveau thème restent à vérifier avant de le proposer.",
+  "keyboard": [["← →", "Thème ou lumière suivante"], ["Tab", "Réglage suivant"]],
+  "usage": "<ThemeSwitcher presets={presets} value={theme} onChange={setTheme} />",
+  "mini": { "width": 690, "zoom": 0.84 }
+}

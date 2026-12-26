@@ -1,0 +1,195 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "tool-call-card",
+  "type": "registry:component",
+  "title": "Tool Call Card",
+  "description": "Un appel d'outil résumé en une ligne, avec ses arguments et son résultat à portée de clic.",
+  "categories": [
+    "agent-ui",
+    "attente"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/agent-ui/tool-call-card.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/agent-ui/tool-call-card.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useState, type ComponentProps, type ReactNode } from \"react\";\nimport { formatDuration } from \"@/lib/sillage/duration\";\n\nexport type ToolCallStatus = \"queued\" | \"running\" | \"success\" | \"error\";\n\nexport interface ToolCallCardProps extends Omit<ComponentProps<\"article\">, \"children\"> {\n  /** Nom de l'outil, tel que l'agent l'appelle. */\n  name: string;\n  /** État de l'appel. */\n  status: ToolCallStatus;\n  /** Arguments envoyés. Résumés sur une ligne, détaillés à l'ouverture. */\n  args?: Record<string, unknown>;\n  /** Résultat : texte brut ou élément déjà mis en forme. */\n  result?: ReactNode;\n  /** Message d'erreur, affiché sans avoir à ouvrir la carte. */\n  error?: string;\n  /** Durée mesurée, en millisecondes, une fois l'appel terminé. */\n  durationMs?: number;\n  /** Début de l'appel (`Date.now()`). Affiche un chronomètre pendant l'exécution. */\n  startedAt?: number;\n  /** Relance l'appel. Le bouton n'apparaît qu'en cas d'erreur. */\n  onRetry?: () => void;\n  /**\n   * Ouvre les détails au premier affichage.\n   * @default false\n   */\n  defaultOpen?: boolean;\n  /** @default \"fr-FR\" */\n  locale?: string;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  queued: \"En file\",\n  running: \"En cours\",\n  success: \"Réussi\",\n  error: \"Échec\",\n  args: \"Arguments\",\n  result: \"Résultat\",\n  noArgs: \"Aucun argument\",\n  noResult: \"Pas encore de résultat\",\n  retry: \"Relancer\",\n  more: (count: number) => ` et ${count} de plus`,\n  absent: \"indéfini\",\n};\n\nconst FOCUS = \"outline-(--sr-mark) outline-offset-2 focus-visible:outline-2\";\n\n/** Écrit une valeur sur une ligne, tronquée au milieu pour garder le début et la fin d'un chemin. */\nfunction brief(value: unknown, absent: string, max = 32): string {\n  const text = typeof value === \"string\" ? value : (JSON.stringify(value) ?? absent);\n  return text.length <= max ? text : `${text.slice(0, max - 13)}…${text.slice(-12)}`;\n}\n\n/** Toujours une décimale : passer de « 800 ms » à « 1 s », puis à « 1,2 s », ferait sauter le mot d'à côté. */\nfunction Elapsed({ since, locale }: { since: number; locale: string }) {\n  const [now, setNow] = useState(since);\n  useEffect(() => {\n    const timer = setInterval(() => setNow(Date.now()), 200);\n    return () => clearInterval(timer);\n  }, []);\n  const spent = Math.max(0, now - since);\n  const seconds = (spent / 1000).toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });\n  return <>{spent < 59_950 ? `${seconds} s` : formatDuration(spent, locale)}</>;\n}\n\n/** Un appel d'outil : lisible fermé, vérifiable ouvert. */\nexport function ToolCallCard({\n  name,\n  status,\n  args = {},\n  result,\n  error,\n  durationMs,\n  startedAt,\n  onRetry,\n  defaultOpen = false,\n  locale = \"fr-FR\",\n  labels,\n  className = \"\",\n  ...rest\n}: ToolCallCardProps) {\n  const text = { ...LABELS, ...labels };\n  const id = useId();\n  const [open, setOpen] = useState(defaultOpen);\n  const entries = Object.entries(args);\n\n  return (\n    <article {...rest} className={`rounded-(--sr-radius-panel) border border-(--sr-rule) bg-(--sr-surface) text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`} data-status={status}>\n      <h3>\n        <button\n          type=\"button\"\n          aria-expanded={open}\n          aria-controls={id}\n          onClick={() => setOpen((o) => !o)}\n          className={`flex w-full items-center gap-3 rounded-(--sr-radius-panel) px-3 py-2.5 text-start hover:bg-(--sr-lift) ${FOCUS}`}\n        >\n          <StatusMark status={status} />\n          <span className=\"min-w-0 flex-1\">\n            <bdi className=\"font-medium\">{name}</bdi>\n            {entries.length > 0 && (\n              <span className=\"ms-2 text-(--sr-ink-3) max-sm:hidden\">\n                <bdi>\n                  {entries.slice(0, 2).map(([key, value]) => `${key} ${brief(value, text.absent)}`).join(\", \")}\n                  {entries.length > 2 && text.more(entries.length - 2)}\n                </bdi>\n              </span>\n            )}\n          </span>\n          <span className=\"shrink-0 tabular-nums text-(--sr-ink-2)\">\n            <bdi className={status === \"error\" ? \"text-(--sr-bad)\" : undefined}>{text[status]}</bdi>\n            {status === \"running\" && startedAt !== undefined && (\n              <span className=\"ms-2\" aria-hidden=\"true\">\n                <bdi>\n                  <Elapsed since={startedAt} locale={locale} />\n                </bdi>\n              </span>\n            )}\n            {durationMs !== undefined && status !== \"running\" && <span className=\"ms-2\"><bdi>{formatDuration(durationMs, locale)}</bdi></span>}\n          </span>\n          <svg\n            viewBox=\"0 0 12 12\"\n            className={`size-3 shrink-0 text-(--sr-ink-3) transition-transform duration-(--sr-dur-base) ease-(--sr-ease-enter) ${open ? \"rotate-90\" : \"rtl:rotate-180\"}`}\n            fill=\"none\"\n            stroke=\"currentColor\"\n            strokeWidth=\"1.5\"\n            aria-hidden=\"true\"\n          >\n            <path d=\"M4 2l4 4-4 4\" />\n          </svg>\n        </button>\n      </h3>\n\n      {status === \"error\" && error && (\n        <div role=\"alert\" className=\"flex items-start justify-between gap-4 border-t border-(--sr-rule) bg-(--sr-bad-wash) px-3 py-2.5 last:rounded-b-(--sr-radius-panel)\">\n          <p className=\"text-(--sr-bad)\">{error}</p>\n          {onRetry && (\n            <button type=\"button\" onClick={onRetry} className={`min-h-6 shrink-0 rounded-(--sr-radius-inner) font-medium underline underline-offset-3 ${FOCUS}`}>\n              {text.retry}\n            </button>\n          )}\n        </div>\n      )}\n\n      <div\n        id={id}\n        className=\"grid transition-[grid-template-rows,visibility] duration-(--sr-dur-base) ease-(--sr-ease-move)\"\n        style={{ gridTemplateRows: open ? \"1fr\" : \"0fr\", visibility: open ? \"visible\" : \"hidden\" }}\n      >\n        <div className=\"min-h-0 overflow-hidden\">\n          <div className=\"flex flex-col gap-4 border-t border-(--sr-rule) px-3 py-3\">\n            <section>\n              <h4 className=\"mb-1.5 text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-3)\">{text.args}</h4>\n              {entries.length === 0 ? (\n                <p className=\"text-(--sr-ink-2)\">{text.noArgs}</p>\n              ) : (\n                <dl className=\"grid grid-cols-[auto_1fr] gap-x-4 gap-y-1\">\n                  {entries.map(([key, value]) => (\n                    <div key={key} className=\"contents\">\n                      <dt className=\"text-(--sr-ink-2)\">{key}</dt>\n                      <dd dir=\"auto\" className=\"min-w-0 justify-self-start font-(family-name:--sr-font-code) text-(length:--sr-text-xs)/[1.4] leading-relaxed break-words whitespace-pre-wrap\">\n                        {typeof value === \"string\" ? value : (JSON.stringify(value, null, 2) ?? text.absent)}\n                      </dd>\n                    </div>\n                  ))}\n                </dl>\n              )}\n            </section>\n            {status !== \"error\" && (\n              <section>\n                <h4 className=\"mb-1.5 text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-3)\">{text.result}</h4>\n                {result === undefined ? (\n                  <p className=\"text-(--sr-ink-2)\">{text.noResult}</p>\n                ) : typeof result === \"string\" ? (\n                  <pre dir=\"auto\" tabIndex={0} role=\"region\" aria-label={text.result} className=\"max-h-64 overflow-auto rounded-(--sr-radius-control) bg-(--sr-card) p-3 font-(family-name:--sr-font-code) text-(length:--sr-text-xs)/[1.4] leading-relaxed whitespace-pre-wrap outline-(--sr-mark) -outline-offset-2 focus-visible:outline-2\">\n                    {result}\n                  </pre>\n                ) : (\n                  result\n                )}\n              </section>\n            )}\n          </div>\n        </div>\n      </div>\n    </article>\n  );\n}\n\n/** Le SVG entier tourne, pas son arc : la carte graphique s'en charge, sans recalcul de mise en page. */\nconst SPIN = \"animate-spin [animation-duration:1.1s] [animation-play-state:var(--sr-loop)]\";\n\n/** La forme change avec l'état, pas seulement la couleur. */\nfunction StatusMark({ status }: { status: ToolCallStatus }) {\n  const tone = { queued: \"text-(--sr-ink-3)\", running: \"text-(--sr-mark)\", success: \"text-(--sr-good)\", error: \"text-(--sr-bad)\" }[status];\n  return (\n    <svg viewBox=\"0 0 16 16\" className={`size-4 shrink-0 ${tone} ${status === \"running\" ? SPIN : \"\"}`} fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.6\" aria-hidden=\"true\">\n      {status === \"queued\" && <circle cx=\"8\" cy=\"8\" r=\"6\" strokeDasharray=\"2.4 2.3\" />}\n      {status === \"running\" && (\n        <>\n          <circle cx=\"8\" cy=\"8\" r=\"6\" opacity=\"0.25\" />\n          <path d=\"M8 2a6 6 0 0 1 6 6\" strokeLinecap=\"round\" />\n        </>\n      )}\n      {status === \"success\" && <path d=\"M3 8.5l3.5 3.5L13 4.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\" />}\n      {status === \"error\" && <path d=\"M4 4l8 8M12 4l-8 8\" strokeLinecap=\"round\" />}\n    </svg>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/duration.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/duration.ts",
+      "content": "/**\n * Une durée lisible : « 340 ms », « 4,2 s », « 2 min 05 s », « 1 h 04 min ».\n * Elle est arrondie avant d'être découpée : 119,7 s donne « 2 min 00 s », jamais « 1 min 60 s ».\n */\nexport function formatDuration(ms: number, locale: string, digits = 1): string {\n  const whole = Math.max(0, ms);\n  if (whole > 0 && Math.round(whole) < 1000) return `${Math.round(whole)} ms`;\n  const seconds = Number((whole / 1000).toFixed(digits));\n  if (seconds < 60) return `${seconds.toLocaleString(locale, { maximumFractionDigits: digits })} s`;\n  const two = (n: number) => String(n).padStart(2, \"0\");\n  const all = Math.round(whole / 1000);\n  if (all < 3600) return `${Math.floor(all / 60)} min ${two(all % 60)} s`;\n  const minutes = Math.round(whole / 60_000);\n  return `${Math.floor(minutes / 60)} h ${two(minutes % 60)} min`;\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-font-code": "var(--font-mono, ui-monospace, monospace)",
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-inner": "4px",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-ease-move": "cubic-bezier(0.6, 0.04, 0.18, 1)",
+        "--sr-loop": "running",
+        "--sr-surface": "#fafafb",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-good": "#176b41",
+        "--sr-bad": "#b32d16",
+        "--sr-bad-wash": "#fce8e3"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-surface": "#fafafb",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-good": "#176b41",
+        "--sr-bad": "#b32d16",
+        "--sr-bad-wash": "#fce8e3"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-surface": "#0b0b0d",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-mark": "#f5f5f7",
+        "--sr-good": "#63cf97",
+        "--sr-bad": "#ff8a70",
+        "--sr-bad-wash": "#2d1510"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms",
+          "--sr-ease-move": "linear",
+          "--sr-loop": "paused"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms",
+        "--sr-ease-move": "linear",
+        "--sr-loop": "paused"
+      }
+    }
+  },
+  "meta": {
+    "family": "agent-ui",
+    "group": "Voir ce qu'il fait",
+    "file": "packages/ui/agent-ui/tool-call-card.tsx",
+    "export": "ToolCallCard",
+    "line": "Un appel d'outil, en une ligne",
+    "when": "Rendre vérifiable ce que l'agent a fait dans une conversation, sans noyer la réponse.",
+    "avoid": "Plus de cinq appels à la suite : les regrouper sous une seule ligne, ou passer à Trace Waterfall.",
+    "weight": {
+      "first": 2.1
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "name",
+        "type": "string",
+        "required": true,
+        "description": "Nom de l'outil, tel que l'agent l'appelle."
+      },
+      {
+        "name": "status",
+        "type": "ToolCallStatus",
+        "required": true,
+        "description": "État de l'appel."
+      },
+      {
+        "name": "args",
+        "type": "Record<string, unknown>",
+        "required": false,
+        "description": "Arguments envoyés. Résumés sur une ligne, détaillés à l'ouverture."
+      },
+      {
+        "name": "result",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Résultat : texte brut ou élément déjà mis en forme."
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "required": false,
+        "description": "Message d'erreur, affiché sans avoir à ouvrir la carte."
+      },
+      {
+        "name": "durationMs",
+        "type": "number",
+        "required": false,
+        "description": "Durée mesurée, en millisecondes, une fois l'appel terminé."
+      },
+      {
+        "name": "startedAt",
+        "type": "number",
+        "required": false,
+        "description": "Début de l'appel (`Date.now()`). Affiche un chronomètre pendant l'exécution."
+      },
+      {
+        "name": "onRetry",
+        "type": "() => void",
+        "required": false,
+        "description": "Relance l'appel. Le bouton n'apparaît qu'en cas d'erreur."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Ouvre les détails au premier affichage."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": "\"fr-FR\"",
+        "description": "Langue des nombres et des dates."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "ToolCallStatus",
+        "code": "type ToolCallStatus = \"queued\" | \"running\" | \"success\" | \"error\";"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  queued: \"En file\",\n  running: \"En cours\",\n  success: \"Réussi\",\n  error: \"Échec\",\n  args: \"Arguments\",\n  result: \"Résultat\",\n  noArgs: \"Aucun argument\",\n  noResult: \"Pas encore de résultat\",\n  retry: \"Relancer\",\n  more: (count: number) => ` et ${count} de plus`,\n  absent: \"indéfini\",\n};"
+      }
+    ],
+    "usage": "<ToolCallCard name=\"search_orders\" status=\"success\" args={{ status: \"late\", limit: 20 }} result={text} durationMs={412} />",
+    "prompt": "Ajoute ToolCallCard (Sillage Research) à ce projet React 19 et Tailwind v4. Un appel d'outil résumé en une ligne, avec ses arguments et son résultat à portée de clic.\nFichier : packages/ui/agent-ui/tool-call-card.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/tool-call-card\nImport : import { ToolCallCard } from \"@/components/sillage/agent-ui/tool-call-card\"\nProps : name: string; status: ToolCallStatus; args?: Record<string, unknown>; result?: ReactNode; error?: string; durationMs?: number; startedAt?: number; onRetry?: () => void; defaultOpen?: boolean; locale?: string; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Rendre vérifiable ce que l'agent a fait dans une conversation, sans noyer la réponse.\nÀ éviter : Plus de cinq appels à la suite : les regrouper sous une seule ligne, ou passer à Trace Waterfall.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- defaultOpen : false\n- locale : \"fr-FR\""
+  }
+}

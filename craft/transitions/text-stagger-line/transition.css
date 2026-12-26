@@ -1,0 +1,34 @@
+/* text-stagger-line — un titre monte ligne par ligne, chacune derrière son propre bord. */
+:root {
+  --text-stagger-line-duration: var(--sr-dur-scene, 760ms);
+  --text-stagger-line-step: 90ms; /* retard d'une ligne sur la précédente */
+}
+/* Un span par ligne. Le masque recule exactement comme la ligne monte : le bord reste immobile, sans élément en plus. */
+.text-stagger-line > span {
+  display: block;
+  animation: text-stagger-line-up var(--text-stagger-line-duration) var(--sr-ease-enter, ease-out) calc(var(--i, 0) * var(--text-stagger-line-step)) backwards;
+}
+@keyframes text-stagger-line-up {
+  from {
+    translate: 0 100%;
+    clip-path: inset(-10% -5% 100% -5%);
+  }
+  /* 20 % de marge sous la ligne : les jambages (g, p, y) ne sont pas coupés. */
+  to {
+    translate: 0 0;
+    clip-path: inset(-10% -5% -20% -5%);
+  }
+}
+@keyframes text-stagger-line-fade {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .text-stagger-line > span {
+    animation: text-stagger-line-fade 120ms linear;
+  }
+}
+[data-motion="reduce"] .text-stagger-line > span {
+  animation: text-stagger-line-fade 120ms linear;
+}

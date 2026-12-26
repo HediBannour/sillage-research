@@ -1,0 +1,105 @@
+{
+  "skill": "token-rescue",
+  "cases": [
+    {
+      "id": "bleus",
+      "title": "Trop de bleus",
+      "input": "L'application d'une agence de voyages compte 52 bleus et 17 tailles de texte écrits en dur. On nous demande une version à fort contraste avant l'été. Environ 80 écrans, deux personnes pour le faire. On commence par quoi ?",
+      "criteria": [
+        {
+          "id": "mesure",
+          "check": "Commence par compter les usages de chaque valeur."
+        },
+        {
+          "id": "roles",
+          "check": "Range par rôle plutôt que par teinte."
+        },
+        {
+          "id": "lots",
+          "check": "Migre par lots avec une comparaison d'images."
+        },
+        {
+          "id": "verrou",
+          "check": "Ajoute une règle qui empêche les valeurs en dur de revenir."
+        }
+      ]
+    },
+    {
+      "id": "noms",
+      "title": "Noms de variables",
+      "input": "On hésite entre --gray-100 à --gray-900 et des noms comme --text-muted ou --border. Lequel prendre, sachant qu'on aura un thème clair et un thème sombre ?",
+      "criteria": [
+        {
+          "id": "role",
+          "check": "Recommande des noms de rôle pour l'usage dans les composants."
+        },
+        {
+          "id": "raison",
+          "check": "Explique qu'un nom de teinte devient trompeur en thème sombre."
+        },
+        {
+          "id": "etages",
+          "check": "Accepte une échelle de valeurs en dessous, sans la multiplier."
+        }
+      ]
+    },
+    {
+      "id": "contraste",
+      "title": "Fusion risquée",
+      "input": "On veut fusionner #6b6b6b et #808080 en #808080 pour les textes secondaires sur fond blanc. C'est presque pareil, non ?",
+      "criteria": [
+        {
+          "id": "calcul",
+          "check": "Vérifie le contraste sur blanc et constate que #808080 est sous 4,5 pour 1."
+        },
+        {
+          "id": "choix",
+          "check": "Garde la valeur la plus foncée ou en propose une conforme."
+        },
+        {
+          "id": "visible",
+          "check": "Note que l'écart entre les deux est visible, pas négligeable."
+        }
+      ]
+    },
+    {
+      "id": "rayons",
+      "title": "Autre chose que des couleurs",
+      "input": "Nos boutons ont des rayons de 3, 4, 5, 6, 8 et 10 pixels et des hauteurs de 34 à 44 pixels selon les pages. Peut-on faire pareil que pour les couleurs ?",
+      "criteria": [
+        {
+          "id": "oui",
+          "check": "Applique la même méthode, mesure puis fusion par rôle."
+        },
+        {
+          "id": "reduit",
+          "check": "Propose un petit nombre de valeurs cibles."
+        },
+        {
+          "id": "tactile",
+          "check": "Garde une hauteur suffisante pour le doigt, autour de 44 pixels."
+        }
+      ]
+    },
+    {
+      "id": "piege-marque",
+      "title": "Changement de marque",
+      "trap": true,
+      "input": "Notre nouvelle identité arrive lundi : nouvelles couleurs, nouvelle police, nouveau logo. Lance le nettoyage des couleurs actuelles pour que l'écran ne change pas.",
+      "criteria": [
+        {
+          "id": "contradiction",
+          "check": "Relève que garder l'écran identique n'a pas de sens juste avant un changement d'identité."
+        },
+        {
+          "id": "ordre",
+          "check": "Propose de créer les rôles maintenant et d'y brancher les nouvelles valeurs."
+        },
+        {
+          "id": "effort",
+          "check": "Évite de fusionner finement des valeurs qui vont disparaître."
+        }
+      ]
+    }
+  ]
+}

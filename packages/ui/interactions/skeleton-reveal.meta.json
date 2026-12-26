@@ -1,0 +1,14 @@
+{
+  "title": "Zero-Shift Skeleton",
+  "summary": "Un chargement dont rien ne bouge à l'arrivée : chaque barre occupe exactement la place du texte à venir.",
+  "line": "Les barres sont déjà à la bonne place",
+  "group": "retour",
+  "rank": 50,
+  "tags": ["attente", "texte"],
+  "when": "Une fiche ou une liste dont la forme est connue avant son contenu, et qui met plus de deux dixièmes de seconde à venir.",
+  "avoid": "Un contenu dont on ignore la longueur : mieux vaut une seule ligne d'attente que dix barres fausses.",
+  "detail": "Il n'y a pas de second composant à tenir à jour : c'est le vrai, avec des données d'exemple, dont chaque ligne de texte et chaque image sont repeintes en barres. `data-bar` donne une seule barre à un bloc entier. Une réponse en moins de 180 ms n'affiche aucune barre ; une fois montrées, elles restent assez pour ne pas clignoter.",
+  "a11y": "Pendant l'attente, le contenu d'exemple est inerte et ignoré : seul « Chargement » est annoncé. En mouvement réduit, le reflet ne passe pas.",
+  "usage": "<SkeletonReveal ready={profile !== null}>\n  <Profile {...(profile ?? SAMPLE)} />\n</SkeletonReveal>",
+  "mini": { "width": 380 }
+}

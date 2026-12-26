@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-personality-picker-carousel",
+  "type": "registry:item",
+  "title": "Personality Picker Carousel",
+  "description": "Choose by sliding, one notch at a time",
+  "categories": [
+    "demos",
+    "saisie"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/picker-carousel"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Selection and touch input",
+    "file": "packages/demos/07-personality-picker-carousel.json",
+    "component": "picker-carousel",
+    "inspiration": "Bevel, spotted in 21ar's open-ui index: choosing a character by swiping.",
+    "why": [
+      "The choice is in the center and large: there is nothing to check or confirm.",
+      "The neighbors stick out on the sides, so you know there are more.",
+      "The momentum always stops on an option, never between two."
+    ],
+    "when": "Three to eight options told apart by their look or their tone.",
+    "avoid": "A long list, or options to compare point by point.",
+    "prompt": "Recreate the “Personality Picker Carousel” gesture with the picker-carousel component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/picker-carousel\nWhy it works:\n- The choice is in the center and large: there is nothing to check or confirm.\n- The neighbors stick out on the sides, so you know there are more.\n- The momentum always stops on an option, never between two.\nUse it for: Three to eight options told apart by their look or their tone.\nAvoid it for: A long list, or options to compare point by point.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Split View",
+  "summary": "Deux panneaux et une poignée : elle accroche le milieu, et replie le panneau qu'on pousse trop loin.",
+  "line": "La poignée accroche le milieu, puis lâche",
+  "group": "orientation",
+  "rank": 45,
+  "span": 2,
+  "tags": ["geste", "clavier"],
+  "when": "Deux contenus lus ensemble : un plan et son texte, une demande et sa réponse, un code et son aperçu.",
+  "avoid": "Un écran de téléphone : l'un après l'autre se lit mieux que côte à côte.",
+  "detail": "À moins de douze pixels d'un repère, la poignée s'y pose et son trait s'épaissit. On sent l'arrêt sans regarder. Un double clic rend la place de départ.",
+  "a11y": "Une séparation ARIA : la part est annoncée, les flèches la déplacent, Entrée replie puis rouvre. Un panneau qui défile s'atteint avec Tab ; replié, il est inerte.",
+  "keyboard": [["← →", "Déplacer de deux pour cent"], ["Début, Fin", "Aller aux limites"], ["Entrée", "Replier, rouvrir"], ["Échap", "Abandonner le geste en cours"]],
+  "usage": "<SplitView label=\"Largeur du plan\" className=\"h-96\">\n  <Outline />\n  <Text />\n</SplitView>",
+  "mini": { "width": 704, "zoom": 1 }
+}

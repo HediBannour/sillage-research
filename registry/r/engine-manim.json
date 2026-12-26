@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "engine-manim",
+  "type": "registry:item",
+  "title": "Manim",
+  "description": "Des schémas et des courbes animés, écrits en Python, avec la rigueur d'un cours de mathématiques.",
+  "categories": [
+    "engines",
+    "video"
+  ],
+  "files": [
+    {
+      "path": "packages/motion-hub/manim/service_map.py",
+      "type": "registry:file",
+      "target": "sillage/recipes/manim/service_map.py",
+      "content": "\"\"\"Une panne et son contournement. Rendu : manim -qh service_map.py ServiceMap\"\"\"\n\nfrom manim import *\n\nINK, QUIET, SIGNAL = \"#F5F5F7\", \"#8E8E93\", \"#FFB14A\"\nconfig.background_color = \"#050505\"\nText.set_default(font=\"Noto Sans\")  # une police installée sur votre machine\n\n\ndef service(name: str) -> VGroup:\n    box = RoundedRectangle(corner_radius=0.14, width=2.5, height=1.05, color=INK, stroke_width=1.5, stroke_opacity=0.35, fill_color=\"#111114\", fill_opacity=1)\n    return VGroup(box, Text(name, color=INK, font_size=26))\n\n\nclass ServiceMap(Scene):\n    def construct(self):\n        shop = service(\"Boutique\").shift(LEFT * 4.6)\n        pay = service(\"Paiement A\").shift(UP * 1.35)\n        spare = service(\"Paiement B\").shift(DOWN * 1.35)\n        bank = service(\"Banque\").shift(RIGHT * 4.6)\n        roads = {\n            \"main\": [Line(shop.get_right(), pay.get_left()), Line(pay.get_right(), bank.get_left())],\n            \"spare\": [Line(shop.get_right(), spare.get_left()), Line(spare.get_right(), bank.get_left())],\n        }\n        for line in [*roads[\"main\"], *roads[\"spare\"]]:\n            line.set_stroke(QUIET, 2, opacity=0.5)\n\n        self.play(LaggedStart(*[FadeIn(s, shift=UP * 0.15) for s in (shop, pay, spare, bank)], lag_ratio=0.15), run_time=1.2)\n        self.play(*[Create(line) for line in [*roads[\"main\"], *roads[\"spare\"]]], run_time=0.8)\n\n        order = Dot(shop.get_right(), color=SIGNAL, radius=0.11)\n        note = Text(\"Les commandes passent par A.\", color=QUIET, font_size=28).to_edge(DOWN, buff=0.55)\n        self.play(FadeIn(order), FadeIn(note), run_time=0.4)\n        for line in roads[\"main\"]:\n            order.move_to(line.get_start())\n            self.play(MoveAlongPath(order, line), run_time=0.7, rate_func=smooth)\n        self.play(FadeOut(order), run_time=0.2)\n\n        # La panne se dit par la forme et par le texte, pas seulement par une couleur.\n        cross = Cross(pay[0], stroke_color=INK, stroke_width=3).scale(0.5)\n        self.play(Create(cross), pay.animate.set_opacity(0.3), *[line.animate.set_opacity(0.12) for line in roads[\"main\"]], run_time=0.6)\n        self.play(Transform(note, Text(\"A ne répond plus : B prend le relais.\", color=INK, font_size=28).move_to(note)), run_time=0.5)\n\n        for turn in range(2):\n            for line in roads[\"spare\"]:\n                order.move_to(line.get_start()).set_opacity(1)\n                self.play(MoveAlongPath(order, line), run_time=0.6 - turn * 0.15, rate_func=smooth)\n        self.play(FadeOut(order), spare[0].animate.set_stroke(SIGNAL, 2.5, 1), run_time=0.4)\n        self.wait(1)\n"
+    },
+    {
+      "path": "packages/motion-hub/manim/capacity_curve.py",
+      "type": "registry:file",
+      "target": "sillage/recipes/manim/capacity_curve.py",
+      "content": "\"\"\"Quand la demande dépasse la capacité. Rendu : manim -qh capacity_curve.py CapacityCurve\"\"\"\n\nfrom manim import *\n\nINK, QUIET, SIGNAL = \"#F5F5F7\", \"#8E8E93\", \"#4AA3E0\"\nconfig.background_color = \"#050505\"\nText.set_default(font=\"Noto Sans\")  # une police installée sur votre machine\nMONTHS = \"JFMAMJJA\"\nCAPACITY = 640\n\n\ndef demand(month: float) -> float:\n    return 210 * 1.21**month\n\n\nclass CapacityCurve(Scene):\n    def construct(self):\n        axes = Axes(x_range=[0, 7, 1], y_range=[0, 900, 300], x_length=10.4, y_length=4.6, tips=False, axis_config={\"color\": QUIET, \"stroke_width\": 1.5, \"stroke_opacity\": 0.5}).shift(DOWN * 0.35)\n        names = VGroup(*[Text(m, color=QUIET, font_size=20).next_to(axes.c2p(i, 0), DOWN, buff=0.2) for i, m in enumerate(MONTHS)])\n        limit = DashedLine(axes.c2p(0, CAPACITY), axes.c2p(7, CAPACITY), color=INK, stroke_width=2, dash_length=0.1)\n        limit_name = Text(\"Capacité, 640 commandes par jour\", color=INK, font_size=22).next_to(limit, UP, buff=0.14, aligned_edge=LEFT)\n        self.play(FadeIn(axes, names), run_time=0.6)\n        self.play(Create(limit), FadeIn(limit_name), run_time=0.8)\n\n        # Un seul nombre conduit tout : la courbe, le point et le texte.\n        now = ValueTracker(0.001)\n        curve = always_redraw(lambda: axes.plot(demand, x_range=[0, now.get_value(), 0.02], color=SIGNAL, stroke_width=4))\n        head = always_redraw(lambda: Dot(axes.c2p(now.get_value(), demand(now.get_value())), color=SIGNAL, radius=0.09))\n        count = always_redraw(lambda: Text(f\"{demand(now.get_value()):.0f}\", color=INK, font_size=30).next_to(head, UP + LEFT, buff=0.12))\n        self.add(curve, head, count)\n        crossing = 5.846  # 210 * 1.21**x = 640\n        self.play(now.animate.set_value(crossing), run_time=3, rate_func=smooth)\n        drop = DashedLine(axes.c2p(crossing, CAPACITY), axes.c2p(crossing, 0), color=INK, stroke_width=1.5, dash_length=0.08)\n        answer = Text(\"Fin juin, il faut une deuxième ligne.\", color=INK, font_size=30).to_edge(UP, buff=0.5)\n        self.play(Create(drop), FadeIn(answer, shift=DOWN * 0.1), run_time=0.7)\n        self.play(now.animate.set_value(7), run_time=1.2, rate_func=linear)\n        self.wait(1)\n"
+    }
+  ],
+  "meta": {
+    "family": "engines",
+    "group": "Vidéo et export",
+    "file": "packages/motion-hub/manim/fiche.json",
+    "homepage": "https://github.com/ManimCommunity/manim",
+    "license": "MIT",
+    "version": "0.22.1",
+    "line": "Schémas et courbes, en Python",
+    "limits": [
+      "Sous Linux, il faut d'abord installer Cairo et Pango, puis compiler. Comptez-le dans votre temps.",
+      "La police par défaut varie d'une machine à l'autre : nommez-la dans le script.",
+      "Aucune interactivité : le résultat est un film."
+    ],
+    "recipes": [
+      "Une panne et son contournement",
+      "Quand la demande dépasse la capacité"
+    ],
+    "prompt": "Utilise Manim (MIT, https://github.com/ManimCommunity/manim) dans ce projet. Des schémas et des courbes animés, écrits en Python, avec la rigueur d'un cours de mathématiques.\nMise en place : uv tool install manim\nÀ savoir :\n- Sous Linux, il faut d'abord installer Cairo et Pango, puis compiler. Comptez-le dans votre temps.\n- La police par défaut varie d'une machine à l'autre : nommez-la dans le script.\n- Aucune interactivité : le résultat est un film.\nRecette de départ : {{recette}}\nRespecte prefers-reduced-motion et arrête toute boucle quand l'élément quitte l'écran.",
+    "defaults": "Une panne et son contournement (packages/motion-hub/manim/service_map.py)"
+  }
+}

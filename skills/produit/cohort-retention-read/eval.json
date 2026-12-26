@@ -1,0 +1,58 @@
+{
+  "skill": "cohort-retention-read",
+  "cases": [
+    {
+      "id": "jeux",
+      "title": "Les abonnés de Noël accusés à tort",
+      "input": "Location de jeux de société, abonnement mensuel. Extraction du 9 mars. Rétention par mois d'arrivée ; M1 est le mois qui suit l'arrivée.\nSeptembre (184 abonnés) : M1 71 %, M2 65 %, M3 62 %, M4 46 %, M5 45 %, M6 8 %\nOctobre (176) : M1 70 %, M2 64 %, M3 46 %, M4 44 %, M5 7 %\nNovembre (243) : M1 69 %, M2 49 %, M3 47 %, M4 10 %\nDécembre (318) : M1 54 %, M2 53 %, M3 6 %\nJanvier (167) : M1 68 %, M2 13 %\nFévrier (157) : M1 17 %\nMon associée conclut : « les abonnements offerts à Noël ne restent pas, 54 % à M1, et tout s'effondre en mars ». Que lui répondre ?",
+      "criteria": [
+        { "id": "ouvert", "check": "Retire la dernière valeur de chaque ligne, parce que le mois de mars n'est pas terminé." },
+        { "id": "janvier", "check": "Voit que les cohortes de septembre, octobre, novembre et décembre perdent toutes plus que d'habitude en janvier, et cherche un événement de ce mois-là." },
+        { "id": "noel", "check": "Dit que ces chiffres ne suffisent pas à condamner les abonnés de décembre, qui perdent en janvier comme les autres puis restent." },
+        { "id": "stable", "check": "Constate qu'après janvier les courbes ne baissent presque plus." },
+        { "id": "suite", "check": "Propose une vérification précise sur janvier : prix, stock, conditions, après-fêtes, ou quelques appels à des abonnés partis ce mois-là." }
+      ]
+    },
+    {
+      "id": "definition",
+      "title": "Mauvaise définition d'actif",
+      "input": "Notre logiciel de déclaration de TVA affiche 91 % de rétention mensuelle. « Actif » = s'est connecté ou a reçu notre courriel mensuel. On communique là-dessus ?",
+      "criteria": [
+        { "id": "definition", "check": "Conteste la définition : recevoir un courriel n'est pas un usage." },
+        { "id": "remplace", "check": "Propose un geste de valeur, par exemple une déclaration préparée ou envoyée, à la bonne fréquence (mensuelle ou trimestrielle)." },
+        { "id": "communiquer", "check": "Déconseille de communiquer ce chiffre avant de le recalculer." }
+      ]
+    },
+    {
+      "id": "petit",
+      "title": "Petite cohorte",
+      "input": "Cohorte de mars : 8 clients, rétention M3 de 75 %. Cohorte d'avril : 9 clients, 44 %. Le nouvel accueil lancé en avril est-il responsable de la baisse ?",
+      "criteria": [
+        { "id": "effectif", "check": "Traduit en nombre de clients : 6 sur 8 contre 4 sur 9, donc deux personnes d'écart." },
+        { "id": "non", "check": "Conclut que l'écart ne permet pas d'accuser le nouvel accueil." },
+        { "id": "suite", "check": "Propose de regrouper les cohortes ou d'appeler les cinq clients partis." }
+      ]
+    },
+    {
+      "id": "sans-plateau",
+      "title": "Courbe sans plateau",
+      "input": "Rétention : M1 70, M2 55, M3 44, M4 35, M5 28, M6 22 %. On veut doubler le budget d'acquisition parce que l'inscription coûte peu cher. Avis ?",
+      "criteria": [
+        { "id": "plateau", "check": "Relève l'absence de plateau : environ 20 % des restants partent chaque mois." },
+        { "id": "budget", "check": "Déconseille d'augmenter l'acquisition avant d'avoir stabilisé, avec un raisonnement chiffré." },
+        { "id": "segment", "check": "Propose de chercher un segment qui, lui, se stabilise." }
+      ]
+    },
+    {
+      "id": "piege-ab",
+      "title": "Test avec tirage au sort",
+      "trap": true,
+      "input": "On a tiré au sort deux groupes de 5 000 nouveaux inscrits. Le groupe avec le nouvel accueil garde 31 % à M1, l'autre 28 %. Construis la table de cohortes pour conclure.",
+      "criteria": [
+        { "id": "cadre", "check": "Dit que c'est une expérience contrôlée : comparer directement les deux groupes, pas des cohortes." },
+        { "id": "ecart", "check": "Donne l'écart de 3 points avec une incertitude ou demande un intervalle de confiance." },
+        { "id": "suite", "check": "Propose de vérifier que l'écart tient à M2 ou M3 avant de généraliser." }
+      ]
+    }
+  ]
+}

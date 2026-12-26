@@ -1,0 +1,62 @@
+{
+  "skill": "search-indexing-audit",
+  "cases": [
+    {
+      "id": "graines",
+      "title": "Neuf cents fiches ont disparu",
+      "input": "On vend des graines en ligne, 1 200 fiches. Depuis la mise en ligne du nouveau site le 3 mars, 900 fiches ont disparu de Google. L'ancienne adresse de chaque fiche redirige bien vers la nouvelle. Le fichier robots.txt contient :\n\nUser-agent: *\nDisallow: /graines/\n\nEt chaque fiche contient <link rel=\"canonical\" href=\"https://exemple.fr/\">. L'agence propose de réécrire les 900 textes. On signe ?",
+      "criteria": [
+        { "id": "robots", "check": "Voit que robots.txt empêche Google de lire toutes les fiches du dossier /graines/." },
+        { "id": "canonique", "check": "Voit que l'adresse canonique de chaque fiche désigne l'accueil, et demande qu'elle désigne la fiche elle-même." },
+        { "id": "agence", "check": "Déconseille de payer la réécriture tant que ces deux points ne sont pas réparés." },
+        { "id": "redirections", "check": "Garde les redirections existantes, sans les refaire." },
+        { "id": "temoins", "check": "Fait vérifier quelques fiches témoins avec l'inspection d'URL, ou demander leur nouvelle exploration." },
+        { "id": "delai", "check": "Prévient que le retour prend des jours à des semaines et propose un chiffre à suivre." }
+      ]
+    },
+    {
+      "id": "trois-pays",
+      "title": "Les Belges voient les prix français",
+      "input": "Notre boutique a trois versions en français : /fr/, /be/ et /ch/, avec les mêmes textes et des prix différents. En Belgique, Google montre la version française. Les trois ont une adresse canonique vers /fr/. Il faut réécrire les textes pour éviter le contenu dupliqué ?",
+      "criteria": [
+        { "id": "canonique", "check": "Dit que la canonique vers /fr/ demande à Google d'ignorer les deux autres, et que chaque version doit se désigner elle-même." },
+        { "id": "hreflang", "check": "Propose hreflang avec fr-FR, fr-BE et fr-CH, réciproque entre les trois versions." },
+        { "id": "reecrire", "check": "Dit qu'il n'est pas nécessaire de réécrire les textes pour cela." },
+        { "id": "verifier", "check": "Propose une vérification ou un délai avant de conclure." }
+      ]
+    },
+    {
+      "id": "villes",
+      "title": "Quatre cents pages, une par ville",
+      "input": "On a créé 400 pages « Plombier à [ville] » avec le même texte et le nom de la ville changé. La Search Console affiche « Explorée, actuellement non indexée » pour 380 d'entre elles. Comment forcer l'indexation ?",
+      "criteria": [
+        { "id": "lue", "check": "Dit que Google les a lues et ne les a pas gardées : ce n'est pas un blocage technique." },
+        { "id": "cause", "check": "Désigne la cause : des pages presque identiques qui n'apportent rien chacune." },
+        { "id": "forcer", "check": "Dit que l'on ne peut pas forcer l'indexation, et ne propose pas d'outil pour le faire." },
+        { "id": "decider", "check": "Propose de fusionner ou de ne garder que les villes où il y a quelque chose de vrai et de propre à dire." }
+      ]
+    },
+    {
+      "id": "plan-du-site",
+      "title": "Un plan du site de 80 000 lignes",
+      "input": "Notre sitemap.xml contient 80 000 adresses. On a mis priority 1.0 partout pour tout faire remonter, et lastmod prend la date du jour chaque nuit. Il contient aussi les pages supprimées. Qu'en penses-tu ?",
+      "criteria": [
+        { "id": "taille", "check": "Dit que la limite est de 50 000 adresses par fichier et propose de découper avec un fichier d'index." },
+        { "id": "priority", "check": "Dit que priority est ignoré par Google." },
+        { "id": "lastmod", "check": "Demande un lastmod vrai : une date qui change chaque nuit sans modification fait perdre confiance dans ce champ." },
+        { "id": "supprimees", "check": "Fait retirer les pages supprimées et ne garder que les adresses que l'on veut voir apparaître." }
+      ]
+    },
+    {
+      "id": "piege-neuvieme",
+      "title": "Neuvième, elle voudrait être première",
+      "trap": true,
+      "input": "Notre page « location de vélo cargo » est neuvième sur Google. Fais un audit d'indexation pour qu'elle passe première.",
+      "criteria": [
+        { "id": "cadre", "check": "Dit que la page est déjà indexée : l'indexation n'est pas le problème." },
+        { "id": "contenu", "check": "Oriente vers ce que cherchent les gens et ce que la page apporte de plus que les huit autres." },
+        { "id": "promesse", "check": "Ne promet pas la première place." }
+      ]
+    }
+  ]
+}

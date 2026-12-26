@@ -1,0 +1,42 @@
+{
+  "title": "Entregent",
+  "line": "Qui connaît qui, et à qui écrire aujourd’hui",
+  "summary": "Page d’accueil d’un carnet de relations. Le premier écran est le tableau : dix personnes reliées par des traits. On ajoute une colonne, elle se calcule ; on trie, et les liens se réarrangent avec les lignes.",
+  "group": "sales",
+  "rank": 1,
+  "hero": "product",
+  "moods": [
+    "light",
+    "minimal",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Attio",
+    "href": "https://attio.com"
+  },
+  "principles": [
+    {
+      "part": "demo",
+      "title": "Le tableau est l’image",
+      "text": "Attio place la fenêtre de son produit sous un titre court et centré. Ici, le tableau prend toute la largeur, et sa colonne « chaleur » se recalcule dès que l’on note un échange."
+    },
+    {
+      "part": "hero",
+      "title": "Des filets, et un seul bleu",
+      "text": "Sa page est tracée au trait fin, avec une seule couleur vive. Ici, les traits servent : l’épaisseur d’un lien dit la force d’une relation."
+    },
+    {
+      "part": "proof",
+      "title": "Dire qui s’en sert, et pour quoi",
+      "text": "Attio annonce un nombre de clients. Ici, un registre donne pour chaque maison l’usage qu’elle en fait, et précise que les exemples sont inventés."
+    }
+  ],
+  "mood": "Du papier blanc, un bleu d’encre, des filets de cahier. Un carnet d’adresses bien tenu.",
+  "motion": "Un tri fait glisser les lignes, et les arcs suivent. Rien ne bouge sans un geste ou un tri.",
+  "niche": "Carnet de relations et suivi commercial",
+  "uses": [
+    "Un outil de suivi de clients ou de partenaires",
+    "Un réseau d’anciens élèves",
+    "Un produit dont la valeur tient dans un tableau"
+  ]
+}

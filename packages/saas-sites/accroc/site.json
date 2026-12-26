@@ -1,0 +1,41 @@
+{
+  "title": "Accroc",
+  "line": "Trois trous dans une étoffe, trois lignes de code",
+  "summary": "Page d’accueil d’un outil qui suit les erreurs d’une application. L’étoffe cramoisie du haut est déchirée à trois endroits, à la mesure des erreurs reçues ; on ouvre un accroc, on lit la ligne qui a cédé, on recoud.",
+  "group": "data",
+  "rank": 9,
+  "hero": "split",
+  "moods": [
+    "light",
+    "editorial"
+  ],
+  "inspired": {
+    "name": "Sentry",
+    "href": "https://sentry.io"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Une image qui prend parti",
+      "text": "Sentry ouvre sur une injonction en lettres dessinées et une illustration bariolée. Ici, l’image est l’erreur elle-même : un tissu, et le jour qui passe par les trous."
+    },
+    {
+      "part": "demo",
+      "title": "De l’erreur à la ligne",
+      "text": "Sentry réunit dans un même écran le nombre d’erreurs, l’envoi suspect et la ligne surlignée. La démonstration suit cet ordre, et l’envoi suspect y est calculé."
+    },
+    {
+      "part": "plans",
+      "title": "L’humour jusque dans les titres",
+      "text": "Chaque section de Sentry sourit un peu. Ici, même les tarifs s’y mettent : on vous souhaite de payer peu."
+    }
+  ],
+  "mood": "Un cramoisi de théâtre, du blanc rosé, des étiquettes de couturière. Sérieux sur la panne, léger sur le ton.",
+  "motion": "L’étoffe pend et bouge à peine ; elle suit la main si on la tire. Recoudre ferme vraiment le trou, point par point.",
+  "niche": "Suivi des erreurs d’applications",
+  "uses": [
+    "Un outil de suivi d’erreurs ou de qualité",
+    "Un service après-vente technique",
+    "Une page où un geste répare quelque chose"
+  ]
+}

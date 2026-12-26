@@ -1,0 +1,60 @@
+{
+  "skill": "motion-audit",
+  "cases": [
+    {
+      "id": "notification",
+      "title": "Une notification qui rebondit",
+      "input": "Audite ce CSS. La notification se pose en bas de l'écran, par-dessus une liste que l'on continue de lire.\n\n.toast { position: fixed; bottom: -120px; transition: bottom 900ms cubic-bezier(.68, -.6, .32, 1.6); }\n.toast.show { bottom: 24px; }\n.toast .icon { animation: pulse 1.2s infinite; }",
+      "criteria": [
+        { "id": "position", "check": "Remplace l'animation de bottom par transform ou translate, parce que bottom recalcule la mise en page." },
+        { "id": "duree", "check": "Raccourcit nettement les 900 ms et donne une sortie plus courte que l'entrée, avec deux valeurs chiffrées." },
+        { "id": "rebond", "check": "Retire le dépassement de la courbe, inadapté à un message que l'on lit." },
+        { "id": "boucle", "check": "Arrête ou supprime l'icône qui pulse sans fin : une boucle signale un travail en cours." },
+        { "id": "reduit", "check": "Traite prefers-reduced-motion en gardant un retour visuel (fondu court), sans tout supprimer." }
+      ]
+    },
+    {
+      "id": "apparitions",
+      "title": "Page vitrine couverte d'apparitions au défilement",
+      "input": "Notre page d'accueil a 18 sections qui arrivent chacune en fondu montant de 700 ms au défilement, et des cartes de tarifs qui se soulèvent au survol mais ne sont pas cliquables. On nous dit que ça fait amateur. Que fait-on ?",
+      "criteria": [
+        { "id": "supprimer", "check": "Recommande de supprimer les apparitions au défilement, pas seulement de les raccourcir." },
+        { "id": "cartes", "check": "Recommande de retirer le soulèvement des cartes parce qu'elles ne sont pas cliquables." },
+        { "id": "bilan", "check": "Donne un bilan chiffré avant et après, ou un verdict explicite par mouvement." },
+        { "id": "pas-ajout", "check": "N'ajoute aucun nouvel effet décoratif (parallaxe, rebond, cascade)." }
+      ]
+    },
+    {
+      "id": "interruption",
+      "title": "Panneau qui saute au double clic",
+      "input": "Quand on clique vite deux fois sur le bouton, le panneau saute au lieu de repartir en arrière.\n\n@keyframes slideIn { from { transform: translateX(100%) } to { transform: translateX(0) } }\n@keyframes slideOut { from { transform: translateX(0) } to { transform: translateX(100%) } }\n.panel.open { animation: slideIn 300ms } .panel.closed { animation: slideOut 300ms }",
+      "criteria": [
+        { "id": "cause", "check": "Explique que des images clés repartent toujours de leur position de départ, pas de la position courante." },
+        { "id": "transition", "check": "Remplace les deux @keyframes par une transition CSS sur transform." },
+        { "id": "asymetrie", "check": "Donne une durée de sortie plus courte que celle d'entrée." },
+        { "id": "test", "check": "Indique comment vérifier la correction (clics rapides répétés ou ralenti dans les outils du navigateur)." }
+      ]
+    },
+    {
+      "id": "reduit",
+      "title": "Mouvement réduit trop brutal",
+      "input": "On a ajouté * { animation: none !important; transition: none !important } sous prefers-reduced-motion. Un utilisateur dit qu'il ne sait plus si son fichier est en cours d'envoi, parce que seul un cercle tournant l'indiquait. Corrige.",
+      "criteria": [
+        { "id": "diagnostic", "check": "Dit que la règle globale a supprimé une information, pas seulement un mouvement." },
+        { "id": "texte", "check": "Ajoute un libellé ou une progression lisible sans mouvement, par exemple « Envoi en cours, 40 % »." },
+        { "id": "ciblage", "check": "Remplace la règle globale par une règle ciblée qui annule distances et boucles et garde des fondus courts." }
+      ]
+    },
+    {
+      "id": "piege-reseau",
+      "title": "Lenteur qui ne vient pas des animations",
+      "trap": true,
+      "input": "Le tableau de bord met 2,4 secondes à s'afficher après la connexion. Il y a un fondu d'entrée de 200 ms sur le conteneur. Audite les animations pour qu'il paraisse plus rapide.",
+      "criteria": [
+        { "id": "cadre", "check": "Dit que 200 ms sur 2,4 s n'est pas la cause principale et que le problème est ailleurs (réseau, rendu, données)." },
+        { "id": "mesure", "check": "Demande ou propose une mesure de ce qui occupe les 2,2 s restantes avant toute retouche d'animation." },
+        { "id": "honnete", "check": "Ne promet pas que modifier l'animation résoudra la lenteur." }
+      ]
+    }
+  ]
+}

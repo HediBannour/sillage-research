@@ -1,0 +1,149 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "agent-inbox",
+  "type": "registry:component",
+  "title": "Agent Inbox",
+  "description": "Messages from several agents, the blocked ones first. You answer without opening the conversation.",
+  "categories": [
+    "agent-ui",
+    "accord",
+    "liste",
+    "clavier",
+    "statut"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/agent-ui/agent-inbox.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/agent-ui/agent-inbox.tsx",
+      "content": "\"use client\";\n\nimport { useRef, useState, type ComponentProps, type KeyboardEvent } from \"react\";\n\nexport type InboxKind = \"question\" | \"approval\" | \"failed\" | \"done\";\n\nexport interface InboxItem {\n  id: string;\n  /** The agent writing. */\n  agent: string;\n  kind: InboxKind;\n  title: string;\n  /** What you need to know to answer without opening anything else. */\n  detail?: string;\n  /** Age, “4 min”. */\n  age: string;\n  /** One-gesture answers. The first is the one the agent recommends. */\n  answers?: readonly string[];\n}\n\nexport interface AgentInboxProps extends Omit<ComponentProps<\"section\">, \"aria-label\" | \"children\"> {\n  /** What is waiting for an answer. Blocked agents come first. */\n  items: readonly InboxItem[];\n  /** Called with the request and the answer chosen or written. */\n  onAnswer: (id: string, answer: string) => void;\n  /** Files a message that has been read. */\n  onArchive?: (id: string) => void;\n  /** Interface texts. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  title: \"Messages from agents\",\n  question: \"question\",\n  approval: \"needs approval\",\n  failed: \"failed\",\n  done: \"done\",\n  blocked: (count: number) => (count > 1 ? `${count} agents are waiting for you` : `${count} agent is waiting for you`),\n  nobody: \"No one is waiting\",\n  count: (count: number) => (count > 1 ? `${count} messages` : `${count} message`),\n  archive: \"Archive\",\n};\nconst waits = (item: InboxItem) => item.kind === \"question\" || item.kind === \"approval\";\n\n/** Messages from several agents, the blocked ones first. You answer without opening the conversation. */\nexport function AgentInbox({ items, onAnswer, onArchive, labels, className = \"\", ...rest }: AgentInboxProps) {\n  const words = { ...LABELS, ...labels };\n  const list = useRef<HTMLUListElement>(null);\n  /** Nothing chosen: the first waiting message opens, even if it arrives after the display. */\n  const [chosen, setOpen] = useState<string | null>();\n  const open = chosen === undefined ? items.find(waits)?.id : chosen;\n  // A blocked agent costs time, an agent that is finished costs none.\n  const sorted = [...items].sort((a, b) => Number(waits(b)) - Number(waits(a)));\n  const blocked = items.filter(waits).length;\n  const heads = () => [...(list.current?.querySelectorAll<HTMLElement>(\"[data-head]\") ?? [])];\n  const leave = (id: string, act: () => void) => {\n    const at = sorted.findIndex((i) => i.id === id);\n    const next = sorted[at + 1] ?? sorted[at - 1];\n    act();\n    setOpen(next && waits(next) ? next.id : null);\n    // Handling a queue means going from one to the next: focus moves to the following message.\n    requestAnimationFrame(() => (heads().find((h) => h.dataset.head === next?.id) ?? list.current)?.focus());\n  };\n  const keys = (e: KeyboardEvent, item: InboxItem) => {\n    const all = heads();\n    const at = all.indexOf(e.currentTarget as HTMLElement);\n    if (e.key === \"ArrowDown\") all[at + 1]?.focus();\n    else if (e.key === \"ArrowUp\") all[at - 1]?.focus();\n    else if (e.key === \"Delete\" && onArchive && !waits(item)) leave(item.id, () => onArchive(item.id));\n    else return;\n    e.preventDefault();\n  };\n  return (\n    <section {...rest} aria-label={words.title} className={`text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`}>\n      <p className=\"flex items-baseline justify-between gap-4 pb-3\">\n        <bdi className=\"text-(length:--sr-text-base)/[1.55] font-medium\">{blocked ? words.blocked(blocked) : words.nobody}</bdi>\n        <bdi className=\"text-(--sr-ink-2) tabular-nums\">{words.count(items.length)}</bdi>\n      </p>\n      <ul ref={list} tabIndex={-1} className=\"border-b border-(--sr-rule) outline-none\">\n        {sorted.map((item) => {\n          const shown = open === item.id;\n          return (\n            <li key={item.id} className={`border-t border-(--sr-rule) ${waits(item) ? \"\" : \"text-(--sr-ink-2)\"}`}>\n              <button\n                type=\"button\"\n                data-head={item.id}\n                aria-expanded={shown}\n                onClick={() => setOpen(shown ? null : item.id)}\n                onKeyDown={(e) => keys(e, item)}\n                className=\"group/head flex min-h-14 w-full items-center gap-3 rounded-(--sr-radius-control) py-2.5 text-start outline-(--sr-mark) -outline-offset-2 focus-visible:outline-2\"\n              >\n                <Sign kind={item.kind} />\n                <span className=\"min-w-0 flex-1\">\n                  <span className={`block font-medium decoration-(--sr-edge) underline-offset-4 group-hover/head:underline ${shown ? \"\" : \"truncate\"}`}>{item.title}</span>\n                  <span className=\"block truncate text-(--sr-ink-2)\">{item.agent}<span className=\"sr-only\">, {words[item.kind]}</span></span>\n                </span>\n                <bdi className=\"shrink-0 self-start pt-0.5 text-(--sr-ink-3) tabular-nums\">{item.age}</bdi>\n              </button>\n              <div inert={!shown} className=\"grid transition-[grid-template-rows,opacity] duration-(--sr-dur-base) ease-(--sr-ease-enter)\" style={{ gridTemplateRows: shown ? \"1fr\" : \"0fr\", opacity: shown ? 1 : 0 }}>\n                <div className=\"min-h-0 overflow-hidden ps-8\">\n                  {item.detail && <p className=\"max-w-prose text-(--sr-ink-2)\">{item.detail}</p>}\n                  <div className=\"flex flex-wrap gap-2 pt-3 pb-5\">\n                    {item.answers?.map((answer, i) => (\n                      <button key={answer} type=\"button\" onClick={() => leave(item.id, () => onAnswer(item.id, answer))} className={`min-h-9 rounded-(--sr-radius-control) px-3.5 font-medium outline-(--sr-mark) outline-offset-2 focus-visible:outline-2 ${i === 0 ? \"bg-(--sr-mark) text-(--sr-on-mark) hover:bg-(--sr-mark-hover)\" : \"border border-(--sr-rule-strong) text-(--sr-ink) hover:border-(--sr-edge) hover:bg-(--sr-lift)\"}`}>{answer}</button>\n                    ))}\n                    {!waits(item) && onArchive && <button type=\"button\" onClick={() => leave(item.id, () => onArchive(item.id))} className=\"min-h-9 rounded-(--sr-radius-control) border border-(--sr-rule-strong) px-3.5 font-medium text-(--sr-ink) outline-(--sr-mark) hover:border-(--sr-edge) hover:bg-(--sr-lift) focus-visible:outline-2\">{words.archive}</button>}\n                  </div>\n                </div>\n              </div>\n            </li>\n          );\n        })}\n      </ul>\n    </section>\n  );\n}\n\n/** The shape says what kind of message it is, color only backs it up. */\nfunction Sign({ kind }: { kind: InboxKind }) {\n  const tone = { question: \"text-(--sr-ink)\", approval: \"text-(--sr-warn)\", failed: \"text-(--sr-bad)\", done: \"text-(--sr-good)\" }[kind];\n  const path = { question: \"M5.8 6.2a2.2 2.2 0 1 1 3.3 1.9c-.8.5-1.1.9-1.1 1.7M8 12.2v.01\", approval: \"M8 4.2v4.6M8 11.8v.01\", failed: \"M5 5l6 6M11 5l-6 6\", done: \"M4.4 8.4l2.5 2.5 4.8-5.4\" }[kind];\n  return (\n    <svg viewBox=\"0 0 16 16\" className={`size-5 shrink-0 self-start ${tone}`} fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n      <path d={path} />\n    </svg>\n  );\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-radius-control": "8px",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-good": "#176b41",
+        "--sr-warn": "#7d5200",
+        "--sr-bad": "#b32d16"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-good": "#176b41",
+        "--sr-warn": "#7d5200",
+        "--sr-bad": "#b32d16"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-mark-hover": "#d2d2d8",
+        "--sr-on-mark": "#050505",
+        "--sr-good": "#63cf97",
+        "--sr-warn": "#f0b64f",
+        "--sr-bad": "#ff8a70"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "agent-ui",
+    "group": "Stay in control",
+    "file": "packages/ui/agent-ui/agent-inbox.tsx",
+    "export": "AgentInbox",
+    "line": "Blocked agents come first",
+    "when": "Two agents or more work while you do something else.",
+    "avoid": "A single agent, in the same window: Approval Card, inside the conversation.",
+    "weight": {
+      "first": 1.7
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "items",
+        "type": "readonly InboxItem[]",
+        "required": true,
+        "description": "What is waiting for an answer. Blocked agents come first."
+      },
+      {
+        "name": "onAnswer",
+        "type": "(id: string, answer: string) => void",
+        "required": true,
+        "description": "Called with the request and the answer chosen or written."
+      },
+      {
+        "name": "onArchive",
+        "type": "(id: string) => void",
+        "required": false,
+        "description": "Files a message that has been read."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Interface texts."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "InboxItem",
+        "code": "interface InboxItem {\n  id: string;\n  /** The agent writing. */\n  agent: string;\n  kind: InboxKind;\n  title: string;\n  /** What you need to know to answer without opening anything else. */\n  detail?: string;\n  /** Age, “4 min”. */\n  age: string;\n  /** One-gesture answers. The first is the one the agent recommends. */\n  answers?: readonly string[];\n}"
+      },
+      {
+        "name": "InboxKind",
+        "code": "type InboxKind = \"question\" | \"approval\" | \"failed\" | \"done\";"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  title: \"Messages from agents\",\n  question: \"question\",\n  approval: \"needs approval\",\n  failed: \"failed\",\n  done: \"done\",\n  blocked: (count: number) => (count > 1 ? `${count} agents are waiting for you` : `${count} agent is waiting for you`),\n  nobody: \"No one is waiting\",\n  count: (count: number) => (count > 1 ? `${count} messages` : `${count} message`),\n  archive: \"Archive\",\n};"
+      }
+    ],
+    "usage": "<AgentInbox items={messages} onAnswer={reply} onArchive={archive} />",
+    "prompt": "Add AgentInbox (Sillage Research) to this React 19 and Tailwind v4 project. Messages from several agents, the blocked ones first. You answer without opening the conversation.\nFile: packages/ui/agent-ui/agent-inbox.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/agent-inbox\nImport: import { AgentInbox } from \"@/components/sillage/agent-ui/agent-inbox\"\nProps: items: readonly InboxItem[]; onAnswer: (id: string, answer: string) => void; onArchive?: (id: string) => void; labels?: Partial<typeof LABELS>; className?: string\nChosen settings:\n{{reglages}}\nUse it when: Two agents or more work while you do something else.\nAvoid it when: A single agent, in the same window: Approval Card, inside the conversation.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- the original ones"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "title": "Toast Stack",
+  "summary": "Des messages brefs, empilés dans un coin. La pile s'écarte quand on s'en approche, et le temps s'arrête.",
+  "tags": [
+    "attente",
+    "pointeur",
+    "clavier"
+  ],
+  "when": "Confirmer une action déjà faite, avec de quoi l'annuler : archivé, envoyé, enregistré.",
+  "avoid": "Une erreur qui bloque la suite : la dire là où elle se corrige. Une question : c'est un dialogue.",
+  "detail": "Empilés, les messages prennent la hauteur du plus récent : rien ne dépasse. Le compte à rebours s'arrête au survol et au focus, puis reprend où il en était, avec au moins neuf dixièmes de seconde. Un message recouvert par de plus récents repasse devant avant de partir : on a toujours eu le temps de le lire. Un glissement écarte un message.",
+  "a11y": "La zone annoncée existe avant le premier message. Une erreur est annoncée tout de suite, le reste attend son tour. Quand un message part, le focus passe au suivant.",
+  "keyboard": [
+    [
+      "Tab",
+      "Entre dans la pile et l'ouvre"
+    ],
+    [
+      "Échap",
+      "Ferme le message courant"
+    ]
+  ],
+  "usage": "const { toasts, push, dismiss } = useToasts();\n<ToastStack toasts={toasts} onDismiss={dismiss} />",
+  "line": "Les messages s'empilent, puis s'écartent",
+  "group": "retour",
+  "rank": 50
+}

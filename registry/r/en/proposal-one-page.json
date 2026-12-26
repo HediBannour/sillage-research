@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "proposal-one-page",
+  "type": "registry:item",
+  "title": "The one-page proposal",
+  "description": "Writes a one-page sales proposal from what the customer really said, with their situation, the intended result, two comparable options, what is not included and the next step with its date. Use when a quote or an offer must be sent after a first exchange, or when proposals go unanswered. Do not use for a call for tenders with an imposed format, or before having talked with the customer.",
+  "categories": [
+    "skills",
+    "ventes"
+  ],
+  "files": [
+    {
+      "path": "en/skills/proposal-one-page/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/proposal-one-page/SKILL.md",
+      "content": "---\nname: proposal-one-page\ndescription: Writes a one-page sales proposal from what the customer really said, with their situation, the intended result, two comparable options, what is not included and the next step with its date. Use when a quote or an offer must be sent after a first exchange, or when proposals go unanswered. Do not use for a call for tenders with an imposed format, or before having talked with the customer.\nmetadata:\n  domain: sales\n  version: \"1.0\"\n  translated-from: \"fr-01d54fe0ad1d\"\n---\n\n# The one-page proposal\n\nA proposal is not read by the person you met. It is **passed on** to someone who was not there and who asks: why now, how much, and what are we risking?\n\n## When to use it\n\n- “Send us an offer”, a quote to prepare, proposals left without an answer.\n\n## When not to use it\n\n- The need, the budget or the person who decides is unknown: `discovery-call-plan`.\n- A tender with a scoring grid: answer the grid, point by point.\n\n## Procedure\n\n### 1. Gather their words\n\nReread the notes. Extract three sentences **from the customer**: the problem, what it costs, what happens if nothing changes. One sentence is missing? Ask for it before writing.\n\n### 2. Choose a single result\n\n“Close the month in 3 days instead of 9.” The result belongs to the customer, not to the supplier. If it has no figure, write how we will know.\n\n### 3. Write six blocks\n\n1. **Your situation**: three lines, in their words.\n2. **The result aimed for**, and how it is observed.\n3. **What we will do**: three to five deliverables, each with a date.\n4. **Two options**: the recommended one and a smaller one. Same structure, visible differences.\n5. **What is not included**, and what we need from you.\n6. **What comes next**: a date, an action, a person.\n\n### 4. Present the price without apologizing for it\n\nTotal, frequency, taxes, payment terms, validity. Next to it, what the current situation costs, **with the customer's calculation**. No fake crossed-out discount. If a discount exists, it is traded for something: duration, payment in advance, scope.\n\n### 5. Say the risk first\n\nWhat could go wrong and what is planned. “If your 2019 data is unusable, we will know in week 1, and you can stop there.” The absent person will think of it anyway.\n\n### 6. Remove\n\nYour history, your values, your twelve other services. Each line that would suit another customer just as well goes out. The page must fit on a phone screen in three scrolls.\n\n### 7. Present it, then send it\n\nOffer fifteen minutes to go through it together. Correct it live, send it just after. A useful follow-up brings a new fact; “I am just following up” is not one.\n\n### 8. Deliver\n\nThe page, the list of missing facts, the four-line email that goes with it, and the two questions the absent person will ask, with their answers.\n\n## Examples\n\n### Good: two readable options\n\n> **A. Full closing**, 6 weeks, €14,400 excluding VAT. **B. Bank reconciliation only**, 2 weeks, €4,800 excluding VAT; does not reduce the 9 days, but removes the 11 h of checking off. Recommendation: A. If the quarter's budget is taken, B is a real start, deductible from A for 3 months.\n\nOption B is not a scarecrow.\n\n### Good: refusing to write too early\n\n> The decision-maker and the date of the next closing are missing. Email sent: two questions, and a slot on Thursday. The proposal waits two days.\n\n### Counterexample: the brochure\n\n> Eighteen pages: “Recognized leader”, a map of the offices, the methodology in five pillars, and the price on page 17.\n\nNothing was written for this customer; they will see it.\n\n## Limits and failure modes\n\n- Some sales require appendices: terms and conditions, security, references. They go behind the page, not in it.\n- A promise of a result can be legally binding. Distinguish what is guaranteed from what is aimed for.\n- A perfect page does not replace a decision-maker who was never met.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Sales",
+    "domain": "ventes",
+    "file": "en/skills/proposal-one-page/SKILL.md",
+    "evals": "skills/ventes/proposal-one-page/eval.json",
+    "cases": 5,
+    "prompt": "Install the skill “proposal-one-page” (en/skills/proposal-one-page/SKILL.md) in this project's skills folder, then apply it to my request.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/proposal-one-page"
+  }
+}

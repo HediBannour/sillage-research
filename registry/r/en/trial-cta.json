@@ -1,0 +1,205 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "trial-cta",
+  "type": "registry:component",
+  "title": "Trial CTA",
+  "description": "A pricing button that states the amount due today, then the date and amount of what follows.",
+  "categories": [
+    "cta",
+    "formulaire",
+    "pointeur",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/cta/trial-cta.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/cta/trial-cta.tsx",
+      "content": "\"use client\";\n\nimport { useId, useState, useSyncExternalStore, type ComponentProps, type CSSProperties } from \"react\";\nimport { addDays, dayNow, dayWriter } from \"@/lib/sillage/day\";\n\nexport type TrialPeriod = \"month\" | \"year\";\n\nexport interface TrialCtaProps extends Omit<ComponentProps<\"div\">, \"children\"> {\n  /** Price of one seat, per month and per year. */\n  price: { month: number; year: number };\n  /**\n   * Free days. 0: no trial, and the button states the amount due.\n   * @default 14\n   */\n  trialDays?: number;\n  /**\n   * Days before the end of the trial when you write to the person. 0: no reminder, and none is promised.\n   * @default 3\n   */\n  reminder?: number;\n  /** Seats at the start. */\n  defaultSeats?: number;\n  /**\n   * Highest number of seats.\n   * @default 50\n   */\n  maxSeats?: number;\n  /** Starts the trial or the purchase, with what was chosen. */\n  onStart: (choice: { seats: number; period: TrialPeriod; total: number }) => void;\n  /**\n   * Currency, ISO code.\n   * @default \"EUR\"\n   */\n  currency?: string;\n  /**\n   * Language of numbers and dates.\n   * @default \"en-US\"\n   */\n  locale?: string;\n  /** Today, in the “2026-12-25” format. By default, the person's date. */\n  today?: string;\n  /** Interface texts. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  period: \"Billing period\",\n  month: \"Monthly\",\n  year: \"Yearly\",\n  seats: \"Seats\",\n  fewer: \"One seat fewer\",\n  more: \"One seat more\",\n  start: \"Start the trial\",\n  buy: \"Pay\",\n  now: (sum: string) => `${sum} today`,\n  today: \"Today\",\n  open: \"Everything is open, and you pay nothing.\",\n  remind: \"We write to tell you the trial is ending.\",\n  after: (days: number) => `Day ${days}`,\n  first: (sum: string, period: \"month\" | \"year\") => `First payment: ${sum}, then every ${period}.`,\n  cancel: \"Until then, you can stop in one click.\",\n};\nconst never = () => () => {};\n\n/** A pricing button that states the amount due today, then the date and amount of what follows. */\nexport function TrialCta({ price, trialDays = 14, reminder = 3, defaultSeats = 1, maxSeats = 50, onStart, currency = \"EUR\", locale = \"en-US\", today, labels, className = \"\", ...rest }: TrialCtaProps) {\n  const words = { ...LABELS, ...labels };\n  const id = useId();\n  const [seats, setSeats] = useState(defaultSeats);\n  const [period, setPeriod] = useState<TrialPeriod>(\"month\");\n  /** Which way the price just moved: it arrives from that side. */\n  const [way, setWay] = useState(1);\n  // The person's date is not the server's: it is written once the page is on their side.\n  const own = useSyncExternalStore(never, () => dayNow(), () => null);\n  const start = today ?? own;\n  const total = seats * price[period];\n  const money = (value: number) => new Intl.NumberFormat(locale, { style: \"currency\", currency, minimumFractionDigits: Number.isInteger(value) ? 0 : 2 }).format(value);\n  const when = (days: number) => (start ? dayWriter(locale, { day: \"numeric\", month: \"long\" })(addDays(start, days)) : words.after(days));\n  const count = (next: number) => {\n    const to = Math.max(1, Math.min(maxSeats, next));\n    setWay(to > seats ? 1 : -1);\n    setSeats(to);\n  };\n  const steps = trialDays\n    ? [\n        { at: 0, title: words.today, text: words.open },\n        ...(reminder > 0 && reminder < trialDays ? [{ at: trialDays - reminder, title: when(trialDays - reminder), text: words.remind }] : []),\n        { at: trialDays, title: when(trialDays), text: `${words.first(money(total), period)} ${words.cancel}` },\n      ]\n    : [];\n  const step = \"grid size-11 place-items-center rounded-(--sr-radius-control) outline-(--sr-mark) -outline-offset-2 hover:bg-(--sr-lift) focus-visible:outline-2 aria-disabled:text-(--sr-ink-3) aria-disabled:hover:bg-transparent\";\n  return (\n    <div {...rest} className={`[:where(&)]:w-full [:where(&)]:max-w-md text-(--sr-ink) ${className}`}>\n      <div className=\"flex flex-wrap items-end justify-between gap-x-6 gap-y-4\">\n        <fieldset className=\"min-w-0\">\n          <legend className=\"mb-1.5 text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2)\">{words.period}</legend>\n          <div className=\"flex rounded-(--sr-radius-control) bg-(--sr-card) p-1\">\n            {([\"month\", \"year\"] as const).map((one) => (\n              <label key={one} className=\"relative cursor-pointer rounded-[calc(var(--sr-radius-control)-2px)] px-3.5 py-2 text-(length:--sr-text-sm)/[1.45] font-medium text-(--sr-ink-2) transition-colors duration-(--sr-dur-quick) has-checked:bg-(--sr-paper) has-checked:text-(--sr-ink) has-checked:shadow-[0_0_0_1px_var(--sr-rule-strong)] has-focus-visible:outline-2 has-focus-visible:outline-(--sr-mark)\">\n                <input\n                  type=\"radio\"\n                  name={id}\n                  value={one}\n                  checked={period === one}\n                  onChange={() => {\n                    setWay(price[one] > price[period] ? 1 : -1);\n                    setPeriod(one);\n                  }}\n                  className=\"absolute inset-0 cursor-pointer appearance-none opacity-0\"\n                />\n                {words[one]}\n              </label>\n            ))}\n          </div>\n        </fieldset>\n        <div role=\"group\" aria-labelledby={`${id}-seats`}>\n          <p id={`${id}-seats`} className=\"mb-1.5 text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2)\">{words.seats}</p>\n          <div className=\"flex items-center rounded-(--sr-radius-control) bg-(--sr-card)\">\n            <button type=\"button\" aria-label={words.fewer} aria-disabled={seats <= 1} onClick={() => count(seats - 1)} className={step}><svg viewBox=\"0 0 16 16\" className=\"size-4\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" aria-hidden=\"true\"><path d=\"M3.5 8h9\" /></svg></button>\n            <output className=\"w-8 text-center font-medium tabular-nums\">{seats}</output>\n            <button type=\"button\" aria-label={words.more} aria-disabled={seats >= maxSeats} onClick={() => count(seats + 1)} className={step}><svg viewBox=\"0 0 16 16\" className=\"size-4\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" aria-hidden=\"true\"><path d=\"M3.5 8h9M8 3.5v9\" /></svg></button>\n          </div>\n        </div>\n      </div>\n      <div className=\"group/trial mt-6\">\n        <button type=\"button\" onClick={() => onStart({ seats, period, total })} aria-describedby={steps.length ? `${id}-steps` : undefined} className=\"flex min-h-14 w-full flex-wrap items-center justify-between gap-x-6 gap-y-1 rounded-(--sr-radius-panel) bg-(--sr-mark) px-6 py-3 text-start font-medium text-(--sr-on-mark) outline-(--sr-mark) outline-offset-2 transition-[background-color,scale] duration-(--sr-dur-tap) hover:bg-(--sr-mark-hover) focus-visible:outline-2 active:scale-[0.99] forced-colors:border\">\n          <span>{trialDays ? words.start : words.buy}</span>\n          <span className=\"overflow-hidden tabular-nums\">\n            <span key={trialDays ? 0 : total} className=\"block [transition:translate_var(--sr-dur-base)_var(--sr-ease-enter),opacity_var(--sr-dur-base)] starting:translate-y-(--from) starting:opacity-0\" style={{ \"--from\": `calc(${way * 80}% * var(--sr-travel))` } as CSSProperties}><bdi>{words.now(money(trialDays ? 0 : total))}</bdi></span>\n          </span>\n        </button>\n        {steps.length > 0 && (\n          <ol id={`${id}-steps`} className=\"mt-6\">\n            {steps.map(({ at, title, text }, i) => (\n              <li key={at} className=\"relative grid grid-cols-[1.25rem_minmax(0,1fr)] gap-x-3 pb-5 last:pb-0\">\n                {/* On button hover, the line runs down from one date to the next: you see what you are signing. */}\n                {i < steps.length - 1 && (\n                  <span aria-hidden=\"true\" className=\"absolute start-[0.5625rem] top-4 -bottom-1 w-0.5 bg-(--sr-rule-strong)\">\n                    <span className=\"block size-full origin-top scale-y-0 bg-(--sr-mark) transition-[scale] duration-(--sr-dur-slow) ease-(--sr-ease-move) group-has-[button:hover]/trial:scale-y-100 group-has-[button:focus-visible]/trial:scale-y-100\" style={{ transitionDelay: `calc(${i} * var(--sr-dur-slow))` }} />\n                  </span>\n                )}\n                <span aria-hidden=\"true\" className={`relative mx-auto mt-1 size-3 rounded-full border-2 transition-[background-color,border-color] duration-(--sr-dur-base) group-has-[button:hover]/trial:border-(--sr-mark) group-has-[button:hover]/trial:bg-(--sr-mark) group-has-[button:focus-visible]/trial:border-(--sr-mark) group-has-[button:focus-visible]/trial:bg-(--sr-mark) ${i === 0 ? \"border-(--sr-mark) bg-(--sr-mark)\" : \"border-(--sr-edge) bg-(--sr-paper)\"}`} style={{ transitionDelay: `calc(${i} * var(--sr-dur-slow))` }} />\n                <p className=\"text-(length:--sr-text-sm)/[1.45]\">\n                  <span className=\"block font-medium\"><bdi>{title}</bdi></span>\n                  <span className=\"text-(--sr-ink-2)\">{text}</span>\n                </p>\n              </li>\n            ))}\n          </ol>\n        )}\n      </div>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/day.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/day.ts",
+      "content": "/** day: days written “2026-12-22”, without an hour or a time zone. A day chosen in Nantes stays the same in Tokyo. */\n\nconst pad = (n: number, size = 2) => String(n).padStart(size, \"0\");\nconst time = (day: string) => Date.parse(`${day}T00:00:00Z`);\nconst write = (at: number) => new Date(at).toISOString().slice(0, 10);\n\n/** A day that exists, or `null`: April 31 is not one. */\nexport function dayOf(year: number, month: number, day: number): string | null {\n  const text = `${pad(year, 4)}-${pad(month)}-${pad(day)}`;\n  const at = time(text);\n  return Number.isNaN(at) || write(at) !== text ? null : text;\n}\n/** What day it is, in the person's own time. */\nexport const dayNow = (now = new Date()) => `${pad(now.getFullYear(), 4)}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;\nexport const addDays = (day: string, count: number) => write(time(day) + count * 86_400_000);\nexport const daysBetween = (from: string, to: string) => Math.round((time(to) - time(from)) / 86_400_000);\n/** The same day, `count` months further on. January 31 gives February 28. */\nexport function addMonths(day: string, count: number): string {\n  const [year = 0, month = 1, date = 1] = day.split(\"-\").map(Number);\n  const first = new Date(Date.UTC(year, month - 1 + count, 1));\n  const last = new Date(Date.UTC(year, month + count, 0)).getUTCDate();\n  return `${pad(first.getUTCFullYear(), 4)}-${pad(first.getUTCMonth() + 1)}-${pad(Math.min(date, last))}`;\n}\n/** The first of the month. */\nexport const monthOf = (day: string) => `${day.slice(0, 7)}-01`;\n/** 1 Monday … 7 Sunday. */\nexport const weekdayOf = (day: string) => new Date(time(day)).getUTCDay() || 7;\n/** The first day of this day's week. */\nexport const weekOf = (day: string, first: number) => addDays(day, -((weekdayOf(day) - first + 7) % 7));\n\nconst SUNDAY = \"AG AS BD BR BS BT BW BZ CA CO DM DO ET GT GU HK HN ID IL IN JM JP KE KH KR LA MH MM MO MT MX MZ NI NP PA PE PH PK PR PT PY SA SG SV TH TT TW UM US VE VI WS YE ZA ZW\";\nconst SATURDAY = \"AE AF BH DJ DZ EG IQ IR JO KW LY OM QA SD SY\";\n/** The day that opens the week in this language: Monday in France, Sunday in the United States, Saturday in Egypt. */\nexport function weekStart(locale: string): number {\n  // Not every browser can say it: without this list, the server and the page would not agree.\n  const region = new Intl.Locale(locale).maximize().region ?? \"\";\n  return SUNDAY.includes(region) ? 7 : SATURDAY.includes(region) ? 6 : 1;\n}\n\n/** Writes a day. Always in universal time: that is how it is stored. */\nexport const dayWriter = (locale: string, style: Intl.DateTimeFormatOptions) => {\n  const full = new Intl.DateTimeFormat(locale, { ...style, timeZone: \"UTC\" });\n  return (day: string) => full.format(time(day));\n};\n\n/** Without accents or punctuation. “1er”, “2nd” and “3º” become numbers. */\nconst flat = (text: string) => text.normalize(\"NFD\").replace(/\\p{M}/gu, \"\").toLowerCase().replace(/[’ʼ]/g, \"'\").replace(/[.,]/g, \" \").replace(/(\\d)(?:er|st|nd|rd|th|[ºª])(?=\\s|$)/g, \"$1\").replace(/\\s+/g, \" \").trim();\n\ninterface Reading {\n  now: string;\n  locale: string;\n  /** Without a year written, the day is looked for between these bounds. */\n  min?: string;\n  max?: string;\n}\n\ninterface Words {\n  /** “tomorrow”, “in 3 days”, “next week”: the phrase, and the day it leads to. */\n  near: [string, string][];\n  weekdays: string[][];\n  months: string[][];\n  /** The order of day, month and year in a number such as 12/3. */\n  order: (\"day\" | \"month\" | \"year\")[];\n}\n/** The words of time in this language, asked from the browser: nothing is translated here. */\nfunction wordsOf(now: string, locale: string): Words {\n  // “the day before yesterday” and “2 days ago” can both be said.\n  const near = ([\"auto\", \"always\"] as const)\n    .map((numeric) => new Intl.RelativeTimeFormat(locale, { numeric }))\n    .flatMap((ago) => [\n      ...Array.from({ length: 91 }, (_, i) => i - 30).map((n): [string, string] => [flat(ago.format(n, \"day\")), addDays(now, n)]),\n      ...[-3, -2, -1, 1, 2, 3, 4, 5, 6, 8, 10, 12].map((n): [string, string] => [flat(ago.format(n, \"week\")), addDays(now, n * 7)]),\n      ...[-12, -6, -3, -2, -1, 1, 2, 3, 4, 5, 6, 9, 12].map((n): [string, string] => [flat(ago.format(n, \"month\")), addMonths(now, n)]),\n    ])\n    .sort((a, b) => Math.abs(daysBetween(now, a[1])) - Math.abs(daysBetween(now, b[1])));\n  const weekdays = ([\"long\", \"short\"] as const).map((weekday) => dayWriter(locale, { weekday }));\n  // Some languages do not write “March” and “March 12” with the same word.\n  const styles: Intl.DateTimeFormatOptions[] = [{ month: \"long\" }, { month: \"short\" }];\n  const months = Array.from({ length: 12 }, (_, i) => {\n    const at = Date.UTC(2024, i, 12);\n    return styles.flatMap((style) => [\n      flat(new Intl.DateTimeFormat(locale, { ...style, timeZone: \"UTC\" }).format(at)),\n      flat(new Intl.DateTimeFormat(locale, { ...style, day: \"numeric\", timeZone: \"UTC\" }).formatToParts(at).find((p) => p.type === \"month\")?.value ?? \"\"),\n    ]);\n  });\n  const order = new Intl.DateTimeFormat(locale, { day: \"numeric\", month: \"numeric\", year: \"numeric\", timeZone: \"UTC\" })\n    .formatToParts(0)\n    .map((p) => p.type)\n    .filter((t): t is \"day\" | \"month\" | \"year\" => t === \"day\" || t === \"month\" || t === \"year\");\n  return { near, weekdays: Array.from({ length: 7 }, (_, i) => weekdays.map((name) => flat(name(addDays(\"2024-01-01\", i))))), months, order };\n}\n\nconst yearOf = (text: string, now: string) => {\n  const year = Number(text);\n  if (text.length > 2) return year;\n  const age = Math.floor(Number(now.slice(0, 4)) / 100) * 100;\n  // “87” is 1987, “31” is 2031: more than twenty years ahead, the year is in the past.\n  return age + year > Number(now.slice(0, 4)) + 20 ? age + year - 100 : age + year;\n};\n\n/** The only name this beginning can mean, or -1. In French, “jui” hesitates between June and July. */\nfunction nameAt(names: readonly (readonly string[])[], word: string): number {\n  const exact = names.findIndex((all) => all.includes(word));\n  if (exact >= 0 || word.length < 3) return exact;\n  const found = names.flatMap((all, i) => (all.some((n) => n.startsWith(word)) ? [i] : []));\n  return found.length === 1 ? (found[0] ?? -1) : -1;\n}\n\n/**\n * The day a person has just typed: “12/3”, “March 12”, “tomorrow”, “Monday”, “in 10 days”, “2027-03-12”.\n * `null` if nothing is certain.\n */\nexport function readDay(text: string, { now, locale, min, max }: Reading): string | null {\n  const said = flat(text);\n  if (!said) return null;\n  const iso = /^(\\d{4})-(\\d{1,2})-(\\d{1,2})$/.exec(said);\n  if (iso) return dayOf(Number(iso[1]), Number(iso[2]), Number(iso[3]));\n  const { near, weekdays, months, order } = wordsOf(now, locale);\n\n  if (!/^\\d/.test(said) || /[^\\d\\s/.-]/.test(said)) {\n    const exact = near.find(([words]) => words === said) ?? (said.length > 2 ? near.find(([words]) => words.startsWith(said)) : undefined);\n    if (exact) return exact[1];\n    const day = nameAt(weekdays, said);\n    if (day >= 0) return addDays(now, ((day + 1 - weekdayOf(now) + 6) % 7) + 1);\n  }\n\n  const split = said.split(/[\\s/-]+/).filter(Boolean);\n  // In French, “mar. 22 décembre” is a Tuesday, not the month of March.\n  const parts = split.length > 2 && nameAt(weekdays, split[0] ?? \"\") >= 0 && split.slice(1).some((p) => nameAt(months, p) >= 0) ? split.slice(1) : split;\n  const numbers = parts.filter((p) => /^\\d+$/.test(p));\n  const named = parts.filter((p) => /^\\D+$/.test(p)).map((p) => nameAt(months, p)).find((m) => m >= 0);\n  if (!numbers.length || numbers.length > 3) return null;\n  /** Without a year: the next day that fits, or else the last one that has passed. */\n  const pick = (month: number, date: number) => {\n    const year = Number(now.slice(0, 4));\n    const all = Array.from({ length: 10 }, (_, i) => dayOf(year - 4 + i, month, date)).filter((d) => d !== null);\n    const allowed = all.filter((d) => (!min || d >= min) && (!max || d <= max));\n    const list = allowed.length ? allowed : all;\n    return list.find((d) => d >= now) ?? list.findLast((d) => d < now) ?? null;\n  };\n  if (named !== undefined) {\n    const [a = \"\", b] = numbers;\n    const date = a.length === 4 ? b : a;\n    const year = a.length === 4 ? a : b;\n    if (date === undefined) return dayOf(Number(year), named + 1, 1);\n    return year === undefined ? pick(named + 1, Number(date)) : dayOf(yearOf(year, now), named + 1, Number(date));\n  }\n  // A word that is not understood: better to say so than to turn it into a random day.\n  if (parts.length !== numbers.length) return null;\n  const [first = \"\", second, third] = numbers;\n  if (second === undefined) {\n    // “15”: the next 15th.\n    const date = Number(first);\n    if (first.length > 2 || date < 1 || date > 31) return null;\n    for (let i = 0; i < 12; i++) {\n      const month = addMonths(monthOf(now), i);\n      const day = dayOf(Number(month.slice(0, 4)), Number(month.slice(5, 7)), date);\n      if (day && day >= now) return day;\n    }\n    return null;\n  }\n  if (first.length === 4) return dayOf(Number(first), Number(second), Number(third ?? 1));\n  const dayFirst = order.indexOf(\"day\") < order.indexOf(\"month\");\n  const [date, month] = (dayFirst ? [first, second] : [second, first]).map(Number) as [number, number];\n  const at = (d: number, m: number) => (third === undefined ? pick(m, d) : dayOf(yearOf(third, now), m, d));\n  // 3/25 can only be read one way, whatever the language.\n  return at(date, month) ?? (month > 12 ? at(month, date) : null);\n}\n\n/** “March 12-18”, “12/3 - 18/3”, “tomorrow → Monday”. A single day gives an open period. */\nexport function readSpan(text: string, reading: Reading): [string, string | null] | null {\n  // When a month is written in letters, a hyphen stuck between two numbers separates two days.\n  const said = /\\p{L}/u.test(text) ? text.replace(/(?<![\\d-])(\\d{1,2})-(\\d{1,2})(?![\\d-])/, \"$1 – $2\") : text;\n  const [a = \"\", b] = said.trim().split(/\\s+(?:au|à|jusqu.?au|to|until|through|al?|bis|-|–|→)\\s+|\\s*[–→]\\s*/iu);\n  const first = a.replace(/^(?:du|le|from|del?|vom|von)\\s+/iu, \"\");\n  if (b === undefined) {\n    const day = readDay(first, reading);\n    return day ? [day, null] : null;\n  }\n  const [, date, of] = /^(\\d{1,2})(?:,?\\s+(\\d{4}))?$/.exec(b.trim()) ?? [];\n  if (date && !/^\\d{1,2}$/.test(first)) {\n    // “March 12 to 18”, “December 28 to 3”: the last day is the first one to carry that number after the start.\n    const start = readDay(of ? `${first} ${of}` : first, reading);\n    if (!start) return null;\n    const last = [start, addMonths(monthOf(start), 1)].map((day) => dayOf(Number(day.slice(0, 4)), Number(day.slice(5, 7)), Number(date))).find((day) => day !== null && day >= start);\n    return last ? [start, last] : null;\n  }\n  const end = readDay(b, reading);\n  if (!end) return null;\n  const year = Number(end.slice(0, 4));\n  // “12 to 18 March”: the 12th is in the same month as the 18th. “December 28 to January 3, 2027”: December belongs to the year before.\n  const start = /^\\d{1,2}$/.test(first) ? dayOf(year, Number(end.slice(5, 7)), Number(first)) : (readDay(`${first} ${year}`, reading) ?? readDay(first, reading));\n  if (!start) return null;\n  if (start <= end) return [start, end];\n  const before = readDay(`${first} ${year - 1}`, reading);\n  // Written backwards, or straddling two years: the shortest period is the right one.\n  return before && before <= end && daysBetween(before, end) < daysBetween(end, start) ? [before, end] : [end, start];\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-tap": "90ms",
+        "--sr-dur-quick": "150ms",
+        "--sr-dur-base": "230ms",
+        "--sr-dur-slow": "380ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-ease-move": "cubic-bezier(0.6, 0.04, 0.18, 1)",
+        "--sr-travel": "1",
+        "--sr-paper": "#ffffff",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-paper": "#ffffff",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-paper": "#050505",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-mark-hover": "#d2d2d8",
+        "--sr-on-mark": "#050505"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms",
+          "--sr-dur-base": "100ms",
+          "--sr-dur-slow": "120ms",
+          "--sr-ease-move": "linear",
+          "--sr-travel": "0"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms",
+        "--sr-dur-base": "100ms",
+        "--sr-dur-slow": "120ms",
+        "--sr-ease-move": "linear",
+        "--sr-travel": "0"
+      }
+    }
+  },
+  "meta": {
+    "family": "cta",
+    "group": "At the moment of commitment",
+    "file": "packages/ui/cta/trial-cta.tsx",
+    "export": "TrialCta",
+    "line": "Today's amount, and the date of the next one",
+    "when": "When choosing a subscription, especially if it starts with a trial.",
+    "avoid": "Comparing several offers: the pricing table comes first. A price on request.",
+    "ux": {
+      "note": "In the European Union, a button that commits someone to a payment must say so unambiguously. Here, today's amount is in the button, and the next one has its date. If your trial becomes paid on its own, have a lawyer read these words.",
+      "source": {
+        "label": "Directive 2011/83/EU, article 8",
+        "href": "https://www.legislation.gov.uk/eudr/2011/83/article/8"
+      }
+    },
+    "weight": {
+      "first": 2.4
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "price",
+        "type": "{ month: number; year: number }",
+        "required": true,
+        "description": "Price of one seat, per month and per year."
+      },
+      {
+        "name": "trialDays",
+        "type": "number",
+        "required": false,
+        "default": "14",
+        "description": "Free days. 0: no trial, and the button states the amount due."
+      },
+      {
+        "name": "reminder",
+        "type": "number",
+        "required": false,
+        "default": "3",
+        "description": "Days before the end of the trial when you write to the person. 0: no reminder, and none is promised."
+      },
+      {
+        "name": "defaultSeats",
+        "type": "number",
+        "required": false,
+        "description": "Seats at the start."
+      },
+      {
+        "name": "maxSeats",
+        "type": "number",
+        "required": false,
+        "default": "50",
+        "description": "Highest number of seats."
+      },
+      {
+        "name": "onStart",
+        "type": "(choice: { seats: number; period: TrialPeriod; total: number }) => void",
+        "required": true,
+        "description": "Starts the trial or the purchase, with what was chosen."
+      },
+      {
+        "name": "currency",
+        "type": "string",
+        "required": false,
+        "default": "\"EUR\"",
+        "description": "Currency, ISO code."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": "\"en-US\"",
+        "description": "Language of numbers and dates."
+      },
+      {
+        "name": "today",
+        "type": "string",
+        "required": false,
+        "description": "Today, in the “2026-12-25” format. By default, the person's date."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Interface texts."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "TrialPeriod",
+        "code": "type TrialPeriod = \"month\" | \"year\";"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  period: \"Billing period\",\n  month: \"Monthly\",\n  year: \"Yearly\",\n  seats: \"Seats\",\n  fewer: \"One seat fewer\",\n  more: \"One seat more\",\n  start: \"Start the trial\",\n  buy: \"Pay\",\n  now: (sum: string) => `${sum} today`,\n  today: \"Today\",\n  open: \"Everything is open, and you pay nothing.\",\n  remind: \"We write to tell you the trial is ending.\",\n  after: (days: number) => `Day ${days}`,\n  first: (sum: string, period: \"month\" | \"year\") => `First payment: ${sum}, then every ${period}.`,\n  cancel: \"Until then, you can stop in one click.\",\n};"
+      }
+    ],
+    "usage": "<TrialCta price={{ month: 12, year: 120 }} onStart={start} />",
+    "prompt": "Add TrialCta (Sillage Research) to this React 19 and Tailwind v4 project. A pricing button that states the amount due today, then the date and amount of what follows.\nFile: packages/ui/cta/trial-cta.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/trial-cta\nImport: import { TrialCta } from \"@/components/sillage/cta/trial-cta\"\nProps: price: { month: number; year: number }; trialDays?: number; reminder?: number; defaultSeats?: number; maxSeats?: number; onStart: (choice: { seats: number; period: TrialPeriod; total: number }) => void; currency?: string; locale?: string; today?: string; labels?: Partial<typeof LABELS>; className?: string\nChosen settings:\n{{reglages}}\nUse it when: When choosing a subscription, especially if it starts with a trial.\nAvoid it when: Comparing several offers: the pricing table comes first. A price on request.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- trialDays: 14\n- reminder: 3\n- maxSeats: 50\n- currency: \"EUR\"\n- locale: \"en-US\""
+  }
+}

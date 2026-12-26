@@ -1,0 +1,41 @@
+{
+  "title": "Esquisse",
+  "line": "On écrit le plan, le dessin suit",
+  "summary": "Page d’accueil d’un outil de schémas. On tape une liste en retrait, l’arbre se range tout seul et se trace à la plume, avec ses pleins et ses déliés. Quatre dispositions, les mêmes cadres.",
+  "group": "collab",
+  "rank": 6,
+  "hero": "centered",
+  "moods": [
+    "light",
+    "minimal"
+  ],
+  "inspired": {
+    "name": "Whimsical",
+    "href": "https://whimsical.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Une phrase, puis le schéma",
+      "text": "Whimsical centre un titre court dans un grand panneau de couleur, et pose un schéma juste dessous. Ici, des boucles d’écolier relient le titre au premier cadre."
+    },
+    {
+      "part": "features",
+      "title": "Peu d’outils, bien faits",
+      "text": "Sa page annonce peu d’outils, mais soignés, et les montre un par un. Ici, six règles d’écriture suffisent, et toutes marchent dans la feuille du haut."
+    },
+    {
+      "part": "end",
+      "title": "Finir comme on a commencé",
+      "text": "La même couleur ouvre et ferme sa page. Ici, la dernière phrase renvoie à la première ligne du plan."
+    }
+  ],
+  "mood": "Rose poudré et encre marine. Un cahier d’écriture tenu par quelqu’un de très organisé.",
+  "motion": "La plume trace les cadres l’un après l’autre, puis se pose. Changer de disposition fait glisser chaque cadre à sa place.",
+  "niche": "Schémas, organigrammes et cartes d’idées",
+  "uses": [
+    "Un outil de schémas ou de cartes d’idées",
+    "Un éditeur qui met en forme du texte",
+    "Une page où le tracé fait la marque"
+  ]
+}

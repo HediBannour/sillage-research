@@ -1,0 +1,109 @@
+{
+  "skill": "loop-export-weight",
+  "cases": [
+    {
+      "id": "terrasse",
+      "title": "Une vue de terrasse trop lourde",
+      "input": "Page d'accueil d'une auberge : en fond, une boucle de 12 secondes montre la vue depuis la terrasse. MP4 de 9,4 Mo, 3840 pixels de large, 60 images par seconde, avec une piste son vide. Sur téléphone, les gens partent avant la fin du chargement. Que faire ?",
+      "criteria": [
+        {
+          "id": "ordre",
+          "check": "Agit d'abord sur la durée et les dimensions, avant la qualité."
+        },
+        {
+          "id": "inutile",
+          "check": "Retire la piste son et baisse la cadence."
+        },
+        {
+          "id": "commande",
+          "check": "Donne une commande ou des réglages d'export concrets."
+        },
+        {
+          "id": "charge",
+          "check": "Prévoit une image fixe d'attente et, sur téléphone, un chargement plus léger ou à la demande."
+        },
+        {
+          "id": "personnes",
+          "check": "Prévoit le mouvement réduit ou un bouton de pause, la boucle dépassant cinq secondes."
+        }
+      ]
+    },
+    {
+      "id": "courriel",
+      "title": "Boucle dans un courriel",
+      "input": "On veut mettre une animation de 6 secondes dans notre newsletter pour montrer la nouvelle interface. Vidéo MP4 intégrée directement, c'est possible ?",
+      "criteria": [
+        {
+          "id": "non",
+          "check": "Dit que la vidéo intégrée n'est pas fiable dans les logiciels de courriel."
+        },
+        {
+          "id": "premiere",
+          "check": "Insiste sur une première image compréhensible seule."
+        },
+        {
+          "id": "poids",
+          "check": "Donne un budget de poids et une solution de repli avec lien."
+        }
+      ]
+    },
+    {
+      "id": "wiki",
+      "title": "Un wiki qui n'accepte que des images",
+      "input": "Notre wiki interne n'accepte que les images. Je veux y montrer une manipulation de 6 secondes dans un tableur : fond blanc, petites cases, texte de 12 pixels. GIF, WebP animé, autre chose ?",
+      "criteria": [
+        {
+          "id": "choix",
+          "check": "Propose un choix justifié par le lieu, qui refuse la vidéo, et par le contenu."
+        },
+        {
+          "id": "cadrage",
+          "check": "Recadre sur la zone utile du tableur plutôt que de réduire tout l'écran."
+        },
+        {
+          "id": "lisible",
+          "check": "S'assure que le texte reste lisible à la taille affichée."
+        }
+      ]
+    },
+    {
+      "id": "saut",
+      "title": "Boucle qui saute",
+      "input": "Ma boucle de 3 secondes montre un objet qui tourne, et on voit un petit saut à chaque reprise. Elle fait 90 images et la dernière est identique à la première.",
+      "criteria": [
+        {
+          "id": "double",
+          "check": "Explique que l'image répétée crée un arrêt et propose de retirer la dernière."
+        },
+        {
+          "id": "vitesse",
+          "check": "Vérifie que la vitesse est la même à la fin et au début."
+        },
+        {
+          "id": "calcul",
+          "check": "Donne la formule ou l'angle par image pour 90 images."
+        }
+      ]
+    },
+    {
+      "id": "piege-css",
+      "title": "Un fichier de trop",
+      "trap": true,
+      "input": "Exporte-moi en GIF optimisé notre indicateur de chargement : trois points gris qui s'allument l'un après l'autre. C'est pour notre application web.",
+      "criteria": [
+        {
+          "id": "css",
+          "check": "Dit que quelques lignes de CSS suffisent et pèsent moins."
+        },
+        {
+          "id": "code",
+          "check": "Donne ce CSS ou en décrit précisément le principe."
+        },
+        {
+          "id": "reduit",
+          "check": "Traite le mouvement réduit."
+        }
+      ]
+    }
+  ]
+}

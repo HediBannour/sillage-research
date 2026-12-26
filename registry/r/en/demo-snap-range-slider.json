@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-snap-range-slider",
+  "type": "registry:item",
+  "title": "Snap Range Slider",
+  "description": "The slider stops on the values that matter",
+  "categories": [
+    "demos",
+    "saisie"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/snap-range-slider"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Selection and touch input",
+    "file": "packages/demos/08-snap-range-slider.json",
+    "component": "snap-range-slider",
+    "inspiration": "Stripe and Apple Health: marks that attract without locking you in.",
+    "why": [
+      "Common values draw the finger: you land right without aiming.",
+      "Between two marks, the value stays free.",
+      "The value is written plainly above the ruler and changes during the gesture."
+    ],
+    "when": "A budget, a duration, a range: values people adjust while watching the result.",
+    "avoid": "An exact amount to enter: a text field is faster.",
+    "prompt": "Recreate the “Snap Range Slider” gesture with the snap-range-slider component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/snap-range-slider\nWhy it works:\n- Common values draw the finger: you land right without aiming.\n- Between two marks, the value stays free.\n- The value is written plainly above the ruler and changes during the gesture.\nUse it for: A budget, a duration, a range: values people adjust while watching the result.\nAvoid it for: An exact amount to enter: a text field is faster.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Sankey Chart",
+  "summary": "Ce qui circule d'une étape à l'autre. La largeur d'un ruban est sa quantité ; on vise une étape pour suivre les siens.",
+  "line": "D'où ça vient, où ça va",
+  "group": "comparer",
+  "rank": 32,
+  "span": 2,
+  "tags": ["mesure", "svg", "pointeur", "clavier"],
+  "when": "Une quantité qui se partage puis se rejoint : des commandes, un budget, des candidatures, de l'énergie.",
+  "avoid": "Un parcours tout droit, sans embranchement : Funnel Chart. Plus d'une vingtaine de rubans : un tableau trié se lit mieux.",
+  "detail": "Tout est gris, sauf les rubans de l'étape que l'on vise. Colorer chaque trajet ferait un beau dessin où l'on ne suit rien.",
+  "a11y": "Chaque étape est un bouton qui dit ce qui y entre et ce qui en sort. Les flèches suivent le plus gros ruban. À l'étroit, le dessin laisse la place à un tableau des mêmes trajets.",
+  "keyboard": [["← →", "Suivre le plus gros ruban"], ["↑ ↓", "Changer d'étape dans la colonne"], ["Échap", "Ne plus rien suivre"]],
+  "usage": "<SankeyChart title=\"Ce que devient une commande\" data={links} />",
+  "mini": { "width": 700, "zoom": 0.97 }
+}

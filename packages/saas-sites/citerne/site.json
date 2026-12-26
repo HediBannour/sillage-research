@@ -1,0 +1,41 @@
+{
+  "title": "Citerne",
+  "line": "Postgres, ses droits et ses fichiers dans la même cuve",
+  "summary": "Page d’accueil d’une base de données clés en main. Le premier écran est le produit : une table, une règle d’accès et la réponse de l’interface regardent les mêmes lignes, et l’eau monte à chaque ajout.",
+  "group": "dev",
+  "rank": 3,
+  "hero": "bento",
+  "moods": [
+    "light",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Supabase",
+    "href": "https://supabase.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Tout le catalogue dès l’arrivée",
+      "text": "Chaque service de Supabase a sa case et son dessin, visibles sans descendre. Ici, trois cases vivent ensemble et changent d’un même mouvement."
+    },
+    {
+      "part": "features",
+      "title": "Une couleur, une seule",
+      "text": "Supabase n’emploie qu’un vert sur du blanc. Ici, le bleu de l’eau porte l’action, et rien d’autre n’est coloré."
+    },
+    {
+      "part": "extra",
+      "title": "Le moteur a un nom",
+      "text": "Postgres est annoncé d’entrée, sans langage maison par-dessus. La section du SQL montre la même requête écrite de deux façons."
+    }
+  ],
+  "mood": "Bleu d’eau, blanc de faïence, coins ronds. Frais et rangé, comme une salle des pompes bien tenue.",
+  "motion": "Deux houles continues au fond de la première case. Une ligne ajoutée fait monter le niveau et agite la surface.",
+  "niche": "Base de données et services pour développeurs",
+  "uses": [
+    "Une base de données hébergée",
+    "Une plateforme à plusieurs services",
+    "Un produit qui gagne à montrer ses droits d’accès"
+  ]
+}

@@ -1,0 +1,171 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "model-picker",
+  "type": "registry:component",
+  "title": "Model Picker",
+  "description": "Choisir un modèle selon le travail. Le coût affiché est celui de la demande en cours, pas un tarif à convertir.",
+  "categories": [
+    "agent-ui",
+    "formulaire",
+    "mesure",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/agent-ui/model-picker.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/agent-ui/model-picker.tsx",
+      "content": "\"use client\";\n\nimport { useId, type ComponentProps } from \"react\";\nimport { INKED } from \"@/lib/sillage/plot\";\n\nexport interface ModelChoice {\n  id: string;\n  name: string;\n  /** Pour quel travail le choisir, en une phrase. */\n  fit: string;\n  /** De 1 à 5. */\n  depth: number;\n  /** De 1 à 5. */\n  speed: number;\n  /** Prix pour un million de jetons lus, puis écrits. */\n  price: [number, number];\n  /** Indisponible, avec la raison. */\n  unavailable?: string;\n}\n\nexport interface ModelPickerProps extends Omit<ComponentProps<\"fieldset\">, \"children\" | \"onChange\"> {\n  /** Les modèles proposés. */\n  models: readonly ModelChoice[];\n  /** Identifiant du modèle choisi. */\n  value: string;\n  /** Appelé avec l'identifiant du modèle choisi. */\n  onChange: (id: string) => void;\n  /** Taille estimée de la demande : jetons lus et écrits. Donne le coût de cette demande, pas un prix au million. */\n  estimate: [number, number];\n  /** @default \"EUR\" */\n  currency?: string;\n  /** Nom du choix. */\n  label: string;\n  /** Nom du champ dans un formulaire. */\n  name?: string;\n  /** @default \"fr-FR\" */\n  locale?: string;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  depth: \"Réflexion\",\n  speed: \"Vitesse\",\n  outOf: (value: number) => `${value} sur 5`,\n  under: (smallest: string) => `moins de ${smallest}`,\n  more: (times: string) => `${times} fois plus`,\n  less: (times: string) => `${times} fois moins`,\n  here: \"cette demande\",\n  empty: \"Aucun modèle disponible pour l’instant.\",\n};\n\n/** Choisir un modèle selon le travail. Le coût affiché est celui de la demande en cours, pas un tarif à convertir. */\nexport function ModelPicker({ models, value, onChange, estimate, currency = \"EUR\", label, name, locale = \"fr-FR\", labels, className = \"\", ...rest }: ModelPickerProps) {\n  const words = { ...LABELS, ...labels };\n  const id = useId();\n  const cost = (m: ModelChoice) => (m.price[0] * estimate[0] + m.price[1] * estimate[1]) / 1e6;\n  const coin = new Intl.NumberFormat(locale, { style: \"currency\", currency });\n  // La plus petite pièce de la monnaie : un centime, mais un yen entier.\n  const smallest = 10 ** -(coin.resolvedOptions().maximumFractionDigits ?? 2);\n  const money = (v: number) => (v > 0 && v < smallest ? words.under(coin.format(smallest)) : coin.format(v));\n  const factor = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });\n  const reference = models.find((m) => m.id === value) ?? models[0];\n  const base = reference ? cost(reference) : 0;\n  return (\n    <fieldset {...rest} className={`text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`}>\n      <legend className=\"mb-3 font-medium\">{label}</legend>\n      <div className=\"overflow-hidden rounded-(--sr-radius-panel) border border-(--sr-rule)\">\n        {models.length === 0 && <p className=\"bg-(--sr-surface) p-4 text-(--sr-ink-2)\">{words.empty}</p>}\n        {models.map((m) => {\n          const own = cost(m);\n          const times = base > 0 && m.id !== value ? own / base : 1;\n          return (\n            <label\n              key={m.id}\n              className=\"group/model grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-x-4 border-(--sr-rule) bg-(--sr-surface) p-4 not-first:border-t hover:bg-(--sr-lift) has-checked:bg-(--sr-card) has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-(--sr-mark) has-disabled:cursor-default has-disabled:opacity-50 has-disabled:hover:bg-(--sr-surface)\"\n            >\n              <input type=\"radio\" name={name ?? id} value={m.id} checked={m.id === value} disabled={m.unavailable !== undefined} onChange={() => onChange(m.id)} className=\"sr-only\" />\n              <span aria-hidden=\"true\" className=\"mt-0.5 grid size-4 place-items-center rounded-full border border-(--sr-edge) group-has-checked/model:border-(--sr-mark)\">\n                <span className={`size-2 scale-0 rounded-full bg-(--sr-mark) transition-[scale] duration-(--sr-dur-base) ease-(--sr-ease-settle) group-has-checked/model:scale-100 ${INKED}`} />\n              </span>\n              <span className=\"min-w-0\">\n                <span className=\"block font-medium\">{m.name}</span>\n                <span className=\"mt-0.5 block text-(--sr-ink-2)\">{m.unavailable ?? m.fit}</span>\n                <span className=\"mt-3 flex flex-wrap gap-x-6 gap-y-1.5 text-(--sr-ink-2)\">\n                  <Dots name={words.depth} value={m.depth} read={words.outOf(m.depth)} />\n                  <Dots name={words.speed} value={m.speed} read={words.outOf(m.speed)} />\n                </span>\n              </span>\n              <span className=\"text-end\">\n                <span className=\"block font-medium tabular-nums\"><bdi>{money(own)}</bdi></span>\n                <span className=\"block text-(--sr-ink-2)\"><bdi>{times > 1.15 ? words.more(factor.format(times)) : times < 0.87 && times > 0 ? words.less(factor.format(1 / times)) : words.here}</bdi></span>\n              </span>\n            </label>\n          );\n        })}\n      </div>\n    </fieldset>\n  );\n}\n\nconst Dots = ({ name, value, read }: { name: string; value: number; read: string }) => (\n  <span className=\"inline-flex items-center gap-2\">\n    {name}\n    <span className=\"sr-only\">{read}</span>\n    <span aria-hidden=\"true\" className=\"flex gap-1\">{[1, 2, 3, 4, 5].map((i) => <span key={i} className={`h-2.5 w-1 rounded-full ${INKED} ${i <= value ? \"bg-(--sr-ink)\" : \"bg-(--sr-rule-strong)\"}`} />)}</span>\n  </span>\n);\n"
+    },
+    {
+      "path": "packages/ui/lib/plot.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/plot.ts",
+      "content": "/** plot : le peu de calcul qu'un graphique demande. Tout est exprimé en pour cent de la zone tracée, donc rien n'est à mesurer. */\n\n/**\n * À poser sur ce que l'encre du graphique dessine avec un fond : barre, point, case.\n * Sans cela, le navigateur l'efface à l'impression, et Windows en contraste élevé.\n */\nexport const INKED = \"forced-color-adjust-none [print-color-adjust:exact]\";\n\n/**\n * Graduations rondes qui couvrent l'intervalle : 1, 2 ou 5 fois une puissance de dix, et 25, 250…\n * Jamais 2,5 : arrondies, 2,5 et 7,5 s'écriraient 3 et 8, des graduations fausses.\n * `least` est le plus petit pas permis : 1 pour des choses que l'on compte.\n */\nexport function ticksOf(low: number, high: number, least = 0): number[] {\n  const span = high - low || Math.abs(high) || 1;\n  const raw = Math.max(span / 4, least);\n  const power = 10 ** Math.floor(Math.log10(raw));\n  const step = ([1, 2, power === 1 ? 5 : 2.5, 5, 10].find((m) => m * power >= raw * 0.999) ?? 10) * power;\n  const first = Math.floor(low / step + 1e-9);\n  const last = Math.ceil(high / step - 1e-9);\n  return Array.from({ length: last - first + 1 }, (_, i) => Number(((first + i) * step).toPrecision(12)));\n}\n\n/** Le plus petit pas qui ait un sens : l'unité si toutes les valeurs sont entières. */\nexport const leastOf = (values: readonly number[]) => (values.every(Number.isInteger) ? 1 : 0);\n\n/** Un nombre en entier, comme cette langue l'écrit : c'est ce que l'on veut lire en visant un point. */\nexport function writerIn(locale: string, digits = 2): (value: number) => string {\n  const full = new Intl.NumberFormat(locale, { maximumFractionDigits: digits });\n  return (value) => full.format(value);\n}\n\n/** Une part de 0 à 1 : « 12 % » en français, « 12% » en anglais. */\nexport function percentIn(locale: string, digits = 0): (share: number) => string {\n  const full = new Intl.NumberFormat(locale, { style: \"percent\", maximumFractionDigits: digits });\n  return (share) => full.format(share);\n}\n\nexport interface PlotScale {\n  low: number;\n  high: number;\n  marks: { at: number; text: string }[];\n  /** Marge à gauche, pour la plus longue graduation. */\n  gutter: string;\n}\n\n/**\n * Graduations et leur écriture. Sans `format`, elles s'écrivent court tant que c'est exact : « 12,5 k », mais « 12 025 ».\n * Avec un `format` qui arrondit, le pas grandit jusqu'à ce que deux graduations ne s'écrivent plus pareil.\n */\nexport function scaleOf(values: readonly number[], locale: string, format?: (value: number) => string): PlotScale {\n  const known = values.filter(Number.isFinite);\n  const [min, max] = known.length ? [Math.min(...known), Math.max(...known)] : [0, 1];\n  const full = writerIn(locale, 6);\n  const short = new Intl.NumberFormat(locale, { notation: \"compact\", maximumFractionDigits: 1 });\n  let least = leastOf(known);\n  for (let turn = 0; ; turn++) {\n    const at = ticksOf(min, max, least);\n    // Le plus grand donne l'unité : mille, million. Court seulement si aucune graduation n'y perd un chiffre.\n    const unit = 10 ** (3 * Math.floor(Math.log10(Math.max(1, ...at.map(Math.abs))) / 3));\n    const exact = unit > 1 && at.every((v) => Number.isInteger(Number(((v / unit) * 10).toPrecision(9))) && (v === 0 || Math.abs(v) >= unit));\n    const texts = at.map(format ?? (exact ? (v) => short.format(v) : full));\n    if (turn > 4 || new Set(texts).size === texts.length) {\n      return { low: at[0] ?? 0, high: at.at(-1) ?? 1, marks: at.map((v, i) => ({ at: v, text: texts[i] ?? \"\" })), gutter: gutterOf(texts) };\n    }\n    least = ((at[1] ?? 1) - (at[0] ?? 0)) * 1.5;\n  }\n}\n\n/**\n * Échelle où chaque pas multiplie : 100, 1 000, 10 000. Pour des prix ou des durées qui vont du simple au centuple.\n * Tout y est en puissance de dix : `heightOf(Math.log10(valeur), low, high)`.\n */\nexport function logScaleOf(values: readonly number[], locale: string, format?: (value: number) => string): PlotScale {\n  const known = values.filter((v) => Number.isFinite(v) && v > 0);\n  const [min, max] = known.length ? [Math.min(...known), Math.max(...known)] : [1, 10];\n  const [from, to] = [Math.floor(Math.log10(min) + 1e-9), Math.ceil(Math.log10(max) - 1e-9)];\n  // Cinq graduations environ : moins il y a de puissances, plus on en montre les parts.\n  const span = Math.log10(max) - Math.log10(min);\n  const steps = span <= 1.2 ? [1, 2, 5] : span <= 2.4 ? [1, 3] : [1];\n  const all = Array.from({ length: Math.max(1, to - from) + 1 }, (_, i) => steps.map((m) => Number((m * 10 ** (from + i)).toPrecision(12)))).flat();\n  const at = all.slice(all.findLastIndex((v) => v <= min * 1.0001), all.findIndex((v) => v >= max * 0.9999) + 1 || undefined);\n  const shown = at.length > 1 ? at : all.slice(0, 2);\n  const texts = shown.map(format ?? writerIn(locale, 6));\n  return { low: Math.log10(shown[0] ?? 1), high: Math.log10(shown.at(-1) ?? 10), marks: shown.map((v, i) => ({ at: Math.log10(v), text: texts[i] ?? \"\" })), gutter: gutterOf(texts) };\n}\n\n/** Marge que demandent les graduations, d'après la plus longue : « 15 000 € » ne sort pas du cadre. */\nexport const gutterOf = (labels: readonly string[]) => `${Math.max(2.75, Math.max(0, ...labels.map((l) => l.length)) * 0.45 + 0.75)}rem`;\n\n/** Place d'une valeur entre deux bornes, en pour cent depuis le haut. */\nexport const heightOf = (value: number, low: number, high: number) => 100 - ((value - low) / (high - low || 1)) * 100;\n\n/** Place d'une valeur entre deux bornes, en pour cent depuis la gauche. */\nexport const acrossOf = (value: number, low: number, high: number) => ((value - low) / (high - low || 1)) * 100;\n\nexport type PlotPoint = readonly [x: number, y: number];\n\n/**\n * Tracé d'une ligne brisée. Un point manquant coupe la ligne au lieu d'inventer une valeur.\n * Un point seul entre deux trous reste visible : un trait de longueur nulle, que des bouts arrondis dessinent en point.\n */\nexport function lineOf(points: readonly (PlotPoint | null)[]): string {\n  return points\n    .map((p, i) => {\n      if (!p) return \"\";\n      const place = `${p[0].toFixed(2)} ${p[1].toFixed(2)}`;\n      return points[i - 1] ? `L${place}` : points[i + 1] ? `M${place}` : `M${place}h0`;\n    })\n    .join(\"\");\n}\n\n/** Écarte des étiquettes trop proches, sans les sortir du cadre : chacune garde son rang, à `gap` pour cent au moins de la voisine. */\nexport function spreadOf(places: readonly number[], gap: number): number[] {\n  const order = places.map((_, i) => i).sort((a, b) => (places[a] ?? 0) - (places[b] ?? 0));\n  const put = [...places];\n  order.forEach((i, rank) => {\n    const above = order[rank - 1];\n    if (above !== undefined) put[i] = Math.max(put[i] ?? 0, (put[above] ?? 0) + gap);\n  });\n  [...order].reverse().forEach((i, rank, back) => {\n    const below = back[rank - 1];\n    put[i] = Math.min(put[i] ?? 0, below === undefined ? 100 : (put[below] ?? 0) - gap);\n  });\n  return put;\n}\n\n/** Rangs écrits sous l'axe : le premier, le dernier, et celui du milieu. Sans doublon quand il y a peu de points. */\nexport const feetOf = (last: number, middle = Math.round(last / 2)) => [...new Set([0, middle, last])].filter((i) => i >= 0 && i <= last);\n\n/** Surface comprise entre deux lignes de même longueur. */\nexport const bandOf = (top: readonly PlotPoint[], bottom: readonly PlotPoint[]) => `${lineOf(top)}${lineOf([...bottom].reverse()).replace(\"M\", \"L\")}Z`;\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-settle": "linear( 0, 0.041, 0.139, 0.264, 0.397, 0.524, 0.639, 0.737, 0.817, 0.88, 0.929, 0.964, 0.988, 1.004, 1.013, 1.018, 1.02, 1.019, 1.018, 1.015, 1.013, 1.01, 1 )",
+        "--sr-surface": "#fafafb",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-surface": "#fafafb",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-surface": "#0b0b0d",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms",
+          "--sr-ease-settle": "linear"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms",
+        "--sr-ease-settle": "linear"
+      }
+    }
+  },
+  "meta": {
+    "family": "agent-ui",
+    "group": "Parler avec l'agent",
+    "file": "packages/ui/agent-ui/model-picker.tsx",
+    "export": "ModelPicker",
+    "line": "Le prix de cette demande, pas du million",
+    "when": "Deux à cinq modèles dont le prix ou la vitesse change vraiment la décision.",
+    "avoid": "Un public qui ne connaît pas les modèles : choisir pour lui, et le dire.",
+    "weight": {
+      "first": 1.3
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "models",
+        "type": "readonly ModelChoice[]",
+        "required": true,
+        "description": "Les modèles proposés."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "description": "Identifiant du modèle choisi."
+      },
+      {
+        "name": "onChange",
+        "type": "(id: string) => void",
+        "required": true,
+        "description": "Appelé avec l'identifiant du modèle choisi."
+      },
+      {
+        "name": "estimate",
+        "type": "[number, number]",
+        "required": true,
+        "description": "Taille estimée de la demande : jetons lus et écrits. Donne le coût de cette demande, pas un prix au million."
+      },
+      {
+        "name": "currency",
+        "type": "string",
+        "required": false,
+        "default": "\"EUR\"",
+        "description": "Monnaie, en code de trois lettres."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Nom du choix."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "Nom du champ dans un formulaire."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": "\"fr-FR\"",
+        "description": "Langue des nombres et des dates."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "ModelChoice",
+        "code": "interface ModelChoice {\n  id: string;\n  name: string;\n  /** Pour quel travail le choisir, en une phrase. */\n  fit: string;\n  /** De 1 à 5. */\n  depth: number;\n  /** De 1 à 5. */\n  speed: number;\n  /** Prix pour un million de jetons lus, puis écrits. */\n  price: [number, number];\n  /** Indisponible, avec la raison. */\n  unavailable?: string;\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  depth: \"Réflexion\",\n  speed: \"Vitesse\",\n  outOf: (value: number) => `${value} sur 5`,\n  under: (smallest: string) => `moins de ${smallest}`,\n  more: (times: string) => `${times} fois plus`,\n  less: (times: string) => `${times} fois moins`,\n  here: \"cette demande\",\n  empty: \"Aucun modèle disponible pour l’instant.\",\n};"
+      }
+    ],
+    "usage": "<ModelPicker label=\"Modèle\" models={models} value={model} onChange={setModel} estimate={[12000, 1800]} />",
+    "prompt": "Ajoute ModelPicker (Sillage Research) à ce projet React 19 et Tailwind v4. Choisir un modèle selon le travail. Le coût affiché est celui de la demande en cours, pas un tarif à convertir.\nFichier : packages/ui/agent-ui/model-picker.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/model-picker\nImport : import { ModelPicker } from \"@/components/sillage/agent-ui/model-picker\"\nProps : models: readonly ModelChoice[]; value: string; onChange: (id: string) => void; estimate: [number, number]; currency?: string; label: string; name?: string; locale?: string; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Deux à cinq modèles dont le prix ou la vitesse change vraiment la décision.\nÀ éviter : Un public qui ne connaît pas les modèles : choisir pour lui, et le dire.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- currency : \"EUR\"\n- locale : \"fr-FR\""
+  }
+}

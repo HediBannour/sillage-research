@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-morphing-breadcrumb",
+  "type": "registry:item",
+  "title": "Morphing Breadcrumb",
+  "description": "The path folds without losing the thread",
+  "categories": [
+    "demos",
+    "navigation"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/morphing-breadcrumb"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Navigation and anchored transitions",
+    "file": "packages/demos/04-morphing-breadcrumb.json",
+    "component": "morphing-breadcrumb",
+    "inspiration": "Arc and the Finder: the path that keeps the beginning and the end.",
+    "why": [
+      "The place where you are never disappears, even in a narrow window.",
+      "The folded levels open in a menu, at the exact spot where they were.",
+      "A level also shows its neighbors: you step aside without going up a level."
+    ],
+    "when": "A tree of three levels or more, that people often climb back up.",
+    "avoid": "A two-level site: a simple back link is enough.",
+    "prompt": "Recreate the “Morphing Breadcrumb” gesture with the morphing-breadcrumb component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/morphing-breadcrumb\nWhy it works:\n- The place where you are never disappears, even in a narrow window.\n- The folded levels open in a menu, at the exact spot where they were.\n- A level also shows its neighbors: you step aside without going up a level.\nUse it for: A tree of three levels or more, that people often climb back up.\nAvoid it for: A two-level site: a simple back link is enough.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

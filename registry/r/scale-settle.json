@@ -1,0 +1,54 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scale-settle",
+  "type": "registry:item",
+  "title": "Scale settle",
+  "description": "Ma carte est-elle bien posée ?",
+  "categories": [
+    "transitions",
+    "css",
+    "geste",
+    "liste"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/scale-settle/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/scale-settle.css",
+      "content": "/* scale-settle — un objet déposé descend de la main vers la surface, et s'y cale. */\n:root {\n  --scale-settle-duration: var(--sr-dur-slow, 380ms);\n  --scale-settle-lift: 1.06; /* taille en main. Jamais plus petit que 1 : on pose, on ne gonfle pas */\n  --scale-settle-tilt: 1.5deg;\n  --scale-settle-mark: var(--sr-ink-2, #888); /* contour qui signale l'endroit, puis s'efface */\n}\n.scale-settle {\n  animation:\n    scale-settle-land var(--scale-settle-duration) var(--sr-ease-settle, ease-out),\n    scale-settle-mark calc(var(--scale-settle-duration) * 3) linear;\n}\n@keyframes scale-settle-land {\n  from {\n    scale: var(--scale-settle-lift);\n    rotate: var(--scale-settle-tilt);\n  }\n}\n@keyframes scale-settle-mark {\n  from,\n  35% {\n    outline: 1px solid var(--scale-settle-mark);\n    outline-offset: 0;\n  }\n  to {\n    outline: 1px solid transparent;\n    outline-offset: 0;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .scale-settle {\n    animation: scale-settle-mark 1.2s linear;\n  }\n}\n[data-motion=\"reduce\"] .scale-settle {\n  animation: scale-settle-mark 1.2s linear;\n}\n\n/* HTML attendu :\n\n<ul>\n  <li>Relire la maquette</li>\n  <!-- Ajouter la classe au moment où la carte est déposée. -->\n  <li class=\"scale-settle\">Commander le papier</li>\n</ul>\n*/\n"
+    }
+  ],
+  "docs": "Un fichier CSS, à importer une fois : sillage/transitions/scale-settle.css. Le HTML attendu est à la fin.",
+  "meta": {
+    "family": "transitions",
+    "group": "Gestes",
+    "file": "craft/transitions/scale-settle/transition.css",
+    "line": "La carte se cale là où on la dépose",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--scale-settle-duration",
+        "value": "var(--sr-dur-slow, 380ms)",
+        "description": ""
+      },
+      {
+        "name": "--scale-settle-lift",
+        "value": "1.06",
+        "description": "taille en main. Jamais plus petit que 1 : on pose, on ne gonfle pas"
+      },
+      {
+        "name": "--scale-settle-tilt",
+        "value": "1.5deg",
+        "description": ""
+      },
+      {
+        "name": "--scale-settle-mark",
+        "value": "var(--sr-ink-2, #888)",
+        "description": "contour qui signale l'endroit, puis s'efface"
+      }
+    ],
+    "usage": "<ul>\n  <li>Relire la maquette</li>\n  <!-- Ajouter la classe au moment où la carte est déposée. -->\n  <li class=\"scale-settle\">Commander le papier</li>\n</ul>",
+    "prompt": "Applique la transition « Scale settle » de Sillage Research à l'élément concerné. Elle répond à cette question : Ma carte est-elle bien posée ?\nFichier : craft/transitions/scale-settle/transition.css\nInstallation : npx shadcn@latest add HediBannour/sillage-research/scale-settle\nVariables : --scale-settle-duration, --scale-settle-lift, --scale-settle-tilt, --scale-settle-mark\nRéglages choisis :\n{{reglages}}\nGarde le bloc prefers-reduced-motion.",
+    "defaults": "- --scale-settle-duration : var(--sr-dur-slow, 380ms)\n- --scale-settle-lift : 1.06\n- --scale-settle-tilt : 1.5deg\n- --scale-settle-mark : var(--sr-ink-2, #888)"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "title": "TweenJS",
+  "group": "interface",
+  "rank": 5,
+  "package": "tweenjs",
+  "released": "2017-09-18",
+  "license": "MIT",
+  "repo": "https://github.com/CreateJS/TweenJS",
+  "summary": "Des étapes qui s'enchaînent, écrites comme une phrase. Un ancien, encore présent dans beaucoup de projets.",
+  "line": "Des étapes écrites comme une phrase",
+  "runs": "Navigateur",
+  "strengths": [
+    "`to`, `wait` et `call` se lisent dans l'ordre où les choses arrivent.",
+    "Stable depuis des années : ce qui marche aujourd'hui marchera demain."
+  ],
+  "limits": [
+    "Dernière version en 2017, dernier changement du dépôt en 2021. À réserver à l'entretien d'un projet existant.",
+    "Pas de modules : la bibliothèque se charge comme un script et pose un objet global.",
+    "Son horloge est partagée par toute la page."
+  ],
+  "fits": [
+    { "need": "interface", "why": "Seulement si le projet l'emploie déjà. Pour un nouveau projet, prenez Motion ou Anime.js." }
+  ],
+  "recipes": [
+    { "id": "parcel-queue", "title": "Des colis sur un tapis", "note": "Ils avancent, s'arrêtent au contrôle et repartent. Une étape par ligne.", "file": "parcel-queue.ts", "live": true },
+    { "id": "state-chain", "title": "Une suite d'états", "note": "Chaque étape attend la fin de la précédente, sans promesse ni minuterie.", "file": "state-chain.ts", "live": true }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "inline-edit",
+  "type": "registry:component",
+  "title": "Inline Edit",
+  "description": "A text you correct where it is, title or paragraph. Its size, its place and its lines do not change.",
+  "categories": [
+    "interactions",
+    "formulaire",
+    "texte",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/inline-edit.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/inline-edit.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type MouseEvent } from \"react\";\nimport { composing } from \"@/lib/sillage/keys\";\n\nexport interface InlineEditProps extends Omit<ComponentProps<\"span\">, \"children\" | \"onChange\"> {\n  /** What is being edited, for someone who does not see the page: “Project name”. */\n  label: string;\n  /** The saved text. */\n  value: string;\n  /** Saves. Return a promise: if it fails, the typed text comes back into the field, with the reason. */\n  onSave: (value: string) => unknown;\n  /** What is missing from this value, or `null`. */\n  check?: (value: string) => string | null;\n  /** Written in place of an empty text. Without it, an empty text is refused. */\n  placeholder?: string;\n  /**\n   * Several lines: Enter starts a new line, and Enter with Control or Command saves.\n   * @default false\n   */\n  multiline?: boolean;\n  disabled?: boolean;\n  /** Interface texts. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  edit: (label: string) => `Edit: ${label}`,\n  empty: \"At least one word is needed.\",\n  saving: \"Saving…\",\n  saved: \"Saved\",\n  failed: \"Not saved. Your text is still here.\",\n};\n\n/** The letter under the pointer. Two names for the same thing, depending on the browser. */\nfunction letterAt(x: number, y: number, within: Node): number | null {\n  const page = document as unknown as { caretPositionFromPoint?: (x: number, y: number) => { offsetNode: Node; offset: number } | null };\n  const spot = page.caretPositionFromPoint?.(x, y);\n  if (spot) return within.contains(spot.offsetNode) ? spot.offset : null;\n  const range = (document as unknown as { caretRangeFromPoint?: (x: number, y: number) => Range | null }).caretRangeFromPoint?.(x, y);\n  return range && within.contains(range.startContainer) ? range.startOffset : null;\n}\n\n/** A text you correct where it is, title or paragraph. It keeps its size, its place and its lines; the cursor lands on the letter you aimed at. */\nexport function InlineEdit({ label, value, onSave, check, placeholder, multiline = false, disabled = false, labels, className = \"\", ref, ...rest }: InlineEditProps) {\n  const words = { ...LABELS, ...labels };\n  const id = useId();\n  const root = useRef<HTMLSpanElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLSpanElement, []);\n  const field = useRef<HTMLTextAreaElement>(null);\n  const plain = useRef<HTMLButtonElement>(null);\n  /** Where to put the cursor when opening: on a letter, on the whole text, or nowhere if the person is already elsewhere. */\n  const spot = useRef<number | \"all\" | \"none\">(\"all\");\n  const alive = useRef(true);\n  const [draft, setDraft] = useState<string | null>(null);\n  /** The text on its way to the server: already shown, not yet promised. */\n  const [sent, setSent] = useState<string | null>(null);\n  const [fault, setFault] = useState(\"\");\n  const [saved, setSaved] = useState(false);\n  const editing = draft !== null;\n  useEffect(() => {\n    alive.current = true;\n    return () => void (alive.current = false);\n  }, []);\n  useLayoutEffect(() => {\n    const el = field.current;\n    if (!editing || !el || spot.current === \"none\") return;\n    el.focus({ preventScroll: true });\n    if (spot.current === \"all\") el.select();\n    else el.setSelectionRange(spot.current, spot.current);\n  }, [editing]);\n  useEffect(() => {\n    if (!saved) return;\n    const timer = setTimeout(() => setSaved(false), 1600);\n    return () => clearTimeout(timer);\n  }, [saved]);\n\n  const start = (event: MouseEvent<HTMLButtonElement>) => {\n    // A keyboard click has no letter under it: everything is selected, ready to be replaced.\n    spot.current = (event.detail > 0 && value ? letterAt(event.clientX, event.clientY, event.currentTarget) : null) ?? \"all\";\n    setFault(\"\");\n    setSaved(false);\n    setDraft(value);\n  };\n  /** Is focus still here? The field, as it disappears, lets it fall back to the page. */\n  const near = () => document.activeElement === document.body || (root.current?.contains(document.activeElement) ?? false);\n  const back = () => requestAnimationFrame(() => near() && plain.current?.focus({ preventScroll: true }));\n  const cancel = () => {\n    setDraft(null);\n    setFault(\"\");\n    back();\n  };\n  const save = async () => {\n    if (draft === null || sent !== null) return;\n    const next = multiline ? draft.trim() : draft.replace(/\\s+/g, \" \").trim();\n    if (next === value) return cancel();\n    const wrong = next === \"\" ? (placeholder === undefined ? words.empty : null) : (check?.(next) ?? null);\n    if (wrong) return setFault(wrong);\n    setDraft(null);\n    setFault(\"\");\n    setSent(next);\n    back();\n    let ok = true;\n    try {\n      await onSave(next);\n    } catch {\n      ok = false;\n    }\n    if (!alive.current) return;\n    setSent(null);\n    if (ok) return setSaved(true);\n    // Refused: the typed text comes back into the field, nothing has to be done again. Without taking focus away from someone already writing further on.\n    spot.current = near() ? next.length : \"none\";\n    setDraft(next);\n    setFault(words.failed);\n  };\n  const keys = (event: KeyboardEvent) => {\n    if (composing(event)) return;\n    if (event.key === \"Enter\" && (!multiline || event.ctrlKey || event.metaKey)) {\n      event.preventDefault();\n      void save();\n    }\n    if (event.key !== \"Escape\") return;\n    event.preventDefault();\n    event.stopPropagation();\n    cancel();\n  };\n\n  const shown = sent ?? value;\n  // The same size, the same weight, the same line breaks: the field lands exactly on the text.\n  // Balanced lines, like those of a heading, do not allow it: a field cannot balance its own.\n  // On touch, at least 16 px in both states: below that, the iPhone zooms the page as soon as you type.\n  const same = \"col-start-1 row-start-1 min-w-0 text-wrap whitespace-pre-wrap wrap-anywhere [font:inherit] [letter-spacing:inherit] text-start pointer-coarse:text-[length:max(1rem,1em)]\";\n  return (\n    <span {...rest} ref={root} className={`[:where(&)]:block [:where(&)]:w-fit [:where(&)]:max-w-full ${className}`}>\n      {/* On the right, room for the pencil is kept in both states: the text wraps at the same spot. */}\n      <span className={`group/edit relative -ms-1.5 grid rounded-(--sr-radius-inner) ps-1.5 pe-[calc(0.7em+0.75rem)] ${editing ? `bg-(--sr-card) outline-2 ${fault ? \"outline-(--sr-bad)\" : \"outline-(--sr-mark)\"}` : disabled ? \"\" : \"hover:bg-(--sr-lift)\"}`}>\n        {editing ? (\n          <>\n            {/* This invisible double gives the field its width and its lines: it grows letter by letter, in every browser. */}\n            <span aria-hidden=\"true\" className={`${same} invisible`}>{`${draft || placeholder || \" \"}\\u200b`}</span>\n            <textarea\n              ref={field}\n              rows={1}\n              value={draft}\n              placeholder={placeholder}\n              // Empty, the field follows the page; filled, it follows what you write in it.\n              dir={draft ? \"auto\" : undefined}\n              aria-label={label}\n              aria-invalid={fault !== \"\" || undefined}\n              aria-describedby={`${id}-state`}\n              enterKeyHint={multiline ? undefined : \"done\"}\n              onChange={(event) => {\n                // On a single line, pasted text loses its line breaks, not its words.\n                setDraft(multiline ? event.target.value : event.target.value.replace(/\\s*\\n\\s*/g, \" \"));\n                setFault(\"\");\n              }}\n              onKeyDown={keys}\n              // Clicking elsewhere keeps what was written; only the Esc key gives it up. Switching windows closes nothing.\n              onBlur={(event) => document.activeElement !== event.currentTarget && void save()}\n              className={`${same} size-full resize-none overflow-hidden bg-transparent p-0 outline-none placeholder:text-(--sr-ink-2)`}\n            />\n          </>\n        ) : (\n          <button ref={plain} type=\"button\" disabled={disabled} aria-label={`${shown || placeholder || \"\"}. ${words.edit(label)}`} aria-describedby={`${id}-state`} onClick={start} className={`${same} cursor-text outline-(--sr-mark) outline-offset-4 focus-visible:outline-2 disabled:cursor-default ${shown ? \"\" : \"text-(--sr-ink-2)\"} ${sent === null ? \"\" : \"opacity-70\"}`}>\n            <span dir=\"auto\">{shown || placeholder}</span>\n            {/* Out of the flow, but where the text ends: at the end of the last line. */}\n            {!disabled && (\n              <svg viewBox=\"0 0 16 16\" aria-hidden=\"true\" className={`absolute inline ms-1.5 mt-[0.3em] size-[max(0.875rem,0.6em)] transition-opacity duration-(--sr-dur-quick) ${saved ? \"text-(--sr-good)\" : \"text-(--sr-ink-2) opacity-0 group-focus-within/edit:opacity-100 group-hover/edit:opacity-100 pointer-coarse:opacity-100\"}`} fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.3\" strokeLinecap=\"round\" strokeLinejoin=\"round\">\n                <path d={saved ? \"m3.4 8.6 3 3 6.2-6.8\" : \"m10.6 2.8 2.6 2.6L5.6 13l-3.2.6.6-3.2Z\"} />\n              </svg>\n            )}\n          </button>\n        )}\n      </span>\n      <span id={`${id}-state`} role=\"status\" className={fault ? \"mt-1.5 block text-(length:--sr-text-sm)/[1.45] font-normal tracking-normal text-(--sr-bad)\" : \"sr-only\"}>{fault || (sent !== null ? words.saving : saved ? words.saved : \"\")}</span>\n    </span>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/keys.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/keys.ts",
+      "content": "/**\n * True during a composition (Japanese, Chinese, dead accent): Enter chooses a character there, it submits nothing.\n * Safari only reports it with code 229.\n */\nexport const composing = (event: { nativeEvent: { isComposing: boolean; keyCode: number } }) => event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229;\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-inner": "4px",
+        "--sr-dur-quick": "150ms",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-mark": "#0a0a0b",
+        "--sr-good": "#176b41",
+        "--sr-bad": "#b32d16"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-mark": "#0a0a0b",
+        "--sr-good": "#176b41",
+        "--sr-bad": "#b32d16"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-mark": "#f5f5f7",
+        "--sr-good": "#63cf97",
+        "--sr-bad": "#ff8a70"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Filling in a field",
+    "file": "packages/ui/interactions/inline-edit.tsx",
+    "export": "InlineEdit",
+    "line": "Correcting where you read",
+    "when": "The name of a project, a description, a note: a text that is read often and touched up sometimes.",
+    "avoid": "Several linked fields saved together: a form. A price or an access right: a step that asks for confirmation.",
+    "weight": {
+      "first": 2
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "What is being edited, for someone who does not see the page: “Project name”."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "description": "The saved text."
+      },
+      {
+        "name": "onSave",
+        "type": "(value: string) => unknown",
+        "required": true,
+        "description": "Saves. Return a promise: if it fails, the typed text comes back into the field, with the reason."
+      },
+      {
+        "name": "check",
+        "type": "(value: string) => string | null",
+        "required": false,
+        "description": "What is missing from this value, or `null`."
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "description": "Written in place of an empty text. Without it, an empty text is refused."
+      },
+      {
+        "name": "multiline",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Several lines: Enter starts a new line, and Enter with Control or Command saves."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": "Visible, but does nothing."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Interface texts."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  edit: (label: string) => `Edit: ${label}`,\n  empty: \"At least one word is needed.\",\n  saving: \"Saving…\",\n  saved: \"Saved\",\n  failed: \"Not saved. Your text is still here.\",\n};"
+      }
+    ],
+    "usage": "<h2 className=\"text-2xl\"><InlineEdit label=\"Project name\" value={name} onSave={rename} /></h2>",
+    "prompt": "Add InlineEdit (Sillage Research) to this React 19 and Tailwind v4 project. A text you correct where it is, title or paragraph. Its size, its place and its lines do not change.\nFile: packages/ui/interactions/inline-edit.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/inline-edit\nImport: import { InlineEdit } from \"@/components/sillage/interactions/inline-edit\"\nProps: label: string; value: string; onSave: (value: string) => unknown; check?: (value: string) => string | null; placeholder?: string; multiline?: boolean; disabled?: boolean; labels?: Partial<typeof LABELS>; className?: string\nChosen settings:\n{{reglages}}\nUse it when: The name of a project, a description, a note: a text that is read often and touched up sometimes.\nAvoid it when: Several linked fields saved together: a form. A price or an access right: a step that asks for confirmation.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- multiline: false"
+  }
+}

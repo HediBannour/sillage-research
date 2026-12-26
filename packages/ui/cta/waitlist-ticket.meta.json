@@ -1,0 +1,17 @@
+{
+  "title": "Waitlist Ticket",
+  "summary": "Une liste d'attente qui rend un billet. Le talon se détache quand l'inscription est faite, pas avant.",
+  "line": "On s'inscrit, et le talon se détache",
+  "group": "engagement",
+  "rank": 20,
+  "span": 2,
+  "tags": ["formulaire", "attente", "clavier"],
+  "when": "Avant une ouverture : un produit, un lieu, un spectacle. La personne repart avec quelque chose.",
+  "avoid": "Un produit déjà disponible. Une attente sans date ni nouvelle : le billet promettrait ce que vous ne tenez pas.",
+  "detail": "Les encoches et la perforation sont découpées dans le papier : le fond de la page passe au travers. Les barres du talon viennent de l'adresse, donc le même billet a toujours les mêmes.",
+  "a11y": "Un champ nommé, une erreur annoncée et reliée. Le talon est un dessin, ignoré par les lecteurs d'écran : la place et la référence sont écrites sur le billet.",
+  "keyboard": [["Entrée", "Prend le billet"]],
+  "ux": {"note": "N'écrivez une place que si votre serveur la connaît. Une rareté fabriquée pousse à agir par peur de manquer : c'est un procédé trompeur, et il a un nom.", "source": {"label": "Deceptive Patterns, « Fake scarcity »", "href": "https://www.deceptive.design/types/fake-scarcity"}},
+  "usage": "<WaitlistTicket title=\"La nuit des observatoires\" text=\"Ouverture au printemps.\" stub=\"Printemps\" onJoin={join} />",
+  "mini": {"fill": true, "zoom": 0.85}
+}

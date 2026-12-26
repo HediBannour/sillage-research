@@ -1,0 +1,41 @@
+{
+  "title": "Vélin",
+  "line": "Un même texte, quatre habits, et de vraies marges",
+  "summary": "Page d’accueil d’un éditeur de beaux documents. Le titre est imprimé sur une feuille que l’on éclaire par-derrière pour voir son filigrane ; plus bas, un texte brut devient lettre, affiche, programme ou carnet.",
+  "group": "work",
+  "rank": 3,
+  "hero": "editorial",
+  "moods": [
+    "light",
+    "editorial"
+  ],
+  "inspired": {
+    "name": "Craft",
+    "href": "https://www.craft.do"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Le papier avant l’écran",
+      "text": "Craft ouvre sur un collage de papiers déchirés et de ciel, avec un titre à empattements. Ici, il n’y a qu’une feuille, vue à contre-jour, avec ses vergeures, son bord frangé et son raisin."
+    },
+    {
+      "part": "demo",
+      "title": "Le même fond, plusieurs visages",
+      "text": "Une de ses sections aligne des couvertures de styles différents pour un document que l’on fait sien. Ici, les quatre pages portent le texte de la personne, et le trajet de l’une à l’autre se voit."
+    },
+    {
+      "part": "features",
+      "title": "Des phrases entre les panneaux",
+      "text": "Craft fait respirer sa page avec des citations en italique entre de grands aplats. Ici, trois détails de composition tiennent ce rôle : guillemets, chiffres, ligne seule."
+    }
+  ],
+  "mood": "Lie de vin et papier rosé, une seule famille de lettres, des coins presque droits. Un atelier d’imprimeur un jour de lumière basse.",
+  "motion": "Une lampe se promène derrière la feuille. Quand l’habit change, les mêmes mots glissent à leur nouvelle place.",
+  "niche": "Éditeur de documents soignés",
+  "uses": [
+    "Un traitement de texte ou un outil de mise en page",
+    "Une papeterie ou une imprimerie",
+    "Un service qui rend un texte présentable"
+  ]
+}

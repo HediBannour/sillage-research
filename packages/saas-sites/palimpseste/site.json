@@ -1,0 +1,41 @@
+{
+  "title": "Palimpseste",
+  "line": "Le brouillon se lit encore sous la page",
+  "summary": "Page d’accueil d’un carnet de calcul partagé. Le premier jet du titre est gratté sous le texte, une lampe le fait revenir ; plus bas, dix formules liées se récrivent et gardent leurs anciennes valeurs.",
+  "group": "data",
+  "rank": 4,
+  "hero": "editorial",
+  "moods": [
+    "light",
+    "editorial"
+  ],
+  "inspired": {
+    "name": "Hex",
+    "href": "https://hex.tech"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Deux écritures dans le même titre",
+      "text": "Hex pose un titre à deux polices sur un gris lilas quadrillé. Ici aussi, deux écritures se croisent, mais l’une est grattée sous l’autre, et il faut une lampe pour la lire."
+    },
+    {
+      "part": "demo",
+      "title": "Le carnet plutôt que le tableau de bord",
+      "text": "Hex montre des fenêtres où calculs et phrases se suivent. Celui-ci se modifie : dix lignes liées, et une lettre qui se récrit avec elles."
+    },
+    {
+      "part": "features",
+      "title": "La marge sert à parler",
+      "text": "Chez Hex, une citation accompagne chaque partie, sur le côté. Ici, la marge porte la remarque d’un collègue, accrochée à la ligne dont il parle."
+    }
+  ],
+  "mood": "Une peau pâle, une encre violette, une lampe froide. Le calme d’une salle de lecture, avec un secret dessous.",
+  "motion": "La lampe se promène seule, puis suit la main dès qu’elle arrive. Dans le carnet, seules bougent les lignes qui dépendent de la vôtre.",
+  "niche": "Carnets de calcul partagés",
+  "uses": [
+    "Un carnet de données ou de notes",
+    "Un éditeur qui garde ses versions",
+    "Une page où le texte est l’image"
+  ]
+}

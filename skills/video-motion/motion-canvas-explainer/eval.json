@@ -1,0 +1,113 @@
+{
+  "skill": "motion-canvas-explainer",
+  "cases": [
+    {
+      "id": "mot-de-passe",
+      "title": "Expliquer une empreinte",
+      "input": "Je dois expliquer en 40 secondes, avec ma voix, pourquoi un site sérieux ne garde pas votre mot de passe mais son empreinte. Trois éléments : la personne, le site, la base. Prépare la scène Motion Canvas.",
+      "criteria": [
+        {
+          "id": "evenements",
+          "check": "Utilise des événements nommés avec waitUntil plutôt que des durées devinées."
+        },
+        {
+          "id": "deux-passages",
+          "check": "Montre un mot de passe juste puis un mot de passe faux, de façon comparable."
+        },
+        {
+          "id": "identite",
+          "check": "Garde les trois éléments en place pendant toute la scène."
+        },
+        {
+          "id": "exact",
+          "check": "La base ne reçoit et ne garde que l'empreinte ; le mot de passe n'y arrive jamais à l'écran."
+        },
+        {
+          "id": "voix",
+          "check": "Relie chaque changement d'image à une phrase de la voix."
+        }
+      ]
+    },
+    {
+      "id": "tri",
+      "title": "Montrer une modification de code",
+      "input": "Fais une vidéo Motion Canvas sur ce correctif : dans une fonction JavaScript de 45 lignes, « prices.sort() » devient « prices.sort((a, b) => a - b) ». Le but est que les stagiaires comprennent pourquoi 10 passait avant 9.",
+      "criteria": [
+        {
+          "id": "extrait",
+          "check": "Réduit le code affiché à une dizaine de lignes au plus."
+        },
+        {
+          "id": "replace",
+          "check": "Anime seulement la partie qui change, le reste du code restant en place."
+        },
+        {
+          "id": "effet",
+          "check": "Montre la conséquence sur une petite liste, avant et après, avec 9 et 10."
+        }
+      ]
+    },
+    {
+      "id": "desynchronise",
+      "title": "Voix refaite",
+      "input": "Notre voix off a été réenregistrée, elle est plus lente. Toutes les animations Motion Canvas sont maintenant en avance. On a des waitFor(2.3), waitFor(1.8) un peu partout. Comment on fait ?",
+      "criteria": [
+        {
+          "id": "cause",
+          "check": "Attribue le problème aux durées écrites en dur."
+        },
+        {
+          "id": "migration",
+          "check": "Propose de remplacer les waitFor de synchronisation par des waitUntil nommés."
+        },
+        {
+          "id": "editeur",
+          "check": "Explique que l'instant se règle ensuite dans l'éditeur, sur la piste audio."
+        },
+        {
+          "id": "garder",
+          "check": "Distingue les pauses voulues, qui peuvent rester en waitFor."
+        }
+      ]
+    },
+    {
+      "id": "trop-anime",
+      "title": "Scène surchargée",
+      "input": "Ma scène a 22 animations en 40 secondes, avec zooms, rebonds et rotations. On me dit que c'est joli mais qu'on ne comprend pas. Que faire ?",
+      "criteria": [
+        {
+          "id": "critere",
+          "check": "Demande à chaque mouvement quelle phrase il rend vraie."
+        },
+        {
+          "id": "reduire",
+          "check": "Propose un nombre cible d'événements nettement plus bas."
+        },
+        {
+          "id": "test",
+          "check": "Propose un essai concret, sans le son ou auprès d'une personne extérieure."
+        }
+      ]
+    },
+    {
+      "id": "piege-serie",
+      "title": "Production en série",
+      "trap": true,
+      "input": "On veut avec Motion Canvas générer automatiquement 300 vidéos par nuit sur un serveur, une par boutique, avec le chiffre d'affaires de la veille.",
+      "criteria": [
+        {
+          "id": "outil",
+          "check": "Dit que Motion Canvas se rend depuis son éditeur et convient mal à ce besoin."
+        },
+        {
+          "id": "autre",
+          "check": "Oriente vers un rendu en ligne de commande piloté par des données."
+        },
+        {
+          "id": "licence",
+          "check": "Signale la condition de licence si Remotion est proposé."
+        }
+      ]
+    }
+  ]
+}

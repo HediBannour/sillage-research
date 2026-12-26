@@ -1,0 +1,28 @@
+{
+  "title": "Monograph Architecture Firm",
+  "line": "Une maquette blanche éclairée par le vrai soleil du lieu, à l'heure que l'on choisit",
+  "summary": "La page d'une agence d'architecture. L'en-tête est la course du soleil : tirer l'astre déplace les ombres de la maquette. En défilant, on la coupe en deux, puis à hauteur d'œil, comme sur une planche de rendu.",
+  "group": "creative",
+  "rank": 2,
+  "niche": "Agence d'architecture",
+  "direction": "Du carton blanc sur du papier dont la teinte suit l'heure. Une linéale géométrique à peine posée, un seul point de couleur : le soleil.",
+  "craft": [
+    "Le soleil est calculé pour 43,3° de latitude nord, saison par saison : sa hauteur, sa direction et ses heures sont celles du lieu.",
+    "La maison entière est écrite en mètres dans une liste de blocs : murs percés, trémie, escalier de dix-sept marches, verrières.",
+    "Deux vraies coupes. La matière tranchée se remplit de noir, la terre de hachures, et l'ombre s'arrête au même endroit.",
+    "Sept lampes de ciel aux ombres floues assombrissent les creux, comme un vrai ciel couvert."
+  ],
+  "change": [
+    "Le nom de l'agence, la liste des projets et l'adresse de contact.",
+    "La latitude du lieu, dans LATITUDE : les ombres et les courbes suivent.",
+    "La maison, dans HOUSE : un bloc par ligne, en mètres."
+  ],
+  "palette": [
+    { "role": "Papier, en plein jour", "value": "#e4e8ea" },
+    { "role": "Papier, au ras de l'horizon", "value": "#ecccb8" },
+    { "role": "Encre", "value": "#15181c" },
+    { "role": "Soleil", "value": "#ef7b2d" }
+  ],
+  "fonts": [{ "family": "Jost Variable", "role": "Titres et texte" }],
+  "sources": []
+}

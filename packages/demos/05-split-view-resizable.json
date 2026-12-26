@@ -1,0 +1,14 @@
+{
+  "title": "Split-View Resizable",
+  "group": "navigation",
+  "component": "split-view",
+  "line": "Deux panneaux, une limite que l'on tient",
+  "inspiration": "Notion et Cursor : la source et le résultat, côte à côte.",
+  "why": [
+    "On règle la place de chaque chose à la main, sans passer par des préférences.",
+    "Poussé trop loin, un panneau se replie franchement : pas de colonne inutilisable de 40 pixels.",
+    "Un double-clic rend la largeur de départ."
+  ],
+  "use": "Comparer ou travailler dans deux contenus qui se répondent.",
+  "avoid": "Un téléphone, ou un second panneau que l'on n'ouvre qu'une fois."
+}

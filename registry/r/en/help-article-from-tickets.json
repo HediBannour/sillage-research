@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "help-article-from-tickets",
+  "type": "registry:item",
+  "title": "An article that avoids a request",
+  "description": "Writes a help article from real requests, with the customers' words, an answer from the first line, steps that were tried, the cases where it does not work, and a measure to know whether it avoided requests. Use when the same question comes back, when an article exists but people write anyway, or after an interface change. Do not use to work around a product defect that would be better fixed.",
+  "categories": [
+    "skills",
+    "support"
+  ],
+  "files": [
+    {
+      "path": "en/skills/help-article-from-tickets/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/help-article-from-tickets/SKILL.md",
+      "content": "---\nname: help-article-from-tickets\ndescription: Writes a help article from real requests, with the customers' words, an answer from the first line, steps that were tried, the cases where it does not work, and a measure to know whether it avoided requests. Use when the same question comes back, when an article exists but people write anyway, or after an interface change. Do not use to work around a product defect that would be better fixed.\nmetadata:\n  domain: support\n  version: \"1.0\"\n  translated-from: \"fr-5ecfae6b5e01\"\n---\n\n# An article that avoids a request\n\nThe article written from the product is called “Managing export settings”. The customer typed “my file is empty”. They will never meet.\n\n## When to use it\n\n- Same question ten times this month, article read but request sent all the same.\n\n## When not to use it\n\n- The question comes from a defect or a confusing word: fix the product. The article is a bandage, with a removal date.\n- Sorting the requests: `ticket-triage`.\n\n## Procedure\n\n### 1. Read fifteen real requests\n\nCopy their exact words, **without personal data**. Note what they want to do, what they see, what they have already tried. Count the wordings: the most frequent becomes the title.\n\n### 2. Check that it is a single question\n\n“My export is empty” can have three causes. Three causes, a single article, and **a sort at the very start**: “What do you see?”\n\n### 3. Do it yourself\n\nWith a brand-new account, the right plan, the right role, on a phone too. Note each screen. An article written from memory is wrong from the second step.\n\n### 4. Write in this order\n\n1. **Title**: their question, their words.\n2. **Answer** in one or two sentences, before any explanation.\n3. Numbered **steps**: one gesture per step, the **exact** name of the button, and what is seen afterward.\n4. **If it does not work**: the two or three real cases, with their way out.\n5. **Who can do it**: role, plan, limits. At the beginning if it blocks half the people.\n6. A link to write to us, with what to attach.\n\n### 5. Illustrate little\n\nA screenshot only where people get lost, tightly framed, with alternative text. No real data. Each screenshot is a debt: it ages at the next change.\n\n### 6. Put it where the question arises\n\nNear the button, in the error message, in the automatic reply, in the search with the other wordings. A good article that cannot be found does not exist.\n\n### 7. Have it tried\n\nA person who does not know the subject follows the article without help. They stop? The step has to be rewritten.\n\n### 8. Measure\n\nRequests on this subject, per thousand active customers, 30 days before and after. Read those that cite the article: they are the most instructive. Add a review date and a person responsible.\n\n### 9. Deliver\n\nThe article, the wordings to add to the search, the place to put it, the measurement, and the **product defect** behind the question, if there is one.\n\n## Examples\n\n### Good: the customer's title\n\n> Title: “My export is empty”. Answer: “The export follows the filter displayed. If the table shows *No results*, the file will be empty too.” Three steps to remove the filter. If the table is full: the file exceeds 50,000 rows, here is how to split it.\n\nFrom 41 requests a month to 12.\n\n### Good: the article that was not written\n\n> Twenty people look for “Archive”. The button is called “Close out”. The word is changed in the product. The requests stop within a week.\n\n### Counterexample: the manual\n\n> “The export module is a powerful and flexible feature. It revolves around three concepts.” The answer arrives in the seventh paragraph, with a button renamed in May.\n\n## Limits and failure modes\n\n- Fewer requests can mean more people giving up. Also look at whether the action succeeds.\n- A subject that touches money, health or safety must keep easy access to a person.\n- Translating an article without redoing the action in the other language produces buttons that do not exist.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Support",
+    "domain": "support",
+    "file": "en/skills/help-article-from-tickets/SKILL.md",
+    "evals": "skills/support/help-article-from-tickets/eval.json",
+    "cases": 5,
+    "prompt": "Install the skill “help-article-from-tickets” (en/skills/help-article-from-tickets/SKILL.md) in this project's skills folder, then apply it to my request.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/help-article-from-tickets"
+  }
+}

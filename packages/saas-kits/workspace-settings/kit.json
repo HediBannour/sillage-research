@@ -1,0 +1,18 @@
+{
+  "title": "Workspace Settings",
+  "rank": 6,
+  "line": "Régler un espace partagé en sachant, avant de cliquer, ce qui change et pour qui",
+  "summary": "Les réglages d’un espace à plusieurs : membres et rôles, assistant, alertes, sécurité, factures et fermeture. Chaque réglage se cherche, a son adresse, et dit sa conséquence avec des noms et des montants. Qui n’a pas le droit sait à qui le demander.",
+  "states": [
+    { "id": "owner", "label": "Propriétaire" },
+    { "id": "editor", "label": "Simple membre" },
+    { "id": "closing", "label": "Fermeture prévue" }
+  ],
+  "launch": [
+    "Montez `<App />` sur une route qui occupe toute la fenêtre. Donnez-lui l’espace déjà chargé avec `initial`, et l’identifiant de la personne connectée avec `me`.",
+    "Écrivez votre serveur sur le modèle de `Desk`, dans `desk.ts`. Chaque fonction rend une promesse ; refusée, elle affiche son message, et l’écran garde l’ancien réglage. N’envoyez `billing` qu’à qui peut payer.",
+    "Faites vérifier chaque droit par votre serveur, avec `can()` de `people.ts` : l’écran ne fait que prévenir, lui seul refuse.",
+    "Écrivez votre prix dans `SEAT`, de `plan.ts`. L’invitation, le changement de rôle et la prochaine facture en viennent tous.",
+    "Ajoutez vos réglages dans `SETTINGS`, de `settings.ts`, avec les mots de vos clients. Puis supprimez `sample.ts`."
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Magnetic Filter Chips",
+  "summary": "Des filtres qui se rassemblent en tête quand on les active, et penchent légèrement vers le pointeur.",
+  "line": "Les filtres actifs passent devant",
+  "group": "choix",
+  "rank": 30,
+  "tags": ["formulaire", "pointeur", "liste"],
+  "when": "Quatre à douze filtres qui se cumulent, au-dessus d'une liste ou d'une carte.",
+  "avoid": "Un choix unique : un contrôle segmenté dit mieux qu'une seule réponse est possible.",
+  "detail": "Un filtre activé rejoint les autres en tête, d'un seul glissement. On voit d'un coup d'œil ce qui est actif, sans chercher les puces pleines dans toute la rangée.",
+  "a11y": "Des boutons à bascule qui annoncent leur état. Le focus suit la puce quand elle change de place. L'attraction ne concerne que la souris.",
+  "keyboard": [["Tab", "Puce suivante"], ["Espace", "Activer, désactiver"]],
+  "usage": "<FilterChips label=\"Filtrer les ateliers\" options={options} value={filters} onChange={setFilters} />",
+  "mini": { "width": 330, "zoom": 1 }
+}

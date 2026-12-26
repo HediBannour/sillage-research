@@ -1,0 +1,33 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "set-dashboard",
+  "type": "registry:block",
+  "title": "Un tableau de bord",
+  "description": "Les chiffres d'abord, la période à choisir, le détail en tableau.",
+  "categories": [
+    "sets"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/stat-strip",
+    "HediBannour/sillage-research/calendar-picker",
+    "HediBannour/sillage-research/line-chart",
+    "HediBannour/sillage-research/bar-chart",
+    "HediBannour/sillage-research/data-grid"
+  ],
+  "docs": "5 pièces installées dans components/sillage. Chacune a son exemple sur sa fiche.",
+  "meta": {
+    "family": "sets",
+    "file": "sillage.config.json",
+    "line": "Les chiffres d'abord, la période à choisir, le détail en tableau.",
+    "pieces": [
+      "stat-strip",
+      "calendar-picker",
+      "line-chart",
+      "bar-chart",
+      "data-grid"
+    ],
+    "when": "Un écran qui réunit 5 pièces faites pour aller ensemble.",
+    "prompt": "Construis cet écran avec 5 pièces de Sillage Research (licence MIT), dans ce projet React 19 et Tailwind v4 : un tableau de bord. Les chiffres d'abord, la période à choisir, le détail en tableau.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/set-dashboard\n- StatStrip, import { StatStrip } from \"@/components/sillage/charts/stat-strip\". Les quelques chiffres qui comptent, sur une ligne. Un écart trop petit pour vouloir dire quelque chose s'écrit « stable ».\n- CalendarPicker, import { CalendarPicker } from \"@/components/sillage/interactions/calendar-picker\". Une date se tape comme on la dit, « lundi » ou « 12/3 », ou se prend dans un calendrier dont les semaines défilent.\n- LineChart, import { LineChart } from \"@/components/sillage/charts/line-chart\". Plusieurs évolutions, nommées au bout de leur ligne. Un bouton les ramène à la même base pour comparer leur allure.\n- BarChart, import { BarChart } from \"@/components/sillage/charts/bar-chart\". Des colonnes posées sur zéro. Celle que l'on vise écrit sa valeur au-dessus d'elle, les autres s'effacent.\n- DataGrid, import { DataGrid } from \"@/components/sillage/charts/data-grid\". Un tableau que l'on trie et que l'on additionne : choisir des lignes donne leur somme, comme dans un tableur.\nDécide d'abord ce que la personne vient faire sur cet écran, et mets-le en premier. Remplace les données d'exemple par celles du projet, sans inventer ni nom ni chiffre. Vérifie l'écran à 320 px, au clavier, en clair et en sombre.",
+    "defaults": "- ceux d'origine"
+  }
+}

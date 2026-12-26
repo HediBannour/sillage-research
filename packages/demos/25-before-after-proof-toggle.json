@@ -1,0 +1,14 @@
+{
+  "title": "Before / After Proof Toggle",
+  "group": "narration",
+  "component": "before-after",
+  "line": "La preuve se compare à la main",
+  "inspiration": "Evil Charts et les pages de lancement : le même objet, avant et après.",
+  "why": [
+    "Les deux versions occupent exactement la même place : seule la différence bouge.",
+    "On tient la limite, donc on compare le détail qui nous intéresse.",
+    "Trois boutons font la même chose sans glisser."
+  ],
+  "use": "Deux états du même objet : une facture, une photo, une page sans et avec skill.",
+  "avoid": "Deux objets différents : la superposition n'aurait pas de sens."
+}

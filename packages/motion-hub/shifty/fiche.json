@@ -1,0 +1,43 @@
+{
+  "title": "Shifty",
+  "group": "interface",
+  "rank": 4,
+  "package": "shifty",
+  "released": "2026-11-14",
+  "license": "MIT",
+  "repo": "https://github.com/jeremyckahn/shifty",
+  "summary": "Le passage d'un nombre à un autre, avec une durée et une courbe. Rien de plus.",
+  "line": "Un nombre, une durée, une courbe",
+  "runs": "Navigateur",
+  "strengths": [
+    "`seek` place l'animation à un instant précis : pratique pour un test ou une capture.",
+    "Chaque passage rend une promesse, donc une suite s'écrit avec `await`.",
+    "Ne touche jamais au DOM, donc fonctionne aussi pour un canvas ou un son."
+  ],
+  "limits": [
+    "Interpole les nombres, les unités et les couleurs hexadécimales, mais n'écrit rien à l'écran : c'est à vous de le faire.",
+    "Changer de cible en route repart d'une vitesse nulle : préférez Ola pour une cible mobile."
+  ],
+  "fits": [
+    {
+      "need": "valeur",
+      "why": "Quand la durée est connue d'avance et que l'on veut choisir la courbe."
+    }
+  ],
+  "recipes": [
+    {
+      "id": "counter-tween",
+      "title": "Un total qui change",
+      "note": "Le nombre est écrit avec son unité, et la largeur ne bouge pas.",
+      "file": "counter-tween.ts",
+      "live": true
+    },
+    {
+      "id": "scrub-tween",
+      "title": "Une animation tenue à la main",
+      "note": "Le curseur choisit l'instant. C'est la meilleure façon de régler une courbe.",
+      "file": "scrub-tween.ts",
+      "live": true
+    }
+  ]
+}

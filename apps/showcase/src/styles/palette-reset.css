@@ -1,0 +1,6 @@
+/* Retire la palette, les ombres et les rayons par défaut de Tailwind : seul le vocabulaire Sillage existe. */
+@theme {
+  --color-*: initial;
+  --shadow-*: initial;
+  --radius-*: initial;
+}

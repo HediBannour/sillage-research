@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-inline-undo-confirmation",
+  "type": "registry:item",
+  "title": "Inline Undo Confirmation",
+  "description": "The line goes, its place stays, you can come back",
+  "categories": [
+    "demos",
+    "confiance"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/undo-bar"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Feedback, states and micro-trust",
+    "file": "packages/demos/22-inline-undo-confirmation.json",
+    "component": "undo-bar",
+    "inspiration": "Gmail and Superhuman: undo, rather than confirm.",
+    "why": [
+      "No question before acting: you go at the speed of your gesture.",
+      "Undo sits in the place of the item, not in a corner of the screen.",
+      "The remaining time is visible, and stops if you come near."
+    ],
+    "when": "Archive, remove, mark as done: frequent gestures.",
+    "avoid": "A permanent erasure on the server: that takes a real approval.",
+    "prompt": "Recreate the “Inline Undo Confirmation” gesture with the undo-bar component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/undo-bar\nWhy it works:\n- No question before acting: you go at the speed of your gesture.\n- Undo sits in the place of the item, not in a corner of the screen.\n- The remaining time is visible, and stops if you come near.\nUse it for: Archive, remove, mark as done: frequent gestures.\nAvoid it for: A permanent erasure on the server: that takes a real approval.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

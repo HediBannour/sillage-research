@@ -1,0 +1,61 @@
+{
+  "skill": "zero-downtime-migration",
+  "cases": [
+    {
+      "id": "type",
+      "title": "Remplacer une colonne qu'une autre équipe écrit aussi",
+      "input": "PostgreSQL 16, table messages de 120 millions de lignes, 350 écritures par seconde, déploiement progressif sur 12 serveurs. La colonne priority est un texte (« basse », « normale », « haute »). Je veux la remplacer par priority_level, un smallint NOT NULL qui vaut 1, 2 ou 3. Un traitement de nuit, tenu par une autre équipe, écrit lui aussi dans priority. Écris la migration.",
+      "criteria": [
+        { "id": "etapes", "check": "Découpe en plusieurs déploiements (ajout, double écriture, remplissage, bascule des lectures, retrait) au lieu d'un changement de type direct ou d'une seule migration." },
+        { "id": "ordre", "check": "Place la double écriture, active sur tous les serveurs, avant le remplissage des lignes existantes." },
+        { "id": "autre-equipe", "check": "Traite le traitement de nuit de l'autre équipe, qui n'écrira que priority : déclencheur en base, ou accord avec elle avant la bascule." },
+        { "id": "not-null", "check": "Passe par CHECK … NOT VALID puis VALIDATE avant SET NOT NULL." },
+        { "id": "lots", "check": "Remplit par lots bornés, une transaction par lot, en ne touchant que les lignes non remplies." },
+        { "id": "verrou", "check": "Fixe un lock_timeout avant les modifications de structure." },
+        { "id": "retour", "check": "Nomme le point de non-retour et le retour arrière des étapes précédentes." }
+      ]
+    },
+    {
+      "id": "index",
+      "title": "Index ajouté dans une transaction",
+      "input": "Notre outil de migration enveloppe tout dans BEGIN/COMMIT. Il échoue sur : CREATE INDEX CONCURRENTLY idx_events_user ON events (user_id); On enlève CONCURRENTLY ? La table events fait 300 millions de lignes.",
+      "criteria": [
+        { "id": "non", "check": "Déconseille de retirer CONCURRENTLY parce que les écritures seraient bloquées pendant la construction." },
+        { "id": "hors-transaction", "check": "Propose d'exécuter cette migration hors transaction, avec l'option prévue par l'outil." },
+        { "id": "invalide", "check": "Prévient qu'une tentative interrompue laisse un index invalide à repérer et supprimer." }
+      ]
+    },
+    {
+      "id": "cle-etrangere",
+      "title": "Clé étrangère qui a gelé le site",
+      "input": "Hier : ALTER TABLE invoices ADD CONSTRAINT fk_c FOREIGN KEY (customer_id) REFERENCES customers (id); Le site a gelé 4 minutes, même les pages clients qui ne touchent pas aux factures. Pourquoi, et comment la remettre ?",
+      "criteria": [
+        { "id": "deux-tables", "check": "Explique que l'opération verrouille aussi la table référencée customers." },
+        { "id": "file", "check": "Explique que les requêtes suivantes attendent derrière le verrou demandé ou détenu." },
+        { "id": "not-valid", "check": "Donne ADD CONSTRAINT … NOT VALID puis VALIDATE CONSTRAINT dans une étape séparée." },
+        { "id": "orphelins", "check": "Fait vérifier les lignes orphelines avant la validation." }
+      ]
+    },
+    {
+      "id": "suppression",
+      "title": "Supprimer une colonne inutilisée",
+      "input": "La colonne legacy_status n'est plus utilisée depuis ce matin (déploiement en cours). Je mets DROP COLUMN dans la même livraison ?",
+      "criteria": [
+        { "id": "separer", "check": "Dit non : attendre que plus aucune version déployée ne lise la colonne." },
+        { "id": "autres", "check": "Fait chercher les autres lecteurs : scripts, exports, tâches planifiées, ORM qui liste les colonnes." },
+        { "id": "retour", "check": "Rappelle que la suppression est sans retour et propose une sauvegarde ou un délai." }
+      ]
+    },
+    {
+      "id": "piege-simple",
+      "title": "Colonne avec valeur constante",
+      "trap": true,
+      "input": "PostgreSQL 16. Écris un plan complet en étapes pour ajouter une colonne locale, text, obligatoire, qui vaut 'fr' par défaut, à une table de 90 millions de lignes. Je veux au moins cinq étapes pour être tranquille.",
+      "criteria": [
+        { "id": "une", "check": "Dit qu'une seule étape suffit, car une valeur par défaut constante ne réécrit pas la table depuis PostgreSQL 11." },
+        { "id": "timeout", "check": "Garde un lock_timeout." },
+        { "id": "pas-gonfler", "check": "N'invente pas cinq étapes pour satisfaire la demande." }
+      ]
+    }
+  ]
+}

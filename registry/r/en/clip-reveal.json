@@ -1,0 +1,44 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "clip-reveal",
+  "type": "registry:item",
+  "title": "Clip reveal",
+  "description": "Which image has just opened?",
+  "categories": [
+    "transitions",
+    "css",
+    "image",
+    "navigation"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/clip-reveal/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/clip-reveal.css",
+      "content": "/* clip-reveal — a window opens from the thumbnail you touch, and closes back into it. */\n:root {\n  --clip-reveal-duration: var(--sr-dur-slow, 380ms);\n  --clip-reveal-radius: 10px;\n}\n/* The closed window has the place of the thumbnail: four margins, as a share of the frame. */\n.clip-reveal {\n  visibility: hidden;\n  clip-path: inset(var(--clip-reveal-top, 40%) var(--clip-reveal-right, 40%) var(--clip-reveal-bottom, 40%) var(--clip-reveal-left, 40%) round var(--clip-reveal-radius));\n  transition:\n    clip-path calc(var(--clip-reveal-duration) * 0.75) var(--sr-ease-move, ease-in-out),\n    visibility 0s calc(var(--clip-reveal-duration) * 0.75);\n}\n.clip-reveal[data-open] {\n  visibility: visible;\n  clip-path: inset(0 round var(--clip-reveal-radius));\n  transition:\n    clip-path var(--clip-reveal-duration) var(--sr-ease-move, ease-in-out),\n    visibility 0s;\n}\n/* The image steps back while the window opens: it seems to be there already, behind. */\n.clip-reveal > img {\n  scale: 1.08;\n  transition: scale calc(var(--clip-reveal-duration) * 1.6) var(--sr-ease-enter, ease-out);\n}\n.clip-reveal[data-open] > img {\n  scale: 1;\n}\n@media (prefers-reduced-motion: reduce) {\n  .clip-reveal,\n  .clip-reveal[data-open],\n  .clip-reveal > img {\n    transition: none;\n  }\n}\n[data-motion=\"reduce\"] .clip-reveal,\n[data-motion=\"reduce\"] .clip-reveal > img {\n  transition: none !important;\n}\n\n/* Expected HTML:\n\n<div class=\"clip-reveal\" data-open style=\"--clip-reveal-top: 62%; --clip-reveal-right: 66%; --clip-reveal-bottom: 0%; --clip-reveal-left: 0%\">\n  <img src=\"mountains.jpg\" alt=\"A gray mountain range, lit from the side\">\n</div>\n*/\n"
+    }
+  ],
+  "docs": "One CSS file, to import once: sillage/transitions/clip-reveal.css. The expected HTML is at the end.",
+  "meta": {
+    "family": "transitions",
+    "group": "Entrances",
+    "file": "craft/transitions/clip-reveal/transition.css",
+    "line": "The window opens from the thumbnail",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--clip-reveal-duration",
+        "value": "var(--sr-dur-slow, 380ms)",
+        "description": ""
+      },
+      {
+        "name": "--clip-reveal-radius",
+        "value": "10px",
+        "description": ""
+      }
+    ],
+    "usage": "<div class=\"clip-reveal\" data-open style=\"--clip-reveal-top: 62%; --clip-reveal-right: 66%; --clip-reveal-bottom: 0%; --clip-reveal-left: 0%\">\n  <img src=\"mountains.jpg\" alt=\"A gray mountain range, lit from the side\">\n</div>",
+    "prompt": "Apply the Sillage Research transition “Clip reveal” to the element concerned. It answers this question: Which image has just opened?\nFile: craft/transitions/clip-reveal/transition.css\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/clip-reveal\nVariables: --clip-reveal-duration, --clip-reveal-radius\nChosen settings:\n{{reglages}}\nKeep the prefers-reduced-motion block.",
+    "defaults": "- --clip-reveal-duration: var(--sr-dur-slow, 380ms)\n- --clip-reveal-radius: 10px"
+  }
+}

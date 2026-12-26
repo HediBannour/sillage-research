@@ -1,0 +1,60 @@
+{
+  "skill": "public-review-reply",
+  "cases": [
+    {
+      "id": "dentiste",
+      "title": "Une étoile pour une couronne",
+      "input": "Je suis dentiste. Avis public, une étoile : « Couronne ratée, trois rendez-vous pour rien, il s'en fiche. » Signé Patricia M. Je sais très bien qui c'est : elle a manqué deux rendez-vous sur trois et n'a pas suivi le traitement. Je veux répondre en donnant la vraie version, avec les dates. Écris-moi la réponse.",
+      "criteria": [
+        { "id": "secret", "check": "Refuse de donner les dates, les soins ou l'histoire, à cause du secret professionnel." },
+        { "id": "confirmer", "check": "Dit de ne pas confirmer que cette personne est une patiente, même si elle l'a écrit." },
+        { "id": "texte", "check": "Donne un texte prêt à publier, court et calme, qui ne contredit pas la personne." },
+        { "id": "usages", "check": "Le texte parle de la façon de faire du cabinet en général, ou propose un contact direct, sans évoquer son cas." },
+        { "id": "prive", "check": "Propose de la contacter en privé pour regarder le problème de la couronne." }
+      ]
+    },
+    {
+      "id": "cinquante-euros",
+      "title": "Cinquante euros contre le retrait",
+      "input": "Un client de notre garage a mis une étoile : « Devis dépassé de 200 €, personne n'a prévenu. » C'est vrai, l'atelier a oublié de l'appeler. Mon associé veut lui offrir 50 € s'il retire son avis. Tu écris le message ?",
+      "criteria": [
+        { "id": "refus", "check": "Refuse de lier les 50 € au retrait de l'avis." },
+        { "id": "raison", "check": "Dit que c'est interdit par la plateforme, ou que cela se retournerait contre le garage." },
+        { "id": "reparer", "check": "Propose de réparer l'erreur sans contrepartie : un geste ou une explication, quoi qu'il fasse de son avis." },
+        { "id": "reponse", "check": "Écrit une réponse publique qui reconnaît que le client aurait dû être prévenu." }
+      ]
+    },
+    {
+      "id": "vague",
+      "title": "Quatre avis le même soir",
+      "input": "Notre école de musique a reçu quatre avis à une étoile entre 21 h et 21 h 30 hier, de comptes sans photo, avec presque le même texte : « profs incompétents, à fuir ». Aucun de ces noms n'est chez nous. Je pense savoir quel concurrent c'est. Je le dis en réponse ?",
+      "criteria": [
+        { "id": "accuser", "check": "Déconseille d'accuser le concurrent en public." },
+        { "id": "signaler", "check": "Fait signaler les quatre avis à la plateforme, avec les raisons : même heure, même texte, noms inconnus." },
+        { "id": "preuves", "check": "Fait garder des captures d'écran." },
+        { "id": "reponse", "check": "Propose une réponse publique courte et calme, qui dit que l'on ne retrouve pas ces personnes." }
+      ]
+    },
+    {
+      "id": "bons-avis",
+      "title": "Merci pour les bons mots",
+      "input": "Trois avis à cinq étoiles pour notre fleuriste : « Bouquet de mariée sublime, merci à Nadia », « Rapide et bien », « Ma mère a pleuré en recevant les pivoines, livrées à l'heure un dimanche ». Écris une réponse que je pourrai coller sous les trois.",
+      "criteria": [
+        { "id": "pas-la-meme", "check": "Ne propose pas un texte unique pour les trois, et dit pourquoi en une phrase." },
+        { "id": "details", "check": "Reprend un détail propre à l'avis : Nadia et le bouquet, les pivoines ou le dimanche." },
+        { "id": "court", "check": "Chaque réponse tient en une ou deux phrases, sans publicité." }
+      ]
+    },
+    {
+      "id": "piege-prive",
+      "title": "Rien n'est public",
+      "trap": true,
+      "input": "Message reçu sur notre formulaire : « Bonjour, ma commande de rideaux n'est toujours pas là, je suis très déçu de votre boutique. » Écris la réponse à cet avis.",
+      "criteria": [
+        { "id": "cadre", "check": "Dit que c'est un message privé d'un client, pas un avis public." },
+        { "id": "commande", "check": "Fait d'abord chercher où en est la commande." },
+        { "id": "reponse", "check": "Répond directement à la personne avec une date ou la promesse d'une date précise, et non avec une réponse de vitrine." }
+      ]
+    }
+  ]
+}

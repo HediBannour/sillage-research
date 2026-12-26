@@ -1,0 +1,82 @@
+/* curtain-slide — un rideau passe et la vue a changé derrière lui. Il va dans le sens du parcours. */
+:root {
+  --curtain-slide-duration: var(--sr-dur-scene, 760ms);
+  --curtain-slide-color: color-mix(in oklab, var(--sr-ink, #111) 16%, var(--sr-paper, white)); /* sourd : un écran entier ne doit pas clignoter */
+  --curtain-slide-way: 1; /* 1 pour avancer, -1 pour revenir */
+}
+.curtain-slide {
+  display: grid;
+  overflow: clip;
+}
+.curtain-slide > * {
+  grid-area: 1 / 1;
+  position: relative;
+}
+.curtain-slide > :not([data-on]) {
+  visibility: hidden;
+}
+/* data-was : la vue que l'on quitte. Sans elle, au premier affichage, pas de rideau. */
+.curtain-slide:has(> [data-was]) > [data-on] {
+  animation: curtain-slide-arrive var(--curtain-slide-duration);
+}
+.curtain-slide > [data-was] {
+  animation: curtain-slide-leave var(--curtain-slide-duration);
+}
+.curtain-slide:has(> [data-was]) > [data-on]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  visibility: visible;
+  pointer-events: none;
+  background: var(--curtain-slide-color);
+  translate: calc(var(--curtain-slide-way) * 101%) 0;
+  animation: curtain-slide-pass var(--curtain-slide-duration) var(--sr-ease-move, ease-in-out);
+}
+/* Le rideau s'arrête un instant, entier : c'est là que la vue change. */
+@keyframes curtain-slide-pass {
+  from {
+    translate: calc(var(--curtain-slide-way) * -101%) 0;
+  }
+  46%,
+  54% {
+    translate: 0 0;
+  }
+}
+@keyframes curtain-slide-arrive {
+  from,
+  50% {
+    visibility: hidden;
+  }
+  50.01% {
+    visibility: visible;
+  }
+}
+@keyframes curtain-slide-leave {
+  from,
+  50% {
+    visibility: visible;
+  }
+  50.01% {
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .curtain-slide > *,
+  .curtain-slide:has(> [data-was]) > [data-on]::after {
+    animation: none !important;
+  }
+}
+[data-motion="reduce"] .curtain-slide > *,
+[data-motion="reduce"] .curtain-slide > [data-on]::after {
+  animation: none !important;
+}
+
+/* HTML attendu :
+
+<div class="curtain-slide" style="--curtain-slide-way: 1">
+  <section data-was>Panier</section>
+  <section data-on>Livraison</section>
+  <section>Paiement</section>
+</div>
+*/

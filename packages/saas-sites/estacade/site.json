@@ -1,0 +1,42 @@
+{
+  "title": "Estacade",
+  "line": "Une adresse pour chaque branche poussée",
+  "summary": "Page d’accueil d’un hébergeur d’applications. On pousse une branche, quatre étapes défilent, l’adresse répond, et un curseur compare la nouvelle version à celle en ligne.",
+  "group": "dev",
+  "rank": 1,
+  "hero": "centered",
+  "moods": [
+    "light",
+    "technical",
+    "minimal"
+  ],
+  "inspired": {
+    "name": "Vercel",
+    "href": "https://vercel.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Un signe seul au milieu",
+      "text": "Vercel pose un triangle, deux mots, deux boutons, et laisse le reste vide. Ici, une estacade bleue avance vers le large et rien ne lui dispute le regard."
+    },
+    {
+      "part": "proof",
+      "title": "La preuve sans cadre",
+      "text": "Les noms des clients tiennent sur une ligne, sans carte ni étoile. Ici, ils suivent la jetée et disent qu’ils sont inventés."
+    },
+    {
+      "part": "demo",
+      "title": "Le produit tient en un geste",
+      "text": "Pousser du code, recevoir une adresse. La démonstration ne montre que cela, du journal de construction jusqu’à la page ouverte."
+    }
+  ],
+  "mood": "Un blanc de grand large, un bleu de signal, et un seul point chaud : le feu au bout de la jetée.",
+  "motion": "La jetée se construit planche après planche à l’arrivée, puis seule l’eau bouge. La démonstration pousse une branche d’elle-même, une fois ; le reste ne répond qu’aux gestes.",
+  "niche": "Hébergement et mise en ligne d’applications web",
+  "uses": [
+    "Un hébergeur ou une plateforme de déploiement",
+    "Un outil qui livre un résultat à chaque envoi",
+    "Un service d’intégration continue"
+  ]
+}

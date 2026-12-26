@@ -1,0 +1,14 @@
+{
+  "title": "Specular Tilt Card",
+  "group": "narration",
+  "component": "holo-card-tilt",
+  "line": "Une carte qui prend la lumière",
+  "inspiration": "Apple TV et Stripe Press : l'objet que l'on incline du regard.",
+  "why": [
+    "Le reflet se déplace comme sur une vraie matière : l'objet paraît tenu en main.",
+    "L'inclinaison reste faible, le texte se lit toujours.",
+    "Sans pointeur ou en mouvement réduit, la carte garde un éclairage fixe et soigné."
+  ],
+  "use": "Un objet unique à mettre en valeur : une carte de membre, une couverture, un produit.",
+  "avoid": "Une grille de vingt cartes : tout bougerait, rien ne ressortirait."
+}

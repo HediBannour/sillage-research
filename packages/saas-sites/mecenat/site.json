@@ -1,0 +1,41 @@
+{
+  "title": "Mécénat",
+  "line": "Offrez du temps à ceux qui font",
+  "summary": "Page d’accueil d’un service de soutien aux auteurs. Cinq personnes se relaient, la page prend leur couleur, soixante-quatre fils prennent la forme de leur travail, et la somme donnée s’affiche en minutes d’atelier.",
+  "group": "commerce",
+  "rank": 8,
+  "hero": "split",
+  "moods": [
+    "light",
+    "editorial"
+  ],
+  "inspired": {
+    "name": "Patreon",
+    "href": "https://www.patreon.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Une personne à la fois",
+      "text": "Patreon donne tout l’écran à un auteur, puis au suivant, et le titre change avec lui. Ici, cinq auteurs se relaient ; ce sont les couleurs et le dessin de la page entière qui changent de mains."
+    },
+    {
+      "part": "demo",
+      "title": "Rien entre les deux",
+      "text": "Sa page promet que rien ne sépare l’auteur de son public. Ici, ce qu’il y a entre les deux est écrit avant de donner : notre part, celle de la banque, et les minutes d’atelier qui restent."
+    },
+    {
+      "part": "extra",
+      "title": "Une passion qui paie un mois",
+      "text": "Patreon montre les revenus d’un auteur, mois par mois, sur un téléphone. Ici, la question est retournée : combien de mécènes faut-il pour qu’un mois entier soit à lui ?"
+    }
+  ],
+  "mood": "Cinq ateliers, cinq lumières : terre cuite, lagon, nuit d’été, citron, sous-bois. Les mêmes fils les relient tous.",
+  "motion": "Les fils glissent d’un dessin à l’autre pendant que la page change de couleur. On ne perd jamais le fil, c’est le même.",
+  "niche": "Soutien régulier aux auteurs et artisans",
+  "uses": [
+    "Une plateforme de dons ou d’adhésion",
+    "Une association qui cherche des soutiens",
+    "Un artiste qui présente son travail"
+  ]
+}

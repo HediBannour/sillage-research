@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-smart-tag-token-input",
+  "type": "registry:item",
+  "title": "Smart Tag Token Input",
+  "description": "Une liste collée devient des étiquettes",
+  "categories": [
+    "demos",
+    "saisie"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/tag-token-input"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Sélection et saisie tactile",
+    "file": "packages/demos/11-smart-tag-token-input.json",
+    "component": "tag-token-input",
+    "inspiration": "Slack et Gmail : le champ des destinataires.",
+    "why": [
+      "Une liste collée depuis un tableur ou un courriel crée une étiquette par valeur.",
+      "Une adresse mal écrite reste visible et se corrige, elle ne disparaît pas.",
+      "Retour arrière désigne d'abord, retire ensuite : pas de perte par réflexe."
+    ],
+    "when": "Des destinataires, des mots-clés, des membres : plusieurs valeurs courtes dans un champ.",
+    "avoid": "Une seule valeur attendue, ou des phrases.",
+    "prompt": "Reproduis le geste « Smart Tag Token Input » avec le composant tag-token-input de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/tag-token-input\nPourquoi il fonctionne :\n- Une liste collée depuis un tableur ou un courriel crée une étiquette par valeur.\n- Une adresse mal écrite reste visible et se corrige, elle ne disparaît pas.\n- Retour arrière désigne d'abord, retire ensuite : pas de perte par réflexe.\nÀ utiliser : Des destinataires, des mots-clés, des membres : plusieurs valeurs courtes dans un champ.\nÀ éviter : Une seule valeur attendue, ou des phrases.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

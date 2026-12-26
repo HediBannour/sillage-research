@@ -1,0 +1,30 @@
+{
+  "title": "Spatial IDE",
+  "line": "Un éditeur où l'on entre dans un appel de fonction comme on passe par une fenêtre",
+  "summary": "La page d'un éditeur de code taillée dans du carton de couleur. Chaque appel est une fenêtre découpée, et la fonction qu'il appelle est la feuille d'après. On descend de feuille en feuille jusqu'à la ligne qui se trompe, on la corrige, et la pile se redresse au soleil.",
+  "group": "tech",
+  "rank": 4,
+  "niche": "Outils pour développeurs, éditeurs et débogueurs",
+  "direction": "Papier découpé en plein jour : cinq aplats francs, des biseaux blancs, une seule lettre à chasse fixe, grasse et large.",
+  "craft": [
+    "Une mise en abyme exacte : chaque feuille est la même que la précédente, à 0,396 fois sa taille, et la fenêtre a la largeur de l'appel qui l'ouvre.",
+    "Des ombres calculées, pas des flous : pour chaque point, le jour doit passer à côté des feuilles ou par leurs fenêtres, et l'ombre s'adoucit avec la distance.",
+    "Un code net à toute échelle : la même texture se lit à vingt pixels comme à deux cents, lissée puis seuillée dans le nuanceur.",
+    "Un vrai bug, celui de 0.1 + 0.2. La correction posée tout en bas remonte d'appel en appel, une feuille après l'autre."
+  ],
+  "change": [
+    "L'histoire racontée : le tableau `SHEETS`. Changez le code, l'appel `call` et la valeur rendue, la fenêtre se place seule sous l'appel.",
+    "Les couleurs, à deux endroits : `paper` et `ink` dans `SHEETS`, puis la constante `PALETTE` pour le texte de la page.",
+    "La hauteur du soleil : le vecteur `sun`, dans la fonction `draw`.",
+    "Plus de quatre fonctions : allongez `SHEETS`, puis changez le 5 des tableaux du nuanceur et les repères de `down`."
+  ],
+  "palette": [
+    { "role": "Page", "value": "#ffd23f" },
+    { "role": "Encre", "value": "#1b1810" },
+    { "role": "Première feuille", "value": "#fdfcf7" },
+    { "role": "Deuxième feuille", "value": "#8ec5e8" },
+    { "role": "Troisième feuille", "value": "#ff8e6e" }
+  ],
+  "fonts": [{ "family": "Martian Mono Variable", "role": "Le code, les titres et le texte, sur trois largeurs" }],
+  "sources": [{ "label": "L'erreur de 0.1 + 0.2, expliquée langage par langage", "href": "https://0.30000000000000004.com/" }]
+}

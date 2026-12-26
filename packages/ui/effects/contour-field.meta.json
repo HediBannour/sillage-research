@@ -1,0 +1,15 @@
+{
+  "title": "Contour Field",
+  "summary": "Les courbes de niveau d'un terrain qui respire. Le pointeur y soulève une colline.",
+  "line": "Une carte qui se redessine",
+  "group": "champ",
+  "rank": 48,
+  "span": 2,
+  "tags": ["shader", "pointeur"],
+  "when": "Un fond calme et précis : page d'accueil d'un outil de données, de cartographie ou de logistique, page de connexion.",
+  "avoid": "Sous un texte courant : les lignes passent derrière les lettres. Et si votre produit parle de vraies altitudes, montrez une vraie carte.",
+  "detail": "Le trait garde la même épaisseur sur une pente douce et sur une falaise, et une courbe sur cinq est plus épaisse : ce sont les deux règles des cartes de randonnée. Le terrain ne défile pas, ses pentes tournent sur place.",
+  "a11y": "Décor masqué aux lecteurs d'écran, sans information. En mouvement réduit, le terrain est figé et ignore le pointeur.",
+  "usage": "<ContourField className=\"h-96 w-full\" />",
+  "mini": { "fill": true }
+}

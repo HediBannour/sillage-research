@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-shared-element-card-expand",
+  "type": "registry:item",
+  "title": "Shared-Element Card Expand",
+  "description": "La carte devient la page, puis redevient carte",
+  "categories": [
+    "demos",
+    "navigation"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/expanding-card"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Navigation et transitions ancrées",
+    "file": "packages/demos/06-shared-element-card-expand.json",
+    "component": "expanding-card",
+    "inspiration": "L'App Store d'Apple : la carte du jour qui s'ouvre en grand.",
+    "why": [
+      "C'est le même objet qui grandit : on sait d'où l'on vient et où l'on retombera.",
+      "Le titre et l'image gardent leur place relative, l'œil n'a rien à rechercher.",
+      "Fermer refait le trajet inverse et rend le focus à la carte."
+    ],
+    "when": "Une liste de contenus que l'on parcourt, puis que l'on lit un par un.",
+    "avoid": "Un tableau dense : ouvrir une ligne en plein écran ferait perdre la comparaison.",
+    "prompt": "Reproduis le geste « Shared-Element Card Expand » avec le composant expanding-card de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/expanding-card\nPourquoi il fonctionne :\n- C'est le même objet qui grandit : on sait d'où l'on vient et où l'on retombera.\n- Le titre et l'image gardent leur place relative, l'œil n'a rien à rechercher.\n- Fermer refait le trajet inverse et rend le focus à la carte.\nÀ utiliser : Une liste de contenus que l'on parcourt, puis que l'on lit un par un.\nÀ éviter : Un tableau dense : ouvrir une ligne en plein écran ferait perdre la comparaison.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

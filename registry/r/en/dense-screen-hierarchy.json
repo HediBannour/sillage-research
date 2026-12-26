@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dense-screen-hierarchy",
+  "type": "registry:item",
+  "title": "A dense screen that can be read",
+  "description": "Restores hierarchy in a crowded screen (dashboard, customer record, settings) by starting from the decisions made in front of it, then ranking, grouping and removing, with a five-second reading test. Use when a screen is found confusing, when everything has the same size, or when a tenth card is being added. Do not use for a sales page or to choose the indicators themselves.",
+  "categories": [
+    "skills",
+    "design"
+  ],
+  "files": [
+    {
+      "path": "en/skills/dense-screen-hierarchy/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/dense-screen-hierarchy/SKILL.md",
+      "content": "---\nname: dense-screen-hierarchy\ndescription: Restores hierarchy in a crowded screen (dashboard, customer record, settings) by starting from the decisions made in front of it, then ranking, grouping and removing, with a five-second reading test. Use when a screen is found confusing, when everything has the same size, or when a tenth card is being added. Do not use for a sales page or to choose the indicators themselves.\nmetadata:\n  domain: design\n  version: \"1.0\"\n  translated-from: \"fr-c22d47ed2bda\"\n---\n\n# A dense screen that can be read\n\nDense is not confusing. A departures board shows a hundred pieces of information, and everyone finds their train on it in three seconds. The confusing screen is the one where everything speaks equally loud.\n\n## When to use it\n\n- “It's too busy”, “we can't see what matters”, twelve identical cards.\n\n## When not to use it\n\n- Nobody knows what the figures mean: `metric-contract`.\n- Home page or sales page: `landing-proof-page`.\n\n## Procedure\n\n### 1. Find the decisions\n\nWho opens this screen, when, and **what do they do next**? Three decisions at most. Write each one down: “In the morning, know which site to call.” An element that serves none of them moves down or out.\n\n### 2. Sort into three ranks\n\n| Rank | How many | Treatment |\n|---|---|---|\n| 1. What decides | 1 to 3 | Large, top left, strong contrast |\n| 2. What explains | 4 to 8 | Normal size, close to what it explains |\n| 3. What gets looked up | The rest | Folded, on another page, or small |\n\nIf everything is at rank 1, ask: “If only one could stay?”\n\n### 3. Group by proximity\n\nA **distance** separates better than a frame. Space within a group: one unit. Between two groups: three. Then remove the frames that have become useless. Identical cards announce contents of equal importance: is that true?\n\n### 4. Contrast by one means at a time\n\nSize, then weight, then color. Three text sizes are enough. Bright color is kept for **what calls for an action**; a healthy screen is almost gray.\n\n### 5. Align to compare\n\n- Numbers on the right, same number of decimals, fixed-width digits.\n- Short labels, a single unit per column, written in the header.\n- Always a reference: 412 says nothing, “412, against 380 last month” can be read.\n\n### 6. Keep the useful density\n\nExperts often prefer **more** rows on screen. Reduce ornaments and inner margins before reducing information. Offer a compact view if the use is daily.\n\n### 7. Test in five seconds\n\nShow the screen for five seconds to two people who did not design it. “What needs your attention?” If the answer is not rank 1, start again at step 2.\n\n### 8. Deliver\n\nThe decisions, the ranking with what moves down or out, a sketch of the screen, and the result of the test or the fact that it remains to be done.\n\n## Examples\n\n### Good: twelve cards, one question\n\n> A workshop manager's screen. Decision of the morning: which machine to stop. Rank 1: the list of the three machines out of tolerance, with the deviation. Rank 2: the day's production against the plan. The nine other cards move to “History”.\n\nThe screen answers the question asked in front of it.\n\n### Good: keep the 40 rows\n\n> Accountants, using it all day. The frames, the icons and half the colors go, the 40 rows stay. The reconciliation error is the only thing in orange.\n\nLess noise, as much information.\n\n### Counterexample: adding air without choosing\n\n> The margins are doubled and the titles enlarged. Now you have to scroll three times to see the same twelve cards of the same size.\n\nSpace has replaced the decision.\n\n## Limits and failure modes\n\n- A screen shared by three trades has three hierarchies. Three views are better than a compromise.\n- Moving a daily landmark is costly for regular users: warn them, and keep the old view for a few weeks.\n- The five-second test measures attention, not the accuracy of the figures.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Design and motion",
+    "domain": "design",
+    "file": "en/skills/dense-screen-hierarchy/SKILL.md",
+    "evals": "skills/design/dense-screen-hierarchy/eval.json",
+    "cases": 5,
+    "prompt": "Install the skill “dense-screen-hierarchy” (en/skills/dense-screen-hierarchy/SKILL.md) in this project's skills folder, then apply it to my request.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/dense-screen-hierarchy"
+  }
+}

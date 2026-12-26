@@ -1,0 +1,88 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "grain-veil",
+  "type": "registry:component",
+  "title": "Grain Veil",
+  "description": "Un grain de pellicule posé sur ce que vous voulez, en CSS seul. Il casse les bandes d'un dégradé et donne une matière à un aplat.",
+  "categories": [
+    "effects",
+    "css",
+    "image"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/effects/grain-veil.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/effects/grain-veil.tsx",
+      "content": "\"use client\";\n\nimport type { ComponentProps, CSSProperties, ReactNode } from \"react\";\n\nexport interface GrainVeilProps extends Omit<ComponentProps<\"div\">, \"color\"> {\n  /**\n   * Présence du grain, de 0 à 1. Au-delà de 0,5, il se lit comme un style.\n   * @default 0.3\n   */\n  amount?: number;\n  /**\n   * Finesse : 1 pour une pellicule fine, 3 pour une photocopie.\n   * @default 1\n   */\n  size?: number;\n  /**\n   * Fait vibrer le grain, douze fois par seconde, comme un film. Fixe, il se fait oublier.\n   * @default false\n   */\n  live?: boolean;\n  /** Le contenu : une image, un dégradé, une section entière. Le grain passe dessus et laisse passer les clics. */\n  children?: ReactNode;\n  className?: string;\n}\n\n/** Un carré de bruit, calculé une fois par le navigateur puis répété. `stitchTiles` raccorde les bords : la couture ne se voit pas. */\nconst TILE = `url(\"data:image/svg+xml,${encodeURIComponent('<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"220\" height=\"220\"><filter id=\"n\" x=\"0\" y=\"0\" width=\"100%\" height=\"100%\"><feTurbulence type=\"fractalNoise\" baseFrequency=\".82\" numOctaves=\"2\" stitchTiles=\"stitch\"/><feColorMatrix type=\"saturate\" values=\"0\"/><feComponentTransfer><feFuncR type=\"linear\" slope=\"2.6\" intercept=\"-.8\"/><feFuncG type=\"linear\" slope=\"2.6\" intercept=\"-.8\"/><feFuncB type=\"linear\" slope=\"2.6\" intercept=\"-.8\"/><feFuncA type=\"discrete\" tableValues=\"1\"/></feComponentTransfer></filter><rect width=\"100%\" height=\"100%\" filter=\"url(#n)\"/></svg>')}\")`;\n\n/** Un grain de pellicule posé sur ce que vous voulez, en CSS seul. Il casse les bandes d'un dégradé et donne une matière à un aplat. */\nexport function GrainVeil({ amount = 0.3, size = 1, live = false, children, className = \"\", style, ...rest }: GrainVeilProps) {\n  return (\n    <div {...rest} className={`[:where(&)]:relative isolate overflow-hidden ${className}`} style={style}>\n      {children}\n      <span\n        aria-hidden=\"true\"\n        className={`pointer-events-none absolute -inset-[110px] bg-(image:--grain) mix-blend-overlay contrast-more:hidden ${live ? \"animate-[sr-grain_1s_steps(1)_infinite] [animation-play-state:var(--sr-loop)]\" : \"\"}`}\n        style={{ \"--grain\": TILE, backgroundSize: `${220 * size}px`, opacity: amount } as CSSProperties}\n      />\n      {/* Overlay n'agit ni sur le noir ni sur le blanc : ce second passage, très faible, y laisse aussi une trace. */}\n      <span aria-hidden=\"true\" className=\"pointer-events-none absolute inset-0 bg-(image:--grain) mix-blend-normal contrast-more:hidden\" style={{ \"--grain\": TILE, backgroundSize: `${220 * size}px`, opacity: amount * 0.12 } as CSSProperties} />\n      {live && <style href=\"sr-grain\" precedence=\"default\">{\"@keyframes sr-grain{0%{translate:0 0}8%{translate:-62px 38px}17%{translate:44px -71px}25%{translate:-24px -52px}33%{translate:81px 26px}42%{translate:-90px -12px}50%{translate:33px 77px}58%{translate:-47px 63px}67%{translate:72px -40px}75%{translate:-15px 92px}83%{translate:95px -83px}92%{translate:-78px -66px}}\"}</style>}\n    </div>\n  );\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-loop": "running"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-loop": "paused"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-loop": "paused"
+      }
+    }
+  },
+  "meta": {
+    "family": "effects",
+    "group": "Grain et dégradés",
+    "file": "packages/ui/effects/grain-veil.tsx",
+    "export": "GrainVeil",
+    "line": "Du grain sur n'importe quoi, en CSS",
+    "when": "Une photo trop lisse, un dégradé qui fait des bandes, une section qui manque de matière.",
+    "avoid": "Au-dessus d'un texte courant ou d'un tableau : le grain y mange le contraste. Mettez le texte à côté, pas dessous.",
+    "weight": {
+      "first": 0.9
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "amount",
+        "type": "number",
+        "required": false,
+        "default": "0.3",
+        "description": "Présence du grain, de 0 à 1. Au-delà de 0,5, il se lit comme un style."
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "required": false,
+        "default": "1",
+        "description": "Finesse : 1 pour une pellicule fine, 3 pour une photocopie."
+      },
+      {
+        "name": "live",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Fait vibrer le grain, douze fois par seconde, comme un film. Fixe, il se fait oublier."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Le contenu : une image, un dégradé, une section entière. Le grain passe dessus et laisse passer les clics."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [],
+    "usage": "<GrainVeil><img src={photo} alt=\"\" /></GrainVeil>",
+    "prompt": "Ajoute GrainVeil (Sillage Research) à ce projet React 19 et Tailwind v4. Un grain de pellicule posé sur ce que vous voulez, en CSS seul. Il casse les bandes d'un dégradé et donne une matière à un aplat.\nFichier : packages/ui/effects/grain-veil.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/grain-veil\nImport : import { GrainVeil } from \"@/components/sillage/effects/grain-veil\"\nProps : amount?: number; size?: number; live?: boolean; children?: ReactNode; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Une photo trop lisse, un dégradé qui fait des bandes, une section qui manque de matière.\nÀ éviter : Au-dessus d'un texte courant ou d'un tableau : le grain y mange le contraste. Mettez le texte à côté, pas dessous.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- amount : 0.3\n- size : 1\n- live : false"
+  }
+}

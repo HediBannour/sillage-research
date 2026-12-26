@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-live-sync-presence-badge",
+  "type": "registry:item",
+  "title": "Live Sync & Presence Badge",
+  "description": "Qui est là, et si tout est enregistré",
+  "categories": [
+    "demos",
+    "confiance"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/presence-stack"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Feedback, états et micro-confiance",
+    "file": "packages/demos/24-live-sync-presence-badge.json",
+    "component": "presence-stack",
+    "inspiration": "Figma et Linear : les présents et l'état de synchronisation.",
+    "why": [
+      "On sait si son travail est en sécurité sans chercher un bouton Enregistrer.",
+      "Hors ligne, le nombre de modifications gardées sur l'appareil est écrit.",
+      "Une personne et un agent se distinguent à la forme du portrait, sans lire."
+    ],
+    "when": "Un document ou un tableau modifié à plusieurs.",
+    "avoid": "Un outil utilisé seul : l'état d'enregistrement suffit, sans visages.",
+    "prompt": "Reproduis le geste « Live Sync & Presence Badge » avec le composant presence-stack de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/presence-stack\nPourquoi il fonctionne :\n- On sait si son travail est en sécurité sans chercher un bouton Enregistrer.\n- Hors ligne, le nombre de modifications gardées sur l'appareil est écrit.\n- Une personne et un agent se distinguent à la forme du portrait, sans lire.\nÀ utiliser : Un document ou un tableau modifié à plusieurs.\nÀ éviter : Un outil utilisé seul : l'état d'enregistrement suffit, sans visages.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

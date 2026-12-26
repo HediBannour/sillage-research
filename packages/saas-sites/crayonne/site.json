@@ -1,0 +1,41 @@
+{
+  "title": "Crayonne",
+  "line": "La page est une feuille, prenez un crayon",
+  "summary": "Page d’accueil d’un outil de dessin à main levée. On dessine pour de vrai, partout, même sur le titre ; les formes gardent un tremblé tiré d’une graine, la gomme gomme, et le dessin part en SVG.",
+  "group": "collab",
+  "rank": 7,
+  "hero": "product",
+  "moods": [
+    "light",
+    "minimal"
+  ],
+  "inspired": {
+    "name": "Excalidraw",
+    "href": "https://excalidraw.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Pas de page, l’outil",
+      "text": "Excalidraw n’a pas de vitrine : on arrive sur la feuille, avec les outils en haut et quelques flèches écrites à la main. Ici, la feuille porte aussi le titre, et l’on peut dessiner dessus."
+    },
+    {
+      "part": "extra",
+      "title": "Le trait qui tremble",
+      "text": "Tout son caractère tient dans une ligne imparfaite. Ici, on montre d’où elle vient : un nombre, et vingt-quatre maisons qui ne se ressemblent pas."
+    },
+    {
+      "part": "features",
+      "title": "Dire ce que l’on refuse",
+      "text": "L’outil reste simple parce qu’il fait peu. Ici, la fiche du crayon commence par « il ne redresse rien »."
+    }
+  ],
+  "mood": "Du blanc, de l’encre, sept gros crayons au bord de la table. Une maison à pédales pour donner envie.",
+  "motion": "Le dessin de départ se trace une fois, sous un crayon. Ensuite, c’est votre main.",
+  "niche": "Dessin à main levée et schémas rapides",
+  "uses": [
+    "Un outil de dessin ou de croquis",
+    "Un tableau pour expliquer en direct",
+    "Une page que l’on a envie d’abîmer"
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Diff Review",
+  "summary": "Relire ce qu'un agent a changé, morceau par morceau. Chacun dit pourquoi il existe avant de montrer ses lignes.",
+  "line": "Pourquoi d'abord, les lignes ensuite",
+  "group": "controle",
+  "rank": 65,
+  "span": 2,
+  "tags": ["accord", "clavier", "texte"],
+  "when": "Un agent propose des modifications de code ou de texte à relire avant de les appliquer.",
+  "avoid": "Des centaines de fichiers : relire un résumé, puis les seuls fichiers à risque.",
+  "detail": "La raison précède les lignes. On juge une intention, puis on vérifie qu'elle est tenue. Une décision mène au changement suivant qui attend.",
+  "a11y": "Chaque changement est une étape au clavier, nommée par sa raison et sa décision. Les lignes ajoutées et retirées ont un signe et un mot, pas seulement une couleur.",
+  "keyboard": [["G", "Garder"], ["R", "Retirer"], ["↑ ↓", "Changement précédent, suivant"]],
+  "usage": "<DiffReview file=\"src/refunds.ts\" hunks={hunks} verdicts={verdicts} onDecide={decide} onApply={apply} />",
+  "mini": { "width": 690, "zoom": 0.98 }
+}

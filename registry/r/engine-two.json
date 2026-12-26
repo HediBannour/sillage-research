@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "engine-two",
+  "type": "registry:item",
+  "title": "Two.js",
+  "description": "Des formes calculées par du code, rendues en SVG, en canvas ou en WebGL sans changer une ligne.",
+  "categories": [
+    "engines",
+    "canvas"
+  ],
+  "dependencies": [
+    "two.js"
+  ],
+  "files": [
+    {
+      "path": "packages/motion-hub/two/emblem.ts",
+      "type": "registry:file",
+      "target": "sillage/recipes/two/emblem.ts",
+      "content": "/** Un emblème dessiné par une règle, pas à la main. Un nom donne toujours le même, exportable en SVG. */\nconst NAMES = [\"Atelier Odile\", \"Le Préau\", \"Imprimerie du Quai\", \"La Verrière\"];\n\nexport async function mount(host: HTMLElement, { still = false } = {}): Promise<() => void> {\n  const { default: Two } = await import(\"two.js\");\n  host.innerHTML = `<div data-stage style=\"flex:1;min-height:0;width:100%\"></div><div style=\"display:flex;gap:.5rem;align-items:center\"><button type=\"button\" style=\"min-height:2.5rem;padding-inline:1rem;border:1px solid color-mix(in oklab,currentColor 25%,transparent);border-radius:8px;font-size:.875rem;font-weight:500;color:inherit\">Nom suivant</button><span style=\"font-size:.875rem;opacity:.7\"></span></div>`;\n  Object.assign(host.style, { display: \"flex\", flexDirection: \"column\", alignItems: \"center\", gap: \"1rem\" });\n  const stage = host.querySelector(\"[data-stage]\") as HTMLElement;\n  const ink = getComputedStyle(host).color;\n  const two = new Two({ type: Two.Types.svg, width: stage.clientWidth, height: stage.clientHeight }).appendTo(stage);\n  const mark = two.makeGroup();\n  mark.position.set(two.width / 2, two.height / 2);\n  let turn = 0;\n  const draw = () => {\n    const name = NAMES[turn % NAMES.length] ?? \"\";\n    // Trois nombres tirés du nom : pétales, creux et couches.\n    const seed = [...name].reduce((sum, c) => (sum * 31 + c.charCodeAt(0)) % 9973, 7);\n    const [petals, dip, layers] = [5 + (seed % 7), 0.35 + ((seed >> 3) % 5) / 10, 4 + ((seed >> 5) % 4)];\n    const size = Math.min(two.width, two.height) * 0.42;\n    // Sans argument, `remove` retirerait le groupe lui-même.\n    if (mark.children.length) mark.remove(...mark.children);\n    for (let l = 0; l < layers; l++) {\n      const reach = size * (1 - l / (layers + 1));\n      const points = Array.from({ length: petals * 2 }, (_, i) => {\n        const angle = (i / (petals * 2)) * Math.PI * 2;\n        const r = i % 2 ? reach * dip : reach;\n        return new Two.Anchor(Math.cos(angle) * r, Math.sin(angle) * r);\n      });\n      const petal = new Two.Path(points, true, true);\n      petal.noFill();\n      petal.stroke = ink;\n      petal.linewidth = 1.25;\n      petal.opacity = 1 - l * 0.13;\n      petal.rotation = (l * Math.PI) / petals / 2;\n      mark.add(petal);\n    }\n    (host.querySelector(\"span\") as HTMLElement).textContent = name;\n    two.update();\n  };\n  draw();\n  (host.querySelector(\"button\") as HTMLButtonElement).onclick = () => {\n    turn += 1;\n    draw();\n  };\n  const spin = () => mark.children.forEach((petal, l) => (petal.rotation += 0.0012 * (l % 2 ? -1 : 1)));\n  if (!still) two.bind(\"update\", spin).play();\n  return () => {\n    two.pause();\n    two.unbind(\"update\", spin);\n    host.replaceChildren();\n    host.removeAttribute(\"style\");\n  };\n}\n"
+    },
+    {
+      "path": "packages/motion-hub/two/tide-lines.ts",
+      "type": "registry:file",
+      "target": "sillage/recipes/two/tide-lines.ts",
+      "content": "/** Des lignes d'eau qui respirent. Chaque sommet est un point que l'on déplace, le moteur redessine. */\nexport async function mount(host: HTMLElement, { still = false } = {}): Promise<() => void> {\n  const { default: Two } = await import(\"two.js\");\n  const ink = getComputedStyle(host).color;\n  const two = new Two({ type: Two.Types.canvas, width: host.clientWidth, height: host.clientHeight, ratio: Math.min(devicePixelRatio, 2) }).appendTo(host);\n  const [rows, columns] = [16, 22];\n  const lines = Array.from({ length: rows }, (_, r) => {\n    const y = (two.height / (rows + 1)) * (r + 1);\n    const points = Array.from({ length: columns + 1 }, (_, c) => new Two.Anchor((two.width / columns) * c, y));\n    const line = new Two.Path(points, false, true);\n    line.noFill();\n    line.stroke = ink;\n    line.linewidth = 1;\n    line.opacity = 0.2 + (r / rows) * 0.7;\n    two.add(line);\n    return line;\n  });\n  let pull = two.width / 2;\n  const swell = (frame: number) =>\n    lines.forEach((line, r) => {\n      const base = (two.height / (rows + 1)) * (r + 1);\n      line.vertices.forEach((v) => {\n        // La houle monte près du pointeur et s'efface sur les bords.\n        const near = Math.exp(-(((v.x - pull) / (two.width * 0.22)) ** 2));\n        v.y = base - Math.sin(v.x / 46 + frame / 48 + r * 0.42) * (3 + near * 13);\n      });\n    });\n  swell(0);\n  two.update();\n  host.onpointermove = (e) => {\n    pull += (e.clientX - host.getBoundingClientRect().left - pull) * 0.2;\n  };\n  if (!still) two.bind(\"update\", swell).play();\n  return () => {\n    two.pause();\n    two.unbind(\"update\", swell);\n    host.onpointermove = null;\n    host.replaceChildren();\n  };\n}\n"
+    }
+  ],
+  "meta": {
+    "family": "engines",
+    "group": "Canvas, vecteurs et 3D",
+    "file": "packages/motion-hub/two/fiche.json",
+    "homepage": "https://github.com/jonobr1/two.js",
+    "license": "MIT",
+    "version": "0.8.26",
+    "line": "Des formes calculées, trois rendus",
+    "limits": [
+      "Ce n'est pas un éditeur : la sélection et le déplacement restent à écrire.",
+      "Peu de courbes d'animation : c'est vous qui dites où va chaque point, à chaque image."
+    ],
+    "recipes": [
+      "Un emblème tiré d'un nom",
+      "Des lignes d'eau"
+    ],
+    "prompt": "Utilise Two.js (MIT, https://github.com/jonobr1/two.js) dans ce projet. Des formes calculées par du code, rendues en SVG, en canvas ou en WebGL sans changer une ligne.\nInstallation : npm install two.js@0.8.26. Charge-le à la demande avec import(), jamais dans le premier fichier de la page.\nÀ savoir :\n- Ce n'est pas un éditeur : la sélection et le déplacement restent à écrire.\n- Peu de courbes d'animation : c'est vous qui dites où va chaque point, à chaque image.\nRecette de départ : {{recette}}\nRespecte prefers-reduced-motion et arrête toute boucle quand l'élément quitte l'écran.",
+    "defaults": "Un emblème tiré d'un nom (packages/motion-hub/two/emblem.ts)"
+  }
+}

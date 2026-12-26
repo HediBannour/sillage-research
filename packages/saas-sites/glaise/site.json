@@ -1,0 +1,41 @@
+{
+  "title": "Glaise",
+  "line": "Des contacts complets, façonnés source par source",
+  "summary": "Page d’accueil d’un outil qui complète vos contacts. Une boule de pâte garde l’empreinte du pointeur ; dessous, six noms passent d’une source à l’autre, et la cascade s’arrête à la première qui répond, coût compté.",
+  "group": "sales",
+  "rank": 2,
+  "hero": "shader",
+  "moods": [
+    "light",
+    "futuristic"
+  ],
+  "inspired": {
+    "name": "Clay",
+    "href": "https://www.clay.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Une matière avant un écran",
+      "text": "Clay ouvre sur un paysage en pâte à modeler, aussi large que la page. Ici, une seule boule, et le pointeur l’enfonce pour de bon."
+    },
+    {
+      "part": "features",
+      "title": "Un objet modelé par idée",
+      "text": "Chaque partie de sa page a sa couleur et son objet. Ici, les jouets de la bande sont faits des quatre pâtes de la cascade."
+    },
+    {
+      "part": "demo",
+      "title": "Demander à plusieurs sources",
+      "text": "Clay met en avant une place de marché de données. Ici, quatre sources suffisent : on change leur ordre, et la note change avec lui."
+    }
+  ],
+  "mood": "Un ciel de matin froid, quatre pâtes de couleur, des coins très ronds. Une table d’enfant bien éclairée.",
+  "motion": "La boule respire et cède sous le pointeur. Chaque réponse trouvée vient s’y coller.",
+  "niche": "Enrichissement de contacts pour équipes commerciales",
+  "uses": [
+    "Un service qui croise plusieurs sources de données",
+    "Un outil dont le coût dépend de l’usage",
+    "Un produit abstrait qui a besoin d’un objet à toucher"
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "title": "Scroll-Scrubbing Story Section",
+  "group": "narration",
+  "component": "scroll-story",
+  "line": "Le défilement fait avancer la scène",
+  "inspiration": "Les pages produit d'Apple : l'objet qui se démonte sous le doigt.",
+  "why": [
+    "La scène reste en place, l'œil n'a pas à la retrouver entre deux explications.",
+    "On avance à son rythme et l'on peut revenir en arrière.",
+    "Des boutons mènent à chaque moment, sans tout faire défiler."
+  ],
+  "use": "Un fonctionnement en trois à cinq temps, où voir le passage de l'un à l'autre aide à comprendre.",
+  "avoid": "Un argumentaire en phrases : retenir le défilement agacerait."
+}

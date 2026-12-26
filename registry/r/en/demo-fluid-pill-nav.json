@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-fluid-pill-nav",
+  "type": "registry:item",
+  "title": "Fluid Pill Nav",
+  "description": "A single pill travels from one tab to the next",
+  "categories": [
+    "demos",
+    "navigation"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/pill-nav"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Navigation and anchored transitions",
+    "file": "packages/demos/01-fluid-pill-nav.json",
+    "component": "pill-nav",
+    "inspiration": "Linear and Vercel: the marker that slides under the menu instead of appearing elsewhere.",
+    "why": [
+      "Visual anchoring: the pill leaves from where you were, the eye follows the path and knows what changed.",
+      "Hovering previews the destination without committing to anything.",
+      "The texts never move, only the background does: reading is not interrupted."
+    ],
+    "when": "Three to seven destinations of the same level, always visible.",
+    "avoid": "A long menu or one with several levels: the pill would cross the whole page.",
+    "prompt": "Recreate the “Fluid Pill Nav” gesture with the pill-nav component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/pill-nav\nWhy it works:\n- Visual anchoring: the pill leaves from where you were, the eye follows the path and knows what changed.\n- Hovering previews the destination without committing to anything.\n- The texts never move, only the background does: reading is not interrupted.\nUse it for: Three to seven destinations of the same level, always visible.\nAvoid it for: A long menu or one with several levels: the pill would cross the whole page.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

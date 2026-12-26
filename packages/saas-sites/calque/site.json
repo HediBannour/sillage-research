@@ -1,0 +1,40 @@
+{
+  "title": "Calque",
+  "line": "Une toile de papier, à plusieurs mains",
+  "summary": "Page d’accueil d’un outil de dessin à plusieurs. Des feuilles de papier teinté se superposent en vraie multiplication ; on les tire, elles s’alignent sur leurs voisines, et trois collègues dessinent déjà.",
+  "group": "design",
+  "rank": 1,
+  "hero": "product",
+  "moods": [
+    "light"
+  ],
+  "inspired": {
+    "name": "Figma",
+    "href": "https://www.figma.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Le titre posé sur l’ouvrage",
+      "text": "Figma pose une carte blanche par-dessus une rangée de travaux colorés. Ici, le titre est écrit sur la toile, et les feuilles des autres lui passent dessus."
+    },
+    {
+      "part": "demo",
+      "title": "Un pointeur et un cadre suffisent",
+      "text": "La référence dit l’outil avec un pointeur géant et un cadre de sélection. Ici, chaque pointeur porte un prénom, et chaque cadre s’aligne vraiment sur ses voisins."
+    },
+    {
+      "part": "features",
+      "title": "Un seul geste par case",
+      "text": "Sa grille consacre une tuile à chaque panneau, sur une image pleine de couleur. Ici, une case montre l’historique, une autre un avis, une autre le code."
+    }
+  ],
+  "mood": "Gris de table lumineuse, et trois encres d’imprimeur dont naissent toutes les autres couleurs.",
+  "motion": "Deux collègues tirent une feuille, le troisième change une encre, une fois. Ensuite, la toile n’obéit qu’à la main.",
+  "niche": "Dessin d’interfaces à plusieurs",
+  "uses": [
+    "Un outil de dessin ou de maquette",
+    "Un tableau partagé en direct",
+    "Un studio qui montre sa façon de travailler"
+  ]
+}

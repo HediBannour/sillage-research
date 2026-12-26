@@ -1,0 +1,179 @@
+/*
+ * SILLAGE RESEARCH · tokens.css
+ * Source de vérité : couleur, typographie, espace, relief, durée, courbe, distance.
+ *
+ * Noir par défaut, clair disponible. Les deux valeurs vivent côte à côte dans light-dark(clair, sombre).
+ *   data-mode="light" | "dark" | "auto"   sur <html>, ou sur n'importe quel conteneur.
+ * Mouvement réduit : préférence du système, ou data-motion="reduce" sur un conteneur.
+ * Rien ne le rétablit plus bas : la demande la plus calme l'emporte.
+ *
+ * Trois règles :
+ *   1. L'interface est en noir, en gris et en blanc. Un accent coloré n'y a pas de rôle.
+ *   2. La couleur vient des effets (section LUMIÈRE), des données et des états.
+ *   3. Un composant ne contient ni couleur, ni durée, ni courbe en dur.
+ * Contrôle : node scripts/check-tokens.mjs (contrastes calculés dans les deux modes).
+ */
+
+:root {
+  color-scheme: dark;
+}
+[data-mode="auto"] {
+  color-scheme: light dark;
+}
+[data-mode="light"] {
+  color-scheme: light;
+}
+[data-mode="dark"] {
+  color-scheme: dark;
+}
+
+:root {
+  /* FONDS, du plus lointain au plus proche */
+  --sr-paper: light-dark(#ffffff, #050505); /* la page */
+  --sr-side: light-dark(#f7f7f9, #08080a); /* la navigation, à peine détachée de la page */
+  --sr-surface: light-dark(#fafafb, #0b0b0d); /* un panneau, une scène */
+  --sr-card: light-dark(#f2f2f4, #111114); /* une carte interactive, un champ, une piste */
+  --sr-lift: light-dark(#e9e9ec, #1b1b1f); /* survol, sélection douce */
+
+  /* ENCRES : trois niveaux, tous lisibles (≥ 4,5:1) sur paper, surface et card */
+  --sr-ink: light-dark(#0a0a0b, #f5f5f7);
+  --sr-ink-2: light-dark(#5a5a61, #8e8e93);
+  --sr-ink-3: light-dark(#696970, #7e7e85);
+
+  /* TRAITS : rule sépare, rule-strong répond au survol, edge délimite un champ (≥ 3:1) */
+  --sr-rule: light-dark(rgb(0 0 0 / 0.1), rgb(255 255 255 / 0.08));
+  --sr-rule-strong: light-dark(rgb(0 0 0 / 0.22), rgb(255 255 255 / 0.18));
+  --sr-edge: light-dark(#87878e, #67676e);
+
+  /* ACTION : principale, sélection, focus. Le blanc suffit sur du noir. */
+  --sr-mark: light-dark(#0a0a0b, #f5f5f7);
+  --sr-mark-hover: light-dark(#33333a, #d2d2d8);
+  --sr-on-mark: light-dark(#ffffff, #050505);
+  --sr-mark-wash: light-dark(#e6e6ea, #222227);
+
+  /* PASSAGE CITÉ : le seul surlignage */
+  --sr-note: light-dark(#ffe9b8, #30240c);
+
+  /* VOILE : ce qui assombrit la page derrière une fenêtre, ou le bas d'une image sous un titre. Le même en clair. */
+  --sr-veil: rgb(5 5 6 / 0.72);
+  --sr-on-veil: #f5f5f7;
+
+  /* ÉTATS : toujours accompagnés d'une icône et d'un mot */
+  --sr-good: light-dark(#176b41, #63cf97);
+  --sr-good-wash: light-dark(#e1f3e8, #10241a);
+  --sr-warn: light-dark(#7d5200, #f0b64f);
+  --sr-warn-wash: light-dark(#fbeed2, #2a2010);
+  --sr-bad: light-dark(#b32d16, #ff8a70);
+  --sr-bad-wash: light-dark(#fce8e3, #2d1510);
+
+  /* LUMIÈRE : la couleur des effets est une température, de la braise à la glace */
+  --sr-ember: light-dark(#d8410b, #ff5b24);
+  --sr-amber: light-dark(#b06a00, #ffb14a);
+  --sr-day: light-dark(#4a4238, #fff0da);
+  --sr-ice: light-dark(#1273b5, #8accff);
+
+  /* CODE : les mots du langage s'effacent, ce que l'auteur a écrit ressort. Deux couleurs, pas huit. */
+  --sr-code-string: light-dark(#8a5200, #ffb14a);
+  --sr-code-number: light-dark(#126aa5, #8accff);
+
+  /* DONNÉES : 3 séries validées (daltonisme compris), 1 neutre, 1 rampe */
+  --sr-series-1: light-dark(#1f78b4, #4aa3df);
+  --sr-series-2: light-dark(#c94a1c, #ee6a3c);
+  --sr-series-3: light-dark(#0f7f5e, #2fae86);
+  --sr-series-0: light-dark(#8b8b93, #66666d);
+  --sr-depth-1: light-dark(#cfe3f3, #14283a);
+  --sr-depth-2: light-dark(#a3cae8, #1b3f5e);
+  --sr-depth-3: light-dark(#6eabd9, #235a87);
+  --sr-depth-4: light-dark(#2a72a8, #3f8fc8);
+  --sr-depth-5: light-dark(#1b5583, #7fbde8);
+  --sr-depth-6: light-dark(#0f3555, #cbe6fa);
+  /* Encre lisible sur chaque pas de la rampe (≥ 4,5:1, contrôlé) */
+  --sr-on-depth-1: light-dark(#0a0a0b, #f5f5f7);
+  --sr-on-depth-2: light-dark(#0a0a0b, #f5f5f7);
+  --sr-on-depth-3: light-dark(#0a0a0b, #f5f5f7);
+  --sr-on-depth-4: light-dark(#ffffff, #050505);
+  --sr-on-depth-5: light-dark(#ffffff, #050505);
+  --sr-on-depth-6: light-dark(#ffffff, #050505);
+
+  /* TYPOGRAPHIE */
+  --sr-font-sans: "Sofia Sans Variable", system-ui, sans-serif;
+  --sr-font-code: "Commit Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --sr-display-weight: 560;
+  --sr-display-tracking: -0.04em;
+  --sr-display-leading: 1;
+  --sr-text-label: 0.71875rem; /* 11,5 px, la plus petite : un mot court sous une vignette */
+  --sr-text-xs: 0.8125rem;
+  --sr-text-sm: 0.875rem;
+  --sr-text-base: 1rem;
+  --sr-text-lg: 1.1875rem;
+  --sr-text-xl: 1.5rem;
+  --sr-text-2xl: 2.25rem;
+  --sr-text-3xl: clamp(2.75rem, 1.2rem + 5.4vw, 5.5rem);
+
+  /* RAYONS : ils décroissent vers l'intérieur */
+  --sr-radius-inner: 4px;
+  --sr-radius-control: 8px;
+  --sr-radius-panel: 14px;
+
+  /* RELIEF : une seule hauteur, pour ce qui flotte vraiment */
+  --sr-float: 0 0 0 1px light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.1)),
+    0 24px 48px -16px light-dark(rgb(0 0 0 / 0.24), rgb(0 0 0 / 0.9));
+
+  /* MOUVEMENT : grammaire détaillée dans craft/motion.md */
+  --sr-dur-tap: 90ms; /* réponse au doigt */
+  --sr-dur-quick: 150ms; /* survol, petite sortie */
+  --sr-dur-base: 230ms; /* entrée d'un élément */
+  --sr-dur-slow: 380ms; /* panneau, grande surface */
+  --sr-dur-scene: 760ms; /* un seul par écran */
+
+  --sr-ease-enter: cubic-bezier(0.16, 0.84, 0.32, 1);
+  --sr-ease-exit: cubic-bezier(0.3, 0.7, 0.5, 1); /* part tout de suite : jamais ease-in */
+  --sr-ease-move: cubic-bezier(0.6, 0.04, 0.18, 1);
+  /* Inertie : ressort (zeta 0,78) échantillonné, dépassement de 2 % */
+  --sr-ease-settle: linear(
+    0, 0.041, 0.139, 0.264, 0.397, 0.524, 0.639, 0.737, 0.817, 0.88, 0.929, 0.964, 0.988,
+    1.004, 1.013, 1.018, 1.02, 1.019, 1.018, 1.015, 1.013, 1.01, 1
+  );
+
+  --sr-travel: 1; /* 1 = distances normales, 0 = mouvement réduit */
+  --sr-shift-1: 4px;
+  --sr-shift-2: 8px;
+  --sr-shift-3: 16px;
+  --sr-shift-4: 40px;
+  --sr-press: 0.97; /* échelle à l'appui */
+  --sr-loop: running; /* animation-play-state des boucles d'activité */
+}
+
+/* Mouvement réduit : les distances tombent à zéro, les fondus restent courts. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --sr-travel: 0;
+    --sr-shift-1: 0px;
+    --sr-shift-2: 0px;
+    --sr-shift-3: 0px;
+    --sr-shift-4: 0px;
+    --sr-press: 1;
+    --sr-loop: paused;
+    --sr-dur-quick: 80ms;
+    --sr-dur-base: 100ms;
+    --sr-dur-slow: 120ms;
+    --sr-dur-scene: 120ms;
+    --sr-ease-settle: linear;
+    --sr-ease-move: linear;
+  }
+}
+[data-motion="reduce"] {
+  --sr-travel: 0;
+  --sr-shift-1: 0px;
+  --sr-shift-2: 0px;
+  --sr-shift-3: 0px;
+  --sr-shift-4: 0px;
+  --sr-press: 1;
+  --sr-loop: paused;
+  --sr-dur-quick: 80ms;
+  --sr-dur-base: 100ms;
+  --sr-dur-slow: 120ms;
+  --sr-dur-scene: 120ms;
+  --sr-ease-settle: linear;
+  --sr-ease-move: linear;
+}

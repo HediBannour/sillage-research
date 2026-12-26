@@ -1,0 +1,15 @@
+{
+  "title": "X-Ray Lens",
+  "summary": "Une lentille qui suit la main et montre l'intérieur de ce qu'elle survole. Un bouton ouvre tout.",
+  "line": "Une lentille montre l'intérieur",
+  "group": "pointeur",
+  "rank": 20,
+  "tags": ["pointeur", "image", "clavier"],
+  "when": "Montrer deux vérités au même endroit : l'objet et son mécanisme, l'écran et sa grille, avant et après travaux.",
+  "avoid": "Deux images qui ne se superposent pas au pixel près : la lentille ne montrerait que l'écart.",
+  "detail": "La lentille traîne un peu derrière la main, comme un objet qui a un poids, et s'ouvre là où l'on arrive au lieu de traverser l'image. Un bouton découvre tout : personne n'a à balayer pour comprendre.",
+  "a11y": "Les deux vues sont décrites par une phrase. Le bouton fait au clavier ce que la lentille fait à la souris. En mouvement réduit, elle suit sans retard.",
+  "keyboard": [["Entrée ou Espace", "Ouvre tout, ou referme"]],
+  "usage": "<XrayLens alt=\"Une radio, puis son intérieur\" outside={<Case />} inside={<Circuit />} />",
+  "mini": {"fill": true}
+}

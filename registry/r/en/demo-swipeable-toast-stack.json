@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-swipeable-toast-stack",
+  "type": "registry:item",
+  "title": "Swipeable Toast Stack",
+  "description": "Messages that stack up and are flicked away",
+  "categories": [
+    "demos",
+    "confiance"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/toast-stack"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Feedback, states and micro-trust",
+    "file": "packages/demos/20-swipeable-toast-stack.json",
+    "component": "toast-stack",
+    "inspiration": "Sonner and Linear: the stack of notifications at the bottom of the screen.",
+    "why": [
+      "The stack keeps the same place whatever the number of messages.",
+      "Time stops on hover and on focus, then picks up where it was.",
+      "Flicking away with a gesture, with momentum: closing costs less than reading."
+    ],
+    "when": "Confirming a background action: saved, sent, exported.",
+    "avoid": "An error to fix: it must stay beside the field, not disappear.",
+    "prompt": "Recreate the “Swipeable Toast Stack” gesture with the toast-stack component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/toast-stack\nWhy it works:\n- The stack keeps the same place whatever the number of messages.\n- Time stops on hover and on focus, then picks up where it was.\n- Flicking away with a gesture, with momentum: closing costs less than reading.\nUse it for: Confirming a background action: saved, sent, exported.\nAvoid it for: An error to fix: it must stay beside the field, not disappear.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

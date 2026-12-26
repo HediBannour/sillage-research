@@ -1,0 +1,415 @@
+@import "tailwindcss" source(none);
+@import "./palette-reset.css";
+@import "../../../../craft/tokens.css";
+@import "../../../../craft/theme.css";
+@source "../";
+@source "../../../../packages/ui";
+@source "../../../../packages/saas-kits/*/src/**/*.tsx";
+@source "../../../../packages/pages/*/*.tsx";
+@source "../../../../packages/motion-hub/{motion,affectui}/*.tsx";
+
+/* Dans une carte, une main se sert de la pièce (vignettes/hand.tsx). Aucun script ne peut déclencher un vrai survol :
+   elle pose ces attributs, et la pièce répond comme sous une souris, un doigt ou un curseur de texte. */
+@custom-variant hover {
+  @media (hover: hover) {
+    &:hover {
+      @slot;
+    }
+  }
+  &[data-hand-over] {
+    @slot;
+  }
+}
+@custom-variant active (&:is(:active, [data-hand-down]));
+@custom-variant focus (&:is(:focus, [data-hand-focus]));
+@custom-variant focus-visible (&:is(:focus-visible, [data-hand-ring]));
+@custom-variant focus-within (&:is(:focus-within, :has([data-hand-focus])));
+@layer base {
+  /* Certains champs laissent leur cadre porter le contour. */
+  [data-plate] :is([class*="has-[input:focus-visible]"], [class*="has-[[data-field]:focus-visible]"]):has([data-hand-ring]) {
+    outline: 2px solid var(--sr-mark);
+    outline-offset: 2px;
+  }
+}
+
+/* En attendant la police du site, Arial prend ses mesures : le texte ne bouge pas quand elle arrive. */
+@font-face {
+  font-family: "Sofia Sans Attente";
+  src: local("Arial"), local("Liberation Sans");
+  font-weight: 100 500;
+  size-adjust: 96.4%;
+  ascent-override: 93.4%;
+  descent-override: 31.1%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Sofia Sans Attente";
+  src: local("Arial Bold"), local("Liberation Sans Bold");
+  font-weight: 501 900;
+  size-adjust: 90.5%;
+  ascent-override: 99.4%;
+  descent-override: 33.1%;
+  line-gap-override: 0%;
+}
+:root {
+  --sr-font-sans: "Sofia Sans Variable", "Sofia Sans Attente", system-ui, sans-serif;
+}
+
+@layer base {
+  html {
+    background: var(--sr-paper);
+    color: var(--sr-ink);
+    font-family: var(--sr-font-sans);
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+    scroll-padding-top: 5rem; /* un titre visé par l'adresse garde de l'air au-dessus */
+    scrollbar-color: var(--sr-rule-strong) transparent;
+    caret-color: var(--sr-mark);
+  }
+  /* Un site SaaS règle lui-même l'air au-dessus de ses sections : celui du site s'y ajouterait. */
+  html:has([data-own="saas"]) {
+    scroll-padding-top: 0;
+  }
+  /* Une page à copier règle elle-même ses retours à la ligne : ceux du site ne la suivraient pas. */
+  :is(h1, h2, h3):not([data-own] *) {
+    text-wrap: balance;
+  }
+  :is(p, li, dd):not([data-own] *) {
+    text-wrap: pretty;
+  }
+  code,
+  pre,
+  samp {
+    font-family: var(--sr-font-code);
+  }
+  kbd {
+    font-family: inherit;
+  }
+  button,
+  [role="button"],
+  summary {
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  ::selection {
+    background: var(--sr-note);
+    color: var(--sr-ink);
+  }
+  :is(:focus-visible, [data-hand-ring]) {
+    outline: 2px solid var(--sr-mark);
+    outline-offset: 2px;
+    border-radius: var(--sr-radius-inner);
+  }
+}
+
+@layer components {
+  /* Code coloré à la construction. La couleur ne marque que les valeurs : textes, nombres. */
+  .code,
+  .prose pre {
+    color: var(--sr-ink);
+    font-family: var(--sr-font-code);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+  :is(.code, .prose pre) .c {
+    color: var(--sr-ink-3);
+  }
+  :is(.code, .prose pre) .k {
+    color: var(--sr-ink-2);
+  }
+  :is(.code, .prose pre) .s {
+    color: var(--sr-code-string);
+  }
+  :is(.code, .prose pre) .n {
+    color: var(--sr-code-number);
+  }
+
+  /* Repère discret : un chemin, un compte, une unité. Jamais un surtitre. */
+  .label {
+    color: var(--sr-ink-2);
+    font-size: var(--sr-text-sm);
+    font-weight: 400;
+    line-height: 1.4;
+    letter-spacing: 0;
+  }
+  .title {
+    font-weight: var(--sr-display-weight);
+    letter-spacing: var(--sr-display-tracking);
+    text-wrap: balance;
+  }
+
+  /* Curseur : la part déjà parcourue est pleine. */
+  .range {
+    appearance: none;
+    height: 1.5rem;
+    background:
+      linear-gradient(var(--sr-ink), var(--sr-ink)) 0 50% / var(--at, 0%) 2px no-repeat,
+      linear-gradient(var(--sr-rule-strong), var(--sr-rule-strong)) 0 50% / 100% 2px no-repeat;
+  }
+  [dir="rtl"] .range {
+    background-position: 100% 50%;
+  }
+  .range::-webkit-slider-thumb {
+    appearance: none;
+    width: 1rem;
+    height: 1rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--sr-ink);
+  }
+  .range::-moz-range-thumb {
+    width: 1rem;
+    height: 1rem;
+    border: 0;
+    border-radius: 50%;
+    background: var(--sr-ink);
+  }
+
+  /* Comparaison : --at est la place du trait. À gauche, sans skill ; à droite, avec. */
+  .wipe-top {
+    clip-path: inset(0 0 0 var(--at));
+    transition: clip-path var(--sr-dur-scene) var(--sr-ease-move);
+  }
+  .wipe-line {
+    transform: translateX(var(--at));
+    transition: transform var(--sr-dur-scene) var(--sr-ease-move);
+  }
+  /* Sous le doigt, le trait suit sans délai. */
+  .wipe[data-dragging] :is(.wipe-top, .wipe-line) {
+    transition: none;
+  }
+  /* Mouvement réduit : le trait est à sa place, sans traverser. */
+  [data-motion="reduce"] :is(.wipe-top, .wipe-line) {
+    transition: none;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .wipe-top,
+    .wipe-line {
+      transition: none;
+    }
+  }
+
+  .appear {
+    animation: appear var(--sr-dur-base) var(--sr-ease-enter) backwards;
+  }
+  /* Une page écrite d'avance est déjà là : rien n'y entre en scène. */
+  [data-page] .appear {
+    animation: none;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .waiting {
+    animation: waiting 1ms 300ms both;
+  }
+  @keyframes waiting {
+    from {
+      opacity: 0;
+    }
+  }
+
+  /* Texte long : skills, notes, réponses. */
+  .prose {
+    max-width: 70ch;
+    line-height: 1.6;
+  }
+  .prose > :first-child {
+    margin-top: 0;
+  }
+  .prose :is(p, ul, ol, .wide, blockquote, pre) {
+    margin-block: 0.85em;
+  }
+  .prose h1,
+  .prose h2 {
+    margin-top: 2.4em;
+    font-size: var(--sr-text-xl);
+    font-weight: var(--sr-display-weight);
+    letter-spacing: var(--sr-display-tracking);
+    line-height: 1.2;
+  }
+  .prose h3 {
+    margin-top: 1.7em;
+    font-size: var(--sr-text-lg);
+    font-weight: 560;
+    line-height: 1.3;
+  }
+  .prose :is(h4, h5, h6) {
+    margin-top: 1.4em;
+    font-weight: 560;
+  }
+  .prose.text-sm h4 {
+    font-size: var(--sr-text-base);
+  }
+  .prose :is(ul, ol) {
+    padding-inline-start: 1.4em;
+  }
+  .prose ul {
+    list-style: disc;
+  }
+  .prose ol {
+    list-style: decimal;
+  }
+  .prose li {
+    margin-block: 0.3em;
+  }
+  .prose li::marker {
+    color: var(--sr-ink-3);
+  }
+  .prose a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+    text-decoration-color: var(--sr-rule-strong);
+  }
+  .prose strong {
+    font-weight: 600;
+  }
+  .prose :not(pre) > code {
+    border-radius: var(--sr-radius-inner);
+    background: var(--sr-card);
+    padding: 0.1em 0.3em;
+    font-family: var(--sr-font-code);
+    font-size: 0.85em;
+    overflow-wrap: anywhere;
+  }
+  .prose blockquote {
+    border-radius: var(--sr-radius-control);
+    background: var(--sr-card);
+    padding: 0.75em 1.1em;
+  }
+  .prose blockquote > :first-child {
+    margin-top: 0;
+  }
+  .prose blockquote > :last-child {
+    margin-bottom: 0;
+  }
+  .prose pre {
+    overflow-x: auto;
+    border-radius: var(--sr-radius-control);
+    background: var(--sr-card) !important;
+    padding: 0.8em 1em;
+    font-family: var(--sr-font-code);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+  }
+  .prose .wide {
+    overflow-x: auto;
+  }
+  .prose table {
+    border-collapse: collapse;
+    font-size: var(--sr-text-sm);
+    line-height: 1.45;
+  }
+  .prose :is(th, td) {
+    border-bottom: 1px solid var(--sr-rule);
+    padding: 0.5em 1.1em 0.5em 0;
+    text-align: start;
+    vertical-align: top;
+  }
+  .prose th {
+    font-weight: 560;
+  }
+  /* Un nom de variable se lit d'un bloc : le tableau défile, il ne le coupe pas. */
+  .prose td code {
+    white-space: nowrap;
+  }
+  .prose hr {
+    margin-block: 2em;
+    border-color: var(--sr-rule);
+  }
+}
+
+/*
+ * Changement de page : fondu court. L'en-tête ne bouge pas et reste au-dessus.
+ * La scène d'une fiche porte le nom « piece » ; la vignette cliquée le prend le temps du passage (lib/route.ts).
+ */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--sr-dur-quick);
+}
+.site-head {
+  view-transition-name: site-head;
+  background: color-mix(in srgb, var(--sr-paper) 82%, transparent);
+  backdrop-filter: blur(16px);
+}
+.site-side {
+  view-transition-name: site-side;
+}
+/* Le tiroir du menu : il glisse depuis le bord, la page s'assombrit. */
+.drawer {
+  translate: -100% 0;
+  transition:
+    translate var(--sr-dur-base) var(--sr-ease-exit),
+    overlay var(--sr-dur-base) allow-discrete,
+    display var(--sr-dur-base) allow-discrete;
+}
+[dir="rtl"] .drawer {
+  translate: 100% 0;
+}
+.drawer[open] {
+  translate: 0 0;
+  transition-timing-function: var(--sr-ease-enter);
+}
+@starting-style {
+  .drawer[open] {
+    translate: -100% 0;
+  }
+}
+.drawer::backdrop {
+  background: rgb(0 0 0 / 0.6);
+}
+.piece-stage {
+  view-transition-name: piece;
+}
+::view-transition-group(piece) {
+  animation-duration: var(--sr-dur-slow);
+  animation-timing-function: var(--sr-ease-enter);
+}
+::view-transition-old(piece),
+::view-transition-new(piece) {
+  animation-duration: var(--sr-dur-slow);
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 0;
+  overflow: clip;
+}
+/* Filtre : les feuilles qui restent glissent, les autres s'effacent. Nommées le temps du mouvement seulement. */
+[data-glide] .plate {
+  view-transition-name: var(--plate);
+  view-transition-class: plate;
+}
+[data-glide] .piece-stage {
+  view-transition-name: none;
+}
+::view-transition-group(.plate) {
+  animation-duration: var(--sr-dur-slow);
+  animation-timing-function: var(--sr-ease-move);
+}
+:root[data-motion="reduce"]::view-transition-group(*) {
+  animation-duration: 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*) {
+    animation-duration: 0s;
+  }
+}
+
+@layer utilities {
+  /* Réponse à l'appui : 3 %, annulée en mouvement réduit par --sr-press. */
+  .press {
+    transition:
+      scale var(--sr-dur-tap) var(--sr-ease-enter),
+      background-color var(--sr-dur-quick) linear,
+      color var(--sr-dur-quick) linear;
+  }
+  .press:is(:active, [data-hand-down]) {
+    scale: var(--sr-press);
+  }
+  @media (pointer: coarse) {
+    .press {
+      min-height: 2.75rem !important;
+    }
+  }
+}

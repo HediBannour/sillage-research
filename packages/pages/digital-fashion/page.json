@@ -1,0 +1,34 @@
+{
+  "title": "Digital Fashion House",
+  "line": "Une robe sans corps qui marche, tourne et retombe au rythme du défilement",
+  "summary": "Une maison de couture qui ne vend que des fichiers. Sa robe est une vraie simulation : le défilement la fait marcher, tourner, puis s'ouvrir à plat jusqu'à devenir son propre patron. On change d'étoffe, on tire sur la jupe, et le tissu répond.",
+  "group": "creative",
+  "rank": 3,
+  "niche": "Mode, luxe, textile et vêtement numérique",
+  "direction": "Un studio de prise de vue lilas, une robe tomate, et des titres très étroits, plus hauts que la robe. Personne à l'image : le vide au col et les bottines suffisent.",
+  "craft": [
+    "Une étoffe simulée : des milliers de points tenus par des fils tombent, butent sur les jambes et freinent dans l'air. Aucun pli n'est dessiné.",
+    "Le défilement est le moteur : elle marche quand on avance, s'arrête quand on lit, et la jupe finit toujours son mouvement après elle.",
+    "Vue du dessus, la jupe en plein tour devient le disque où elle est taillée, avec son droit fil, son biais et sa couture.",
+    "Cinq étoffes, cinq poids : satin, organza, vinyle, laine et paillettes changent le reflet autant que la façon de tomber.",
+    "On attrape la jupe au pointeur ou au doigt, et l'on tire."
+  ],
+  "change": [
+    "Les étoffes : `FABRICS`. Couleur, raideur, prise à l'air, et huit réglages d'aspect.",
+    "La coupe : `WAIST_RADIUS` et `LENGTH`, en mètres. Le patron et la longueur de l'ourlet se recalculent.",
+    "Le buste : `BUST`, une ligne par hauteur du corps. L'échancrure du dos est sa dernière colonne.",
+    "Les plans : `TOUR`, `RISE`, `AWAY` et `LOOK`, une valeur par section."
+  ],
+  "palette": [
+    { "role": "Studio", "value": "#cbbcec" },
+    { "role": "Encre", "value": "#2a0f38" },
+    { "role": "Satin", "value": "#e0341a" },
+    { "role": "Organza", "value": "#4316b0" },
+    { "role": "Laine", "value": "#66702c" }
+  ],
+  "fonts": [
+    { "family": "Six Caps", "role": "Titres, étoffes et nom de la maison" },
+    { "family": "Albert Sans Variable", "role": "Texte courant et étiquettes du patron" }
+  ],
+  "sources": []
+}

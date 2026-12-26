@@ -1,0 +1,40 @@
+{
+  "title": "Agent Composer",
+  "summary": "La saisie d'un agent : le message, les pièces qu'il emporte, ce que l'agent a le droit de faire, et la mémoire qu'il reste.",
+  "tags": [
+    "clavier",
+    "formulaire",
+    "accord"
+  ],
+  "when": "Le champ principal d'un produit à agent, là où une consigne part avec des fichiers et une permission.",
+  "avoid": "Un simple champ de recherche ou un commentaire : la jauge et les permissions n'y ont pas de sens.",
+  "detail": "Taper @ joint une pièce : elle quitte le texte, devient visible et compte dans la jauge. La permission reste affichée sous le champ, en une phrase. Pendant que l'agent travaille, on peut l'arrêter ou mettre un message en file.",
+  "a11y": "Le champ est une combobox : la liste des pièces se parcourt sans quitter le texte. L'envoi est refusé avec une raison écrite quand le contexte déborde. La saisie en japonais ou en chinois ne déclenche pas d'envoi.",
+  "keyboard": [
+    [
+      "Entrée",
+      "Envoie, ou met en file"
+    ],
+    [
+      "Maj + Entrée",
+      "Va à la ligne"
+    ],
+    [
+      "@",
+      "Ouvre la liste des pièces à joindre"
+    ],
+    [
+      "↑ ↓ puis Entrée",
+      "Choisit une pièce"
+    ],
+    [
+      "Échap",
+      "Ferme la liste"
+    ]
+  ],
+  "usage": "<AgentComposer onSend={send} running={busy} onStop={stop} sources={files} modes={MODES} />",
+  "line": "Tout ce qu'il faut savoir avant d'envoyer",
+  "group": "dialogue",
+  "rank": 10,
+  "span": 2
+}

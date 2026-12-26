@@ -1,0 +1,131 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scroll-story",
+  "type": "registry:component",
+  "title": "Scroll-Scrubbing Story",
+  "description": "Une scène reste en place pendant que l'on défile : le doigt avance dans l'histoire, s'arrête, revient.",
+  "categories": [
+    "interactions",
+    "defilement",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/scroll-story.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/scroll-story.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useImperativeHandle, useRef, useState, type ComponentProps, type ReactNode } from \"react\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\nimport { scrollPort } from \"@/lib/sillage/scroll-port\";\n\nexport interface StoryStep {\n  id: string;\n  title: string;\n  text: string;\n}\n\nexport interface ScrollStoryProps extends Omit<ComponentProps<\"section\">, \"children\"> {\n  /** Deux à six moments, dans l'ordre. */\n  steps: readonly StoryStep[];\n  /**\n   * La scène, dessinée pour un avancement de 0 à 1 et un moment donné.\n   * Elle ne reçoit que des nombres : le même défilement donne toujours la même image.\n   */\n  scene: (progress: number, step: number) => ReactNode;\n  /**\n   * Longueur de défilement par moment, en hauteurs de fenêtre.\n   * @default 0.9\n   */\n  length?: number;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = { steps: \"Moments\" };\n\n/** Une scène qui reste en place pendant que l'on défile : le doigt avance dans l'histoire, et peut revenir. */\nexport function ScrollStory({ steps, scene, length = 0.9, labels, className = \"\", ref, style, ...rest }: ScrollStoryProps) {\n  const words = { ...LABELS, ...labels };\n  const track = useRef<HTMLDivElement>(null);\n  useImperativeHandle(ref, () => track.current as HTMLElement, []);\n  const reduced = useReducedMotion(track);\n  const [progress, setProgress] = useState(0);\n\n  useEffect(() => {\n    const el = track.current;\n    if (!el) return;\n    const port = scrollPort(el);\n    let frame = 0;\n    const read = () => {\n      frame = 0;\n      const box = el.getBoundingClientRect();\n      const top = port ? port.getBoundingClientRect().top : 0;\n      const view = port ? port.clientHeight : window.innerHeight;\n      const share = (top - box.top) / Math.max(1, box.height - view);\n      setProgress(Math.round(Math.max(0, Math.min(1, share)) * 1000) / 1000);\n    };\n    const ask = () => {\n      if (!frame) frame = requestAnimationFrame(read);\n    };\n    const observer = new ResizeObserver(ask);\n    observer.observe(el);\n    // En capture, on entend la page comme n'importe quel cadre.\n    window.addEventListener(\"scroll\", ask, { capture: true, passive: true });\n    return () => {\n      window.removeEventListener(\"scroll\", ask, { capture: true });\n      observer.disconnect();\n      cancelAnimationFrame(frame);\n    };\n  }, []);\n\n  const step = Math.min(steps.length - 1, Math.floor(progress * steps.length));\n  // En mouvement réduit, la scène ne suit plus le doigt : elle montre le milieu de chaque moment.\n  const shown = reduced ? (step + 0.5) / steps.length : progress;\n  const go = (i: number) => track.current?.querySelectorAll(\"[data-mark]\")[i]?.scrollIntoView({ block: \"start\", behavior: reduced ? \"instant\" : \"smooth\" });\n  // Le chemin se compte en `svh` : quand la barre du navigateur se replie, la scène grandit, et la suite de la page ne bouge pas.\n  return (\n    <section {...rest} ref={track} className={`[:where(&)]:relative ${className}`} style={{ height: `calc(${steps.length * length + 1} * var(--story-view, 100svh))`, ...style }}>\n      {steps.map((s, i) => (\n        <span key={s.id} data-mark aria-hidden=\"true\" className=\"absolute h-px w-px\" style={{ top: `${((i + 0.02) / steps.length) * 100 * ((steps.length * length) / (steps.length * length + 1))}%` }} />\n      ))}\n      <div className=\"sticky top-0 grid overflow-hidden\" style={{ height: \"var(--story-view, 100dvh)\" }}>\n        <div aria-hidden=\"true\" className=\"absolute inset-0\">{scene(shown, step)}</div>\n        <ol className=\"relative grid self-end p-6 sm:p-8\">\n          {steps.map((s, i) => (\n            <li key={s.id} aria-current={i === step ? \"step\" : undefined} className={`col-start-1 row-start-1 max-w-sm self-end transition-[opacity,translate] duration-(--sr-dur-slow) ease-(--sr-ease-enter) ${i === step ? \"\" : `opacity-0 ${i < step ? \"-translate-y-(--sr-shift-3)\" : \"translate-y-(--sr-shift-3)\"}`}`}>\n              <h3 className=\"text-(length:--sr-text-xl)/[1.2] font-medium tracking-tight text-balance\">{s.title}</h3>\n              <p className=\"mt-2 text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2)\">{s.text}</p>\n            </li>\n          ))}\n        </ol>\n        <nav aria-label={words.steps} className=\"absolute end-4 top-1/2 grid -translate-y-1/2\">\n          {steps.map((s, i) => (\n            <button key={s.id} type=\"button\" aria-label={s.title} aria-current={i === step ? \"step\" : undefined} onClick={() => go(i)} className=\"group grid h-8 w-6 place-items-center outline-(--sr-mark) focus-visible:outline-2\">\n              <span className=\"h-5 w-0.5 overflow-hidden rounded-full bg-(--sr-rule-strong) group-hover:bg-(--sr-edge)\">\n                <span className=\"block h-full origin-top bg-(--sr-mark) forced-colors:bg-[CanvasText]\" style={{ transform: `scaleY(${Math.max(0, Math.min(1, progress * steps.length - i))})` }} />\n              </span>\n            </button>\n          ))}\n        </nav>\n      </div>\n    </section>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * Vrai si le système demande moins de mouvement, ou si l'élément vit sous un\n * conteneur `data-motion=\"reduce\"`. Se met à jour si l'un des deux change.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/scroll-port.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/scroll-port.ts",
+      "content": "/**\n * Le cadre qui défile autour d'un élément. `null` : c'est la page.\n * Un `overflow` posé sur html ou body vaut pour la page entière, sauf si les deux en portent un.\n */\nexport function scrollPort(el: HTMLElement): HTMLElement | null {\n  const { body, documentElement: html } = document;\n  for (let port = el.parentElement; port && port !== html; port = port.parentElement) {\n    if (port === body && getComputedStyle(html).overflowY === \"visible\") return null;\n    if (/(auto|scroll)/.test(getComputedStyle(port).overflowY) && (port !== body || port.scrollHeight > port.clientHeight + 1)) return port;\n  }\n  return null;\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-xl": "1.5rem",
+        "--sr-dur-slow": "380ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-shift-3": "16px",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-slow": "120ms",
+          "--sr-shift-3": "0px"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-slow": "120ms",
+        "--sr-shift-3": "0px"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Montrer et convaincre",
+    "file": "packages/ui/interactions/scroll-story.tsx",
+    "export": "ScrollStory",
+    "line": "Le défilement fait avancer la scène",
+    "when": "Expliquer un fonctionnement en trois à cinq temps, quand voir la transition aide à comprendre.",
+    "avoid": "Un simple argumentaire : retenir le défilement pour des phrases agace. Une page que l'on consulte souvent.",
+    "weight": {
+      "first": 1.6
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "steps",
+        "type": "readonly StoryStep[]",
+        "required": true,
+        "description": "Deux à six moments, dans l'ordre."
+      },
+      {
+        "name": "scene",
+        "type": "(progress: number, step: number) => ReactNode",
+        "required": true,
+        "description": "La scène, dessinée pour un avancement de 0 à 1 et un moment donné. Elle ne reçoit que des nombres : le même défilement donne toujours la même image."
+      },
+      {
+        "name": "length",
+        "type": "number",
+        "required": false,
+        "default": "0.9",
+        "description": "Longueur de défilement par moment, en hauteurs de fenêtre."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "StoryStep",
+        "code": "interface StoryStep {\n  id: string;\n  title: string;\n  text: string;\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = { steps: \"Moments\" };"
+      }
+    ],
+    "usage": "<ScrollStory steps={steps} scene={(progress) => <Diagram progress={progress} />} />",
+    "prompt": "Ajoute ScrollStory (Sillage Research) à ce projet React 19 et Tailwind v4. Une scène reste en place pendant que l'on défile : le doigt avance dans l'histoire, s'arrête, revient.\nFichier : packages/ui/interactions/scroll-story.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/scroll-story\nImport : import { ScrollStory } from \"@/components/sillage/interactions/scroll-story\"\nProps : steps: readonly StoryStep[]; scene: (progress: number, step: number) => ReactNode; length?: number; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Expliquer un fonctionnement en trois à cinq temps, quand voir la transition aide à comprendre.\nÀ éviter : Un simple argumentaire : retenir le défilement pour des phrases agace. Une page que l'on consulte souvent.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- length : 0.9"
+  }
+}

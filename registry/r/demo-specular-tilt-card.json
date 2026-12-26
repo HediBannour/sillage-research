@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-specular-tilt-card",
+  "type": "registry:item",
+  "title": "Specular Tilt Card",
+  "description": "Une carte qui prend la lumière",
+  "categories": [
+    "demos",
+    "narration"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/holo-card-tilt"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Data, média et narration",
+    "file": "packages/demos/28-specular-tilt-card.json",
+    "component": "holo-card-tilt",
+    "inspiration": "Apple TV et Stripe Press : l'objet que l'on incline du regard.",
+    "why": [
+      "Le reflet se déplace comme sur une vraie matière : l'objet paraît tenu en main.",
+      "L'inclinaison reste faible, le texte se lit toujours.",
+      "Sans pointeur ou en mouvement réduit, la carte garde un éclairage fixe et soigné."
+    ],
+    "when": "Un objet unique à mettre en valeur : une carte de membre, une couverture, un produit.",
+    "avoid": "Une grille de vingt cartes : tout bougerait, rien ne ressortirait.",
+    "prompt": "Reproduis le geste « Specular Tilt Card » avec le composant holo-card-tilt de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/holo-card-tilt\nPourquoi il fonctionne :\n- Le reflet se déplace comme sur une vraie matière : l'objet paraît tenu en main.\n- L'inclinaison reste faible, le texte se lit toujours.\n- Sans pointeur ou en mouvement réduit, la carte garde un éclairage fixe et soigné.\nÀ utiliser : Un objet unique à mettre en valeur : une carte de membre, une couverture, un produit.\nÀ éviter : Une grille de vingt cartes : tout bougerait, rien ne ressortirait.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

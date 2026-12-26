@@ -1,0 +1,32 @@
+{
+  "title": "Electric Hypercar Configurator",
+  "line": "Une voiture en goutte d'eau, dans un studio qui prend la couleur de sa peinture",
+  "summary": "La page d'une électrique à deux places. Choisir une peinture repeint le studio entier : le mur, le sol poli et le texte. En défilant, la voiture passe en soufflerie, puis se laisse voir d'en haut.",
+  "group": "industry",
+  "rank": 2,
+  "niche": "Constructeur automobile",
+  "direction": "Une seule couleur à la fois, du sol au plafond, comme une prise de vue de concession. Une typographie large de tableau de bord, et de longs néons qui coulent sur la carrosserie.",
+  "craft": [
+    "La carrosserie n'est pas un modèle téléchargé : cinq courbes de dessin, reliées sans cassure pour que les reflets coulent d'un bout à l'autre.",
+    "Le sol poli montre la même voiture à l'envers, sous une couche de peinture du studio.",
+    "Le curseur de vitesse accélère les filets d'air, fait tourner les roues et recalcule la consommation : air, pneus, rendement.",
+    "Le grand néon glisse sur la caisse pendant que l'on défile."
+  ],
+  "change": [
+    "Le nom, les textes et les chiffres de la voiture.",
+    "Les peintures, dans PAINTS : la teinte, celle du studio, et celle du texte.",
+    "La ligne, dans WIDTH, ROOF, WAIST et KEEL : quelques points par courbe, en mètres."
+  ],
+  "palette": [
+    { "role": "Studio, rouge minium", "value": "#d8432c" },
+    { "role": "Studio, bleu flamme", "value": "#2f63d9" },
+    { "role": "Studio, jaune soufre", "value": "#ecc22e" },
+    { "role": "Studio, vert absinthe", "value": "#86b160" },
+    { "role": "Studio, aluminium", "value": "#c4c9cd" }
+  ],
+  "fonts": [
+    { "family": "Michroma", "role": "Titres et boutons" },
+    { "family": "Instrument Sans Variable", "role": "Texte et mesures" }
+  ],
+  "sources": []
+}

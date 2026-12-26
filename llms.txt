@@ -1,0 +1,538 @@
+# Sillage Research
+
+> L'alternative 100 % gratuite et open source aux bibliothèques d'interface payantes : composants React, effets WebGL, transitions CSS, pages entières, kits SaaS et skills pour agents. Licence MIT, serveur MCP intégré.
+
+Lire d'abord `craft/tokens.css` (variables), `craft/motion.md` (mouvement) et `craft/anti-slop.md` (ce qui est refusé).
+Installer une pièce : `npx shadcn@latest add HediBannour/sillage-research/<nom>`. Elle arrive dans `components/sillage/`, avec les variables qu'elle emploie. `sillage-shadcn` la relie aux couleurs et à l'arrondi d'un projet shadcn. En anglais, textes d'interface et commentaires compris : `HediBannour/sillage-research/en/<nom>`. Sans shadcn : copier le fichier indiqué et ses imports `../lib` et `../hooks`.
+Props, types, exemple et prompt de chaque pièce : `llms-full.txt`. Les mêmes données pour un programme : `registry/r/<nom>.json`, champ `meta` ; `registry/index.json` les liste.
+Chercher et récupérer une pièce sans lire de fichier : le serveur MCP, `https://sillageresearch.com/mcp`, en lecture seule, sans compte ni clé. Dans Claude Code : `claude mcp add --transport http sillage https://sillageresearch.com/mcp`. Le même se lance depuis une copie du dépôt, dossier `packages/mcp`.
+Utiliser un skill : la même commande, avec son nom, le pose dans `.claude/skills/<nom>/` du projet. Ailleurs, copier son dossier dans le répertoire de skills de l'agent.
+
+## 100 SaaS Sites
+
+- [Estacade](packages/saas-sites/estacade/page.tsx): Une adresse pour chaque branche poussée. Pour : Hébergement et mise en ligne d’applications web. Inspiré de Vercel.
+- [Rabot](packages/saas-sites/rabot/page.tsx): Le suivi des tâches, une touche par geste. Pour : Suivi de projet pour équipes produit. Inspiré de Linear.
+- [Citerne](packages/saas-sites/citerne/page.tsx): Postgres, ses droits et ses fichiers dans la même cuve. Pour : Base de données et services pour développeurs. Inspiré de Supabase.
+- [Aiguillage](packages/saas-sites/aiguillage/page.tsx): Vos services sur un plan de voies. Pour : Hébergement de services reliés entre eux. Inspiré de Railway.
+- [Moraine](packages/saas-sites/moraine/page.tsx): Une grande base, partagée en morceaux. Pour : Base de données à très grande échelle. Inspiré de PlanetScale.
+- [Embarcadère](packages/saas-sites/embarcadere/page.tsx): L’application accoste dans la ville d’à côté. Pour : Hébergement au plus près des visiteurs. Inspiré de Fly.io.
+- [Gousset](packages/saas-sites/gousset/page.tsx): Une petite base par client. Pour : Base de données légère, une par client. Inspiré de Turso.
+- [Margelle](packages/saas-sites/margelle/page.tsx): Une doc qui suit le code, et qui répond. Pour : Documentation technique. Inspiré de Mintlify.
+- [Guichet](packages/saas-sites/guichet/page.tsx): La connexion des utilisateurs, au comptoir. Pour : Authentification et gestion des accès. Inspiré de Clerk.
+- [Pli](packages/saas-sites/pli/page.tsx): Le courrier de vos logiciels. Pour : Envoi de courriels par le code. Inspiré de Resend.
+- [Scrupule](packages/saas-sites/scrupule/page.tsx): L’assistant qui pèse ses mots. Pour : Assistant d’intelligence artificielle pour métiers exigeants. Inspiré de Anthropic.
+- [Oriel](packages/saas-sites/oriel/page.tsx): Dites-le comme ça vient, à la fenêtre de votre journée. Pour : Assistant personnel grand public. Inspiré de OpenAI.
+- [Affluent](packages/saas-sites/affluent/page.tsx): Chaque phrase remonte à sa source. Pour : Recherche et réponses sourcées. Inspiré de Perplexity.
+- [Rature](packages/saas-sites/rature/page.tsx): Il propose, vous décidez. Pour : Éditeur de code et relecture assistée. Inspiré de Cursor.
+- [Ébauche](packages/saas-sites/ebauche/page.tsx): Une phrase, un croquis, puis la chose. Pour : Création d’interfaces par la parole. Inspiré de v0.
+- [Fourneau](packages/saas-sites/fourneau/page.tsx): Un modèle s’allume en une ligne. Pour : Exécution de modèles d’intelligence artificielle à la demande. Inspiré de Replicate.
+- [Herbier](packages/saas-sites/herbier/page.tsx): Les modèles libres, rangés comme des plantes. Pour : Partage de modèles et de données ouvertes. Inspiré de Hugging Face.
+- [Timbre](packages/saas-sites/timbre/page.tsx): Une phrase a déjà sa voix. Pour : Synthèse vocale. Inspiré de ElevenLabs.
+- [Travelling](packages/saas-sites/travelling/page.tsx): Dites le plan, la caméra part. Pour : Création vidéo générée. Inspiré de Runway.
+- [Chaînon](packages/saas-sites/chainon/page.tsx): Votre agent s’est trompé. Voici où. Pour : Observation et tests d’agents. Inspiré de LangChain.
+- [Calque](packages/saas-sites/calque/page.tsx): Une toile de papier, à plusieurs mains. Pour : Dessin d’interfaces à plusieurs. Inspiré de Figma.
+- [Enseigne](packages/saas-sites/enseigne/page.tsx): Une vitrine à toutes les largeurs. Pour : Création de sites qui s’adaptent à l’écran. Inspiré de Framer.
+- [Parpaing](packages/saas-sites/parpaing/page.tsx): Un mur de blocs, une page, le même CSS. Pour : Construction visuelle de sites. Inspiré de Webflow.
+- [Volute](packages/saas-sites/volute/page.tsx): Une coquille à faire tourner sous la lampe. Pour : Création de scènes 3D pour le web. Inspiré de Spline.
+- [Pantin](packages/saas-sites/pantin/page.tsx): Tirez la ficelle, il comprend. Pour : Animation interactive pour les applications. Inspiré de Rive.
+- [Marbre](packages/saas-sites/marbre/page.tsx): Posez la pierre, le texte s’écarte. Pour : Mise en page éditoriale pour le web. Inspiré de Readymag.
+- [Estrade](packages/saas-sites/estrade/page.tsx): Un projecteur change, toute la salle suit. Pour : Présentations d’équipe. Inspiré de Pitch.
+- [Dépliant](packages/saas-sites/depliant/page.tsx): Le vrac d’un côté, un dépliant de l’autre. Pour : Mise en page automatique de notes. Inspiré de Gamma.
+- [Loupe](packages/saas-sites/loupe/page.tsx): L’écran se filme, et s’approche tout seul. Pour : Enregistrement et montage d’écran. Inspiré de Screen Studio.
+- [Aparté](packages/saas-sites/aparte/page.tsx): Un message filmé, au lieu d’une réunion. Pour : Messages vidéo entre collègues. Inspiré de Loom.
+- [Classeur](packages/saas-sites/classeur/page.tsx): Des pages, des anneaux, et une barre oblique. Pour : Notes, documents et projets d’équipe. Inspiré de Notion.
+- [Palan](packages/saas-sites/palan/page.tsx): Un lanceur qui calcule, et hisse le résultat. Pour : Lanceur de commandes et calculs rapides. Inspiré de Raycast.
+- [Vélin](packages/saas-sites/velin/page.tsx): Un même texte, quatre habits, et de vraies marges. Pour : Éditeur de documents soignés. Inspiré de Craft.
+- [Rhizome](packages/saas-sites/rhizome/page.tsx): Des notes qui poussent les unes vers les autres. Pour : Notes personnelles reliées entre elles. Inspiré de Obsidian.
+- [Estafette](packages/saas-sites/estafette/page.tsx): Neuf lettres, trois touches, un chronomètre. Pour : Messagerie professionnelle au clavier. Inspiré de Superhuman.
+- [Semainier](packages/saas-sites/semainier/page.tsx): Sept tiroirs, et la place qu’il y reste. Pour : Planification de la semaine. Inspiré de Amie.
+- [Quantième](packages/saas-sites/quantieme/page.tsx): Vos heures libres, écrites dans le fuseau de l’autre. Pour : Agenda et prise de rendez-vous. Inspiré de Notion Calendar.
+- [Sténo](packages/saas-sites/steno/page.tsx): Trois mots griffonnés, la réunion entière. Pour : Notes de réunion. Inspiré de Granola.
+- [Trêve](packages/saas-sites/treve/page.tsx): Le même temps libre, en lacs plutôt qu’en flaques. Pour : Agenda et protection du temps de travail. Inspiré de Reclaim.
+- [Belvédère](packages/saas-sites/belvedere/page.tsx): Un navigateur dont chaque espace a sa lumière. Pour : Navigateur et espaces de travail. Inspiré de Dia.
+- [Péage](packages/saas-sites/peage/page.tsx): Encaisser sans arrêter la file. Pour : Paiement en ligne pour les commerces et les logiciels. Inspiré de Stripe.
+- [Serein](packages/saas-sites/serein/page.tsx): Le compte d’une société, prolongé de trois mois. Pour : Compte professionnel et prévision de trésorerie. Inspiré de Mercury.
+- [Économat](packages/saas-sites/economat/page.tsx): Du tiroir à tickets au total. Pour : Dépenses et notes de frais d’équipe. Inspiré de Ramp.
+- [Escarcelle](packages/saas-sites/escarcelle/page.tsx): Des cartes d’équipe qui ont une règle chacune. Pour : Cartes de paiement pour les équipes. Inspiré de Brex.
+- [Octroi](packages/saas-sites/octroi/page.tsx): Des virements à l’étranger, frais écrits sur la porte. Pour : Virement international pour petites entreprises. Inspiré de Wise.
+- [Comptoir](packages/saas-sites/comptoir/page.tsx): Un compte, sept monnaies, un tableau qui claque. Pour : Compte professionnel en plusieurs monnaies. Inspiré de Revolut Business.
+- [Trousseau](packages/saas-sites/trousseau/page.tsx): Une embauche ouvre tout, un départ referme tout. Pour : Arrivées, départs, paie et accès des salariés. Inspiré de Rippling.
+- [Souche](packages/saas-sites/souche/page.tsx): Le registre des parts, au numéro près. Pour : Registre des parts et levées de fonds. Inspiré de Carta.
+- [Cordon](packages/saas-sites/cordon/page.tsx): Relier une banque, et voir ce qui passe. Pour : Connexion bancaire pour applications. Inspiré de Plaid.
+- [Grand livre](packages/saas-sites/grand-livre/page.tsx): Chaque euro écrit deux fois. Pour : Comptabilité et rapprochement pour les applications qui encaissent et reversent. Inspiré de Modern Treasury.
+- [Entregent](packages/saas-sites/entregent/page.tsx): Qui connaît qui, et à qui écrire aujourd’hui. Pour : Carnet de relations et suivi commercial. Inspiré de Attio.
+- [Glaise](packages/saas-sites/glaise/page.tsx): Des contacts complets, façonnés source par source. Pour : Enrichissement de contacts pour équipes commerciales. Inspiré de Clay.
+- [Bouture](packages/saas-sites/bouture/page.tsx): Une relation prend racine, ou pourrit. Pour : Relation client pour petites équipes. Inspiré de HubSpot.
+- [Tamis](packages/saas-sites/tamis/page.tsx): La liste brute d’un côté, les bons noms de l’autre. Pour : Prospection et tri de listes commerciales. Inspiré de Apollo.
+- [Perron](packages/saas-sites/perron/page.tsx): On sonne, quelqu’un ouvre. Pour : Messagerie d’aide et assistance automatique. Inspiré de Intercom.
+- [Répit](packages/saas-sites/repit/page.tsx): L’assistance, une personne à la fois. Pour : Assistance aux clients par courriel. Inspiré de Zendesk.
+- [Capharnaüm](packages/saas-sites/capharnaum/page.tsx): Tout l’outillage d’un produit sur un seul bureau. Pour : Analyse de produit, expériences et sondages. Inspiré de PostHog.
+- [Ficelle](packages/saas-sites/ficelle/page.tsx): Un nœud dans une adresse trop longue. Pour : Liens courts, codes QR et mesure des visites. Inspiré de Dub.
+- [Créneau](packages/saas-sites/creneau/page.tsx): Un rendez-vous, deux soleils. Pour : Prise de rendez-vous en ligne. Inspiré de Cal.com.
+- [Ritournelle](packages/saas-sites/ritournelle/page.tsx): Des messages qui savent s’arrêter. Pour : Messages et relances pour logiciels. Inspiré de Loops.
+- [Estran](packages/saas-sites/estran/page.tsx): La mer monte jusqu’à la réponse. Pour : Mesure d’usage pour équipes produit. Inspiré de Amplitude.
+- [Loupiote](packages/saas-sites/loupiote/page.tsx): On compte là où l’on éclaire. Pour : Analyse d’évènements pour produits numériques. Inspiré de Mixpanel.
+- [Servante](packages/saas-sites/servante/page.tsx): Un écran de gestion sorti d’un tiroir. Pour : Fabrication d’écrans internes. Inspiré de Retool.
+- [Palimpseste](packages/saas-sites/palimpseste/page.tsx): Le brouillon se lit encore sous la page. Pour : Carnets de calcul partagés. Inspiré de Hex.
+- [Raffinerie](packages/saas-sites/raffinerie/page.tsx): Onze lignes sales, une tour, une table propre. Pour : Transformation et contrôle de données. Inspiré de dbt Labs.
+- [Névé](packages/saas-sites/neve/page.tsx): La neige se garde, le soleil se loue. Pour : Entrepôt de données. Inspiré de Snowflake.
+- [Pinson](packages/saas-sites/pinson/page.tsx): La requête se pose, l’adresse chante. Pour : Données en direct par adresse. Inspiré de Tinybird.
+- [Greffier](packages/saas-sites/greffier/page.tsx): Un chat noir couché sur vos journaux. Pour : Journaux et surveillance d’applications. Inspiré de Axiom.
+- [Accroc](packages/saas-sites/accroc/page.tsx): Trois trous dans une étoffe, trois lignes de code. Pour : Suivi des erreurs d’applications. Inspiré de Sentry.
+- [Vigie](packages/saas-sites/vigie/page.tsx): Depuis le nid-de-pie, huit bouées et une panne. Pour : Surveillance et astreinte. Inspiré de Better Stack.
+- [Ricochet](packages/saas-sites/ricochet/page.tsx): Quand ceci arrive, le reste suit de rebond en rebond. Pour : Automatisation entre logiciels. Inspiré de Zapier.
+- [Manège](packages/saas-sites/manege/page.tsx): Vos commandes montent, vos outils tournent. Pour : Scénarios visuels et automatisation. Inspiré de Make.
+- [Épissure](packages/saas-sites/epissure/page.tsx): Reliez deux logiciels brin à brin. Pour : Automatisation technique, installable chez soi. Inspiré de n8n.
+- [Casier](packages/saas-sites/casier/page.tsx): Rangé une fois, visible partout. Pour : Base de données visuelle pour équipes. Inspiré de Airtable.
+- [Fascicule](packages/saas-sites/fascicule/page.tsx): Un document qui refait ses comptes. Pour : Documents qui calculent. Inspiré de Coda.
+- [Façade](packages/saas-sites/facade/page.tsx): Derrière, votre tableau ; devant, leur portail. Pour : Portails clients sur vos données. Inspiré de Softr.
+- [Pointage](packages/saas-sites/pointage/page.tsx): Un formulaire qui s’écrit comme une page. Pour : Formulaires et inscriptions. Inspiré de Tally.
+- [Tête-à-tête](packages/saas-sites/tete-a-tete/page.tsx): Une question à la fois, les yeux dans les yeux. Pour : Formulaires en forme de conversation. Inspiré de Typeform.
+- [Veilleuse](packages/saas-sites/veilleuse/page.tsx): La maison dort, la tâche veille. Pour : Tâches de fond et files d’attente. Inspiré de Trigger.dev.
+- [Reprise](packages/saas-sites/reprise/page.tsx): Une panne, et le code reprend au point près. Pour : Exécution durable de fonctions. Inspiré de Inngest.
+- [Palabre](packages/saas-sites/palabre/page.tsx): La messagerie d’équipe où chaque canal est une branche. Pour : Messagerie et canaux pour équipes. Inspiré de Slack.
+- [Chahut](packages/saas-sites/chahut/page.tsx): Des salons de voix où l’on peut couper quelqu’un sans le vexer. Pour : Salons vocaux pour amis, clubs et communautés. Inspiré de Discord.
+- [Ciseaux](packages/saas-sites/ciseaux/page.tsx): On barre le mot, le son part avec. Pour : Montage audio et sous-titres. Inspiré de Descript.
+- [Cabine](packages/saas-sites/cabine/page.tsx): Le réseau lâche, la prise tient. Pour : Enregistrement à distance pour émissions et entretiens. Inspiré de Riverside.
+- [Fresque](packages/saas-sites/fresque/page.tsx): De près des notes, de loin une image. Pour : Tableau blanc partagé et ateliers. Inspiré de Miro.
+- [Esquisse](packages/saas-sites/esquisse/page.tsx): On écrit le plan, le dessin suit. Pour : Schémas, organigrammes et cartes d’idées. Inspiré de Whimsical.
+- [Crayonne](packages/saas-sites/crayonne/page.tsx): La page est une feuille, prenez un crayon. Pour : Dessin à main levée et schémas rapides. Inspiré de Excalidraw.
+- [Pas perdus](packages/saas-sites/pas-perdus/page.tsx): Une salle de gare pour une équipe dispersée. Pour : Bureau virtuel et présence à distance. Inspiré de Gather.
+- [Sourdine](packages/saas-sites/sourdine/page.tsx): Le chien aboie, la réunion passe. Pour : Réduction de bruit pour appels et réunions. Inspiré de Krisp.
+- [Florilège](packages/saas-sites/florilege/page.tsx): D’une heure de réunion, gardez les fleurs. Pour : Extraits et comptes rendus de réunions. Inspiré de Grain.
+- [Devanture](packages/saas-sites/devanture/page.tsx): La porte se ferme, la vitrine reste allumée. Pour : Boutique en ligne pour petits commerces. Inspiré de Shopify.
+- [Obole](packages/saas-sites/obole/page.tsx): Votre code est libre, pas votre loyer. Pour : Revenus pour logiciels libres. Inspiré de Polar.
+- [Franc-port](packages/saas-sites/franc-port/page.tsx): La taxe est dans le timbre. Pour : Vente de produits numériques et TVA. Inspiré de Lemon Squeezy.
+- [Vide-grenier](packages/saas-sites/vide-grenier/page.tsx): Videz vos tiroirs, gardez la caisse. Pour : Vente directe de fichiers et de petites œuvres. Inspiré de Gumroad.
+- [Gazette](packages/saas-sites/gazette/page.tsx): Écrivez une fois, paraissez partout. Pour : Publication et abonnements pour journalistes. Inspiré de Ghost.
+- [Feuillet](packages/saas-sites/feuillet/page.tsx): La suite au prochain feuillet. Pour : Feuilletons et lettres payantes. Inspiré de Substack.
+- [Essaim](packages/saas-sites/essaim/page.tsx): Un lecteur en amène un autre. Pour : Lettres d’information et recommandation. Inspiré de Beehiiv.
+- [Mécénat](packages/saas-sites/mecenat/page.tsx): Offrez du temps à ceux qui font. Pour : Soutien régulier aux auteurs et artisans. Inspiré de Patreon.
+- [Tandem](packages/saas-sites/tandem/page.tsx): Personne ne pédale seul. Pour : Travail indépendant et paiement par étapes. Inspiré de Contra.
+- [Perchoir](packages/saas-sites/perchoir/page.tsx): Tous vos liens sur le même fil. Pour : Page de liens pour artistes et indépendants. Inspiré de Linktree.
+
+## Futuristic Pages
+
+- [AI Lab Frontier](packages/pages/frontier-lab/page.tsx): Une loupe de verre passe sur le texte et montre ce qu'un modèle de langage en lit. Niche : Recherche en intelligence artificielle.
+- [Autonomous Agent OS](packages/pages/agent-os/page.tsx): Une tour de béton où chaque agent tient un étage, et où le défilement est l'ascenseur. Niche : Agents autonomes.
+- [Developer Cloud Edge](packages/pages/edge-cloud/page.tsx): Un hébergeur au bord du réseau, dont la carte du monde est dessinée en millisecondes. Niche : Hébergement et calcul au plus près des visiteurs.
+- [Spatial IDE](packages/pages/spatial-ide/page.tsx): Un éditeur où l'on entre dans un appel de fonction comme on passe par une fenêtre. Niche : Outils pour développeurs, éditeurs et débogueurs.
+- [Neural Audio Engine](packages/pages/neural-audio/page.tsx): Un moteur de voix, devant un mur sculpté par la phrase que l'on entend. Niche : Synthèse vocale, musique et son dans les applications.
+- [Optical AR Headset](packages/pages/ar-headset/page.tsx): Des lunettes qui traduisent le texte de la page quand on les passe dessus. Niche : Lunettes connectées.
+- [Mechanical Watch Atelier](packages/pages/watch-atelier/page.tsx): Une montre qui s'ouvre au défilement, mobile par mobile, et bat à l'heure de l'appareil. Niche : Horlogerie indépendante.
+- [Titanium Drone Launch](packages/pages/drone-launch/page.tsx): Un drone en titane au-dessus d'une mer de nuages, qui se penche contre le vent que l'on règle. Niche : Drones, robotique et matériel de prise de vue.
+- [Modular Synth Instrument](packages/pages/modular-synth/page.tsx): Un synthétiseur modulaire que l'on longe, que l'on règle et que l'on câble, avec le vrai son. Niche : Instruments de musique, matériel audio et objets techniques.
+- [3D Motion Studio](packages/pages/motion-studio/page.tsx): Du chrome liquide change de forme au rythme d'une table de montage, qui sert de menu. Niche : Studio de motion design.
+- [Monograph Architecture Firm](packages/pages/architecture-monograph/page.tsx): Une maquette blanche éclairée par le vrai soleil du lieu, à l'heure que l'on choisit. Niche : Agence d'architecture.
+- [Digital Fashion House](packages/pages/digital-fashion/page.tsx): Une robe sans corps qui marche, tourne et retombe au rythme du défilement. Niche : Mode, luxe, textile et vêtement numérique.
+- [Night Exhibition](packages/pages/night-exhibition/page.tsx): Une exposition sans éclairage, où l'on tient la lampe qui fait sortir les reliefs de la pierre. Niche : Musées, expositions et lieux culturels.
+- [Orbital Aerospace Mission](packages/pages/orbital-mission/page.tsx): Une fusée décolle avant l'aube et rattrape le soleil, dans un ciel calculé à chaque altitude. Niche : Lanceur spatial, aérospatial.
+- [Electric Hypercar Configurator](packages/pages/hypercar-configurator/page.tsx): Une voiture en goutte d'eau, dans un studio qui prend la couleur de sa peinture. Niche : Constructeur automobile.
+- [Private Quant Fund](packages/pages/quant-fund/page.tsx): Un fonds privé gravé comme un billet de banque, avec le vrai prix de la peur. Niche : Gestion d'actifs quantitative.
+- [Biotech Precision Lab](packages/pages/biotech-lab/page.tsx): Une coupe de tissu sous l'oculaire, de deux millimètres jusqu'à une lettre d'ADN. Niche : Laboratoire de biologie.
+- [Next-Gen Design Tool](packages/pages/design-tool/page.tsx): Un outil de dessin où l'on tire un trait, et où le vase se tourne en direct. Niche : Outils de design, de modélisation et de fabrication.
+- [Spatial Marketplace](packages/pages/spatial-marketplace/page.tsx): Un immeuble en coupe où chaque palier vend deux objets, et où le panier est un monte-charge. Niche : Places de marché, boutiques de créateurs et grands magasins.
+- [Editorial Music Label](packages/pages/music-label/page.tsx): Un label de boucles d'un seul tour, à écouter, retenir à la main et graver soi-même. Niche : Labels de musique, festivals et éditeurs.
+- [Climate Telemetry Observatory](packages/pages/climate-observatory/page.tsx): 146 lames de verre plantées dans un désert de sel, une par année depuis 1880, avec les vraies mesures de la NASA. Niche : Climat, données publiques.
+- [Scroll-Scrubbed Product Teardown](packages/pages/product-teardown/page.tsx): Un objectif de cinéma se démonte au défilement, puis se coupe en deux pour montrer ses rayons. Niche : Fabricant d'optique de cinéma.
+- [Interactive Shader Playground](packages/pages/shader-playground/page.tsx): Un shader affiché en grand, dont on tire les nombres pour changer la forme, la lumière et les ombres. Niche : Atelier de création graphique par le code.
+- [Data Journalism Documentary](packages/pages/data-documentary/page.tsx): 422 000 points, un par homme : la carte de Minard sur la campagne de Russie, parcourue comme un film vu du ciel. Niche : Journalisme de données, musée d'histoire.
+
+## Web Sections
+
+- [ChapterStack](packages/ui/sections/chapter-stack.tsx): Des feuilles qui se posent l'une sur l'autre au défilement. La tranche de chacune reste visible, comme dans un dossier.
+- [CurtainReveal](packages/ui/sections/curtain-reveal.tsx): La fin d'une page se lève comme un rideau, et découvre ce qui attendait dessous.
+- [DepthHero](packages/ui/sections/depth-hero.tsx): Un premier écran en plusieurs plans. Le titre passe derrière le premier, et tout s'écarte un peu quand on bouge.
+- [ExpandingPanels](packages/ui/sections/expanding-panels.tsx): Des panneaux côte à côte. Celui que l'on approche prend la place, les autres gardent leur titre debout.
+- [ExplodedView](packages/ui/sections/exploded-view.tsx): Un objet qui se démonte au défilement : ses couches s'écartent, et chacune se nomme quand vient son tour.
+- [ProjectDeck](packages/ui/sections/project-deck.tsx): Un paquet de cartes. On écarte la première d'un geste, elle repasse dessous, et la suivante attendait.
+- [ProjectIndex](packages/ui/sections/project-index.tsx): Une liste de noms. L'image du projet suit la main, et glisse au suivant comme une pellicule.
+- [ReadingLight](packages/ui/sections/reading-light.tsx): Une phrase qui s'éclaire mot à mot au rythme du défilement. Éteinte, elle se lit déjà.
+- [ReelPlayer](packages/ui/sections/reel-player.tsx): Un showreel en chapitres. Le temps se voit, on saute d'un travail à l'autre, et une touche arrête tout.
+- [ReelWall](packages/ui/sections/reel-wall.tsx): Un mur de travaux, vu de biais, qui défile lentement. Celui que l'on approche se détache, et tout s'arrête pour lui.
+- [ScreenShowcase](packages/ui/sections/screen-showcase.tsx): Un écran couché se redresse au défilement, puis la page qu'il montre défile à son tour.
+- [SidewaysTrack](packages/ui/sections/sideways-track.tsx): Défiler vers le bas fait avancer une rangée de côté, au même pas que le doigt.
+- [XrayLens](packages/ui/sections/xray-lens.tsx): Une lentille qui suit la main et montre l'intérieur de ce qu'elle survole. Un bouton ouvre tout.
+- [ZoomThrough](packages/ui/sections/zoom-through.tsx): Une petite fenêtre s'ouvre entre les deux moitiés d'un titre, jusqu'à prendre tout l'écran.
+
+## CTA Gallery
+
+- [DownloadCta](packages/ui/cta/download-cta.tsx): Un bouton de téléchargement qui propose la bonne version, et laisse toutes les autres à un geste.
+- [SplitCta](packages/ui/cta/split-cta.tsx): Deux publics, deux chemins. La couture penche, et recule devant le côté que l'on approche.
+- [StickyCta](packages/ui/cta/sticky-cta.tsx): Une barre qui rappelle l'action quand le bouton principal n'est plus à l'écran. Elle se retire dès qu'il revient.
+- [TrialCta](packages/ui/cta/trial-cta.tsx): Un bouton de prix qui dit la somme due aujourd'hui, puis la date et le montant de la suite.
+- [UnfoldCta](packages/ui/cta/unfold-cta.tsx): Un bouton qui se déplie en champ, à l'endroit même où l'on a cliqué. On ne change ni de page ni d'idée.
+- [WaitlistTicket](packages/ui/cta/waitlist-ticket.tsx): Une liste d'attente qui rend un billet. Le talon se détache quand l'inscription est faite, pas avant.
+
+## Effects & 3D Shaders
+
+- [AuroraRibbonShader](packages/ui/effects/aurora-ribbon-shader.tsx): Un ruban de lumière qui se plie lentement, à très faible intensité, derrière un titre ou un chiffre.
+- [BorderBeam](packages/ui/effects/border-beam.tsx): Un trait fin qui suit la bordure de son parent : il tourne pendant un travail, ou mesure un avancement.
+- [BotAvatars](packages/ui/effects/bot-avatars.tsx): Des visages d'agents nés de leur nom. Ils suivent le pointeur du regard, clignent, et changent de tête avec leur état.
+- [BrushedMetal](packages/ui/effects/brushed-metal.tsx): Un métal brossé dont le reflet tourne avec le pointeur, en travers des rayures, comme sur une vraie pièce usinée.
+- [ContourField](packages/ui/effects/contour-field.tsx): Les courbes de niveau d'un terrain qui respire. Le pointeur y soulève une colline.
+- [DitherGradient](packages/ui/effects/dither-gradient.tsx): Un dégradé qui ondule, rendu en points comme sur un écran à deux couleurs.
+- [DitherImage](packages/ui/effects/dither-image.tsx): Une image imprimée avec l'encre de la page : points de journal, grains, lignes de gravure ou caractères. Une loupe lui rend ses couleurs.
+- [FlutedGlass](packages/ui/effects/fluted-glass.tsx): Deux lumières lentes vues à travers un verre cannelé. Le pointeur en porte une troisième.
+- [GrainVeil](packages/ui/effects/grain-veil.tsx): Un grain de pellicule posé sur ce que vous voulez, en CSS seul. Il casse les bandes d'un dégradé et donne une matière à un aplat.
+- [HoloCardTilt](packages/ui/effects/holo-card-tilt.tsx): Une carte qui s'incline sous le pointeur, avec le reflet en travers d'un métal gravé.
+- [KineticDotMatrix](packages/ui/effects/kinetic-dot-matrix.tsx): Une nappe de points en perspective. Le pointeur y laisse un sillage dont la hauteur suit sa vitesse.
+- [LiquidChromeSphere](packages/ui/effects/liquid-chrome-sphere.tsx): Une bille de métal liquide éclairée comme en studio : ses reflets tournent et sa surface monte vers le pointeur.
+- [LiquidGooey](packages/ui/effects/liquid-gooey.tsx): Une masse de liquide dont les gouttes se fondent et se déchirent. Le pointeur en emporte une, un appui repousse les autres.
+- [MagneticFieldLines](packages/ui/effects/magnetic-field-lines.tsx): Les lignes de champ entre des pôles qu'on déplace. Une lumière les parcourt, du plus vers le moins.
+- [MeshGradient](packages/ui/effects/mesh-gradient.tsx): Trois lumières qui se fondent sur un fond et dérivent lentement, avec un grain de papier photo.
+- [ModelStage](packages/ui/effects/model-stage.tsx): Un modèle glTF sorti de Blender, sur un plateau tournant : on le fait pivoter, il garde son élan.
+- [MosaicReveal](packages/ui/effects/mosaic-reveal.tsx): Une image en remplace une autre par carreaux qui se divisent jusqu'à la netteté.
+- [OpticalGlassPrism](packages/ui/effects/optical-glass-prism.tsx): Un bloc de verre qui tourne : il plie les fils tendus derrière lui, et sépare à peine leurs couleurs.
+- [OrbitalRings](packages/ui/effects/orbital-rings.tsx): Un anneau gradué par tâche, qui tourne dans l'espace. La partie allumée est l'avancement réel.
+- [ParticleText](packages/ui/effects/particle-text.tsx): Un mot fait de points. Le pointeur les écarte, ils reviennent ; le mot change, ils vont dessiner le suivant.
+- [PixelNoiseDissolve](packages/ui/effects/pixel-noise-dissolve.tsx): Un contenu se dissout dans le suivant, grain par grain : texte, image ou interface entière.
+- [ReliefGlobe](packages/ui/effects/relief-globe.tsx): Un globe en relief que l'on fait tourner, et dont chaque point s'ouvre.
+- [RollingNumber](packages/ui/effects/rolling-number.tsx): Un nombre dont les chiffres roulent dans le sens du changement, les unités d'abord. Le reste glisse pour faire la place.
+- [SignalGrid](packages/ui/effects/signal-grid.tsx): Un fond fait de mesures : chaque repère s'incline selon une valeur, le pointeur les attire.
+- [SilkFolds](packages/ui/effects/silk-folds.tsx): Une étoffe drapée où passe un souffle. La main y appuie, les plis s'écartent.
+- [ThinkingOrb](packages/ui/effects/thinking-orb.tsx): L'état d'un agent en un relief : il s'échauffe quand l'agent travaille, ses courbes viennent quand il écoute et partent quand il répond.
+- [VoiceGlow](packages/ui/effects/voice-glow.tsx): Un filament que la voix échauffe : chaque zone du spectre éclaire son segment, et la lumière porte autour.
+- [VoiceSonar](packages/ui/effects/voice-sonar.tsx): Qui parle, et avec quelle force : les ondes viennent quand l'agent écoute, partent quand il répond.
+- [WaveTransition](packages/ui/effects/wave-transition.tsx): Une vue en recouvre une autre comme une marée, depuis l'endroit du clic.
+- [WeightWave](packages/ui/effects/weight-wave.tsx): La graisse des lettres suit le pointeur. Chacune garde sa largeur exacte : la ligne ne bouge pas d'un pixel.
+- [WindowLight](packages/ui/effects/window-light.tsx): La lumière d'une fenêtre sur un mur, avec l'ombre d'une branche. L'heure en change la pente et la teinte.
+- [WordMorph](packages/ui/effects/word-morph.tsx): Un mot devient un autre. Les lettres qu'ils partagent glissent à leur nouvelle place, les autres s'effacent ou apparaissent.
+
+## Agent UI
+
+- [AgentComposer](packages/ui/agent-ui/agent-composer.tsx): La saisie d'un agent : le message, les pièces qu'il emporte, ce que l'agent a le droit de faire, et la mémoire qu'il reste.
+- [AgentFlow](packages/ui/agent-ui/agent-flow.tsx): Le schéma d'un travail à plusieurs agents, pendant qu'il tourne : qui transmet à qui, ce qui passe, où ça bloque.
+- [AgentInbox](packages/ui/agent-ui/agent-inbox.tsx): Les messages de plusieurs agents, ceux qui les bloquent d'abord. On répond sans ouvrir la conversation.
+- [AgentTree](packages/ui/agent-ui/agent-tree.tsx): Un agent et ceux à qui il délègue : qui travaille, qui a fini, qui attend une réponse.
+- [AnswerFeedback](packages/ui/agent-ui/answer-feedback.tsx): L'avis sur une réponse d'agent. Il part au premier clic ; la question « pourquoi ? » vient après, et ne pas y répondre n'efface rien.
+- [ApprovalCard](packages/ui/agent-ui/approval-card.tsx): Le point de contrôle humain : ce que l'agent va toucher, puis approuver, élargir ou refuser en expliquant.
+- [CallPlayer](packages/ui/agent-ui/call-player.tsx): Un appel d'agent vocal, écouté et lu en même temps, avec une piste par voix et les attentes trop longues.
+- [CodeBlock](packages/ui/agent-ui/code-block.tsx): Un extrait de code que l'on lit, que l'on déplie et dont on choisit les lignes. « Copier » n'emporte qu'elles.
+- [ConnectorList](packages/ui/agent-ui/connector-list.tsx): Les outils branchés sur un agent et ce qu'il a le droit d'y faire. On branche en lecture seule ; le droit d'écrire se demande à part.
+- [ContextWindowMeter](packages/ui/agent-ui/context-window-meter.tsx): Ce qui remplit la mémoire d'un agent, et la marge avant qu'il ne résume de lui-même.
+- [DiffReview](packages/ui/agent-ui/diff-review.tsx): Relire ce qu'un agent a changé, morceau par morceau. Chacun dit pourquoi il existe avant de montrer ses lignes.
+- [HandoffTimeline](packages/ui/agent-ui/handoff-timeline.tsx): Qui a tenu le travail, quand, et ce qui s'est transmis à chaque passage, entre agents et personnes.
+- [LogStream](packages/ui/agent-ui/log-stream.tsx): Un journal qui défile tout seul, et qui s'arrête net dès que l'on remonte lire.
+- [MemoryList](packages/ui/agent-ui/memory-list.tsx): Ce qu'un assistant retient de vous, d'où il le tient, et de quoi le corriger ou le lui faire oublier.
+- [MessageThread](packages/ui/agent-ui/message-thread.tsx): Une conversation avec un agent. La question monte en haut, la réponse s'écrit dessous, et la lecture n'est jamais bousculée.
+- [ModelPicker](packages/ui/agent-ui/model-picker.tsx): Choisir un modèle selon le travail. Le coût affiché est celui de la demande en cours, pas un tarif à convertir.
+- [PlanCard](packages/ui/agent-ui/plan-card.tsx): Le plan d'un agent avant qu'il n'agisse : on le lit, on déplace, réécrit ou retire une étape, puis on le lance et on le suit.
+- [PromptSuggestions](packages/ui/agent-ui/prompt-suggestions.tsx): Des questions prêtes, pour commencer ou continuer avec un agent. Une suggestion à trou ne part pas : elle se pose dans le champ, le trou déjà sélectionné.
+- [QuestionCard](packages/ui/agent-ui/question-card.tsx): Un agent qui ne sait pas pose sa question, une à la fois, avec des réponses toutes prêtes et une ligne pour répondre autrement.
+- [ReasoningSteps](packages/ui/agent-ui/reasoning-steps.tsx): Ce que fait un modèle avant de répondre, sur une seule ligne qui se renouvelle. Une fois fini, elle devient un résumé que l'on ouvre.
+- [RunBudget](packages/ui/agent-ui/run-budget.tsx): Ce qu'un agent a le droit de dépenser, ce qu'il a dépensé, et où il finira à ce rythme.
+- [RunCompare](packages/ui/agent-ui/run-compare.tsx): Deux essais de la même demande. On lit les réponses, on regarde ce qu'elles ont coûté, on en garde une.
+- [StreamingCitation](packages/ui/agent-ui/streaming-citation.tsx): Une réponse qui s'écrit en montrant la source de chaque phrase, et signale celles qui n'en ont pas.
+- [StreamingMarkdown](packages/ui/agent-ui/streaming-markdown.tsx): La réponse d'un modèle, mise en forme pendant qu'elle s'écrit : titres, listes, tableaux, code et liens.
+- [TerminalSession](packages/ui/agent-ui/terminal-session.tsx): Les commandes lancées par un agent, avec leur sortie en couleurs, leur durée et leur verdict.
+- [ToolCallCard](packages/ui/agent-ui/tool-call-card.tsx): Un appel d'outil résumé en une ligne, avec ses arguments et son résultat à portée de clic.
+- [TraceWaterfall](packages/ui/agent-ui/trace-waterfall.tsx): Le déroulé d'une exécution d'agent, étape par étape, avec le chemin qui a réellement fixé la durée.
+- [VoiceComposer](packages/ui/agent-ui/voice-composer.tsx): Parler au lieu d'écrire, dans le même champ. La voix se voit pendant qu'on parle, et rien ne part avant relecture.
+
+## Charts & Data
+
+- [ActivityHeatmap](packages/ui/charts/activity-heatmap.tsx): Une année d'activité, un carré par jour. L'intensité suit les habitudes, pas le record.
+- [AreaChart](packages/ui/charts/area-chart.tsx): Une évolution, et une question que l'on pose en glissant : combien, entre ici et là ?
+- [BarChart](packages/ui/charts/bar-chart.tsx): Des colonnes posées sur zéro. Celle que l'on vise écrit sa valeur au-dessus d'elle, les autres s'effacent.
+- [BulletChart](packages/ui/charts/bullet-chart.tsx): Où l'on en est, où l'on voulait être, et si c'est grave. Chaque ligne tient dans la hauteur d'une phrase.
+- [CohortRetentionChart](packages/ui/charts/cohort-retention-chart.tsx): Combien de clients restent, mois après mois, sans le faux plongeon des périodes inachevées.
+- [DataGrid](packages/ui/charts/data-grid.tsx): Un tableau que l'on trie et que l'on additionne : choisir des lignes donne leur somme, comme dans un tableur.
+- [DeltaBarChart](packages/ui/charts/delta-bar-chart.tsx): Ce qui a changé entre deux mesures, trié par ampleur, avec le sens du progrès.
+- [ForecastChart](packages/ui/charts/forecast-chart.tsx): Ce qui est mesuré, puis ce qui est probable. L'éventail s'ouvre à mesure que l'on sait moins.
+- [FunnelChart](packages/ui/charts/funnel-chart.tsx): Un parcours étape par étape. Chaque barre garde en hachures ce qu'elle vient de perdre, et la plus grosse perte est nommée.
+- [GaugeMeter](packages/ui/charts/gauge-meter.tsx): Une valeur face à ses seuils. Deux repères restent là où elle est allée, comme sur un thermomètre à minima et maxima.
+- [LineChart](packages/ui/charts/line-chart.tsx): Plusieurs évolutions, nommées au bout de leur ligne. Un bouton les ramène à la même base pour comparer leur allure.
+- [LiveGlobe](packages/ui/charts/live-globe.tsx): La Terre en points, éclairée comme elle l'est en ce moment, où chaque évènement fait partir une onde.
+- [RadarChart](packages/ui/charts/radar-chart.tsx): Deux profils sur les mêmes critères. La forme dit le caractère, le tableau à côté dit les chiffres.
+- [SankeyChart](packages/ui/charts/sankey-chart.tsx): Ce qui circule d'une étape à l'autre. La largeur d'un ruban est sa quantité ; on vise une étape pour suivre les siens.
+- [ScatterChart](packages/ui/charts/scatter-chart.tsx): Deux mesures par point. Il isole ceux qu'aucun autre ne bat, et dit pour chacun des autres qui fait mieux que lui.
+- [ShareBar](packages/ui/charts/share-bar.tsx): Un tout et ses parts, sur une barre. Pour les comparer, chaque part descend sur sa ligne sans changer de longueur.
+- [SkillBenchmarkChart](packages/ui/charts/skill-benchmark-chart.tsx): La même tâche avec et sans skill : chaque score part de son point de départ, reculs compris.
+- [SparklineMetric](packages/ui/charts/sparkline-metric.tsx): Un chiffre et d'où il vient : la valeur, l'écart avec la période d'avant, et une courbe que l'on peut relire point par point.
+- [SpreadChart](packages/ui/charts/spread-chart.tsx): Toutes les mesures, pas leur moyenne. On déplace la limite acceptée, et l'on lit combien de mesures la dépassent.
+- [StackedBarChart](packages/ui/charts/stacked-bar-chart.tsx): Un total et ce qui le compose. Isoler une série la pose sur la ligne de base, où elle se compare enfin.
+- [StatStrip](packages/ui/charts/stat-strip.tsx): Les quelques chiffres qui comptent, sur une ligne. Un écart trop petit pour vouloir dire quelque chose s'écrit « stable ».
+- [UptimeStrip](packages/ui/charts/uptime-strip.tsx): La disponibilité d'un service, jour par jour, avec ce qui reste du droit à l'erreur avant de manquer à sa promesse.
+
+## Interactions & Primitives
+
+- [ActionMenu](packages/ui/interactions/action-menu.tsx): Un menu que l'on ouvre d'un clic, ou que l'on traverse d'un seul geste : appuyer, glisser, relâcher.
+- [BeforeAfter](packages/ui/interactions/before-after.tsx): Deux versions superposées et une limite que l'on déplace, avec un bouton pour voir chacune en entier.
+- [BentoGrid](packages/ui/interactions/bento-grid.tsx): Une grille de cases inégales, sans trou à aucune largeur. L'ordre de lecture reste celui de la liste.
+- [CalendarPicker](packages/ui/interactions/calendar-picker.tsx): Une date se tape comme on la dit, « lundi » ou « 12/3 », ou se prend dans un calendrier dont les semaines défilent.
+- [ChoiceCards](packages/ui/interactions/choice-cards.tsx): Un choix parmi quelques-uns. Celui que l'on prend s'ouvre sur ce qu'il demande : une adresse, un créneau.
+- [ChoiceList](packages/ui/interactions/choice-list.tsx): Des cases à cocher. On en coche dix comme une, en glissant le long de la liste.
+- [ColorPicker](packages/ui/interactions/color-picker.tsx): Une couleur qui se tape, se colle, se prend à l'écran ou dans un nuancier. Une ligne y montre jusqu'où elle reste lisible.
+- [ComboBox](packages/ui/interactions/combo-box.tsx): Une liste où l'on tape au lieu de dérouler. Le début d'un mot suffit, avec ou sans accents.
+- [CommandPalette](packages/ui/interactions/command-palette.tsx): Chercher une page ou lancer une action sans quitter le clavier, accents et fautes d'ordre compris.
+- [ConsentBanner](packages/ui/interactions/consent-banner.tsx): Le choix des cookies en une seule page : chaque usage avec son interrupteur, éteint au départ, et deux boutons qui se valent.
+- [CopyAgentPromptButton](packages/ui/interactions/copy-agent-prompt-button.tsx): Copie un prompt complet pour un agent, avec les réglages affichés à l'écran, et le montre avant.
+- [EmptyState](packages/ui/interactions/empty-state.tsx): Une page vide qui dit pourquoi : rien n'existe encore, des filtres cachent tout, l'accès manque, ou le chargement a raté.
+- [ExpandingCard](packages/ui/interactions/expanding-card.tsx): Une carte qui grandit jusqu'à devenir la page. L'image et le titre restent à l'écran pendant tout le trajet.
+- [FileTree](packages/ui/interactions/file-tree.tsx): Une arborescence de fichiers. Replier un dossier ne perd pas le fichier ouvert : le dossier le signale à sa place.
+- [FilterChips](packages/ui/interactions/filter-chips.tsx): Des filtres qui se rassemblent en tête quand on les active, et penchent légèrement vers le pointeur.
+- [FluidAccordion](packages/ui/interactions/fluid-accordion.tsx): Des lignes qui s'ouvrent à la hauteur exacte de leur contenu, sans une ligne de JavaScript.
+- [FluidSegmentedControl](packages/ui/interactions/fluid-segmented-control.tsx): Un choix exclusif dont la sélection s'étire vers sa cible, au clic, au clavier ou au doigt.
+- [HintTooltip](packages/ui/interactions/hint-tooltip.tsx): L'aide au survol d'un bouton. La première attend, les suivantes viennent tout de suite.
+- [ImageCropper](packages/ui/interactions/image-cropper.tsx): Cadrer une photo dans une forme imposée : la glisser, la grossir, la tourner, et voir ce qu'elle donne à sa vraie taille.
+- [InlineEdit](packages/ui/interactions/inline-edit.tsx): Un texte que l'on corrige où il est, titre ou paragraphe. Il ne change ni de taille, ni de place, ni de lignes.
+- [InteractiveCard](packages/ui/interactions/interactive-card.tsx): Une carte qui a une épaisseur : elle s'incline sous le pointeur, se fait tourner à la main et montre son verso.
+- [KanbanBoard](packages/ui/interactions/kanban-board.tsx): Des cartes que l'on fait avancer de colonne en colonne. Une colonne limitée montre ses places libres, et refuse avant que l'on lâche.
+- [MagneticDropzone](packages/ui/interactions/magnetic-dropzone.tsx): Une zone de dépôt qui s'ouvre vers le fichier qu'on approche et refuse avant le lâcher.
+- [MarqueeSelect](packages/ui/interactions/marquee-select.tsx): Une grille où l'on prend plusieurs éléments d'un geste, comme sur un bureau : cadre à la souris, appuis au doigt, flèches au clavier.
+- [MediaLightbox](packages/ui/interactions/media-lightbox.tsx): Chaque vignette grandit en place. On passe d'une image à l'autre du doigt, on referme en tirant vers le bas.
+- [ModalDialog](packages/ui/interactions/modal-dialog.tsx): Une fenêtre qui naît du bouton qui l'ouvre et y retourne. Le reste de la page attend, sans bouger.
+- [MorphingBreadcrumb](packages/ui/interactions/morphing-breadcrumb.tsx): Un fil d'Ariane qui glisse quand on change de niveau, et qui ouvre les voisins de chaque étape.
+- [MorphingTabs](packages/ui/interactions/morphing-tabs.tsx): Des onglets dont le panneau s'ouvre autour du choix : un seul trait dessine l'ensemble, glisse et s'étire vers l'onglet visé.
+- [NoticeBanner](packages/ui/interactions/notice-banner.tsx): Un message en haut de l'application : incident, paiement refusé, coupure prévue. Un seul à la fois, le plus grave devant.
+- [NumberStepper](packages/ui/interactions/number-stepper.tsx): Un nombre que l'on monte, que l'on tient, ou que l'on tape. Maintenu, il accélère ; en butée, il résiste.
+- [OtpInput](packages/ui/interactions/otp-input.tsx): La saisie d'un code reçu par SMS ou par mail : des cases à l'écran, un seul vrai champ dessous.
+- [PageNav](packages/ui/interactions/page-nav.tsx): Les pages d'une longue liste. Les points de suspension sont un champ : on y tape le numéro.
+- [PickerCarousel](packages/ui/interactions/picker-carousel.tsx): Un choix qui se fait en faisant défiler : la carte arrêtée au centre est la réponse.
+- [PillNav](packages/ui/interactions/pill-nav.tsx): Une navigation dont la surbrillance glisse, avec un panneau qui change de taille au lieu de se rouvrir.
+- [PresenceStack](packages/ui/interactions/presence-stack.tsx): Qui est là, ce que chacun fait, et si le travail est enregistré. Hors ligne, les modifications gardées sont comptées. Après un échec, on relance d'ici.
+- [PricingSwitcher](packages/ui/interactions/pricing-switcher.tsx): Des offres côte à côte, au mois ou à l'année. Au changement, seuls les chiffres bougent, et l'économie s'écrit en toutes lettres.
+- [QuoteTicker](packages/ui/interactions/quote-ticker.tsx): Des témoignages, un à la fois, au rythme de la lecture. Ils s'arrêtent dès que l'on s'y intéresse.
+- [ReorderList](packages/ui/interactions/reorder-list.tsx): Une liste que l'on range à la main. La ligne tenue suit le doigt, les autres s'écartent pour lui faire la place.
+- [ScrollStory](packages/ui/interactions/scroll-story.tsx): Une scène reste en place pendant que l'on défile : le doigt avance dans l'histoire, s'arrête, revient.
+- [SetupChecklist](packages/ui/interactions/setup-checklist.tsx): Les premiers pas dans un produit : une étape ouverte à la fois, cochée par ce qui est vraiment fait.
+- [SheetDrawer](packages/ui/interactions/sheet-drawer.tsx): Une feuille qui monte du bas, se pose à plusieurs hauteurs et garde l'élan du doigt.
+- [SignIn](packages/ui/interactions/sign-in.tsx): Entrer sans mot de passe : une adresse, un code reçu, ou la clé d'accès de l'appareil. La page ne dit jamais si un compte existe.
+- [SkeletonReveal](packages/ui/interactions/skeleton-reveal.tsx): Un chargement dont rien ne bouge à l'arrivée : chaque barre occupe exactement la place du texte à venir.
+- [SnapRangeSlider](packages/ui/interactions/snap-range-slider.tsx): Un ou deux curseurs sur une règle graduée : elle se soulève sous la main et retient aux valeurs rondes.
+- [SplitView](packages/ui/interactions/split-view.tsx): Deux panneaux et une poignée : elle accroche le milieu, et replie le panneau qu'on pousse trop loin.
+- [StateButton](packages/ui/interactions/state-button.tsx): Un bouton qui raconte son action : prêt, en cours, fait, puis annulable pendant quelques secondes.
+- [SwipeRow](packages/ui/interactions/swipe-row.tsx): Une ligne que l'on pousse pour agir. L'action se nomme avant de partir, et rien ne part avant que le doigt se lève.
+- [TagTokenInput](packages/ui/interactions/tag-token-input.tsx): Un champ qui range ce qu'on tape en éléments, découpe une liste collée et refuse les doublons sans rien perdre.
+- [TextField](packages/ui/interactions/text-field.tsx): Un champ de saisie. L'erreur attend que l'on ait fini, dit ce qui manque, et s'en va dès que c'est corrigé.
+- [ThemeSwitcher](packages/ui/interactions/theme-switcher.tsx): Thème, lumière et arrondi, réglés en direct. Chaque pastille est un vrai morceau d'interface, peint par ses propres variables.
+- [ToastStack](packages/ui/interactions/toast-stack.tsx): Des messages brefs, empilés dans un coin. La pile s'écarte quand on s'en approche, et le temps s'arrête.
+- [ToggleSwitch](packages/ui/interactions/toggle-switch.tsx): Un interrupteur qui se pousse du doigt, attend une vraie réponse, et revient en place si elle est non.
+- [UndoBar](packages/ui/interactions/undo-bar.tsx): La ligne retirée laisse place, au même endroit, à « Annuler ». Un trait montre le temps qui reste.
+
+## Transitions CSS
+
+- [accordion-unfold](craft/transitions/accordion-unfold/transition.css): Où se trouve la suite de cette question ?
+- [avatar-spread](craft/transitions/avatar-spread/transition.css): Qui est là, au juste ?
+- [badge-pop](craft/transitions/badge-pop/transition.css): Est-ce nouveau depuis tout à l'heure ?
+- [blur-focus](craft/transitions/blur-focus/transition.css): Que dois-je faire maintenant ?
+- [button-shimmer](craft/transitions/button-shimmer/transition.css): Lequel de ces boutons est le bon ?
+- [check-draw](craft/transitions/check-draw/transition.css): Cette tâche est-elle vraiment terminée ?
+- [clip-reveal](craft/transitions/clip-reveal/transition.css): Quelle image vient de s'ouvrir ?
+- [curtain-slide](craft/transitions/curtain-slide/transition.css): Ai-je vraiment changé d'endroit ?
+- [dialog-lift](craft/transitions/dialog-lift/transition.css): Que dois-je décider avant de continuer ?
+- [digit-roll](craft/transitions/digit-roll/transition.css): De combien ce nombre a-t-il changé ?
+- [error-nudge](craft/transitions/error-nudge/transition.css): Pourquoi mon envoi n'est-il pas passé ?
+- [fade-rise](craft/transitions/fade-rise/transition.css): Par où commencer dans ce qui vient d'arriver ?
+- [grain-fade](craft/transitions/grain-fade/transition.css): Est-ce la même série, une image plus loin ?
+- [icon-morph](craft/transitions/icon-morph/transition.css): Ce bouton fait-il encore la même chose ?
+- [icon-swap](craft/transitions/icon-swap/transition.css): Mon clic a-t-il été pris en compte ?
+- [image-zoom-in](craft/transitions/image-zoom-in/transition.css): Cette image s'ouvre-t-elle ?
+- [indicator-stretch](craft/transitions/indicator-stretch/transition.css): Est-ce la même sélection qui s'est déplacée ?
+- [label-swap](craft/transitions/label-swap/transition.css): Où en est l'action que je viens de lancer ?
+- [magnetic-hover](craft/transitions/magnetic-hover/transition.css): Suis-je assez près pour cliquer ?
+- [mask-wipe](craft/transitions/mask-wipe/transition.css): Qu'est-ce qui a changé entre ces deux versions ?
+- [parallax-depth](craft/transitions/parallax-depth/transition.css): Qu'est-ce qui est devant ?
+- [popover-origin](craft/transitions/popover-origin/transition.css): D'où vient ce menu ?
+- [reorder-flip](craft/transitions/reorder-flip/transition.css): Où est passée ma ligne ?
+- [row-insert](craft/transitions/row-insert/transition.css): Qu'est-ce qui vient d'apparaître dans cette liste ?
+- [scale-settle](craft/transitions/scale-settle/transition.css): Ma carte est-elle bien posée ?
+- [scroll-progress](craft/transitions/scroll-progress/transition.css): Combien me reste-t-il à lire ?
+- [sheet-recede](craft/transitions/sheet-recede/transition.css): Ai-je quitté la page, ou suis-je toujours dessus ?
+- [skeleton-pulse](craft/transitions/skeleton-pulse/transition.css): Est-ce que c'est bloqué ?
+- [skeleton-resolve](craft/transitions/skeleton-resolve/transition.css): Est-ce que ça charge, ou est-ce vide ?
+- [sticky-reveal](craft/transitions/sticky-reveal/transition.css): Quelle page suis-je en train de lire ?
+- [text-stagger-line](craft/transitions/text-stagger-line/transition.css): Quelle est la phrase à lire en premier ?
+- [toast-glide](craft/transitions/toast-glide/transition.css): Est-ce que ça a marché ?
+- [underline-glide](craft/transitions/underline-glide/transition.css): Est-ce que ces mots mènent quelque part ?
+
+## UI/UX Demos
+
+- [Fluid Pill Nav](packages/demos/01-fluid-pill-nav.json): Une seule pastille voyage d'un onglet à l'autre. Composant : `pill-nav`.
+- [Spring Sheet Drawer](packages/demos/02-spring-sheet-drawer.json): Un panneau que l'on lance, pas que l'on ouvre. Composant : `sheet-drawer`.
+- [Contextual Command Bar](packages/demos/03-contextual-command-bar.json): Le bon raccourci, sans connaître le menu. Composant : `command-palette`.
+- [Morphing Breadcrumb](packages/demos/04-morphing-breadcrumb.json): Le chemin se replie sans perdre le fil. Composant : `morphing-breadcrumb`.
+- [Split-View Resizable](packages/demos/05-split-view-resizable.json): Deux panneaux, une limite que l'on tient. Composant : `split-view`.
+- [Shared-Element Card Expand](packages/demos/06-shared-element-card-expand.json): La carte devient la page, puis redevient carte. Composant : `expanding-card`.
+- [Personality Picker Carousel](packages/demos/07-personality-picker-carousel.json): Choisir en faisant glisser, un par cran. Composant : `picker-carousel`.
+- [Snap Range Slider](packages/demos/08-snap-range-slider.json): Le curseur s'arrête sur les valeurs qui comptent. Composant : `snap-range-slider`.
+- [Paste-Aware OTP Input](packages/demos/09-paste-aware-otp-input.json): Six cases, un seul collage. Composant : `otp-input`.
+- [Magnetic Filter Chips](packages/demos/10-magnetic-filter-chips.json): Les filtres choisis viennent se ranger devant. Composant : `filter-chips`.
+- [Smart Tag Token Input](packages/demos/11-smart-tag-token-input.json): Une liste collée devient des étiquettes. Composant : `tag-token-input`.
+- [Live Theme & Preset Switcher](packages/demos/12-live-theme-preset-switcher.json): On règle, toute l'interface suit. Composant : `theme-switcher`.
+- [Streaming Citations Drawer](packages/demos/13-streaming-citations-drawer.json): La source, à l'endroit de l'affirmation. Composant : `streaming-citation`.
+- [Human-in-the-Loop Approval Gate](packages/demos/14-human-in-the-loop-approval-gate.json): L'agent s'arrête et dit ce qu'il va faire. Composant : `approval-card`.
+- [Collapsible Trace Waterfall](packages/demos/15-collapsible-trace-waterfall.json): Où est passé le temps, d'un coup d'œil. Composant : `trace-waterfall`.
+- [Live Voice Glow Composer](packages/demos/16-live-voice-glow-composer.json): Parler, relire, puis envoyer. Composant : `voice-composer`.
+- [Progressive Reasoning Steps](packages/demos/17-progressive-reasoning-steps.json): Une ligne qui avance, un détail qui s'ouvre. Composant : `reasoning-steps`.
+- [Thinking Orb State Indicator](packages/demos/18-thinking-orb-state-indicator.json): Cinq états, une seule forme. Composant : `thinking-orb`.
+- [4-State Action Button](packages/demos/19-four-state-action-button.json): Un bouton qui raconte ce qu'il fait. Composant : `state-button`.
+- [Swipeable Toast Stack](packages/demos/20-swipeable-toast-stack.json): Des messages qui s'empilent et se chassent du doigt. Composant : `toast-stack`.
+- [Zero-Shift Skeleton Reveal](packages/demos/21-zero-shift-skeleton-reveal.json): L'attente a déjà la taille du contenu. Composant : `skeleton-reveal`.
+- [Inline Undo Confirmation](packages/demos/22-inline-undo-confirmation.json): La ligne part, sa place reste, on peut revenir. Composant : `undo-bar`.
+- [Magnetic File Dropzone](packages/demos/23-magnetic-file-dropzone.json): La zone s'avance vers le fichier. Composant : `magnetic-dropzone`.
+- [Live Sync & Presence Badge](packages/demos/24-live-sync-presence-badge.json): Qui est là, et si tout est enregistré. Composant : `presence-stack`.
+- [Before / After Proof Toggle](packages/demos/25-before-after-proof-toggle.json): La preuve se compare à la main. Composant : `before-after`.
+- [Mosaic Image Reveal](packages/demos/26-mosaic-image-reveal.json): L'image se précise au lieu d'apparaître. Composant : `mosaic-reveal`.
+- [Continuous Media Lightbox](packages/demos/27-continuous-media-lightbox.json): La vignette et l'image sont le même objet. Composant : `media-lightbox`.
+- [Specular Tilt Card](packages/demos/28-specular-tilt-card.json): Une carte qui prend la lumière. Composant : `holo-card-tilt`.
+- [Interactive Cohort Heatmap](packages/demos/29-interactive-cohort-heatmap.json): Combien reviennent, semaine après semaine. Composant : `cohort-retention-chart`.
+- [Scroll-Scrubbing Story Section](packages/demos/30-scroll-scrubbing-story.json): Le défilement fait avancer la scène. Composant : `scroll-story`.
+
+## Ensembles : plusieurs pièces en une commande
+
+- [Un assistant qui agit](registry/r/set-assistant.json): La conversation, ses outils, et l'accord avant chaque action. `message-thread`, `agent-composer`, `prompt-suggestions`, `tool-call-card`, `question-card`, `approval-card`, `streaming-citation`, `answer-feedback`, `memory-list`
+- [Une régie d'agents](registry/r/set-agent-ops.json): Ce qui vous attend, qui travaille, ce que ça coûte. `agent-inbox`, `agent-tree`, `trace-waterfall`, `log-stream`, `run-budget`
+- [Un tableau de bord](registry/r/set-dashboard.json): Les chiffres d'abord, la période à choisir, le détail en tableau. `stat-strip`, `calendar-picker`, `line-chart`, `bar-chart`, `data-grid`
+- [Un formulaire complet](registry/r/set-form.json): Des champs qui attendent que l'on ait fini, un envoi qui dit où il en est. `text-field`, `choice-list`, `calendar-picker`, `magnetic-dropzone`, `state-button`
+- [Un premier jour](registry/r/set-onboarding.json): Entrer, faire les premières choses utiles, et ne jamais tomber sur une page muette. `sign-in`, `setup-checklist`, `empty-state`, `notice-banner`, `consent-banner`
+- [Un profil et une marque](registry/r/set-profile.json): Une photo bien cadrée, un nom corrigé sur place, une couleur qui reste lisible. `image-cropper`, `inline-edit`, `color-picker`, `toggle-switch`, `theme-switcher`
+- [Un espace de travail](registry/r/set-workspace.json): Des fichiers, des colonnes, des raccourcis, et le droit de revenir en arrière. `file-tree`, `split-view`, `command-palette`, `kanban-board`, `marquee-select`, `undo-bar`
+- [Une page de lancement](registry/r/set-launch.json): Un effet, une démonstration au défilement, un prix clair. `aurora-ribbon-shader`, `scroll-story`, `bento-grid`, `before-after`, `pricing-switcher`
+- [Une page qui aide à décider](registry/r/set-product-page.json): Un lieu, l'objet démonté, son écran, puis un essai qui dit sa date de fin. `depth-hero`, `exploded-view`, `screen-showcase`, `trial-cta`, `sticky-cta`, `curtain-reveal`
+- [Un portfolio en mouvement](registry/r/set-portfolio.json): Un showreel par chapitres, des projets que l'on parcourt, un mur entier. `reel-player`, `project-index`, `reel-wall`, `project-deck`, `reading-light`, `grain-veil`
+
+## SaaS Kits
+
+- [AI Agent Control Room](packages/saas-kits/agent-control-room): Une salle de contrôle pour des agents au travail : la liste des tâches avec ce qui vous attend en tête, la trace de chacune, les accords à donner, le budget et la mémoire.
+- [Analytics & Metrics SaaS](packages/saas-kits/analytics-metrics): Un tableau de bord d’abonnements : quatre mesures que l’on ouvre d’un clic, l’entonnoir d’inscription, la rétention par mois d’arrivée et la liste des clients. Les filtres recalculent tout.
+- [Collaborative Workspace](packages/saas-kits/collaborative-workspace): Des pages et des tâches côte à côte. Une tâche écrite dans une page apparaît dans la liste, et l’inverse : c’est la même donnée. Palette de commandes, présence, annulation et travail hors ligne.
+- [Developer / API Platform](packages/saas-kits/developer-platform): L’espace développeur d’une API : des clés montrées une seule fois, un journal en direct, l’usage par point d’accès, une facture estimée avant la fin du mois et une documentation qui contient déjà votre clé.
+- [Futuristic Launch Landing](packages/saas-kits/launch-landing): La page de lancement d’un capteur fictif qui corrige les écrans. Le verre du titre décompose la lumière en direct, l’histoire se lit au défilement, et la preuve compare deux images calculées, pas deux photos retouchées.
+- [Workspace Settings](packages/saas-kits/workspace-settings): Les réglages d’un espace à plusieurs : membres et rôles, assistant, alertes, sécurité, factures et fermeture. Chaque réglage se cherche, a son adresse, et dit sa conséquence avec des noms et des montants. Qui n’a pas le droit sait à qui le demander.
+- [Customer Onboarding](packages/saas-kits/customer-onboarding): Le premier jour d’un client, sur l’exemple d’une page de réservation. Elle s’écrit en une phrase, se voit pendant qu’on l’écrit, et le compte n’est demandé qu’au moment où il sert. Ensuite, les premiers pas se cochent par ce qui est vraiment fait.
+
+## Motion & Render Engines
+
+- [Motion](packages/motion-hub/motion/fiche.json): Des ressorts, des sorties et des changements de disposition, pour React ou en JavaScript seul. Licence MIT.
+- [Anime.js](packages/motion-hub/anime/fiche.json): Des chronologies précises sur du HTML et du SVG, sans cadre de travail imposé. Licence MIT.
+- [Ola](packages/motion-hub/ola/fiche.json): Une valeur qui rejoint sa cible en douceur, même si la cible change en route. Licence MIT.
+- [Shifty](packages/motion-hub/shifty/fiche.json): Le passage d'un nombre à un autre, avec une durée et une courbe. Licence MIT.
+- [TweenJS](packages/motion-hub/tweenjs/fiche.json): Des étapes qui s'enchaînent, écrites comme une phrase. Licence MIT.
+- [Konva](packages/motion-hub/konva/fiche.json): Un canvas 2D dont les formes se cliquent, se déplacent et se redimensionnent. Licence MIT.
+- [Two.js](packages/motion-hub/two/fiche.json): Des formes calculées par du code, rendues en SVG, en canvas ou en WebGL sans changer une ligne. Licence MIT.
+- [Lume](packages/motion-hub/lume/fiche.json): Des scènes 3D écrites en balises HTML, où du vrai contenu web peut prendre place. Licence MIT.
+- [Lottie Web](packages/motion-hub/lottie/fiche.json): Le lecteur des animations exportées d'After Effects, en vecteurs et pilotables par le code. Licence MIT.
+- [Motion Canvas](packages/motion-hub/motion-canvas/fiche.json): Des films explicatifs écrits en TypeScript, avec un éditeur pour caler les moments sur la voix. Licence MIT.
+- [Remotion](packages/motion-hub/remotion/fiche.json): Des vidéos écrites en React, rendues en ligne de commande à partir de vos données. Licence Licence Remotion.
+- [Manim](packages/motion-hub/manim/fiche.json): Des schémas et des courbes animés, écrits en Python, avec la rigueur d'un cours de mathématiques. Licence MIT.
+- [gifenc](packages/motion-hub/gifenc/fiche.json): Transforme les images d'un canvas en GIF, dans la page, sans rien envoyer à un serveur. Licence MIT.
+- [affectui](packages/motion-hub/affectui/fiche.json): Une collection de composants React pour montrer ce que fait un agent. Licence MIT.
+
+## Skills : Design et motion
+
+- [accessible-journey-check](skills/design/accessible-journey-check/SKILL.md): Vérifie qu'une personne peut finir un parcours précis (acheter, s'inscrire, demander de l'aide) au clavier, au lecteur d'écran, en gros caractères et sur un petit écran, puis classe les défauts par effet sur la personne et corrige à la racine.
+- [blender-to-web-asset](skills/design/blender-to-web-asset/SKILL.md): Prépare un objet Blender pour une page web avec un budget de poids, de triangles et de textures fixé d'avance, un export glTF contrôlé et une vérification dans la page réelle.
+- [constrained-palette](skills/design/constrained-palette/SKILL.md): Construit une palette d'interface courte où chaque couleur a un emploi, puis la prouve par le calcul (contraste WCAG sur chaque fond, séparation des séries pour les daltoniens, jour et nuit).
+- [dense-screen-hierarchy](skills/design/dense-screen-hierarchy/SKILL.md): Remet de la hiérarchie dans un écran chargé (tableau de bord, fiche client, réglages) en partant des décisions prises devant lui, puis en classant, regroupant et retirant, avec un test de lecture en cinq secondes.
+- [empty-and-error-states](skills/design/empty-and-error-states/SKILL.md): Dresse la liste complète des états d'un écran (vide, partiel, en attente, erreur, interdit, hors ligne, trop plein) et écrit pour chacun ce que l'on voit, ce que l'on dit et ce que l'on peut faire.
+- [form-completion-audit](skills/design/form-completion-audit/SKILL.md): Reprend un formulaire que les gens abandonnent ou remplissent mal, en retirant les questions que personne n'utilise, en trouvant le champ où l'on part, puis en réglant l'ordre, la saisie au téléphone, les erreurs et la reprise.
+- [interface-from-subject](skills/design/interface-from-subject/SKILL.md): Conçoit ou reprend une page web en partant du monde du sujet (ses objets, ses documents, son vocabulaire) pour qu'elle ne ressemble pas à une démo générée.
+- [motion-audit](skills/design/motion-audit/SKILL.md): Audite et corrige les animations d'une interface web, à partir du code puis du navigateur.
+- [motion-tool-choice](skills/design/motion-tool-choice/SKILL.md): Choisit l'outil d'animation adapté (CSS, Web Animations, Motion, anime.js, Lottie, canvas, Remotion, Motion Canvas, Manim, GIF) d'après la sortie attendue, la personne qui l'animera et le poids acceptable, au lieu de prendre la bibliothèque la plus connue.
+- [shader-in-product](skills/design/shader-in-product/SKILL.md): Met un shader ou une scène canvas en production dans une interface sans la ralentir ni la vider de son sens.
+- [token-rescue](skills/design/token-rescue/SKILL.md): Remet de l'ordre dans des couleurs, tailles et espacements éparpillés, en mesurant l'usage réel, en fusionnant ce que l'œil ne distingue pas et en migrant par petits lots vérifiés à l'image.
+
+## Skills : Vidéo et rendu
+
+- [caption-timing](skills/video-motion/caption-timing/SKILL.md): Écrit, découpe et cale des sous-titres lisibles à partir d'une transcription, avec des règles de vitesse, de coupe et de placement, et une vérification chiffrée ligne par ligne.
+- [loop-export-weight](skills/video-motion/loop-export-weight/SKILL.md): Choisit entre CSS, SVG, WebM, MP4, WebP animé et GIF pour une boucle courte, puis règle taille, cadence et compression jusqu'à tenir un budget de poids mesuré.
+- [manim-system-diagram](skills/video-motion/manim-system-diagram/SKILL.md): Écrit une scène Manim (Python) pour animer une courbe, une file d'attente, un seuil ou un raisonnement chiffré, avec des valeurs calculées dans le script, une police nommée et un rendu vérifié image par image.
+- [motion-canvas-explainer](skills/video-motion/motion-canvas-explainer/SKILL.md): Construit un film explicatif avec Motion Canvas (code qui change, trajet d'une requête, architecture) où chaque mouvement correspond à une idée et se cale sur la voix par des événements nommés, pas par des secondes devinées.
+- [product-demo-capture](skills/video-motion/product-demo-capture/SKILL.md): Prépare et coupe une démonstration filmée d'un vrai produit, avec un compte de démonstration propre, un seul parcours, des clics visibles et des attentes honnêtes.
+- [remotion-composition](skills/video-motion/remotion-composition/SKILL.md): Écrit ou corrige une composition Remotion qui rend la même vidéo à chaque fois, avec des données passées en props, une durée calculée, des polices et médias chargés à temps, et la question de la licence réglée d'abord.
+- [video-scene-plan](skills/video-motion/video-scene-plan/SKILL.md): Transforme un message en plan de vidéo minuté, scène par scène, avant d'écrire une ligne de code ou d'enregistrer.
+
+## Skills : Développement
+
+- [agent-eval-set](skills/dev/agent-eval-set/SKILL.md): Construit un petit jeu d'évaluation pour un agent ou un prompt à partir de demandes réelles, avec des critères vérifiables, des pièges et une règle de décision, pour savoir si une modification améliore vraiment le résultat.
+- [agent-tool-contract](skills/dev/agent-tool-contract/SKILL.md): Conçoit ou corrige les outils qu'un agent IA appelle (fonctions, serveur MCP, API) pour qu'il les choisisse bien, ne répète pas une action et sache quoi faire d'une erreur.
+- [approval-gate-design](skills/dev/approval-gate-design/SKILL.md): Décide quelles actions d'un agent demandent un accord humain, ce que la demande doit montrer, qui répond, et ce qui se passe sans réponse, en évitant à la fois l'accident et la fatigue des validations.
+- [context-budget-plan](skills/dev/context-budget-plan/SKILL.md): Décide ce qu'un agent doit avoir en tête, dans quel ordre et à quel moment, avec un budget de jetons chiffré, des documents chargés à la demande et des notes de reprise, au lieu de tout lui donner.
+- [dependency-adoption-check](skills/dev/dependency-adoption-check/SKILL.md): Évalue une bibliothèque avant de l'adopter, avec des faits vérifiés (licence, entretien, poids réel, surface d'attaque, coût de sortie) et une comparaison avec « l'écrire soi-même » et « ne rien faire ».
+- [diff-risk-review](skills/dev/diff-risk-review/SKILL.md): Relit un diff dans l'ordre du risque et non des fichiers.
+- [flaky-test-hunt](skills/dev/flaky-test-hunt/SKILL.md): Trouve pourquoi un test échoue par intermittence, et prouve qu'il est réparé en calculant le nombre de passages nécessaires au lieu de relancer trois fois.
+- [incident-first-hour](skills/dev/incident-first-hour/SKILL.md): Conduit la première heure d'un incident de production.
+- [incident-review](skills/dev/incident-review/SKILL.md): Écrit le bilan d'un incident terminé, avec une chronologie sourcée, le temps perdu à chaque phase, plusieurs causes plutôt qu'un coupable, et trois actions au plus qui auraient changé le déroulement.
+- [security-boundary-review](skills/dev/security-boundary-review/SKILL.md): Vérifie, pour une fonction ou un service, qui a le droit de lire et de faire quoi, et quelle ligne du code le contrôle.
+- [slow-page-diagnosis](skills/dev/slow-page-diagnosis/SKILL.md): Trouve pourquoi une page paraît lente en séparant réseau, serveur, script et affichage, à partir de mesures de terrain puis d'une trace, et corrige la première cause avant de mesurer à nouveau.
+- [zero-downtime-migration](skills/dev/zero-downtime-migration/SKILL.md): Découpe un changement de schéma PostgreSQL en étapes déployables sans coupure (ajouter, écrire en double, remplir, basculer, cesser d'écrire, retirer) et repère les verrous dangereux dans le SQL.
+
+## Skills : Marketing
+
+- [ad-angle-matrix](skills/marketing/ad-angle-matrix/SKILL.md): Construit un lot d'annonces qui apprend quelque chose, en croisant des angles réellement différents (douleur, objection, comparaison, preuve, moment) avec le degré de connaissance du public, au lieu de décliner dix fois la même phrase.
+- [campaign-postmortem](skills/marketing/campaign-postmortem/SKILL.md): Analyse une campagne terminée pour en tirer une décision, en séparant ce qu'elle a causé de ce qui serait arrivé sans elle.
+- [customer-story-interview](skills/marketing/customer-story-interview/SKILL.md): Prépare l'entretien d'un client content, puis en tire une étude de cas vérifiable, avec la situation d'avant, le moment du choix, un résultat mesuré, une réserve et un accord écrit de publication.
+- [email-sequence-audit](skills/marketing/email-sequence-audit/SKILL.md): Relit une suite de courriels automatiques comme la personne qui la reçoit, vérifie déclencheurs, chevauchements, consentement et désinscription, retire les messages sans raison et réécrit les autres.
+- [landing-proof-page](skills/marketing/landing-proof-page/SKILL.md): Écrit ou corrige une page de conversion à partir des preuves disponibles et des objections réelles, dans l'ordre où le visiteur doute.
+- [launch-sequence](skills/marketing/launch-sequence/SKILL.md): Organise un lancement en ordre inverse, à partir du résultat attendu et de la capacité réelle, avec un public prioritaire, un message par canal, des répétitions, un plan si tout tombe et une mesure à J+7.
+- [positioning-by-alternatives](skills/marketing/positioning-by-alternatives/SKILL.md): Trouve le positionnement d'un produit en partant de ce que les clients feraient sans lui (tableur, embauche, concurrent, rien), pas d'une liste de qualités.
+- [search-indexing-audit](skills/marketing/search-indexing-audit/SKILL.md): Trouve pourquoi une page n'apparaît pas dans un moteur de recherche, en ouvrant cinq portes dans l'ordre (trouvée, lue, autorisée, choisie, gardée) et en s'arrêtant à la première fermée, puis groupe les pages par cause au lieu de les traiter une à une.
+- [search-intent-brief](skills/marketing/search-intent-brief/SKILL.md): Prépare le plan d'une page destinée à la recherche en partant de la tâche que la personne veut finir, de ce que les résultats actuels ne donnent pas et de ce que l'entreprise est seule à savoir.
+
+## Skills : Produit
+
+- [cohort-retention-read](skills/produit/cohort-retention-read/SKILL.md): Construit et lit une table de rétention par cohorte sans se faire piéger par les périodes incomplètes, les petits effectifs et le mélange des segments, puis dit où agir.
+- [decision-spec](skills/produit/decision-spec/SKILL.md): Écrit une spécification courte qui prend les décisions difficiles au lieu de décrire des écrans.
+- [experiment-readout](skills/produit/experiment-readout/SKILL.md): Lit un test A/B dans le bon ordre (validité, puis écart et incertitude, puis utilité, puis décision) avec un script qui contrôle la répartition et donne l'intervalle.
+- [feedback-synthesis](skills/produit/feedback-synthesis/SKILL.md): Transforme un tas de retours clients (tickets, avis, appels, messages) en problèmes classés, avec citations traçables, poids réel et ce que les retours ne disent pas.
+- [metric-contract](skills/produit/metric-contract/SKILL.md): Fixe la définition d'un indicateur (question, formule, population, moment, source, responsable) pour que deux équipes obtiennent le même nombre, et enquête quand elles ne l'obtiennent pas.
+- [onboarding-first-value](skills/produit/onboarding-first-value/SKILL.md): Raccourcit le chemin entre l'inscription et le premier résultat utile, en mesurant où les gens s'arrêtent, en repoussant ce qui peut l'être et en partant de leurs vraies données.
+- [scope-cut](skills/produit/scope-cut/SKILL.md): Réduit un projet trop grand à une première version livrable, en gardant un parcours entier pour une seule personne, en remplaçant le reste par du manuel, et en écrivant ce qui est refusé et quand on y reviendra.
+- [switch-interview](skills/produit/switch-interview/SKILL.md): Prépare, mène et dépouille un entretien sur un changement réel (achat, abandon, départ) en reconstituant la chronologie et les forces en jeu, sans demander d'avis ni de prédiction.
+- [usability-test-script](skills/produit/usability-test-script/SKILL.md): Prépare et mène un test d'utilisation avec cinq personnes, à partir de tâches écrites sans vendre la mèche, d'une observation notée par faits et d'un tri par gravité, pour décider quoi corriger cette semaine.
+
+## Skills : Ventes
+
+- [discovery-call-plan](skills/ventes/discovery-call-plan/SKILL.md): Prépare un premier rendez-vous commercial qui aboutit à une décision, même négative.
+- [first-contact-message](skills/ventes/first-contact-message/SKILL.md): Écrit un premier message à une personne qui n'a rien demandé, à partir d'un fait daté qui la concerne, en cinq phrases, avec une question facile et un moyen de refuser, après avoir vérifié que l'on a le droit de lui écrire.
+- [negotiation-trade-plan](skills/ventes/negotiation-trade-plan/SKILL.md): Prépare une négociation de prix ou de conditions avec une solution de repli, trois nombres fixés d'avance, l'effet réel d'une remise sur la marge et une liste d'échanges où chaque concession a sa contrepartie.
+- [objection-diagnosis](skills/ventes/objection-diagnosis/SKILL.md): Trouve ce que veut dire une objection commerciale avant d'y répondre.
+- [pipeline-truth](skills/ventes/pipeline-truth/SKILL.md): Passe en revue un portefeuille d'affaires et en tire une prévision honnête, en jugeant chaque affaire sur ce que l'acheteur a fait et non sur ce que le vendeur ressent.
+- [proposal-one-page](skills/ventes/proposal-one-page/SKILL.md): Rédige une proposition commerciale d'une page à partir de ce que le client a réellement dit, avec sa situation, le résultat visé, deux options comparables, ce qui n'est pas compris et la prochaine étape datée.
+- [renewal-risk-review](skills/ventes/renewal-risk-review/SKILL.md): Repère quatre mois avant l'échéance les clients qui risquent de partir, à partir de signes observables plutôt que d'un score opaque, et prépare pour chacun la conversation utile.
+- [sales-to-cs-handoff](skills/ventes/sales-to-cs-handoff/SKILL.md): Transmet un client de la vente au suivi sans lui faire répéter son histoire.
+
+## Skills : Données et finance
+
+- [cash-runway-forecast](skills/finance/cash-runway-forecast/SKILL.md): Construit une prévision de trésorerie sur 13 semaines à partir des dates réelles d'encaissement et de paiement, trouve le jour du creux dans trois scénarios, et classe les décisions selon leur délai d'effet.
+- [chart-form-choice](skills/finance/chart-form-choice/SKILL.md): Choisit la forme juste pour montrer un chiffre (nombre seul, phrase, tableau, barres, ligne, nuage) à partir de la question du lecteur, puis fixe échelle, tri, repère et titre pour ne pas tromper.
+- [invoice-chase](skills/finance/invoice-chase/SKILL.md): Organise la relance de factures impayées en France, du rappel courtois à la mise en demeure, avec vérification préalable, ton progressif, dates exactes et décision d'arrêter les frais.
+- [pricing-change](skills/finance/pricing-change/SKILL.md): Prépare un changement de prix ou de formule sans perdre les clients existants.
+- [query-result-audit](skills/finance/query-result-audit/SKILL.md): Vérifie un chiffre issu d'une requête ou d'un tableur avant qu'il ne parte en réunion, par des recoupements rapides (total connu, doublons, période, jointures, valeurs absentes), et dit ce qui est sûr.
+
+## Skills : Opérations
+
+- [automation-candidate-pick](skills/ops/automation-candidate-pick/SKILL.md): Choisit quelle tâche répétitive automatiser en premier, en mesurant le temps réel, les exceptions et le coût d'une erreur, puis en simplifiant avant d'outiller et en gardant une sortie manuelle.
+- [handover-note](skills/ops/handover-note/SKILL.md): Passe un sujet à quelqu'un pour une absence, une relève ou un changement de projet, en triant ce qui continue, ce qui attend et ce qui s'arrête, avec les dates qui tomberont entre-temps, ce qui peut mal tourner, ce que la personne peut décider seule et où tout se trouve.
+- [meeting-to-decisions](skills/ops/meeting-to-decisions/SKILL.md): Transforme des notes ou une transcription de réunion en décisions, tâches avec responsable et date, questions ouvertes et désaccords, en citant la source et sans combler les trous.
+- [process-runbook](skills/ops/process-runbook/SKILL.md): Transforme un savoir-faire tenu par une personne en procédure qu'une autre exécute sans aide, avec déclencheur, vérifications observables, cas d'arrêt et retour arrière.
+- [vendor-renewal-review](skills/ops/vendor-renewal-review/SKILL.md): Prépare la décision sur un contrat de fournisseur ou un abonnement avant qu'il ne se reconduise tout seul, avec le dernier jour du préavis calculé, l'usage réel en face des factures, le coût d'un départ, trois choix chiffrés et la lettre prête.
+- [weekly-status-from-evidence](skills/ops/weekly-status-from-evidence/SKILL.md): Écrit le point de la semaine d'un projet à partir de traces (tickets, livraisons, courriels, chiffres datés), en face de ce qui avait été annoncé, avec les retards dits dès la première semaine, des risques datés et une demande claire à la personne qui lit.
+
+## Skills : Ressources humaines
+
+- [difficult-feedback-prep](skills/rh/difficult-feedback-prep/SKILL.md): Prépare une conversation difficile avec une personne de l'équipe, à partir de faits observés, avec l'effet, une demande claire, l'écoute de sa version et une suite datée, sans piège ni sandwich.
+- [employee-offboarding](skills/rh/employee-offboarding/SKILL.md): Organise le départ d'une personne, du jour où il est connu jusqu'à trente jours après, avec les dates réelles, la transmission du savoir faite à deux, l'inventaire des accès à transférer puis à couper, le matériel et les papiers de fin de contrat.
+- [first-30-days-plan](skills/rh/first-30-days-plan/SKILL.md): Prépare l'arrivée d'une nouvelle personne avec les accès avant le premier jour, une première contribution réelle la première semaine, des rendez-vous utiles, des attentes écrites à 30 jours et des questions pour corriger l'accueil.
+- [structured-hiring-loop](skills/rh/structured-hiring-loop/SKILL.md): Construit un recrutement structuré (résultats attendus, trois ou quatre critères, preuves, échelle décrite, décision séparée de la note) pour comparer des candidats équitablement.
+- [yearly-review-prep](skills/rh/yearly-review-prep/SKILL.md): Prépare un entretien annuel d'évaluation à partir de faits répartis sur toute l'année, comparés à ce qui avait été demandé par écrit, sans rien découvrir à la personne ce jour-là, puis rédige des objectifs vérifiables et les engagements du manager.
+
+## Skills : Juridique
+
+- [contract-first-read](skills/juridique/contract-first-read/SKILL.md): Fait une première lecture d'un contrat commercial pour une personne non juriste, avec les engagements, l'argent, la durée, la sortie, la responsabilité et les données, en citant chaque article, puis liste les questions à poser à un avocat.
+- [cookie-consent-audit](skills/juridique/cookie-consent-audit/SKILL.md): Contrôle les cookies et autres traceurs d'un site et la fenêtre qui demande l'accord, en observant ce qui est posé avant tout choix, après un refus, après un accord et après un retrait, puis sépare ce que la règle française exige de ce que la CNIL conseille.
+- [data-breach-first-day](skills/juridique/data-breach-first-day/SKILL.md): Guide les premières heures après une fuite possible de données personnelles dans l'Union européenne, en contenant sans effacer les preuves, en établissant les faits, en évaluant le risque pour les personnes et en préparant la notification dans les 72 heures.
+- [data-subject-request](skills/juridique/data-subject-request/SKILL.md): Traite la demande d'une personne qui veut voir, corriger ou faire effacer ses données, avec la date limite calculée, une vérification d'identité mesurée, la recherche partout où les données se trouvent, ce qui se communique, ce qui se garde et pourquoi, et la lettre de réponse.
+- [dpa-review](skills/juridique/dpa-review/SKILL.md): Relit un accord de sous-traitance de données personnelles (DPA) face à l'article 28 du RGPD, clause par clause avec citation, distingue ce que la loi impose de ce qui se négocie, et propose le texte de remplacement.
+- [terms-change-notice](skills/juridique/terms-change-notice/SKILL.md): Prépare l'annonce d'un changement de conditions, de prix ou de service à des clients, en cherchant d'abord si le contrat le permet et quelle règle protège ces clients, puis en fixant les dates, le droit de partir et un message qui dit le changement dès la première ligne.
+
+## Skills : Support
+
+- [bug-report-from-customer](skills/support/bug-report-from-customer/SKILL.md): Transforme le récit d'un client (« ça ne marche plus ») en un rapport que l'équipe technique peut reproduire, en séparant ce qui a été vu de ce qui est supposé, avec trois questions au plus, un essai, l'effet réel et la réponse au client.
+- [help-article-from-tickets](skills/support/help-article-from-tickets/SKILL.md): Écrit un article d'aide à partir de vraies demandes, avec les mots des clients, une réponse dès la première ligne, des étapes essayées, les cas où cela ne marche pas, et une mesure pour savoir s'il a évité des demandes.
+- [incident-status-message](skills/support/incident-status-message/SKILL.md): Écrit les messages destinés aux clients pendant une panne, du premier au dernier, avec qui est touché, ce qui marche encore, quoi faire en attendant et l'heure du prochain message, sans cause supposée ni retour promis.
+- [public-review-reply](skills/support/public-review-reply/SKILL.md): Répond à un avis publié, bon ou mauvais, en quatre phrases destinées à ceux qui liront plus tard, après avoir vérifié les faits en privé, sans révéler que l'auteur est client, sans se défendre et sans rien offrir contre un retrait.
+- [refund-decision](skills/support/refund-decision/SKILL.md): Aide à décider vite et de façon égale d'un remboursement, d'un avoir, d'un échange ou d'un refus, en séparant le droit, la règle de la maison et le geste, puis rédige une réponse claire.
+- [ticket-triage](skills/support/ticket-triage/SKILL.md): Trie des tickets de support par conséquence et par délai réel plutôt que par ton, repère les incidents cachés derrière plusieurs messages, et rédige une première réponse qui fait avancer.

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-mosaic-image-reveal",
+  "type": "registry:item",
+  "title": "Mosaic Image Reveal",
+  "description": "The image sharpens instead of appearing",
+  "categories": [
+    "demos",
+    "narration"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/mosaic-reveal"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Data, media and storytelling",
+    "file": "packages/demos/26-mosaic-image-reveal.json",
+    "component": "mosaic-reveal",
+    "inspiration": "Libraries.dev: the image born from its own colors.",
+    "why": [
+      "The first tiles carry the average color of their area: the wait already shows something true.",
+      "The place is reserved, the page does not jump.",
+      "Dark areas sharpen first: volumes come before details."
+    ],
+    "when": "A strong image, alone in its space.",
+    "avoid": "A grid of thumbnails: twenty appearances at the same time are tiring.",
+    "prompt": "Recreate the “Mosaic Image Reveal” gesture with the mosaic-reveal component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/mosaic-reveal\nWhy it works:\n- The first tiles carry the average color of their area: the wait already shows something true.\n- The place is reserved, the page does not jump.\n- Dark areas sharpen first: volumes come before details.\nUse it for: A strong image, alone in its space.\nAvoid it for: A grid of thumbnails: twenty appearances at the same time are tiring.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

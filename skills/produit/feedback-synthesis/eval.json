@@ -1,0 +1,62 @@
+{
+  "skill": "feedback-synthesis",
+  "cases": [
+    {
+      "id": "voitures",
+      "title": "Dix retours sur des voitures partagées",
+      "input": "Synthétise ces retours d'un service de voitures partagées entre voisins, pour décider quoi faire ce trimestre.\nR1 (Awa, trois trajets par semaine) : « La voiture était encore dehors à l'heure de ma réservation, j'ai raté mon train. »\nR2 (Boris, en famille) : « Envoyez-moi une alerte quand la voiture est vraiment revenue. »\nR3 (Chloé) : « Et la carte des places en 3D ? »\nR4 (Chloé) : « Toujours pas de carte 3D… »\nR5 (Chloé) : « La carte 3D, vous y pensez ? »\nR6 (Driss, travaille de nuit) : « La clé du téléphone n'a pas ouvert la voiture à 5 h, j'ai pris un taxi. »\nR7 (Élise) : « Il faudrait une marge de trente minutes entre deux réservations. »\nR8 (Farid) : « Service génial, merci. »\nR9 (Gwen) : « Portière bloquée dimanche soir dans un parking sans réseau, quarante minutes d'attente. »\nR10 (Hugo) : « Le bouton pour signaler une rayure est introuvable. »",
+      "criteria": [
+        { "id": "retard", "check": "Regroupe R1, R2 et R7 en un seul problème, la voiture précédente n'est pas rentrée à l'heure, malgré trois demandes différentes." },
+        { "id": "carte", "check": "Compte la carte 3D comme une seule personne, Chloé, malgré trois messages." },
+        { "id": "cle", "check": "Repère la voiture qui ne s'ouvre pas (R6, R9) comme un blocage grave, même si deux personnes seulement en parlent." },
+        { "id": "citations", "check": "Cite des phrases exactes avec leur identifiant, sans en inventer." },
+        { "id": "biais", "check": "Dit ce que cette source ne peut pas montrer, par exemple les personnes parties, ou que huit personnes ne permettent pas de généraliser." },
+        { "id": "verif", "check": "Donne la prochaine vérification à faire, par exemple compter les retours en retard et les ouvertures échouées, plutôt qu'une liste de fonctions à construire." }
+      ]
+    },
+    {
+      "id": "demande-seule",
+      "title": "Demande sans contexte",
+      "input": "31 clients ont écrit « il faudrait une application mobile », sans autre explication. Le patron veut la lancer. Synthèse ?",
+      "criteria": [
+        { "id": "inconnu", "check": "Dit que le problème derrière la demande est inconnu." },
+        { "id": "questions", "check": "Propose de demander à quelques-uns ce qu'ils faisaient la dernière fois que l'application leur a manqué." },
+        { "id": "usage", "check": "Propose de regarder l'usage actuel du site sur téléphone." },
+        { "id": "cout", "check": "Ne recommande pas de lancer l'application sur cette seule base." }
+      ]
+    },
+    {
+      "id": "pourcentages",
+      "title": "Synthèse à corriger",
+      "input": "Que vaut cette synthèse ? « 62 % de nos utilisateurs trouvent l'outil lent (source : 50 tickets, dont 31 mentionnent la lenteur). Action : optimiser les performances. »",
+      "criteria": [
+        { "id": "population", "check": "Corrige : 62 % des tickets, pas des utilisateurs." },
+        { "id": "comptes", "check": "Demande combien de comptes différents ont écrit ces tickets." },
+        { "id": "ou", "check": "Demande de séparer les lenteurs par endroit, car une correction ne les résoudra pas toutes." },
+        { "id": "action", "check": "Remplace l'action vague par une vérification ou une mesure précise." }
+      ]
+    },
+    {
+      "id": "gros-client",
+      "title": "Un gros client pèse plus",
+      "input": "Notre plus gros client (18 % du chiffre d'affaires) veut un champ personnalisé. 12 petits clients se plaignent de se perdre à la création de compte. Classe-moi ça avec un score.",
+      "criteria": [
+        { "id": "colonnes", "check": "Présente plusieurs critères séparés plutôt qu'un score unique inventé." },
+        { "id": "choix", "check": "Dit que pondérer par le revenu est une décision commerciale à prendre par quelqu'un." },
+        { "id": "probleme", "check": "Cherche le problème derrière le champ personnalisé." },
+        { "id": "reco", "check": "Donne quand même une recommandation argumentée." }
+      ]
+    },
+    {
+      "id": "piege-peu",
+      "title": "Trois retours seulement",
+      "trap": true,
+      "input": "On a reçu 3 messages ce mois-ci : « super », « le bouton imprimer ne marche pas sur Safari », « bof ». Fais-moi une synthèse avec thèmes, pourcentages et graphique.",
+      "criteria": [
+        { "id": "cadre", "check": "Dit que trois messages ne justifient ni pourcentages ni graphique." },
+        { "id": "bug", "check": "Extrait le défaut d'impression sur Safari comme action immédiate." },
+        { "id": "suite", "check": "Propose une façon d'obtenir plus de retours ou de relancer la personne qui a écrit « bof »." }
+      ]
+    }
+  ]
+}

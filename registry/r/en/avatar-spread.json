@@ -1,0 +1,53 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "avatar-spread",
+  "type": "registry:item",
+  "title": "Avatar spread",
+  "description": "Who exactly is here?",
+  "categories": [
+    "transitions",
+    "css",
+    "pointeur"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/avatar-spread/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/avatar-spread.css",
+      "content": "/* avatar-spread — the stack opens like a fan of cards, and each person has a name. */\n:root {\n  --avatar-spread-duration: var(--sr-dur-base, 230ms);\n  --avatar-spread-overlap: 12px; /* overlap at rest */\n  --avatar-spread-open: 20px; /* gap gained between two people, stack open */\n  --avatar-spread-step: 18ms;\n}\n/* The space of the open fan is reserved: the stack pushes nothing, the pointer does not lose it. --n is the number of people. */\n.avatar-spread {\n  display: inline-flex;\n  padding-inline-end: calc((var(--n, 1) - 1) * var(--avatar-spread-open));\n}\n.avatar-spread > * {\n  position: relative;\n  transition: translate var(--avatar-spread-duration) var(--sr-ease-enter, ease-out) calc(var(--i, 0) * var(--avatar-spread-step));\n}\n.avatar-spread > * + * {\n  margin-inline-start: calc(var(--avatar-spread-overlap) * -1);\n}\n.avatar-spread:is(:hover, :focus-within, [data-on]) > * {\n  translate: calc(var(--i, 0) * var(--avatar-spread-open)) 0;\n}\n.avatar-spread:dir(rtl):is(:hover, :focus-within, [data-on]) > * {\n  translate: calc(var(--i, 0) * var(--avatar-spread-open) * -1) 0;\n}\n/* data-name: the name, written under the person once the stack is open. */\n.avatar-spread > [data-name]::after {\n  content: attr(data-name);\n  position: absolute;\n  inset-block-start: calc(100% + 6px);\n  inset-inline-start: 50%;\n  translate: -50% 0;\n  white-space: nowrap;\n  opacity: 0;\n  transition: opacity var(--sr-dur-quick, 150ms) linear;\n}\n.avatar-spread:is(:hover, :focus-within, [data-on]) > [data-name]::after {\n  opacity: 1;\n  transition-delay: calc(var(--avatar-spread-duration) * 0.6);\n}\n@media (prefers-reduced-motion: reduce) {\n  .avatar-spread > * {\n    transition: none;\n  }\n}\n[data-motion=\"reduce\"] .avatar-spread > * {\n  transition: none;\n}\n\n/* Expected HTML:\n\n<div class=\"avatar-spread\" style=\"--n: 3\" tabindex=\"0\" role=\"img\" aria-label=\"With Nadia, Omar and Lise\">\n  <span style=\"--i: 0\" data-name=\"Nadia\">N</span>\n  <span style=\"--i: 1\" data-name=\"Omar\">O</span>\n  <span style=\"--i: 2\" data-name=\"Lise\">L</span>\n</div>\n*/\n"
+    }
+  ],
+  "docs": "One CSS file, to import once: sillage/transitions/avatar-spread.css. The expected HTML is at the end.",
+  "meta": {
+    "family": "transitions",
+    "group": "Hover",
+    "file": "craft/transitions/avatar-spread/transition.css",
+    "line": "The stack opens and gives the names",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--avatar-spread-duration",
+        "value": "var(--sr-dur-base, 230ms)",
+        "description": ""
+      },
+      {
+        "name": "--avatar-spread-overlap",
+        "value": "12px",
+        "description": "overlap at rest"
+      },
+      {
+        "name": "--avatar-spread-open",
+        "value": "20px",
+        "description": "gap gained between two people, stack open"
+      },
+      {
+        "name": "--avatar-spread-step",
+        "value": "18ms",
+        "description": ""
+      }
+    ],
+    "usage": "<div class=\"avatar-spread\" style=\"--n: 3\" tabindex=\"0\" role=\"img\" aria-label=\"With Nadia, Omar and Lise\">\n  <span style=\"--i: 0\" data-name=\"Nadia\">N</span>\n  <span style=\"--i: 1\" data-name=\"Omar\">O</span>\n  <span style=\"--i: 2\" data-name=\"Lise\">L</span>\n</div>",
+    "prompt": "Apply the Sillage Research transition “Avatar spread” to the element concerned. It answers this question: Who exactly is here?\nFile: craft/transitions/avatar-spread/transition.css\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/avatar-spread\nVariables: --avatar-spread-duration, --avatar-spread-overlap, --avatar-spread-open, --avatar-spread-step\nChosen settings:\n{{reglages}}\nKeep the prefers-reduced-motion block.",
+    "defaults": "- --avatar-spread-duration: var(--sr-dur-base, 230ms)\n- --avatar-spread-overlap: 12px\n- --avatar-spread-open: 20px\n- --avatar-spread-step: 18ms"
+  }
+}

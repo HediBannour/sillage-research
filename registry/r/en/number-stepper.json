@@ -1,0 +1,196 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "number-stepper",
+  "type": "registry:component",
+  "title": "Number Stepper",
+  "description": "A number you raise, hold, or type. Held down, it speeds up; at its limit, it resists.",
+  "categories": [
+    "interactions",
+    "formulaire",
+    "clavier",
+    "son"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/number-stepper.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/number-stepper.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type PointerEvent } from \"react\";\nimport { tick } from \"@/lib/sillage/tick\";\n\nexport interface NumberStepperProps extends Omit<ComponentProps<\"div\">, \"children\" | \"id\" | \"onChange\"> {\n  /** The quantity. */\n  value: number;\n  /** Called with the new quantity, already between `min` and `max`. */\n  onChange: (value: number) => void;\n  /** Name of the field, read and displayed. */\n  label: string;\n  /** @default 0 */\n  min?: number;\n  /** @default 99 */\n  max?: number;\n  /** @default 1 */\n  step?: number;\n  /** Unit written after the number. */\n  unit?: string;\n  /**\n   * A very brief sound at each step, lower at the limit.\n   * @default false\n   */\n  sound?: boolean;\n  /** Identifier of the field. */\n  id?: string;\n  /** Name of the field in a form: the number leaves without formatting. */\n  name?: string;\n  disabled?: boolean;\n  /**\n   * Language of the numbers, on screen as well as when typing.\n   * @default \"en-US\"\n   */\n  locale?: string;\n  /** Interface texts. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  less: (name: string) => `Decrease ${name}`,\n  more: (name: string) => `Increase ${name}`,\n};\n\n/** Reads a number typed in the chosen language: “1 250,5” in French, “1,250.5” in English. */\nexport function readNumber(text: string, locale: string): number {\n  const parts = new Intl.NumberFormat(locale).formatToParts(12_345.6);\n  const sign = (type: \"group\" | \"decimal\") => parts.find((p) => p.type === type)?.value ?? \"\";\n  const bare = text.replace(/\\s/g, \"\").replaceAll(sign(\"group\").trim() || \"\\u202f\", \"\").replace(sign(\"decimal\"), \".\");\n  return bare === \"\" ? NaN : Number(bare);\n}\n\n/** A number you raise, hold, or type. Held, it speeds up. */\nexport function NumberStepper({ value, onChange, label, min = 0, max = 99, step = 1, unit, sound = false, id, name, disabled = false, locale = \"en-US\", labels, className = \"\", ...rest }: NumberStepperProps) {\n  const words = { ...LABELS, ...labels };\n  const own = useId();\n  const [draft, setDraft] = useState<string | null>(null);\n  const [bump, setBump] = useState({ at: 0, way: 0 });\n  const timer = useRef(0);\n  const latest = useRef(value);\n  /** The gesture in progress has already made steps: the click that ends it adds none. */\n  const stepped = useRef(false);\n  useEffect(() => {\n    latest.current = value;\n  }, [value]);\n  useEffect(() => () => clearTimeout(timer.current), []);\n  const show = (n: number) => new Intl.NumberFormat(locale, { maximumFractionDigits: 6 }).format(n);\n\n  const fit = (n: number) => Math.min(max, Math.max(min, Math.round((n - min) / step) * step + min));\n  const move = (by: number) => {\n    const next = Number(fit(latest.current + by).toFixed(6));\n    const stuck = next === latest.current;\n    setBump((b) => ({ at: b.at + 1, way: stuck ? 0 : Math.sign(by) }));\n    if (sound) tick(stuck ? \"end\" : \"step\");\n    if (stuck) return false;\n    latest.current = next;\n    onChange(next);\n    return true;\n  };\n  const release = () => clearTimeout(timer.current);\n  // With the mouse, the first step leaves on press. With a finger, it waits for release: scrolling the page from “+” changes nothing.\n  // Held, the steps come closer together: 400 ms, then down to 45 ms.\n  const hold = (e: PointerEvent, by: number) => {\n    if (e.button !== 0 || !e.isPrimary) return;\n    release();\n    // The parent may have refused or capped the last step: we start again from what it displays.\n    latest.current = value;\n    stepped.current = e.pointerType === \"mouse\";\n    if (stepped.current && !move(by)) return;\n    let gap = 400;\n    const again = () => {\n      stepped.current = true;\n      if (!move(by)) return;\n      gap = Math.max(45, gap === 400 ? 140 : gap * 0.88);\n      timer.current = window.setTimeout(again, gap);\n    };\n    timer.current = window.setTimeout(again, gap);\n  };\n  const press = (by: number) => {\n    if (stepped.current) stepped.current = false;\n    else {\n      latest.current = value;\n      move(by);\n    }\n  };\n  const commit = () => {\n    if (draft === null) return;\n    const typed = readNumber(draft, locale);\n    if (Number.isFinite(typed)) onChange(Number(fit(typed).toFixed(6)));\n    setDraft(null);\n  };\n  const keys = (e: KeyboardEvent) => {\n    const by = { ArrowUp: step, ArrowDown: -step, PageUp: step * 10, PageDown: -step * 10 }[e.key];\n    if (by !== undefined) {\n      e.preventDefault();\n      setDraft(null);\n      latest.current = value;\n      move(by);\n    } else if (e.key === \"Enter\") commit();\n    else if (e.key === \"Escape\" && draft !== null) {\n      e.preventDefault();\n      e.stopPropagation();\n      setDraft(null);\n    }\n  };\n\n  const side = (by: number, title: string, path: string) => (\n    <button\n      type=\"button\"\n      tabIndex={-1}\n      aria-label={title}\n      disabled={disabled || (by < 0 ? value <= min : value >= max)}\n      onPointerDown={(e) => hold(e, by)}\n      onPointerUp={release}\n      onPointerLeave={release}\n      onPointerCancel={release}\n      onContextMenu={(e) => e.preventDefault()}\n      onClick={() => press(by)}\n      className=\"grid w-11 touch-manipulation place-items-center text-(--sr-ink-2) select-none hover:bg-(--sr-lift) hover:text-(--sr-ink) active:bg-(--sr-rule) disabled:text-(--sr-ink-3) disabled:opacity-50\"\n    >\n      <svg viewBox=\"0 0 16 16\" className=\"size-4\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.6\" strokeLinecap=\"round\" aria-hidden=\"true\"><path d={path} /></svg>\n    </button>\n  );\n  return (\n    <div {...rest} className={`flex items-center justify-between gap-6 text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`}>\n      <label htmlFor={id ?? own} className=\"font-medium\">{label}</label>\n      <div className=\"flex h-11 overflow-hidden rounded-(--sr-radius-control) border border-(--sr-edge) has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--sr-mark)\">\n        {side(-step, words.less(label), \"M3.5 8h9\")}\n        <span className=\"relative grid min-w-16 place-items-center overflow-hidden border-x border-(--sr-rule) px-2\">\n          <input\n            id={id ?? own}\n            role=\"spinbutton\"\n            aria-valuenow={value}\n            aria-valuemin={min}\n            aria-valuemax={max}\n            aria-valuetext={unit ? `${show(value)} ${unit}` : undefined}\n            inputMode={Number.isInteger(step) && Number.isInteger(min) ? \"numeric\" : \"decimal\"}\n            autoComplete=\"off\"\n            disabled={disabled}\n            value={draft ?? show(value)}\n            onFocus={(e) => e.target.select()}\n            onChange={(e) => setDraft(e.target.value)}\n            onBlur={commit}\n            onKeyDown={keys}\n            className={`col-start-1 row-start-1 field-sizing-content max-w-24 min-w-8 bg-transparent text-center text-(length:--sr-text-base)/[1.55] tabular-nums outline-none ${draft === null ? \"text-transparent caret-transparent\" : \"\"}`}\n          />\n          {/* The digit arrives from the side it is heading for. At the limit, it resists. */}\n          {draft === null && (\n            <span\n              key={bump.at}\n              aria-hidden=\"true\"\n              style={{ \"--from\": bump.way === 0 ? \"0px\" : `calc(var(--sr-shift-3) * ${bump.way})` } as CSSProperties}\n              className={`pointer-events-none col-start-1 row-start-1 text-(length:--sr-text-base)/[1.55] tabular-nums transition-[translate,opacity] duration-(--sr-dur-base) ease-(--sr-ease-enter) starting:translate-y-(--from) starting:opacity-40 ${disabled ? \"opacity-50\" : \"\"}`}\n            >\n              {show(value)}\n              {unit && <span className=\"ps-1 text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2)\">{unit}</span>}\n            </span>\n          )}\n        </span>\n        {side(step, words.more(label), \"M3.5 8h9M8 3.5v9\")}\n        {name && <input type=\"hidden\" name={name} value={value} disabled={disabled} />}\n      </div>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/tick.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/tick.ts",
+      "content": "/**\n * tick: a sound feedback of about twenty milliseconds, made by the browser. No file to load.\n * Nothing calls it without explicit consent: in every component, sound is off by default.\n */\nexport type TickKind = \"on\" | \"off\" | \"step\" | \"end\";\n\n/** Pitch at the start and at the end, in hertz, then duration in seconds. */\nconst VOICES: Record<TickKind, [number, number, number]> = {\n  on: [520, 780, 0.028],\n  off: [440, 300, 0.028],\n  step: [900, 700, 0.012],\n  end: [180, 120, 0.05],\n};\nlet context: AudioContext | undefined;\n\nexport function tick(kind: TickKind, volume = 0.05) {\n  if (typeof AudioContext === \"undefined\") return;\n  context ??= new AudioContext();\n  void context.resume();\n  const [from, to, length] = VOICES[kind];\n  const now = context.currentTime;\n  const voice = context.createOscillator();\n  const level = context.createGain();\n  voice.type = \"triangle\";\n  voice.frequency.setValueAtTime(from, now);\n  voice.frequency.exponentialRampToValueAtTime(to, now + length);\n  // A soft attack: without it, you hear a click, not a key.\n  level.gain.setValueAtTime(0, now);\n  level.gain.linearRampToValueAtTime(volume, now + 0.003);\n  level.gain.exponentialRampToValueAtTime(0.0001, now + length);\n  voice.connect(level).connect(context.destination);\n  voice.start(now);\n  voice.stop(now + length + 0.02);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-radius-control": "8px",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-shift-3": "16px",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms",
+          "--sr-shift-3": "0px"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms",
+        "--sr-shift-3": "0px"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Filling in a field",
+    "file": "packages/ui/interactions/number-stepper.tsx",
+    "export": "NumberStepper",
+    "line": "One step, ten steps, or the exact figure",
+    "when": "A small quantity to adjust: people, copies, nights.",
+    "avoid": "A large number or a free amount: a field. An order of magnitude: Snap Range Slider.",
+    "weight": {
+      "first": 2.1
+    },
+    "needs": [
+      {
+        "what": "Field that grows with the text",
+        "since": "Chrome and Edge 123, Firefox 152, Safari 26.2",
+        "without": "It keeps its height and scrolls."
+      }
+    ],
+    "props": [
+      {
+        "name": "value",
+        "type": "number",
+        "required": true,
+        "description": "The quantity."
+      },
+      {
+        "name": "onChange",
+        "type": "(value: number) => void",
+        "required": true,
+        "description": "Called with the new quantity, already between `min` and `max`."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Name of the field, read and displayed."
+      },
+      {
+        "name": "min",
+        "type": "number",
+        "required": false,
+        "default": "0",
+        "description": "Smallest value accepted."
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "required": false,
+        "default": "99",
+        "description": "Largest value accepted."
+      },
+      {
+        "name": "step",
+        "type": "number",
+        "required": false,
+        "default": "1",
+        "description": "Step between two values."
+      },
+      {
+        "name": "unit",
+        "type": "string",
+        "required": false,
+        "description": "Unit written after the number."
+      },
+      {
+        "name": "sound",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "A very brief sound at each step, lower at the limit."
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "description": "Identifier of the field."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "Name of the field in a form: the number leaves without formatting."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": "Visible, but does nothing."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": "\"en-US\"",
+        "description": "Language of the numbers, on screen as well as when typing."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Interface texts."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  less: (name: string) => `Decrease ${name}`,\n  more: (name: string) => `Increase ${name}`,\n};"
+      }
+    ],
+    "usage": "<NumberStepper label=\"Copies\" value={count} onChange={setCount} min={1} max={500} />",
+    "prompt": "Add NumberStepper (Sillage Research) to this React 19 and Tailwind v4 project. A number you raise, hold, or type. Held down, it speeds up; at its limit, it resists.\nFile: packages/ui/interactions/number-stepper.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/number-stepper\nImport: import { NumberStepper } from \"@/components/sillage/interactions/number-stepper\"\nProps: value: number; onChange: (value: number) => void; label: string; min?: number; max?: number; step?: number; unit?: string; sound?: boolean; id?: string; name?: string; disabled?: boolean; locale?: string; labels?: Partial<typeof LABELS>; className?: string\nChosen settings:\n{{reglages}}\nUse it when: A small quantity to adjust: people, copies, nights.\nAvoid it when: A large number or a free amount: a field. An order of magnitude: Snap Range Slider.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- min: 0\n- max: 99\n- step: 1\n- sound: false\n- locale: \"en-US\""
+  }
+}

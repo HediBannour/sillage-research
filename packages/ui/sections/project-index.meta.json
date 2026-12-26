@@ -1,0 +1,16 @@
+{
+  "title": "Project Index",
+  "summary": "Une liste de noms. L'image du projet suit la main, et glisse au suivant comme une pellicule.",
+  "line": "L'image du projet suit la main",
+  "group": "showreel",
+  "rank": 10,
+  "span": 2,
+  "tags": ["pointeur", "clavier", "image", "liste"],
+  "when": "Le portfolio d'un studio ou d'une personne : cinq à douze projets, dont le nom compte autant que l'image.",
+  "avoid": "Un catalogue où l'on choisit à l'image : une grille montre tout d'un coup. Moins de quatre projets font une liste trop courte pour ce geste.",
+  "detail": "L'image penche du côté où on la tire, de sept degrés au plus, puis se remet droite. Une seule fenêtre sert à tous les projets : la pellicule glisse dedans, donc deux images ne se croisent jamais.",
+  "a11y": "Une vraie liste de liens. Au clavier, l'image vient se placer à côté du nom. Au doigt, chaque ligne porte sa propre vignette. L'image qui suit la main est ignorée par les lecteurs d'écran.",
+  "keyboard": [["Tab", "Va au projet suivant, avec son image"], ["Entrée", "Ouvre le projet"]],
+  "usage": "<ProjectIndex label=\"Travaux choisis\" projects={projects} />",
+  "mini": {"fill": true, "zoom": 0.7}
+}

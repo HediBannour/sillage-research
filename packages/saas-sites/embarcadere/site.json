@@ -1,0 +1,40 @@
+{
+  "title": "Embarcadère",
+  "line": "L’application accoste dans la ville d’à côté",
+  "summary": "Page d’accueil d’un hébergeur réparti dans le monde. Six bassins, un bac par ville choisie, et le délai de chaque visiteur recalculé d’après la distance réelle.",
+  "group": "dev",
+  "rank": 6,
+  "hero": "split",
+  "moods": [
+    "light"
+  ],
+  "inspired": {
+    "name": "Fly.io",
+    "href": "https://fly.io"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Une illustration porte le premier écran",
+      "text": "Fly.io remplit sa page d’un ciel dessiné. Ici, l’image est aussi l’outil : on touche une ville, le bac y accoste."
+    },
+    {
+      "part": "plans",
+      "title": "Une voix de personne",
+      "text": "Fly.io écrit comme on parle, jusque dans ses mentions. Ici, les formules s’appellent Barque et Ferry, et les réponses disent « on vous aide »."
+    },
+    {
+      "part": "extra",
+      "title": "La distance est le sujet",
+      "text": "L’argument est la proximité. Ici, il est calculé : de Lyon à Tokyo et retour, 99 millisecondes à la vitesse de la lumière dans le verre."
+    }
+  ],
+  "mood": "Sable chaud, sarcelle, cheminées rouges. Une affiche de compagnie maritime.",
+  "motion": "Les bacs flottent et la houle défile, chaque bassin à son rythme. Un choix fait traverser un bateau.",
+  "niche": "Hébergement au plus près des visiteurs",
+  "uses": [
+    "Un réseau de diffusion",
+    "Un service présent dans plusieurs pays",
+    "Une application où l’attente se remarque"
+  ]
+}

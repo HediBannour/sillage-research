@@ -1,0 +1,15 @@
+{
+  "title": "Stat Strip",
+  "summary": "Les quelques chiffres qui comptent, sur une ligne. Un écart trop petit pour vouloir dire quelque chose s'écrit « stable ».",
+  "line": "Quatre chiffres, et leur écart honnête",
+  "group": "point",
+  "rank": 15,
+  "span": 2,
+  "tags": ["mesure", "statut"],
+  "when": "En haut d'un tableau de bord, pour ouvrir le détail d'une mesure plus bas.",
+  "avoid": "Plus de six chiffres : on n'en retient aucun. Des mesures que personne ne peut faire bouger.",
+  "detail": "La valeur d'avant est écrite. « +40 % » ne dit rien si l'on passe de 5 à 7. Et sous un seuil de bruit, l'écart n'est ni vert ni rouge.",
+  "a11y": "Une liste. L'écart a une flèche et un signe en plus de sa couleur. Une mesure sélectionnable est un bouton à bascule.",
+  "usage": "<StatStrip period=\"Mars, comparé à février\" data={stats} value={open} onChange={setOpen} />",
+  "mini": { "width": 800, "zoom": 0.86 }
+}

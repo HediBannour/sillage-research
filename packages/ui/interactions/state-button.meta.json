@@ -1,0 +1,14 @@
+{
+  "title": "4-State Action Button",
+  "summary": "Un bouton qui raconte son action : prêt, en cours, fait, puis annulable pendant quelques secondes.",
+  "line": "Prêt, en cours, fait, annulable",
+  "group": "retour",
+  "rank": 12,
+  "tags": ["attente", "statut", "formulaire"],
+  "when": "Une action qui prend plus d'une demi-seconde et que l'on peut regretter : envoyer, publier, archiver.",
+  "avoid": "Une action instantanée : quatre états pour rien donnent l'impression que c'est lent.",
+  "detail": "La largeur suit les mots, donc le bouton reste un seul objet du début à la fin. L'annulation arrive à côté, jamais sous le doigt : un double clic ne peut pas annuler par accident.",
+  "a11y": "Chaque état est annoncé. Pendant le travail, le bouton garde le focus et ignore les clics. Annuler rend le focus au bouton.",
+  "usage": "<StateButton onAction={send} onUndo={recall} labels={{ idle: \"Envoyer\", loading: \"Envoi\", success: \"Envoyé\", error: \"Réessayer\" }} />",
+  "mini": { "width": 230, "zoom": 1.2 }
+}

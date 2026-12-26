@@ -1,0 +1,16 @@
+{
+  "title": "Brushed Metal",
+  "summary": "Un métal brossé dont le reflet tourne avec le pointeur, en travers des rayures, comme sur une vraie pièce usinée.",
+  "tags": [
+    "shader",
+    "pointeur"
+  ],
+  "when": "Un bouton de réglage, une carte de membre, une plaque de titre : une petite surface à qui l'on veut donner du poids.",
+  "avoid": "Un fond de page ou une grande surface de lecture. Plusieurs pièces à la fois : chacune ouvre un contexte graphique.",
+  "detail": "Le reflet est anisotrope : la lumière s'étale en travers des rayures, jamais le long. Les rayures sont mesurées en pixels d'écran, elles gardent donc leur finesse à toute taille. Rien n'est calculé tant que le pointeur ne bouge pas.",
+  "a11y": "Le métal est décoratif. Le contenu posé dessus reste du texte : vérifier son contraste, car la lumière se déplace dessous. En mouvement réduit, un dégradé fixe.",
+  "usage": "<BrushedMetal tone=\"brass\" polish={0.7} className=\"size-40 rounded-full\" />",
+  "line": "Le reflet tourne avec le pointeur",
+  "group": "matiere",
+  "rank": 50
+}

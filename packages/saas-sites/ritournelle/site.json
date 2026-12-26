@@ -1,0 +1,41 @@
+{
+  "title": "Ritournelle",
+  "line": "Des messages qui savent s’arrêter",
+  "summary": "Page d’accueil d’un outil de messages pour logiciels. Autour d’un disque rouge, une portée en anneau tourne : chaque note est un message, et l’air s’arrête le jour où la personne a fait ce que l’on espérait.",
+  "group": "sales",
+  "rank": 10,
+  "hero": "centered",
+  "moods": [
+    "light",
+    "editorial"
+  ],
+  "inspired": {
+    "name": "Loops",
+    "href": "https://loops.so"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "La séquence dès le premier écran",
+      "text": "Loops montre l’enchaînement de ses messages dès l’arrivée. Ici, cet enchaînement est un anneau : l’ordre, l’attente et la reprise se lisent d’un regard."
+    },
+    {
+      "part": "demo",
+      "title": "Une couleur chaude qui fait le tour",
+      "text": "Un ruban jaune, orange et rouge parcourt sa page de haut en bas. Ici, un seul rouge : le disque, la tête de lecture, et ce qui a déjà été joué."
+    },
+    {
+      "part": "features",
+      "title": "Suivre ce que fait la personne",
+      "text": "Loops relie ses envois à ce qui se passe dans le produit. Ici, c’est la seule question obligatoire : à quel moment faut-il se taire ?"
+    }
+  ],
+  "mood": "Du blanc, un disque rouge, une encre de cerise noire. Une pochette de disque plus qu’un tableau de bord.",
+  "motion": "La tête de lecture tourne, les cordes vibrent sous chaque note, puis tout s’arrête sur un accord.",
+  "niche": "Messages et relances pour logiciels",
+  "uses": [
+    "Un outil d’envoi de courriels",
+    "Une application qui accompagne ses nouveaux venus",
+    "Un service qui veut écrire moins, et mieux"
+  ]
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Continuous Media Lightbox",
+  "summary": "Chaque vignette grandit en place. On passe d'une image à l'autre du doigt, on referme en tirant vers le bas.",
+  "line": "La vignette et l'image sont le même objet",
+  "group": "ouverture",
+  "rank": 22,
+  "tags": ["image", "geste", "clavier"],
+  "when": "Trois à une cinquantaine d'images que l'on regarde de près, l'une après l'autre.",
+  "avoid": "Une image seule : l'agrandir au clic dans la page suffit.",
+  "detail": "Le trajet part de la partie visible de la vignette, recadrage compris : l'image ne s'écrase jamais. Le premier mouvement franc choisit un axe, donc on ne referme pas en voulant tourner la page.",
+  "a11y": "Un dialogue nommé par l'image montrée. Les flèches tournent, Échap referme et rend le focus à la vignette. Le rang et la légende sont annoncés.",
+  "keyboard": [["← →", "Image précédente, suivante"], ["Échap", "Refermer"]],
+  "usage": "<MediaLightbox photos={photos} columns={3} className=\"w-96\" />",
+  "mini": { "width": 352, "zoom": 1 }
+}

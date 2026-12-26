@@ -1,0 +1,131 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "split-cta",
+  "type": "registry:component",
+  "title": "Split CTA",
+  "description": "Deux publics, deux chemins. La couture penche, et recule devant le côté que l'on approche.",
+  "categories": [
+    "cta",
+    "pointeur",
+    "clavier",
+    "navigation"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/cta/split-cta.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/cta/split-cta.tsx",
+      "content": "\"use client\";\n\nimport { useState, type ComponentProps, type CSSProperties, type ReactNode } from \"react\";\n\nexport interface SplitSide {\n  id: string;\n  /** Pour qui : « Je loue mon studio ». Écrit à la première personne, on s'y reconnaît plus vite. */\n  title: string;\n  /** Ce qu'il y trouve, en une phrase. */\n  text: string;\n  /** Le verbe du lien. */\n  action: string;\n  href: string;\n  /** Un dessin ou une image, derrière le texte. */\n  scene?: ReactNode;\n}\n\nexport interface SplitCtaProps extends Omit<ComponentProps<\"section\">, \"children\" | \"aria-label\"> {\n  /** Deux publics, et deux seulement. */\n  sides: readonly [SplitSide, SplitSide];\n  /** Nom du choix, lu par un lecteur d'écran. */\n  label: string;\n  /** Une sortie pour qui ne se reconnaît dans aucun des deux. */\n  other?: { label: string; href: string };\n  /**\n   * Pente de la couture, en pour cent de la largeur.\n   * @default 8\n   */\n  slant?: number;\n  className?: string;\n}\n\n/** Deux publics, deux chemins. La couture penche, et recule devant le côté que l'on approche. */\nexport function SplitCta({ sides, label, other, slant = 8, className = \"\", style, ...rest }: SplitCtaProps) {\n  const [near, setNear] = useState<0 | 1 | null>(null);\n  const seam = near === null ? 50 : near === 0 ? 56 : 44;\n  return (\n    // Le texte tient dans la plus petite largeur de chaque côté : la couture ne passe jamais dessus.\n    <section {...rest} aria-label={label} className={`[:where(&)]:w-full text-(--sr-ink) @container ${className}`} style={{ \"--seam\": `${seam}%`, \"--lean\": `${slant / 2}%`, ...style } as CSSProperties}>\n      <div className=\"relative isolate grid overflow-hidden rounded-(--sr-radius-panel) max-@2xl:grid-rows-2 @2xl:h-[28rem]\" onPointerLeave={() => setNear(null)}>\n        {sides.map((side, i) => (\n          <a\n            key={side.id}\n            href={side.href}\n            data-near={near === i}\n            onPointerEnter={(event) => event.pointerType === \"mouse\" && setNear(i === 0 ? 0 : 1)}\n            onFocus={() => setNear(i === 0 ? 0 : 1)}\n            onBlur={() => setNear(null)}\n            className={`group/side relative flex min-h-88 outline-none @2xl:absolute @2xl:inset-0 @2xl:transition-[clip-path] @2xl:duration-(--sr-dur-slow) @2xl:ease-(--sr-ease-enter) ${\n              i === 0\n                ? \"bg-(--sr-mark) text-(--sr-on-mark) @2xl:z-10 @2xl:[clip-path:polygon(0_0,calc(var(--seam)_+_var(--lean))_0,calc(var(--seam)_-_var(--lean))_100%,0_100%)] rtl:@2xl:[clip-path:polygon(100%_0,calc(100%_-_var(--seam)_-_var(--lean))_0,calc(100%_-_var(--seam)_+_var(--lean))_100%,100%_100%)]\"\n                : \"justify-end bg-(--sr-card)\"\n            }`}\n          >\n            {side.scene && <span aria-hidden=\"true\" className={`absolute top-0 block h-1/2 w-full transition-[translate] duration-(--sr-dur-scene) ease-(--sr-ease-enter) @2xl:h-[48%] @2xl:w-1/2 ${i === 0 ? \"start-0 group-data-[near=true]/side:translate-x-[4%]\" : \"end-0 group-data-[near=true]/side:-translate-x-[4%]\"}`}>{side.scene}</span>}\n            <span className={`relative flex w-full flex-col justify-end p-7 @2xl:w-[43%] @2xl:p-10 ${i === 0 ? \"@2xl:pe-6\" : \"@2xl:ps-6\"}`}>\n              <span className=\"text-(length:--sr-text-2xl)/[1.08] leading-tight font-medium tracking-tight text-balance\">{side.title}</span>\n              <span className={`mt-2 max-w-sm text-pretty ${i === 0 ? \"opacity-80\" : \"text-(--sr-ink-2)\"}`}>{side.text}</span>\n              {/* Le trait s'allonge sous le verbe : la zone entière est le lien, il en montre le bord. */}\n              <span className=\"mt-6 grid w-fit font-medium group-focus-visible/side:rounded-(--sr-radius-inner) group-focus-visible/side:outline-2 group-focus-visible/side:outline-offset-4 group-focus-visible/side:outline-current\">\n                {side.action}\n                <span aria-hidden=\"true\" className=\"mt-1 h-0.5 origin-left scale-x-25 bg-current transition-[scale] duration-(--sr-dur-slow) ease-(--sr-ease-enter) group-data-[near=true]/side:scale-x-100 rtl:origin-right\" />\n              </span>\n            </span>\n          </a>\n        ))}\n      </div>\n      {other && <p className=\"mt-4 text-center text-(length:--sr-text-sm)/[1.45]\"><a href={other.href} className=\"inline-flex min-h-11 items-center text-(--sr-ink-2) underline decoration-(--sr-edge) underline-offset-4 outline-(--sr-mark) hover:text-(--sr-ink) hover:decoration-(--sr-ink) focus-visible:outline-2\">{other.label}</a></p>}\n    </section>\n  );\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-2xl": "2.25rem",
+        "--sr-radius-inner": "4px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-slow": "380ms",
+        "--sr-dur-scene": "760ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-card": "#f2f2f4",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-card": "#f2f2f4",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-card": "#111114",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-on-mark": "#050505"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-slow": "120ms",
+          "--sr-dur-scene": "120ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-slow": "120ms",
+        "--sr-dur-scene": "120ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "cta",
+    "group": "Dans la page",
+    "file": "packages/ui/cta/split-cta.tsx",
+    "export": "SplitCta",
+    "line": "Deux publics, et une couture qui penche",
+    "when": "Un service qui a vraiment deux côtés : qui loue et qui cherche, qui enseigne et qui apprend.",
+    "avoid": "Deux offres pour la même personne : c'est une grille de prix. Ou trois publics : une liste de liens est plus claire.",
+    "ux": {
+      "note": "On ne demande à quelqu'un de se ranger dans un groupe que si les deux chemins sont vraiment différents. Beaucoup de gens hésitent entre les deux, ou ne se reconnaissent dans aucun : la sortie, dessous, est pour eux.",
+      "source": {
+        "label": "Nielsen Norman Group, « Audience-Based Navigation: 5 Reasons to Avoid It »",
+        "href": "https://www.nngroup.com/articles/audience-based-navigation/"
+      }
+    },
+    "weight": {
+      "first": 1.1
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "sides",
+        "type": "readonly [SplitSide, SplitSide]",
+        "required": true,
+        "description": "Deux publics, et deux seulement."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Nom du choix, lu par un lecteur d'écran."
+      },
+      {
+        "name": "other",
+        "type": "{ label: string; href: string }",
+        "required": false,
+        "description": "Une sortie pour qui ne se reconnaît dans aucun des deux."
+      },
+      {
+        "name": "slant",
+        "type": "number",
+        "required": false,
+        "default": "8",
+        "description": "Pente de la couture, en pour cent de la largeur."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "SplitSide",
+        "code": "interface SplitSide {\n  id: string;\n  /** Pour qui : « Je loue mon studio ». Écrit à la première personne, on s'y reconnaît plus vite. */\n  title: string;\n  /** Ce qu'il y trouve, en une phrase. */\n  text: string;\n  /** Le verbe du lien. */\n  action: string;\n  href: string;\n  /** Un dessin ou une image, derrière le texte. */\n  scene?: ReactNode;\n}"
+      }
+    ],
+    "usage": "<SplitCta label=\"Vous êtes ici pour\" sides={[rent, search]} />",
+    "prompt": "Ajoute SplitCta (Sillage Research) à ce projet React 19 et Tailwind v4. Deux publics, deux chemins. La couture penche, et recule devant le côté que l'on approche.\nFichier : packages/ui/cta/split-cta.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/split-cta\nImport : import { SplitCta } from \"@/components/sillage/cta/split-cta\"\nProps : sides: readonly [SplitSide, SplitSide]; label: string; other?: { label: string; href: string }; slant?: number; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Un service qui a vraiment deux côtés : qui loue et qui cherche, qui enseigne et qui apprend.\nÀ éviter : Deux offres pour la même personne : c'est une grille de prix. Ou trois publics : une liste de liens est plus claire.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- slant : 8"
+  }
+}

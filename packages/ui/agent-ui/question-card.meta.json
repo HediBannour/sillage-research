@@ -1,0 +1,15 @@
+{
+  "title": "Question Card",
+  "summary": "Un agent qui ne sait pas pose sa question, une à la fois, avec des réponses toutes prêtes et une ligne pour répondre autrement.",
+  "line": "Demander plutôt que deviner",
+  "group": "controle",
+  "rank": 22,
+  "tags": ["accord", "formulaire", "clavier"],
+  "when": "L'agent est arrêté par un choix qui vous appartient : un doublon à garder, un format, une date.",
+  "avoid": "Faire approuver une action déjà décidée : Approval Card. Un formulaire de dix champs : des champs, sur une page.",
+  "detail": "Le choix que l'agent ferait seul est signalé, jamais coché d'avance. On répond donc à la question, on ne valide pas une réponse sans la lire.",
+  "a11y": "Des cases et des boutons radio du navigateur, avec la question pour légende. Le focus passe à la question suivante, puis au résumé. Un envoi raté garde les réponses et le dit.",
+  "keyboard": [["1 à 9", "Choisir une réponse"], ["Flèches", "Passer d'une réponse à l'autre"], ["Entrée", "Question suivante, puis envoi"]],
+  "usage": "<QuestionCard agent=\"L'agent catalogue\" questions={questions} onAnswer={resume} onDefer={letItChoose} />",
+  "mini": { "width": 420, "zoom": 0.8 }
+}

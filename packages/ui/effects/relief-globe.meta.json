@@ -1,0 +1,28 @@
+{
+  "title": "Relief Globe",
+  "summary": "Un globe en relief que l'on fait tourner, et dont chaque point s'ouvre.",
+  "tags": [
+    "shader",
+    "pointeur",
+    "navigation"
+  ],
+  "when": "Une page d'accueil, une carte de sites ou d'équipes : l'exploration compte autant que la destination.",
+  "avoid": "Un tableau de bord où l'on cherche vite : une liste ou Command Palette. Des coordonnées réelles : le relief est inventé, il faut un fond de carte.",
+  "detail": "Le relief, les teintes de profondeur et les courbes de niveau sont calculés, sans aucune image. Glisser donne de l'élan ; sans geste pendant une minute, le globe s'arrête.",
+  "a11y": "Chaque point est un vrai lien ou un vrai bouton, dans l'ordre de la liste. Lui donner le focus tourne le globe pour l'amener devant. En mouvement réduit, le globe ne tourne pas seul et répond sans élan.",
+  "keyboard": [
+    [
+      "Tab",
+      "Passe au point suivant, qui vient au premier plan"
+    ],
+    [
+      "Entrée",
+      "Ouvre le point"
+    ]
+  ],
+  "usage": "<ReliefGlobe label=\"Accès rapides\" points={points} onSelect={(point) => open(point.id)} className=\"h-[30rem]\" />",
+  "line": "Un monde à faire tourner",
+  "group": "champ",
+  "rank": 90,
+  "span": 2
+}

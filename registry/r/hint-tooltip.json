@@ -1,0 +1,120 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "hint-tooltip",
+  "type": "registry:component",
+  "title": "Hint Tooltip",
+  "description": "L'aide au survol d'un bouton. La première attend, les suivantes viennent tout de suite.",
+  "categories": [
+    "interactions",
+    "pointeur",
+    "clavier",
+    "texte"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/hint-tooltip.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/hint-tooltip.tsx",
+      "content": "\"use client\";\n\nimport { cloneElement, useEffect, useId, useImperativeHandle, useRef, type ComponentProps, type FocusEvent, type PointerEvent, type ReactElement } from \"react\";\nimport { concerns } from \"@/lib/sillage/inert-zone\";\n\nexport interface HintTooltipProps extends Omit<ComponentProps<\"span\">, \"children\" | \"onBlur\" | \"onFocus\" | \"onPointerDown\" | \"onPointerEnter\" | \"onPointerLeave\"> {\n  /** Le nom de l'action, en deux ou trois mots. */\n  label: string;\n  /** Raccourci clavier, écrit comme sur les touches. */\n  keys?: readonly string[];\n  /**\n   * Côté préféré. L'aide passe de l'autre quand la place manque.\n   * @default \"top\"\n   */\n  side?: \"top\" | \"bottom\";\n  /** L'aide reste dans son parent, au lieu de passer au-dessus de tout. */\n  contained?: boolean;\n  /** L'élément expliqué : un seul bouton ou lien. */\n  children: ReactElement<{ \"aria-describedby\"?: string }>;\n  className?: string;\n}\n\n/** Délai avant la première aide. Juste après, les voisines s'ouvrent sans attendre. */\nconst FIRST = 500;\nconst WARM = 400;\nlet last = -Infinity;\n\n/** L'aide au survol d'un bouton. La première attend, les suivantes viennent tout de suite : on parcourt une barre d'outils sans patienter. */\nexport function HintTooltip({ label, keys, side = \"top\", contained = false, children, className = \"\", ref, ...rest }: HintTooltipProps) {\n  const id = useId();\n  const tip = useRef<HTMLSpanElement>(null);\n  const host = useRef<HTMLSpanElement>(null);\n  useImperativeHandle(ref, () => host.current as HTMLSpanElement, []);\n  const timer = useRef(0);\n  const off = useRef(() => {});\n  useEffect(\n    () => () => {\n      clearTimeout(timer.current);\n      off.current();\n    },\n    [],\n  );\n\n  const shown = () => tip.current?.matches(contained ? \"[open]\" : \":popover-open\") ?? false;\n  const hide = () => {\n    clearTimeout(timer.current);\n    off.current();\n    if (!shown()) return;\n    last = performance.now();\n    if (contained) tip.current?.removeAttribute(\"open\");\n    else tip.current?.hidePopover();\n  };\n  const show = (instant: boolean) => {\n    const [el, from] = [tip.current, host.current?.firstElementChild?.getBoundingClientRect()];\n    if (!el || !from) return;\n    el.dataset.instant = String(instant);\n    if (contained) {\n      el.style.setProperty(\"--way\", side === \"top\" ? \"1\" : \"-1\");\n      el.setAttribute(\"open\", \"\");\n    } else {\n      el.showPopover();\n      const box = el.getBoundingClientRect();\n      const room = document.documentElement.clientWidth - 8;\n      // L'aide reste dans la fenêtre, et passe de l'autre côté s'il n'y a pas la place.\n      const x = Math.max(8, Math.min(room - box.width, from.x + from.width / 2 - box.width / 2));\n      const above = side === \"top\" ? from.top > box.height + 12 : from.bottom + box.height + 12 > innerHeight;\n      el.style.left = `${x}px`;\n      el.style.top = `${above ? from.top - box.height - 8 : from.bottom + 8}px`;\n      el.style.setProperty(\"--way\", above ? \"1\" : \"-1\");\n    }\n    // Échap efface l'aide sans bouger la souris, même si le focus est ailleurs.\n    const key = (e: KeyboardEvent) => {\n      if (e.key !== \"Escape\" || !concerns(e, el)) return;\n      e.preventDefault();\n      e.stopPropagation();\n      hide();\n    };\n    off.current();\n    document.addEventListener(\"keydown\", key, true);\n    off.current = () => document.removeEventListener(\"keydown\", key, true);\n  };\n  const plan = () => {\n    clearTimeout(timer.current);\n    if (shown()) return;\n    if (performance.now() - last < WARM) return show(true);\n    timer.current = window.setTimeout(() => show(false), FIRST);\n  };\n  /** Un bref sursis : on peut amener la souris sur l'aide, pour la lire à la loupe par exemple. */\n  const leave = () => {\n    clearTimeout(timer.current);\n    timer.current = window.setTimeout(hide, shown() ? 90 : 0);\n  };\n\n  return (\n    <span\n      {...rest}\n      ref={host}\n      className={`${contained ? \"relative \" : \"\"}inline-flex ${className}`}\n      onPointerEnter={(e: PointerEvent) => e.pointerType === \"mouse\" && plan()}\n      onPointerLeave={leave}\n      onPointerDown={hide}\n      // Au clavier, l'aide vient tout de suite. Au clic, elle ne revient pas.\n      onFocus={(e: FocusEvent) => e.target.matches(\":focus-visible\") && show(true)}\n      onBlur={hide}\n    >\n      {cloneElement(children, { \"aria-describedby\": [children.props[\"aria-describedby\"], id].filter(Boolean).join(\" \") })}\n      <span\n        ref={tip}\n        id={id}\n        role=\"tooltip\"\n        popover={contained ? undefined : \"manual\"}\n        className={`${contained ? `absolute left-1/2 z-30 hidden -translate-x-1/2 ${side === \"top\" ? \"bottom-[calc(100%+0.5rem)]\" : \"top-[calc(100%+0.5rem)]\"}` : \"fixed inset-auto m-0\"} rounded-(--sr-radius-control) border border-(--sr-rule-strong) bg-(--sr-ink) px-2.5 py-1.5 text-(length:--sr-text-xs)/[1.4] font-medium whitespace-nowrap text-(--sr-paper) open:flex open:items-center open:gap-2 open:transition-[opacity,translate] open:duration-(--sr-dur-quick) open:ease-(--sr-ease-enter) starting:open:translate-y-[calc(var(--sr-shift-1)*var(--way,1))] starting:open:opacity-0 data-[instant=true]:open:transition-none`}\n      >\n        {label}\n        {keys && <span className=\"flex gap-1 opacity-70\">{keys.map((k) => <kbd key={k} className=\"[font-family:inherit]\">{k}</kbd>)}</span>}\n      </span>\n    </span>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/inert-zone.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/inert-zone.ts",
+      "content": "/** La zone inerte où se trouve un élément, ou `null`. Personne n'y touche, mais une page peut y faire jouer une pièce toute seule. */\nexport const inertZone = (node: EventTarget | null): Element | null => (node instanceof Element ? node.closest(\"[inert]\") : null);\n\n/** Vrai si cet évènement regarde cet élément. Rien ne passe d'une zone inerte à la page, ni de la page à elle. */\nexport const concerns = (event: Event, el: Element | null) => inertZone(event.target) === inertZone(el);\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-xs": "0.8125rem",
+        "--sr-radius-control": "8px",
+        "--sr-dur-quick": "150ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-shift-1": "4px",
+        "--sr-paper": "#ffffff",
+        "--sr-ink": "#0a0a0b",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-paper": "#ffffff",
+        "--sr-ink": "#0a0a0b",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-paper": "#050505",
+        "--sr-ink": "#f5f5f7",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms",
+          "--sr-shift-1": "0px"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms",
+        "--sr-shift-1": "0px"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Ouvrir et refermer",
+    "file": "packages/ui/interactions/hint-tooltip.tsx",
+    "export": "HintTooltip",
+    "line": "La première attend, les autres suivent",
+    "when": "Une barre d'outils faite d'icônes, où chaque bouton a déjà un nom accessible.",
+    "avoid": "Une information nécessaire : elle doit être écrite. Un écran tactile, où rien ne se survole.",
+    "weight": {
+      "first": 1.4
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Le nom de l'action, en deux ou trois mots."
+      },
+      {
+        "name": "keys",
+        "type": "readonly string[]",
+        "required": false,
+        "description": "Raccourci clavier, écrit comme sur les touches."
+      },
+      {
+        "name": "side",
+        "type": "\"top\" | \"bottom\"",
+        "required": false,
+        "default": "\"top\"",
+        "description": "Côté préféré. L'aide passe de l'autre quand la place manque."
+      },
+      {
+        "name": "contained",
+        "type": "boolean",
+        "required": false,
+        "description": "L'aide reste dans son parent, au lieu de passer au-dessus de tout."
+      },
+      {
+        "name": "children",
+        "type": "ReactElement<{ \"aria-describedby\"?: string }>",
+        "required": true,
+        "description": "L'élément expliqué : un seul bouton ou lien."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [],
+    "usage": "<HintTooltip label=\"Chercher\" keys={[\"Ctrl\", \"K\"]}>\n  <button aria-label=\"Chercher\"><SearchIcon /></button>\n</HintTooltip>",
+    "prompt": "Ajoute HintTooltip (Sillage Research) à ce projet React 19 et Tailwind v4. L'aide au survol d'un bouton. La première attend, les suivantes viennent tout de suite.\nFichier : packages/ui/interactions/hint-tooltip.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/hint-tooltip\nImport : import { HintTooltip } from \"@/components/sillage/interactions/hint-tooltip\"\nProps : label: string; keys?: readonly string[]; side?: \"top\" | \"bottom\"; contained?: boolean; children: ReactElement<{ \"aria-describedby\"?: string }>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Une barre d'outils faite d'icônes, où chaque bouton a déjà un nom accessible.\nÀ éviter : Une information nécessaire : elle doit être écrite. Un écran tactile, où rien ne se survole.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- side : \"top\""
+  }
+}

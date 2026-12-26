@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "row-insert",
+  "type": "registry:item",
+  "title": "Row insert",
+  "description": "What has just appeared in this list?",
+  "categories": [
+    "transitions",
+    "css",
+    "texte"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/row-insert/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/row-insert.css",
+      "content": "/* row-insert — a row arrives or leaves. The space opens before the content; on leaving, the reverse. */\n:root {\n  --row-insert-space: var(--sr-dur-base, 230ms);\n  --row-insert-fade: var(--sr-dur-quick, 150ms);\n  --row-insert-wash: var(--sr-note, rgb(255 190 80 / 0.25)); /* flags the new row, then fades */\n}\n.row-insert {\n  display: grid;\n  grid-template-rows: 1fr;\n  opacity: 1;\n  transition:\n    grid-template-rows var(--row-insert-space) var(--sr-ease-move, ease-in-out),\n    opacity var(--row-insert-fade) var(--sr-ease-enter, ease-out) calc(var(--row-insert-space) * 0.45);\n  animation: row-insert-wash 1.6s ease-out backwards;\n}\n.row-insert > * {\n  min-height: 0;\n  overflow: clip;\n}\n@starting-style {\n  .row-insert {\n    grid-template-rows: 0fr;\n    opacity: 0;\n  }\n}\n/* Set data-leaving, then remove the element at the end of the transition. */\n.row-insert[data-leaving] {\n  grid-template-rows: 0fr;\n  opacity: 0;\n  transition:\n    opacity var(--row-insert-fade) var(--sr-ease-exit, ease-out),\n    grid-template-rows var(--row-insert-space) var(--sr-ease-move, ease-in-out) calc(var(--row-insert-fade) * 0.6);\n}\n/* Rows present on load: they are not new. */\n.row-insert[data-initial] {\n  animation: none;\n  transition-duration: 0s;\n}\n@keyframes row-insert-wash {\n  from {\n    background-color: var(--row-insert-wash);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .row-insert {\n    transition-property: opacity;\n  }\n}\n[data-motion=\"reduce\"] .row-insert {\n  transition-property: opacity;\n}\n\n/* Expected HTML:\n\n<ul>\n  <!-- data-initial: already there on load, no animation. -->\n  <li class=\"row-insert\" data-initial><div>invoice-2026-118.pdf</div></li>\n  <!-- Added afterward: it opens and makes itself known. -->\n  <li class=\"row-insert\"><div>invoice-2026-119.pdf</div></li>\n</ul>\n*/\n"
+    }
+  ],
+  "docs": "One CSS file, to import once: sillage/transitions/row-insert.css. The expected HTML is at the end.",
+  "meta": {
+    "family": "transitions",
+    "group": "Entrances",
+    "file": "craft/transitions/row-insert/transition.css",
+    "line": "The row makes room for itself",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--row-insert-space",
+        "value": "var(--sr-dur-base, 230ms)",
+        "description": ""
+      },
+      {
+        "name": "--row-insert-fade",
+        "value": "var(--sr-dur-quick, 150ms)",
+        "description": ""
+      },
+      {
+        "name": "--row-insert-wash",
+        "value": "var(--sr-note, rgb(255 190 80 / 0.25))",
+        "description": "flags the new row, then fades"
+      }
+    ],
+    "usage": "<ul>\n  <!-- data-initial: already there on load, no animation. -->\n  <li class=\"row-insert\" data-initial><div>invoice-2026-118.pdf</div></li>\n  <!-- Added afterward: it opens and makes itself known. -->\n  <li class=\"row-insert\"><div>invoice-2026-119.pdf</div></li>\n</ul>",
+    "prompt": "Apply the Sillage Research transition “Row insert” to the element concerned. It answers this question: What has just appeared in this list?\nFile: craft/transitions/row-insert/transition.css\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/row-insert\nVariables: --row-insert-space, --row-insert-fade, --row-insert-wash\nChosen settings:\n{{reglages}}\nKeep the prefers-reduced-motion block.",
+    "defaults": "- --row-insert-space: var(--sr-dur-base, 230ms)\n- --row-insert-fade: var(--sr-dur-quick, 150ms)\n- --row-insert-wash: var(--sr-note, rgb(255 190 80 / 0.25))"
+  }
+}

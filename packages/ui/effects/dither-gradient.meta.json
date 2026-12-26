@@ -1,0 +1,14 @@
+{
+  "title": "Dither Gradient",
+  "summary": "Un dégradé qui ondule, rendu en points comme sur un écran à deux couleurs.",
+  "line": "Un dégradé fait de points, sans gris",
+  "group": "texture",
+  "rank": 31,
+  "tags": ["shader", "pointeur"],
+  "when": "Un outil technique, une console, un jeu : une texture nette qui reste belle sur un écran bas de gamme.",
+  "avoid": "Sous du texte : les points ont la taille des lettres. Gardez-les au bord, ou sous un aplat.",
+  "detail": "Chaque point est d'un seul ton, jamais coupé, et sa taille suit les pixels de l'écran. L'ordre d'allumage est celui des imprimantes : l'œil refait les gris que l'écran n'affiche pas.",
+  "a11y": "Décor masqué aux lecteurs d'écran, sans information. En mouvement réduit, l'image est fixe et ignore le pointeur.",
+  "usage": "<DitherGradient className=\"h-96 w-full\" />",
+  "mini": {"fill": true}
+}

@@ -1,0 +1,51 @@
+{
+  "name": "sillage-research",
+  "version": "0.1.0",
+  "description": "Composants React, effets WebGL, transitions CSS, pages entières, kits et skills pour agents. Gratuit, licence MIT, serveur MCP intégré.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.29.3",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "pnpm catalog && pnpm --filter @sillage/showcase dev",
+    "dev:en": "pnpm catalog && pnpm --filter @sillage/showcase dev:en",
+    "build": "pnpm catalog && pnpm --filter @sillage/showcase build",
+    "preview": "pnpm --filter @sillage/showcase preview",
+    "catalog": "node scripts/build-catalog.mjs",
+    "typecheck": "node scripts/build-catalog.mjs --si-absent && tsc -p apps/showcase/tsconfig.json --noEmit && pnpm --filter @sillage/telemetry typecheck",
+    "lint": "eslint . --max-warnings 0",
+    "test": "node scripts/build-catalog.mjs --si-absent && node --test \"scripts/tests/*.test.mjs\" \"skills/**/*.test.mjs\"",
+    "english": "node scripts/check-english.mjs --liste",
+    "check:english": "node scripts/check-english.mjs",
+    "check:tokens": "node scripts/check-tokens.mjs",
+    "check:skills": "node scripts/check-skills.mjs",
+    "check:copies": "node scripts/check-standalone.mjs",
+    "check:cases": "node scripts/check-cases.mjs",
+    "check:alive": "node scripts/check-alive.mjs",
+    "check:pages": "node scripts/check-pages.mjs",
+    "check:typo": "node scripts/typo-fr.mjs",
+    "weigh": "node scripts/measure-pieces.mjs --write",
+    "check": "node scripts/check-all.mjs",
+    "check:all": "node scripts/check-all.mjs --navigateur"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.0",
+    "@gltf-transform/core": "4.5.1",
+    "@gltf-transform/extensions": "4.5.1",
+    "@gltf-transform/functions": "4.5.1",
+    "@types/node": "^22.0.0",
+    "draco3dgltf": "1.5.9",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^16.0.0",
+    "marked": "^18.4.2",
+    "playwright-core": "1.66.1",
+    "sharp": "^0.35.6",
+    "shiki": "^4.7.0",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.77.0"
+  }
+}

@@ -1,0 +1,41 @@
+{
+  "title": "Ficelle",
+  "line": "Un nœud dans une adresse trop longue",
+  "summary": "Page d’accueil d’un raccourcisseur d’adresses. La ficelle porte l’adresse lettre à lettre, puis se noue ; l’étiquette qui y pend porte un vrai code QR, calculé dans la page, sur lequel on peut renverser du café.",
+  "group": "sales",
+  "rank": 8,
+  "hero": "product",
+  "moods": [
+    "light",
+    "minimal"
+  ],
+  "inspired": {
+    "name": "Dub",
+    "href": "https://dub.co"
+  },
+  "principles": [
+    {
+      "part": "demo",
+      "title": "Tout commence par un lien",
+      "text": "Dub l’écrit en tête de sa première section. Ici, le premier écran ne contient rien d’autre : un lien, une ficelle, un bouton."
+    },
+    {
+      "part": "hero",
+      "title": "Trois entrées pour une même scène",
+      "text": "Sous son titre, trois onglets changent l’écran montré. Ici, trois adresses d’exemple changent la longueur de la ficelle et le nombre de ses boucles."
+    },
+    {
+      "part": "features",
+      "title": "Le code QR est un produit",
+      "text": "Chez Dub, le dessin du code QR a sa propre place. Ici, on montre comment il se choisit : huit dessins, un score chacun, le plus bas gagne."
+    }
+  ],
+  "mood": "Du blanc, une ficelle orangée, l’encre d’une étiquette de colis. Un comptoir d’épicerie.",
+  "motion": "La ficelle se tend d’un coup, vibre, et l’étiquette se balance avant de s’immobiliser.",
+  "niche": "Liens courts, codes QR et mesure des visites",
+  "uses": [
+    "Un raccourcisseur de liens",
+    "Un service d’étiquettes ou d’emballage",
+    "Un outil qui transforme un texte en objet imprimé"
+  ]
+}

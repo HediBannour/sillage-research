@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "slow-page-diagnosis",
+  "type": "registry:item",
+  "title": "Pourquoi cette page est lente",
+  "description": "Trouve pourquoi une page paraît lente en séparant réseau, serveur, script et affichage, à partir de mesures de terrain puis d'une trace, et corrige la première cause avant de mesurer à nouveau. Utiliser quand une page est lente, quand le LCP, l'INP ou le CLS sont mauvais, ou quand un score baisse après une livraison. Ne pas utiliser pour un service sans interface, ni pour optimiser du code que personne n'a mesuré.",
+  "categories": [
+    "skills",
+    "dev"
+  ],
+  "files": [
+    {
+      "path": "skills/dev/slow-page-diagnosis/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/slow-page-diagnosis/SKILL.md",
+      "content": "---\nname: slow-page-diagnosis\ndescription: Trouve pourquoi une page paraît lente en séparant réseau, serveur, script et affichage, à partir de mesures de terrain puis d'une trace, et corrige la première cause avant de mesurer à nouveau. Utiliser quand une page est lente, quand le LCP, l'INP ou le CLS sont mauvais, ou quand un score baisse après une livraison. Ne pas utiliser pour un service sans interface, ni pour optimiser du code que personne n'a mesuré.\nmetadata:\n  domain: dev\n  version: \"1.0\"\n---\n\n# Pourquoi cette page est lente\n\n« La page est lente » cache quatre problèmes différents, avec quatre remèdes. Compresser les images d'une page dont le serveur répond en deux secondes ne change rien.\n\n## Quand l'activer\n\n- Plainte de lenteur, mauvais score, baisse après une livraison.\n\n## Quand ne pas l'activer\n\n- Une requête d'arrière-plan est lente et aucun écran n'attend.\n- La page est déjà sous les seuils pour les personnes réelles : ne pas optimiser pour le plaisir.\n\n## Procédure\n\n### 1. Demander à qui et quand\n\nQuel appareil, quel réseau, quelle page, première visite ou retour ? Prendre les **mesures de terrain** au 75e centile, séparées entre mobile et ordinateur. Un score de laboratoire ne dit pas ce que vivent les gens.\n\n| Mesure | Bon | À corriger | Ce qu'elle ressent |\n|---|---|---|---|\n| LCP | 2,5 s au plus | plus de 4 s | « Ça s'affiche ? » |\n| INP | 200 ms au plus | plus de 500 ms | « Ça répond ? » |\n| CLS | 0,1 au plus | plus de 0,25 | « Ça saute ! » |\n\n### 2. Reproduire comme eux\n\nTéléphone moyen, ou processeur ralenti quatre fois et réseau 4G lent. Cache vide. Trois passages, garder le médian.\n\n### 3. Découper le LCP\n\n1. **Réponse du serveur** : plus de 800 ms, chercher là d'abord.\n2. **Découverte** : la ressource principale est-elle citée dans le HTML, ou trouvée après un script ?\n3. **Téléchargement** : trop lourde, ou en concurrence avec dix autres ?\n4. **Affichage** : bloqué par un style, une police ou un script ?\n\nUn seul de ces quatre temps domine presque toujours. **Travailler celui-là.**\n\n### 4. Traiter l'INP par la trace\n\nEnregistrer le geste lent. Chercher la tâche de plus de 50 ms : quel fichier, quelle fonction ? Remèdes, dans l'ordre : faire moins, le faire plus tard, le couper en morceaux, le sortir du fil principal.\n\n### 5. Traiter le CLS par la réserve\n\nDimensions sur les images et cadres, place gardée pour ce qui arrive tard, police de repli aux mêmes proportions. Ne jamais insérer au-dessus de ce que l'on lit.\n\n### 6. Corriger une chose, mesurer\n\nUne modification, trois passages, avant et après. Aucun gain : **retirer** la modification. Une optimisation sans effet est de la complexité offerte.\n\n### 7. Empêcher le retour\n\nUn budget dans l'intégration continue : poids du script, taille de l'image principale. Un seuil qui échoue, pas un avertissement que personne ne lit.\n\n### 8. Rendre\n\nLa mesure de départ avec ses conditions, le temps dominant et sa preuve, la correction, la mesure d'arrivée dans les mêmes conditions, le budget posé.\n\n## Exemples\n\n### Réussi : ce n'était pas l'image\n\n> LCP mobile à 4,8 s. Découpage : serveur 0,3 s, découverte **3,1 s**, téléchargement 0,9 s, affichage 0,5 s. L'image était insérée par un script. Placée dans le HTML avec une priorité haute : 2,0 s.\n\nCompresser l'image aurait gagné trois dixièmes.\n\n### Réussi : une frappe lente\n\n> INP de 640 ms dans un champ de recherche. Trace : le filtrage de 8 000 lignes à chaque lettre. Affichage limité aux lignes visibles : 90 ms. Aucun changement de cadre de travail.\n\n### Contre-exemple : la liste magique\n\n> « Activez la compression, minifiez, ajoutez un CDN, passez au rendu serveur, mettez tout en `lazy`. »\n\nAucune mesure. Le chargement différé de l'image principale l'a même ralentie.\n\n## Limites et modes d'échec\n\n- Les données de terrain couvrent souvent 28 jours : une correction d'hier n'y est pas encore.\n- Une extension ou un antivirus fausse une mesure locale : profil vierge.\n- Les seuils viennent de la documentation publique des Core Web Vitals et peuvent évoluer.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Développement",
+    "domain": "dev",
+    "file": "skills/dev/slow-page-diagnosis/SKILL.md",
+    "evals": "skills/dev/slow-page-diagnosis/eval.json",
+    "cases": 5,
+    "prompt": "Installe le skill « slow-page-diagnosis » (skills/dev/slow-page-diagnosis/SKILL.md) dans le dossier de skills de ce projet, puis applique-le à ma demande.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/slow-page-diagnosis"
+  }
+}

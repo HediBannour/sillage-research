@@ -1,0 +1,39 @@
+/* clip-reveal — une fenêtre s'ouvre depuis la vignette touchée, et s'y referme. */
+:root {
+  --clip-reveal-duration: var(--sr-dur-slow, 380ms);
+  --clip-reveal-radius: 10px;
+}
+/* La fenêtre fermée a la place de la vignette : quatre marges, en part du cadre. */
+.clip-reveal {
+  visibility: hidden;
+  clip-path: inset(var(--clip-reveal-top, 40%) var(--clip-reveal-right, 40%) var(--clip-reveal-bottom, 40%) var(--clip-reveal-left, 40%) round var(--clip-reveal-radius));
+  transition:
+    clip-path calc(var(--clip-reveal-duration) * 0.75) var(--sr-ease-move, ease-in-out),
+    visibility 0s calc(var(--clip-reveal-duration) * 0.75);
+}
+.clip-reveal[data-open] {
+  visibility: visible;
+  clip-path: inset(0 round var(--clip-reveal-radius));
+  transition:
+    clip-path var(--clip-reveal-duration) var(--sr-ease-move, ease-in-out),
+    visibility 0s;
+}
+/* L'image recule pendant que la fenêtre s'ouvre : elle semble déjà là, derrière. */
+.clip-reveal > img {
+  scale: 1.08;
+  transition: scale calc(var(--clip-reveal-duration) * 1.6) var(--sr-ease-enter, ease-out);
+}
+.clip-reveal[data-open] > img {
+  scale: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .clip-reveal,
+  .clip-reveal[data-open],
+  .clip-reveal > img {
+    transition: none;
+  }
+}
+[data-motion="reduce"] .clip-reveal,
+[data-motion="reduce"] .clip-reveal > img {
+  transition: none !important;
+}

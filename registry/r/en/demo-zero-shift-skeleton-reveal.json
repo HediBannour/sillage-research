@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-zero-shift-skeleton-reveal",
+  "type": "registry:item",
+  "title": "Zero-Shift Skeleton Reveal",
+  "description": "The wait already has the size of the content",
+  "categories": [
+    "demos",
+    "confiance"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/skeleton-reveal"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Feedback, states and micro-trust",
+    "file": "packages/demos/21-zero-shift-skeleton-reveal.json",
+    "component": "skeleton-reveal",
+    "inspiration": "YouTube and X: the page drawn before it is filled.",
+    "why": [
+      "Nothing jumps: the content takes exactly the announced place.",
+      "An answer in under 180 ms shows no bar, so there is no flicker.",
+      "It is the real component painted over as bars: there is no double to keep up to date."
+    ],
+    "when": "A list or a sheet whose shape is known before the data.",
+    "avoid": "Content whose shape cannot be predicted: the promise would be false.",
+    "prompt": "Recreate the “Zero-Shift Skeleton Reveal” gesture with the skeleton-reveal component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/skeleton-reveal\nWhy it works:\n- Nothing jumps: the content takes exactly the announced place.\n- An answer in under 180 ms shows no bar, so there is no flicker.\n- It is the real component painted over as bars: there is no double to keep up to date.\nUse it for: A list or a sheet whose shape is known before the data.\nAvoid it for: Content whose shape cannot be predicted: the promise would be false.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

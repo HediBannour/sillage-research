@@ -1,0 +1,29 @@
+{
+  "title": "Lottie Web",
+  "group": "canvas",
+  "rank": 9,
+  "package": "lottie-web",
+  "released": "2025-05-21",
+  "license": "MIT",
+  "repo": "https://github.com/airbnb/lottie-web",
+  "summary": "Le lecteur des animations exportées d'After Effects, en vecteurs et pilotables par le code.",
+  "line": "Lire une animation d'After Effects",
+  "runs": "Navigateur",
+  "strengths": [
+    "La personne qui anime livre un fichier, celle qui intègre n'a rien à redessiner.",
+    "Un seul fichier peut contenir plusieurs moments, joués par segments.",
+    "Se pilote image par image, donc suit un curseur ou un défilement."
+  ],
+  "limits": [
+    "Le lecteur pèse plus que la plupart des animations qu'il joue. Pour une coche, le CSS suffit.",
+    "Tous les effets d'After Effects ne passent pas. Testez l'export avant de promettre.",
+    "Un fichier Lottie trouvé en ligne a sa propre licence, distincte de celle du lecteur."
+  ],
+  "fits": [
+    { "need": "fichier", "best": true, "why": "C'est son métier : jouer le fichier tel qu'il a été livré." }
+  ],
+  "recipes": [
+    { "id": "wait-then-check", "title": "Attendre, puis cocher", "note": "Une boucle tant que l'on attend. La coche ne vient que lorsque c'est vraiment fini.", "file": "wait-then-check.ts", "with": ["check.json"], "live": true },
+    { "id": "scrub-by-hand", "title": "Image par image, à la main", "note": "Le même principe sert à un défilement ou à un geste.", "file": "scrub-by-hand.ts", "with": ["check.json"], "live": true }
+  ]
+}

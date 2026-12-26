@@ -1,0 +1,16 @@
+{
+  "title": "Pricing Switcher",
+  "summary": "Des offres côte à côte, au mois ou à l'année. Au changement, seuls les chiffres bougent, et l'économie s'écrit en toutes lettres.",
+  "line": "Seuls les chiffres bougent",
+  "group": "vitrine",
+  "rank": 60,
+  "span": 2,
+  "tags": ["formulaire", "texte", "clavier"],
+  "when": "Une page de tarifs avec deux à quatre offres et deux rythmes de paiement.",
+  "avoid": "Un prix sur devis ou à l'usage : un calculateur dit la vérité, une grille non.",
+  "detail": "Le total annuel est écrit sous le prix mensuel. Afficher « 24 € par mois » sans dire « 288 € aujourd'hui » est la surprise la plus reprochée des pages de tarifs.",
+  "a11y": "La période est un groupe de boutons radio nommé. Le prix se lit d'une traite, pas chiffre par chiffre. L'offre conseillée n'est jamais présélectionnée.",
+  "keyboard": [["← →", "Changer de période"]],
+  "usage": "<PricingSwitcher plans={plans} period={period} onPeriodChange={setPeriod} onChoose={subscribe} />",
+  "mini": { "width": 860 }
+}

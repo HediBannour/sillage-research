@@ -1,0 +1,166 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "diff-review",
+  "type": "registry:component",
+  "title": "Diff Review",
+  "description": "Relire ce qu'un agent a changé, morceau par morceau. Chacun dit pourquoi il existe avant de montrer ses lignes.",
+  "categories": [
+    "agent-ui",
+    "accord",
+    "clavier",
+    "texte"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/agent-ui/diff-review.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/agent-ui/diff-review.tsx",
+      "content": "\"use client\";\n\nimport { useImperativeHandle, useRef, type ComponentProps, type KeyboardEvent } from \"react\";\n\nexport interface DiffLine {\n  kind: \"same\" | \"add\" | \"del\";\n  text: string;\n}\n\nexport interface DiffHunk {\n  id: string;\n  /** Ce que ce changement fait, en une phrase. Pas ce qu'il touche. */\n  why: string;\n  /** Première ligne concernée dans le fichier d'origine. */\n  start: number;\n  lines: readonly DiffLine[];\n}\n\nexport type DiffVerdict = \"kept\" | \"dropped\";\n\nexport interface DiffReviewProps extends Omit<ComponentProps<\"section\">, \"aria-label\" | \"children\"> {\n  /** Chemin du fichier relu. */\n  file: string;\n  /** Les changements, dans l'ordre du fichier. */\n  hunks: readonly DiffHunk[];\n  /** Décision par changement. Absente, elle reste à prendre. */\n  verdicts: Readonly<Record<string, DiffVerdict | undefined>>;\n  /** Appelé avec un changement et la décision prise. `undefined` quand elle est annulée. */\n  onDecide: (id: string, verdict: DiffVerdict | undefined) => void;\n  /** Applique les changements gardés. */\n  onApply?: () => void;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  title: (file: string) => `Changements dans ${file}`,\n  left: (count: number) => `${count} à relire`,\n  result: (kept: number, count: number) => (kept > 1 ? `${kept} gardés sur ${count}` : `${kept} gardé sur ${count}`),\n  keep: \"Garder\",\n  drop: \"Retirer\",\n  /** Touches du clavier, une lettre chacune. */\n  keepKey: \"g\",\n  dropKey: \"r\",\n  kept: \"gardé\",\n  dropped: \"retiré\",\n  lines: \"Lignes\",\n  added: \"ajouté\",\n  removed: \"retiré\",\n  apply: \"Appliquer\",\n  applySome: (count: number) => (count > 1 ? `Appliquer les ${count} gardés` : \"Appliquer le changement gardé\"),\n  others: (count: number) => (count > 1 ? `Les ${count} autres ne seront pas appliqués.` : \"Un changement n’est pas encore relu.\"),\n};\n\n/** Numéros de ligne, avant et après. Chaque morceau décale les suivants de ce qu'il ajoute ou retire. */\nexport function numberLines(hunks: readonly DiffHunk[]): [number, number][][] {\n  let shift = 0;\n  return hunks.map((hunk) => {\n    let [before, after] = [hunk.start - 1, hunk.start - 1 + shift];\n    const numbers = hunk.lines.map((line): [number, number] => {\n      if (line.kind !== \"add\") before++;\n      if (line.kind !== \"del\") after++;\n      return [before, after];\n    });\n    shift = after - before;\n    return numbers;\n  });\n}\n\n/** Relire ce qu'un agent a changé, morceau par morceau. Chacun dit pourquoi il existe avant de montrer ses lignes. */\nexport function DiffReview({ file, hunks, verdicts, onDecide, onApply, labels, className = \"\", ref, ...rest }: DiffReviewProps) {\n  const words = { ...LABELS, ...labels };\n  const numbers = numberLines(hunks);\n  const root = useRef<HTMLElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLElement, []);\n  const left = hunks.filter((h) => !verdicts[h.id]).length;\n  const kept = hunks.filter((h) => verdicts[h.id] === \"kept\").length;\n  const decide = (id: string, verdict: DiffVerdict) => {\n    const again = verdicts[id] === verdict;\n    onDecide(id, again ? undefined : verdict);\n    if (again) return;\n    // On passe au suivant qui attend : relire dix changements demande dix gestes, pas trente.\n    const at = hunks.findIndex((h) => h.id === id);\n    const next = [...hunks.slice(at + 1), ...hunks.slice(0, at)].find((h) => !verdicts[h.id]);\n    const target = root.current?.querySelector<HTMLElement>(next ? `[data-hunk=\"${CSS.escape(next.id)}\"]` : \"[data-apply]\");\n    target?.focus({ preventScroll: true });\n    target?.scrollIntoView({ block: \"nearest\" });\n  };\n  const keys = (e: KeyboardEvent, id: string) => {\n    // Ctrl + R recharge la page, il ne retire pas un changement.\n    if (e.ctrlKey || e.metaKey || e.altKey) return;\n    const all = [...(root.current?.querySelectorAll<HTMLElement>(\"[data-hunk]\") ?? [])];\n    const at = all.indexOf(e.currentTarget as HTMLElement);\n    if (e.key.toLowerCase() === words.keepKey) decide(id, \"kept\");\n    else if (e.key.toLowerCase() === words.dropKey) decide(id, \"dropped\");\n    // Dans les lignes, les flèches font défiler le code.\n    else if (e.target !== e.currentTarget) return;\n    else if (e.key === \"ArrowDown\") all[at + 1]?.focus();\n    else if (e.key === \"ArrowUp\") all[at - 1]?.focus();\n    else return;\n    e.preventDefault();\n  };\n  return (\n    <section {...rest} ref={root} aria-label={words.title(file)} className={`overflow-hidden rounded-(--sr-radius-panel) border border-(--sr-rule) bg-(--sr-surface) text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`}>\n      <header className=\"flex items-baseline justify-between gap-6 px-4 py-3\">\n        <h3 className=\"min-w-0 truncate font-(family-name:--sr-font-code) text-(length:--sr-text-xs)/[1.4]\">{file}</h3>\n        <p className=\"shrink-0 text-(--sr-ink-2) tabular-nums\"><bdi>{left ? words.left(left) : words.result(kept, hunks.length)}</bdi></p>\n      </header>\n      <ol>\n        {hunks.map((h, at) => {\n          const verdict = verdicts[h.id];\n          return (\n            <li key={h.id} data-hunk={h.id} tabIndex={0} aria-label={verdict ? `${h.why}, ${words[verdict]}` : h.why} onKeyDown={(e) => keys(e, h.id)} className=\"border-t border-(--sr-rule) outline-(--sr-mark) -outline-offset-2 focus-visible:outline-2\">\n              <div className=\"flex flex-wrap items-center justify-between gap-x-6 gap-y-2 px-4 py-3\">\n                <p className={`min-w-0 flex-1 basis-56 font-medium ${verdict === \"dropped\" ? \"text-(--sr-ink-2) line-through\" : \"\"}`}>{h.why}</p>\n                <div className=\"flex gap-1.5\">\n                  {([[\"kept\", words.keep], [\"dropped\", words.drop]] as const).map(([v, word]) => (\n                    <button key={v} type=\"button\" aria-pressed={verdict === v} aria-label={`${word}\\u00a0: ${h.why}`} onClick={() => decide(h.id, v)} className=\"min-h-8 rounded-(--sr-radius-control) border border-(--sr-rule-strong) px-3 font-medium text-(--sr-ink-2) outline-(--sr-mark) hover:border-(--sr-edge) hover:text-(--sr-ink) focus-visible:outline-2 aria-pressed:border-(--sr-mark) aria-pressed:bg-(--sr-mark) aria-pressed:text-(--sr-on-mark) forced-colors:aria-pressed:bg-[Highlight] forced-colors:aria-pressed:text-[HighlightText]\">{word}</button>\n                  ))}\n                </div>\n              </div>\n              <div className=\"grid transition-[grid-template-rows,opacity] duration-(--sr-dur-base) ease-(--sr-ease-enter)\" style={{ gridTemplateRows: verdict === \"dropped\" ? \"0fr\" : \"1fr\", opacity: verdict === \"dropped\" ? 0 : 1 }}>\n                <div tabIndex={0} role=\"region\" aria-label={`${words.lines}, ${h.why}`} inert={verdict === \"dropped\"} className=\"min-h-0 overflow-x-auto overflow-y-hidden outline-(--sr-mark) -outline-offset-2 focus-visible:outline-2\">\n                  <table className=\"w-full border-separate border-spacing-0 pb-3 font-(family-name:--sr-font-code) text-(length:--sr-text-xs)/[1.4] leading-5\">\n                    <tbody>\n                      {h.lines.map((line, i) => (\n                        <tr key={i} className={line.kind === \"add\" ? \"bg-(--sr-good-wash)\" : line.kind === \"del\" ? \"bg-(--sr-bad-wash)\" : \"\"}>\n                          <td className=\"w-10 ps-4 text-end text-(--sr-ink-2) tabular-nums select-none\">{line.kind === \"add\" ? \"\" : numbers[at]?.[i]?.[0]}</td>\n                          <td className=\"w-10 px-2 text-end text-(--sr-ink-2) tabular-nums select-none\">{line.kind === \"del\" ? \"\" : numbers[at]?.[i]?.[1]}</td>\n                          <td className={`w-4 select-none ${line.kind === \"add\" ? \"text-(--sr-good)\" : \"text-(--sr-bad)\"}`}>\n                            <span aria-hidden=\"true\">{line.kind === \"add\" ? \"+\" : line.kind === \"del\" ? \"−\" : \"\"}</span>\n                            <span className=\"sr-only\">{line.kind === \"add\" ? words.added : line.kind === \"del\" ? words.removed : \"\"}</span>\n                          </td>\n                          <td className={`pe-4 whitespace-pre ${line.kind === \"same\" ? \"text-(--sr-ink-2)\" : \"\"}`}>{line.text || \" \"}</td>\n                        </tr>\n                      ))}\n                    </tbody>\n                  </table>\n                </div>\n              </div>\n            </li>\n          );\n        })}\n      </ol>\n      {onApply && (\n        <footer className=\"flex items-center gap-4 border-t border-(--sr-rule) px-4 py-3\">\n          <button type=\"button\" data-apply disabled={kept === 0} onClick={onApply} className=\"min-h-10 rounded-(--sr-radius-control) bg-(--sr-mark) px-4 font-medium text-(--sr-on-mark) outline-(--sr-mark) outline-offset-2 hover:bg-(--sr-mark-hover) focus-visible:outline-2 disabled:opacity-40\">\n            {kept === 0 || kept === hunks.length ? words.apply : words.applySome(kept)}\n          </button>\n          {left > 0 && <p className=\"text-(--sr-ink-2)\">{words.others(left)}</p>}\n        </footer>\n      )}\n    </section>\n  );\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-font-code": "var(--font-mono, ui-monospace, monospace)",
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-surface": "#fafafb",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-good": "#176b41",
+        "--sr-good-wash": "#e1f3e8",
+        "--sr-bad": "#b32d16",
+        "--sr-bad-wash": "#fce8e3"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-surface": "#fafafb",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-good": "#176b41",
+        "--sr-good-wash": "#e1f3e8",
+        "--sr-bad": "#b32d16",
+        "--sr-bad-wash": "#fce8e3"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-surface": "#0b0b0d",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-mark-hover": "#d2d2d8",
+        "--sr-on-mark": "#050505",
+        "--sr-good": "#63cf97",
+        "--sr-good-wash": "#10241a",
+        "--sr-bad": "#ff8a70",
+        "--sr-bad-wash": "#2d1510"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "agent-ui",
+    "group": "Garder la main",
+    "file": "packages/ui/agent-ui/diff-review.tsx",
+    "export": "DiffReview",
+    "line": "Pourquoi d'abord, les lignes ensuite",
+    "when": "Un agent propose des modifications de code ou de texte à relire avant de les appliquer.",
+    "avoid": "Des centaines de fichiers : relire un résumé, puis les seuls fichiers à risque.",
+    "weight": {
+      "first": 2
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "file",
+        "type": "string",
+        "required": true,
+        "description": "Chemin du fichier relu."
+      },
+      {
+        "name": "hunks",
+        "type": "readonly DiffHunk[]",
+        "required": true,
+        "description": "Les changements, dans l'ordre du fichier."
+      },
+      {
+        "name": "verdicts",
+        "type": "Readonly<Record<string, DiffVerdict | undefined>>",
+        "required": true,
+        "description": "Décision par changement. Absente, elle reste à prendre."
+      },
+      {
+        "name": "onDecide",
+        "type": "(id: string, verdict: DiffVerdict | undefined) => void",
+        "required": true,
+        "description": "Appelé avec un changement et la décision prise. `undefined` quand elle est annulée."
+      },
+      {
+        "name": "onApply",
+        "type": "() => void",
+        "required": false,
+        "description": "Applique les changements gardés."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "DiffHunk",
+        "code": "interface DiffHunk {\n  id: string;\n  /** Ce que ce changement fait, en une phrase. Pas ce qu'il touche. */\n  why: string;\n  /** Première ligne concernée dans le fichier d'origine. */\n  start: number;\n  lines: readonly DiffLine[];\n}"
+      },
+      {
+        "name": "DiffLine",
+        "code": "interface DiffLine {\n  kind: \"same\" | \"add\" | \"del\";\n  text: string;\n}"
+      },
+      {
+        "name": "DiffVerdict",
+        "code": "type DiffVerdict = \"kept\" | \"dropped\";"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  title: (file: string) => `Changements dans ${file}`,\n  left: (count: number) => `${count} à relire`,\n  result: (kept: number, count: number) => (kept > 1 ? `${kept} gardés sur ${count}` : `${kept} gardé sur ${count}`),\n  keep: \"Garder\",\n  drop: \"Retirer\",\n  /** Touches du clavier, une lettre chacune. */\n  keepKey: \"g\",\n  dropKey: \"r\",\n  kept: \"gardé\",\n  dropped: \"retiré\",\n  lines: \"Lignes\",\n  added: \"ajouté\",\n  removed: \"retiré\",\n  apply: \"Appliquer\",\n  applySome: (count: number) => (count > 1 ? `Appliquer les ${count} gardés` : \"Appliquer le changement gardé\"),\n  others: (count: number) => (count > 1 ? `Les ${count} autres ne seront pas appliqués.` : \"Un changement n’est pas encore relu.\"),\n};"
+      }
+    ],
+    "usage": "<DiffReview file=\"src/refunds.ts\" hunks={hunks} verdicts={verdicts} onDecide={decide} onApply={apply} />",
+    "prompt": "Ajoute DiffReview (Sillage Research) à ce projet React 19 et Tailwind v4. Relire ce qu'un agent a changé, morceau par morceau. Chacun dit pourquoi il existe avant de montrer ses lignes.\nFichier : packages/ui/agent-ui/diff-review.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/diff-review\nImport : import { DiffReview } from \"@/components/sillage/agent-ui/diff-review\"\nProps : file: string; hunks: readonly DiffHunk[]; verdicts: Readonly<Record<string, DiffVerdict | undefined>>; onDecide: (id: string, verdict: DiffVerdict | undefined) => void; onApply?: () => void; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Un agent propose des modifications de code ou de texte à relire avant de les appliquer.\nÀ éviter : Des centaines de fichiers : relire un résumé, puis les seuls fichiers à risque.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- ceux d'origine"
+  }
+}

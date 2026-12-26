@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "row-insert",
+  "type": "registry:item",
+  "title": "Row insert",
+  "description": "Qu'est-ce qui vient d'apparaître dans cette liste ?",
+  "categories": [
+    "transitions",
+    "css",
+    "texte"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/row-insert/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/row-insert.css",
+      "content": "/* row-insert — une ligne arrive ou part. L'espace s'ouvre avant le contenu ; au départ, l'inverse. */\n:root {\n  --row-insert-space: var(--sr-dur-base, 230ms);\n  --row-insert-fade: var(--sr-dur-quick, 150ms);\n  --row-insert-wash: var(--sr-note, rgb(255 190 80 / 0.25)); /* signale la ligne nouvelle, puis s'efface */\n}\n.row-insert {\n  display: grid;\n  grid-template-rows: 1fr;\n  opacity: 1;\n  transition:\n    grid-template-rows var(--row-insert-space) var(--sr-ease-move, ease-in-out),\n    opacity var(--row-insert-fade) var(--sr-ease-enter, ease-out) calc(var(--row-insert-space) * 0.45);\n  animation: row-insert-wash 1.6s ease-out backwards;\n}\n.row-insert > * {\n  min-height: 0;\n  overflow: clip;\n}\n@starting-style {\n  .row-insert {\n    grid-template-rows: 0fr;\n    opacity: 0;\n  }\n}\n/* Poser data-leaving, puis retirer l'élément à la fin de la transition. */\n.row-insert[data-leaving] {\n  grid-template-rows: 0fr;\n  opacity: 0;\n  transition:\n    opacity var(--row-insert-fade) var(--sr-ease-exit, ease-out),\n    grid-template-rows var(--row-insert-space) var(--sr-ease-move, ease-in-out) calc(var(--row-insert-fade) * 0.6);\n}\n/* Lignes présentes au chargement : elles ne sont pas nouvelles. */\n.row-insert[data-initial] {\n  animation: none;\n  transition-duration: 0s;\n}\n@keyframes row-insert-wash {\n  from {\n    background-color: var(--row-insert-wash);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .row-insert {\n    transition-property: opacity;\n  }\n}\n[data-motion=\"reduce\"] .row-insert {\n  transition-property: opacity;\n}\n\n/* HTML attendu :\n\n<ul>\n  <!-- data-initial : déjà là au chargement, aucune animation. -->\n  <li class=\"row-insert\" data-initial><div>facture-2026-118.pdf</div></li>\n  <!-- Ajoutée ensuite : elle s'ouvre et se signale. -->\n  <li class=\"row-insert\"><div>facture-2026-119.pdf</div></li>\n</ul>\n*/\n"
+    }
+  ],
+  "docs": "Un fichier CSS, à importer une fois : sillage/transitions/row-insert.css. Le HTML attendu est à la fin.",
+  "meta": {
+    "family": "transitions",
+    "group": "Entrées",
+    "file": "craft/transitions/row-insert/transition.css",
+    "line": "La ligne se fait une place",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--row-insert-space",
+        "value": "var(--sr-dur-base, 230ms)",
+        "description": ""
+      },
+      {
+        "name": "--row-insert-fade",
+        "value": "var(--sr-dur-quick, 150ms)",
+        "description": ""
+      },
+      {
+        "name": "--row-insert-wash",
+        "value": "var(--sr-note, rgb(255 190 80 / 0.25))",
+        "description": "signale la ligne nouvelle, puis s'efface"
+      }
+    ],
+    "usage": "<ul>\n  <!-- data-initial : déjà là au chargement, aucune animation. -->\n  <li class=\"row-insert\" data-initial><div>facture-2026-118.pdf</div></li>\n  <!-- Ajoutée ensuite : elle s'ouvre et se signale. -->\n  <li class=\"row-insert\"><div>facture-2026-119.pdf</div></li>\n</ul>",
+    "prompt": "Applique la transition « Row insert » de Sillage Research à l'élément concerné. Elle répond à cette question : Qu'est-ce qui vient d'apparaître dans cette liste ?\nFichier : craft/transitions/row-insert/transition.css\nInstallation : npx shadcn@latest add HediBannour/sillage-research/row-insert\nVariables : --row-insert-space, --row-insert-fade, --row-insert-wash\nRéglages choisis :\n{{reglages}}\nGarde le bloc prefers-reduced-motion.",
+    "defaults": "- --row-insert-space : var(--sr-dur-base, 230ms)\n- --row-insert-fade : var(--sr-dur-quick, 150ms)\n- --row-insert-wash : var(--sr-note, rgb(255 190 80 / 0.25))"
+  }
+}

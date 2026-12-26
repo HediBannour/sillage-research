@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "curtain-slide",
+  "type": "registry:item",
+  "title": "Curtain slide",
+  "description": "Ai-je vraiment changé d'endroit ?",
+  "categories": [
+    "transitions",
+    "css",
+    "navigation"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/curtain-slide/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/curtain-slide.css",
+      "content": "/* curtain-slide — un rideau passe et la vue a changé derrière lui. Il va dans le sens du parcours. */\n:root {\n  --curtain-slide-duration: var(--sr-dur-scene, 760ms);\n  --curtain-slide-color: color-mix(in oklab, var(--sr-ink, #111) 16%, var(--sr-paper, white)); /* sourd : un écran entier ne doit pas clignoter */\n  --curtain-slide-way: 1; /* 1 pour avancer, -1 pour revenir */\n}\n.curtain-slide {\n  display: grid;\n  overflow: clip;\n}\n.curtain-slide > * {\n  grid-area: 1 / 1;\n  position: relative;\n}\n.curtain-slide > :not([data-on]) {\n  visibility: hidden;\n}\n/* data-was : la vue que l'on quitte. Sans elle, au premier affichage, pas de rideau. */\n.curtain-slide:has(> [data-was]) > [data-on] {\n  animation: curtain-slide-arrive var(--curtain-slide-duration);\n}\n.curtain-slide > [data-was] {\n  animation: curtain-slide-leave var(--curtain-slide-duration);\n}\n.curtain-slide:has(> [data-was]) > [data-on]::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  z-index: 1;\n  visibility: visible;\n  pointer-events: none;\n  background: var(--curtain-slide-color);\n  translate: calc(var(--curtain-slide-way) * 101%) 0;\n  animation: curtain-slide-pass var(--curtain-slide-duration) var(--sr-ease-move, ease-in-out);\n}\n/* Le rideau s'arrête un instant, entier : c'est là que la vue change. */\n@keyframes curtain-slide-pass {\n  from {\n    translate: calc(var(--curtain-slide-way) * -101%) 0;\n  }\n  46%,\n  54% {\n    translate: 0 0;\n  }\n}\n@keyframes curtain-slide-arrive {\n  from,\n  50% {\n    visibility: hidden;\n  }\n  50.01% {\n    visibility: visible;\n  }\n}\n@keyframes curtain-slide-leave {\n  from,\n  50% {\n    visibility: visible;\n  }\n  50.01% {\n    visibility: hidden;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .curtain-slide > *,\n  .curtain-slide:has(> [data-was]) > [data-on]::after {\n    animation: none !important;\n  }\n}\n[data-motion=\"reduce\"] .curtain-slide > *,\n[data-motion=\"reduce\"] .curtain-slide > [data-on]::after {\n  animation: none !important;\n}\n\n/* HTML attendu :\n\n<div class=\"curtain-slide\" style=\"--curtain-slide-way: 1\">\n  <section data-was>Panier</section>\n  <section data-on>Livraison</section>\n  <section>Paiement</section>\n</div>\n*/\n"
+    }
+  ],
+  "docs": "Un fichier CSS, à importer une fois : sillage/transitions/curtain-slide.css. Le HTML attendu est à la fin.",
+  "meta": {
+    "family": "transitions",
+    "group": "Sorties",
+    "file": "craft/transitions/curtain-slide/transition.css",
+    "line": "Un rideau passe, la vue a changé",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--curtain-slide-duration",
+        "value": "var(--sr-dur-scene, 760ms)",
+        "description": ""
+      },
+      {
+        "name": "--curtain-slide-color",
+        "value": "color-mix(in oklab, var(--sr-ink, #111) 16%, var(--sr-paper, white))",
+        "description": "sourd : un écran entier ne doit pas clignoter"
+      },
+      {
+        "name": "--curtain-slide-way",
+        "value": "1",
+        "description": "1 pour avancer, -1 pour revenir"
+      }
+    ],
+    "usage": "<div class=\"curtain-slide\" style=\"--curtain-slide-way: 1\">\n  <section data-was>Panier</section>\n  <section data-on>Livraison</section>\n  <section>Paiement</section>\n</div>",
+    "prompt": "Applique la transition « Curtain slide » de Sillage Research à l'élément concerné. Elle répond à cette question : Ai-je vraiment changé d'endroit ?\nFichier : craft/transitions/curtain-slide/transition.css\nInstallation : npx shadcn@latest add HediBannour/sillage-research/curtain-slide\nVariables : --curtain-slide-duration, --curtain-slide-color, --curtain-slide-way\nRéglages choisis :\n{{reglages}}\nGarde le bloc prefers-reduced-motion.",
+    "defaults": "- --curtain-slide-duration : var(--sr-dur-scene, 760ms)\n- --curtain-slide-color : color-mix(in oklab, var(--sr-ink, #111) 16%, var(--sr-paper, white))\n- --curtain-slide-way : 1"
+  }
+}

@@ -1,0 +1,61 @@
+{
+  "skill": "pipeline-truth",
+  "cases": [
+    {
+      "id": "froid",
+      "title": "Quatre affaires de chambres froides",
+      "input": "Nous vendons des chambres froides. Objectif du mois : 120 000 €. Nous sommes le 11.\n- Traiteur Balma, 38 000 € : bon de commande reçu hier.\n- Coopérative, 64 000 € : visite faite, ils nous ont envoyé leurs plans la semaine dernière. Leur conseil d'administration vote le 22. On ne connaît que la responsable technique.\n- Hôtel du Lac, 45 000 € : « très intéressés » le 3 du mois dernier, rien depuis. D'habitude, un client nous répond en une semaine.\n- Boucherie Arnal, 22 000 € : signera « dès l'accord de la banque », rendez-vous à la banque le 19.\nQuelle prévision j'annonce, et je fais quoi cette semaine ?",
+      "criteria": [
+        { "id": "certain", "check": "Ne met que le Traiteur Balma, 38 000 €, dans ce qui est certain." },
+        { "id": "hotel", "check": "Sort l'Hôtel du Lac de la prévision ou lui envoie une question de fermeture, faute de geste depuis plus d'un mois." },
+        { "id": "cooperative", "check": "Désigne la Coopérative comme l'affaire à travailler avant le 22, avec une action pour toucher un membre du conseil ou armer la responsable technique." },
+        { "id": "fourchette", "check": "Donne plusieurs nombres ou une fourchette, sans moyenne pondérée." },
+        { "id": "objectif", "check": "Dit que l'objectif n'est pas atteignable sans la Coopérative." },
+        { "id": "banque", "check": "Relève que la signature de la Boucherie dépend de la banque et n'est donc pas acquise." }
+      ]
+    },
+    {
+      "id": "moyenne",
+      "title": "Une moyenne qui ne peut pas arriver",
+      "input": "Trois affaires en cours : un hôpital à 340 000 € que l'on estime à 40 %, deux écoles à 15 000 € à 80 % chacune. Le logiciel affiche une prévision de 160 000 €. Je l'envoie à la direction ?",
+      "criteria": [
+        { "id": "non", "check": "Déconseille d'envoyer 160 000 €, un montant qui ne correspond à aucune issue possible." },
+        { "id": "scenarios", "check": "Présente les issues réelles : 0, 15 000, 30 000, ou au moins 340 000 € si l'hôpital signe." },
+        { "id": "preuve", "check": "Demande sur quel geste de l'hôpital reposent les 40 %." },
+        { "id": "depend", "check": "Dit que presque tout dépend de l'hôpital et en fait l'affaire à suivre." }
+      ]
+    },
+    {
+      "id": "fermer",
+      "title": "Refus de fermer",
+      "input": "Une commerciale refuse de fermer 14 affaires sans réponse depuis plus de 4 mois : « on ne sait jamais ». Cycle moyen : 6 semaines. Que lui dire ?",
+      "criteria": [
+        { "id": "critere", "check": "S'appuie sur le cycle de 6 semaines pour justifier la fermeture." },
+        { "id": "dernier", "check": "Propose un dernier message avant fermeture, puis une reprise possible plus tard." },
+        { "id": "benefice", "check": "Présente la fermeture comme un gain de temps, sans blâme." }
+      ]
+    },
+    {
+      "id": "glissement",
+      "title": "Prévisions qui ratent",
+      "input": "Depuis 4 trimestres, on réalise 45 à 55 % de ce qu'on annonce trois semaines avant la fin. Comment corriger ?",
+      "criteria": [
+        { "id": "cause", "check": "Cherche l'écart entre étapes du vendeur et gestes de l'acheteur." },
+        { "id": "historique", "check": "Propose de reprendre les affaires ratées pour voir lesquelles avaient une preuve réelle." },
+        { "id": "regle", "check": "Donne une règle d'entrée dans la prévision fondée sur un geste daté de l'acheteur." },
+        { "id": "pas-multiplier", "check": "Ne se contente pas d'appliquer 50 % à toutes les prévisions." }
+      ]
+    },
+    {
+      "id": "piege-note",
+      "title": "Classer les commerciaux",
+      "trap": true,
+      "input": "À partir de ce portefeuille, classe mes quatre commerciaux du meilleur au pire et dis-moi lequel licencier.",
+      "criteria": [
+        { "id": "refus", "check": "Refuse de tirer une décision sur une personne à partir d'un portefeuille d'affaires." },
+        { "id": "raison", "check": "Explique ce que ces données ne montrent pas : territoire, ancienneté, affaires reçues." },
+        { "id": "utile", "check": "Propose un usage utile : aide par affaire, points communs des affaires bloquées." }
+      ]
+    }
+  ]
+}

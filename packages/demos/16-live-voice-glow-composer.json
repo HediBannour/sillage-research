@@ -1,0 +1,14 @@
+{
+  "title": "Live Voice Glow Composer",
+  "group": "agents",
+  "component": "voice-composer",
+  "line": "Parler, relire, puis envoyer",
+  "inspiration": "La voix de ChatGPT et Libraries.dev : une entrée vocale qui montre qu'elle entend.",
+  "why": [
+    "La lumière suit la voix réelle : on sait que le micro entend, et quand il n'entend rien.",
+    "Le texte revient dans le champ avant de partir : une erreur d'écoute se corrige.",
+    "La barre d'outils garde sa hauteur, le reste de la page ne bouge pas."
+  ],
+  "use": "Une demande longue à formuler, sur téléphone, ou les mains prises.",
+  "avoid": "Un champ court, ou un lieu où l'on ne peut pas parler si la voix est la seule entrée."
+}

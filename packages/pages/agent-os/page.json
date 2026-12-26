@@ -1,0 +1,32 @@
+{
+  "title": "Autonomous Agent OS",
+  "line": "Une tour de béton où chaque agent tient un étage, et où le défilement est l'ascenseur",
+  "summary": "La page d'un système qui fait travailler des agents. L'immeuble s'ouvre à l'étage que l'on lit : le courrier, les comptes, l'atelier. Au quatrième, une porte : l'agent ne passe que si vous l'autorisez.",
+  "group": "tech",
+  "rank": 2,
+  "niche": "Agents autonomes",
+  "direction": "Brutalisme spatial. Du béton brut, un ciel plat, un orange de chantier, et une condensée de Chicago. Le produit n'est pas expliqué par un schéma : c'est un immeuble que l'on visite.",
+  "craft": [
+    "Le béton des murs garde la trace des planches du coffrage, à la même échelle sur un poteau et sur un mur ; celui des sols est taloché.",
+    "Un soleil unique traverse les fenêtres et dessine leur forme sur le sol.",
+    "Chaque métier a son mécanisme : un tapis de courrier, un tampon, un mur qui se monte et ses témoins de test.",
+    "La porte attend votre réponse : autoriser la lève, refuser renvoie l'agent avec sa facture."
+  ],
+  "change": [
+    "Les trois métiers, dans JOBS : le nom, ce que la clé ouvre, ce qui reste fermé.",
+    "La question posée à la porte et ses deux réponses.",
+    "Le parcours des agents, dans route : quelques points au sol, en mètres."
+  ],
+  "palette": [
+    { "role": "Ciel", "value": "#a7c6dd" },
+    { "role": "Encre", "value": "#16202b" },
+    { "role": "Orange de chantier", "value": "#f24d1f" },
+    { "role": "Craie", "value": "#f4f1ea" },
+    { "role": "Béton", "value": "#d2ccc0" }
+  ],
+  "fonts": [
+    { "family": "Big Shoulders Variable", "role": "Titres et chiffres au pochoir" },
+    { "family": "Archivo Variable", "role": "Texte et boutons" }
+  ],
+  "sources": []
+}

@@ -1,0 +1,33 @@
+{
+  "title": "Manim",
+  "group": "video",
+  "rank": 12,
+  "version": "0.22.1",
+  "released": "2026-10-27",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2018 3Blue1Brown LLC ; Copyright (c) 2024, the Manim Community Developers",
+  "repo": "https://github.com/ManimCommunity/manim",
+  "links": [{ "label": "Installer Manim", "href": "https://docs.manim.community/en/stable/installation.html" }],
+  "setup": "uv tool install manim",
+  "summary": "Des schémas et des courbes animés, écrits en Python, avec la rigueur d'un cours de mathématiques.",
+  "line": "Schémas et courbes, en Python",
+  "runs": "Python, puis un MP4",
+  "strengths": [
+    "Repères, courbes et formules sont des objets que l'on transforme l'un en l'autre.",
+    "Un schéma d'architecture tient en cinquante lignes et se refait à chaque changement.",
+    "Le même script rend une image fixe, un GIF ou une vidéo."
+  ],
+  "limits": [
+    "Sous Linux, il faut d'abord installer Cairo et Pango, puis compiler. Comptez-le dans votre temps.",
+    "La police par défaut varie d'une machine à l'autre : nommez-la dans le script.",
+    "Aucune interactivité : le résultat est un film."
+  ],
+  "fits": [
+    { "need": "schema", "best": true, "why": "Une courbe, un raisonnement, une carte de services." },
+    { "need": "gif", "why": "Exporte en GIF avec `--format=gif`." }
+  ],
+  "recipes": [
+    { "id": "service-map", "title": "Une panne et son contournement", "note": "Quatre services, un qui tombe, et le chemin que prend alors la demande.", "file": "service_map.py", "film": "manim-service-map", "run": "manim -qh service_map.py ServiceMap" },
+    { "id": "capacity-curve", "title": "Quand la demande dépasse la capacité", "note": "Le croisement est calculé, puis montré. Changez la fonction, le film suit.", "file": "capacity_curve.py", "film": "manim-capacity-curve", "run": "manim -qh capacity_curve.py CapacityCurve" }
+  ]
+}

@@ -1,0 +1,256 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "agent-composer",
+  "type": "registry:component",
+  "title": "Agent Composer",
+  "description": "La saisie d'un agent : le message, les pièces qu'il emporte, ce que l'agent a le droit de faire, et la mémoire qu'il reste.",
+  "categories": [
+    "agent-ui",
+    "clavier",
+    "formulaire",
+    "accord"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/agent-ui/agent-composer.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/agent-ui/agent-composer.tsx",
+      "content": "\"use client\";\n\nimport { useId, useLayoutEffect, useRef, useState, type ComponentProps, type FormEvent, type KeyboardEvent } from \"react\";\nimport { useFloat } from \"@/hooks/sillage/use-float\";\nimport { composing } from \"@/lib/sillage/keys\";\n\nexport interface ContextItem {\n  id: string;\n  /** Nom affiché : un fichier, une page, une conversation. */\n  label: string;\n  /** Précision qui distingue deux noms proches : un chemin, une date. */\n  hint?: string;\n  /** Poids dans la fenêtre du modèle, en jetons. */\n  tokens: number;\n}\n\nexport interface ComposerMode {\n  id: string;\n  label: string;\n  /** Ce que l'agent a le droit de faire, en une phrase. */\n  hint: string;\n}\n\nexport interface ComposerMessage {\n  text: string;\n  mode: string;\n  context: ContextItem[];\n}\n\nexport interface AgentComposerProps extends Omit<ComponentProps<\"form\">, \"children\" | \"onSubmit\"> {\n  /** Rendez une promesse : si l'envoi échoue, le texte et les pièces jointes reviennent dans le champ. */\n  onSend: (message: ComposerMessage) => unknown;\n  /**\n   * L'agent travaille : le bouton devient Arrêter, et un envoi se met en file.\n   * @default false\n   */\n  running?: boolean;\n  /** Appelé quand la personne arrête l'agent. Sans lui, pas de bouton d'arrêt. */\n  onStop?: () => void;\n  /** Messages en attente, du premier au dernier. */\n  queue?: readonly string[];\n  /** Appelé quand un message en file est retiré, avec sa place dans la file. */\n  onUnqueue?: (index: number) => void;\n  /** Ce que l'on peut joindre en tapant @. */\n  sources?: readonly ContextItem[];\n  /** Pièces jointes au départ. */\n  defaultContext?: readonly ContextItem[];\n  /** Du plus prudent au plus libre. Le choix reste visible : c'est une permission. */\n  modes?: readonly ComposerMode[];\n  /** Permission choisie au départ, par son identifiant. Sans elle, la première. */\n  defaultMode?: string;\n  /**\n   * Taille de la fenêtre du modèle, en jetons.\n   * @default 200000\n   */\n  budget?: number;\n  /** Jetons déjà pris par la conversation. */\n  used?: number;\n  placeholder?: string;\n  /** Texte de départ. */\n  defaultText?: string;\n  /** @default \"fr-FR\" */\n  locale?: string;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  field: \"Message à l’agent\",\n  send: \"Envoyer\",\n  queue: \"Mettre en file\",\n  stop: \"Arrêter l’agent\",\n  attach: \"Joindre\",\n  remove: \"Retirer\",\n  waiting: \"En file\",\n  sources: \"À joindre\",\n  none: \"Rien ne porte ce nom.\",\n  found: (count: number) => (count > 1 ? `${count} pièces proposées` : `${count} pièce proposée`),\n  mode: \"Ce que l’agent peut faire\",\n  room: (used: string, budget: string) => `${used} jetons sur ${budget}`,\n  over: \"Le contexte dépasse la mémoire du modèle. Retirez une pièce jointe.\",\n  failed: \"Le message n’est pas parti. Il est revenu dans le champ.\",\n};\nconst FOCUS = \"outline-(--sr-mark) outline-offset-2 focus-visible:outline-2\";\n\n/** Estimation courante : un jeton pour un peu moins de quatre signes. */\nexport const estimateTokens = (text: string) => Math.ceil(text.length / 3.7);\n\n/** Mention en cours de frappe, juste avant le curseur : « @fac » donne { at, query: \"fac\" }. */\nexport function mentionAt(text: string, caret: number): { at: number; query: string } | null {\n  const before = text.slice(0, caret);\n  const found = /(?:^|\\s)@([^\\s@]{0,40})$/.exec(before);\n  return found ? { at: before.length - (found[1]?.length ?? 0) - 1, query: found[1] ?? \"\" } : null;\n}\n\nconst fold = (text: string) => text.normalize(\"NFD\").replace(/\\p{M}/gu, \"\").toLowerCase();\n\n/** La saisie d'un agent : le message, ce qu'il emporte, ce que l'agent a le droit de faire, et la place qu'il reste. */\nexport function AgentComposer({\n  onSend,\n  running = false,\n  onStop,\n  queue = [],\n  onUnqueue,\n  sources = [],\n  defaultContext = [],\n  modes = [],\n  defaultMode,\n  budget = 200_000,\n  used = 0,\n  placeholder,\n  defaultText = \"\",\n  locale = \"fr-FR\",\n  labels,\n  className = \"\",\n  ...rest\n}: AgentComposerProps) {\n  const text = { ...LABELS, ...labels };\n  const whole = new Intl.NumberFormat(locale);\n  const id = useId();\n  const field = useRef<HTMLTextAreaElement>(null);\n  const [value, setValue] = useState(defaultText);\n  const [context, setContext] = useState<readonly ContextItem[]>(defaultContext);\n  const [wanted, setMode] = useState(defaultMode);\n  const [failed, setFailed] = useState(false);\n  const box = useRef<HTMLDivElement>(null);\n  const panel = useRef<HTMLDivElement>(null);\n  const [mention, setMention] = useState<{ at: number; query: string } | null>(null);\n  const [pick, setPick] = useState(0);\n\n  const free = sources.filter((s) => !context.some((c) => c.id === s.id));\n  const found = mention ? free.filter((s) => fold(`${s.label} ${s.hint ?? \"\"}`).includes(fold(mention.query))).slice(0, 6) : [];\n  const chosen = Math.min(pick, Math.max(0, found.length - 1));\n  const total = used + estimateTokens(value) + context.reduce((sum, c) => sum + c.tokens, 0);\n  const share = total / budget;\n  const over = share > 1;\n  const ready = value.trim() !== \"\" && !over;\n  // Les permissions peuvent arriver après le premier affichage : le mode envoyé est toujours celui qui se lit à l'écran.\n  const current = modes.find((m) => m.id === wanted) ?? modes[0];\n  const mode = current?.id ?? \"\";\n  useFloat(box, panel, mention !== null, { side: \"top\", fit: true, gap: 8 });\n\n  // Où remettre le curseur une fois le texte récrit. Sans attendre l'image suivante : une lettre tapée vite passerait devant.\n  const caret = useRef<number | null>(null);\n  useLayoutEffect(() => {\n    if (caret.current !== null) field.current?.setSelectionRange(caret.current, caret.current);\n    caret.current = null;\n  }, [value]);\n\n  const track = () => {\n    const el = field.current;\n    const next = el && el.selectionStart === el.selectionEnd ? mentionAt(el.value, el.selectionStart) : null;\n    if (next?.at !== mention?.at || next?.query !== mention?.query) {\n      setMention(next);\n      setPick(0);\n    }\n  };\n  const attach = (item: ContextItem) => {\n    setContext((all) => [...all, item]);\n    // La mention tapée disparaît du texte : la pièce est désormais jointe, visible et comptée.\n    if (mention) {\n      const after = value.slice(mention.at + mention.query.length + 1);\n      // Une seule espace en trop, celle de la mention : l'indentation d'un code collé reste intacte.\n      setValue(value.slice(0, mention.at) + (/\\s$/.test(value.slice(0, mention.at)) ? after.replace(/^ /, \"\") : after));\n      caret.current = mention.at;\n    }\n    setMention(null);\n    field.current?.focus();\n  };\n  const send = async (event?: FormEvent) => {\n    event?.preventDefault();\n    if (!ready) return;\n    const [typed, joined] = [value, context];\n    setValue(\"\");\n    setContext([]);\n    setMention(null);\n    setFailed(false);\n    // Le bouton s'éteint avec le champ vide : le focus reste là où l'on écrit.\n    field.current?.focus({ preventScroll: true });\n    try {\n      await onSend({ text: typed.trim(), mode, context: [...joined] });\n    } catch {\n      setFailed(true);\n      setValue((now) => [typed, now].filter((part) => part.trim() !== \"\").join(\"\\n\"));\n      setContext((now) => [...joined, ...now.filter((c) => !joined.some((j) => j.id === c.id))]);\n    }\n  };\n  const detach = (id: string) => {\n    setContext((all) => all.filter((c) => c.id !== id));\n    field.current?.focus({ preventScroll: true });\n  };\n\n  const onKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {\n    if (composing(event)) return;\n    if (mention && found.length > 0) {\n      const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];\n      if (step) {\n        event.preventDefault();\n        return setPick((chosen + step + found.length) % found.length);\n      }\n      const item = found[chosen];\n      if ((event.key === \"Enter\" || event.key === \"Tab\") && item) {\n        event.preventDefault();\n        return attach(item);\n      }\n    }\n    if (event.key === \"Escape\" && mention) {\n      event.preventDefault();\n      event.stopPropagation();\n      return setMention(null);\n    }\n    if (event.key === \"Enter\" && !event.shiftKey) {\n      event.preventDefault();\n      void send();\n    }\n  };\n  const openSources = () => {\n    const el = field.current;\n    if (!el) return;\n    const at = el.selectionStart;\n    const lead = at > 0 && !/\\s/.test(value[at - 1] ?? \"\") ? \" @\" : \"@\";\n    setValue(value.slice(0, at) + lead + value.slice(at));\n    setMention({ at: at + lead.length - 1, query: \"\" });\n    setPick(0);\n    caret.current = at + lead.length;\n    el.focus();\n  };\n\n  return (\n    <form {...rest} onSubmit={(e) => void send(e)} className={`[:where(&)]:relative text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`}>\n      {queue.length > 0 && (\n        <ol aria-label={text.waiting} className=\"mx-3 rounded-t-(--sr-radius-panel) border border-b-0 border-(--sr-rule) bg-(--sr-surface) px-3 py-1\">\n          {queue.map((message, i) => (\n            <li key={i} className=\"flex items-center gap-3 py-1 text-(--sr-ink-2) not-first:border-t not-first:border-(--sr-rule)\">\n              <span className=\"min-w-0 flex-1 truncate\">{message}</span>\n              {onUnqueue && (\n                <button type=\"button\" aria-label={`${text.remove}\\u00a0: ${message}`} onClick={() => {\n                    onUnqueue(i);\n                    field.current?.focus({ preventScroll: true });\n                  }}\n                  className={`grid size-7 shrink-0 place-items-center rounded-(--sr-radius-control) hover:bg-(--sr-lift) hover:text-(--sr-ink) ${FOCUS}`}>\n                  <Cross />\n                </button>\n              )}\n            </li>\n          ))}\n        </ol>\n      )}\n\n      <div ref={box} className=\"relative rounded-(--sr-radius-panel) border border-(--sr-edge) bg-(--sr-card) transition-[border-color] duration-(--sr-dur-quick) focus-within:border-(--sr-ink-2)\">\n        {mention && (\n          <div ref={panel} popover=\"manual\" className=\"fixed inset-auto m-0 rounded-(--sr-radius-panel) border border-(--sr-rule-strong) bg-(--sr-surface) p-1 text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) shadow-(--sr-float)\">\n            {found.length === 0 ? (\n              <p className=\"px-3 py-2.5 text-(--sr-ink-2)\">{text.none}</p>\n            ) : (\n              <ul id={`${id}-sources`} role=\"listbox\" aria-label={text.sources}>\n                {found.map((item, i) => (\n                  <li\n                    key={item.id}\n                    id={`${id}-${i}`}\n                    role=\"option\"\n                    aria-selected={i === chosen}\n                    onPointerEnter={() => setPick(i)}\n                    onPointerDown={(e) => {\n                      e.preventDefault();\n                      attach(item);\n                    }}\n                    className={`flex min-h-10 cursor-pointer items-center gap-3 rounded-(--sr-radius-control) px-3 ${i === chosen ? \"bg-(--sr-lift) forced-colors:bg-[Highlight] forced-colors:text-[HighlightText]\" : \"\"}`}\n                  >\n                    <span className=\"font-medium\">{item.label}</span>\n                    {item.hint && <span className=\"min-w-0 truncate text-(--sr-ink-2)\">{item.hint}</span>}\n                    <span className=\"ms-auto shrink-0 text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-2) tabular-nums\">{whole.format(item.tokens)}</span>\n                  </li>\n                ))}\n              </ul>\n            )}\n          </div>\n        )}\n\n        {context.length > 0 && (\n          <ul className=\"flex flex-wrap gap-1.5 px-3 pt-3\">\n            {context.map((item) => (\n              <li key={item.id} className=\"flex max-w-full items-center rounded-(--sr-radius-control) border border-(--sr-rule-strong) bg-(--sr-surface) ps-2.5 transition-[opacity,scale] duration-(--sr-dur-base) ease-(--sr-ease-settle) starting:scale-90 starting:opacity-0 motion-reduce:transition-none\">\n                <span className=\"truncate\" title={item.hint}>{item.label}</span>\n                <button type=\"button\" aria-label={`${text.remove}\\u00a0: ${item.label}`} onClick={() => detach(item.id)} className={`grid size-7 shrink-0 place-items-center rounded-(--sr-radius-control) text-(--sr-ink-2) hover:text-(--sr-ink) ${FOCUS}`}>\n                  <Cross />\n                </button>\n              </li>\n            ))}\n          </ul>\n        )}\n\n        <label htmlFor={id} className=\"sr-only\">{text.field}</label>\n        <textarea\n          ref={field}\n          id={id}\n          rows={2}\n          value={value}\n          placeholder={placeholder}\n          aria-autocomplete=\"list\"\n          aria-controls={mention && found.length > 0 ? `${id}-sources` : undefined}\n          aria-activedescendant={mention && found.length > 0 ? `${id}-${chosen}` : undefined}\n          aria-invalid={over}\n          aria-describedby={over ? `${id}-over` : undefined}\n          onChange={(e) => {\n            setValue(e.target.value);\n            setFailed(false);\n            track();\n          }}\n          onSelect={track}\n          onBlur={() => setMention(null)}\n          onKeyDown={onKeyDown}\n          className=\"block field-sizing-content max-h-64 min-h-18 w-full resize-none bg-transparent px-4 pt-3 pb-2 text-(length:--sr-text-base)/[1.55] text-(--sr-ink) outline-none placeholder:text-(--sr-ink-3)\"\n        />\n\n        <div className=\"flex flex-wrap items-center gap-1 p-2\">\n          {sources.length > 0 && (\n            <button type=\"button\" onClick={openSources} className={`flex min-h-9 items-center gap-1.5 rounded-(--sr-radius-control) px-2.5 text-(--sr-ink-2) hover:bg-(--sr-lift) hover:text-(--sr-ink) ${FOCUS}`}>\n              <svg viewBox=\"0 0 16 16\" className=\"size-4\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" aria-hidden=\"true\">\n                <path d=\"M8 3.5v9M3.5 8h9\" />\n              </svg>\n              {text.attach}\n            </button>\n          )}\n          {modes.length > 0 && (\n            <label className={`relative flex min-h-9 items-center rounded-(--sr-radius-control) text-(--sr-ink-2) hover:bg-(--sr-lift) hover:text-(--sr-ink) has-focus-visible:outline-2 ${FOCUS}`}>\n              <span className=\"sr-only\">{text.mode}</span>\n              <select value={mode} onChange={(e) => setMode(e.target.value)} className=\"field-sizing-content min-h-9 cursor-pointer appearance-none rounded-(--sr-radius-control) bg-transparent ps-2.5 pe-7 font-medium text-current outline-none pointer-coarse:text-(length:--sr-text-base)/[1.55]\">\n                {modes.map((m) => (\n                  <option key={m.id} value={m.id} className=\"bg-(--sr-surface) text-(--sr-ink)\">{m.label}</option>\n                ))}\n              </select>\n              <svg viewBox=\"0 0 16 16\" className=\"pointer-events-none absolute end-2 size-3.5\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n                <path d=\"M4.5 6.5 8 10l3.5-3.5\" />\n              </svg>\n            </label>\n          )}\n          <div className=\"ms-auto flex items-center gap-2\">\n            <Gauge share={share} percent={new Intl.NumberFormat(locale, { style: \"percent\" }).format(share)} label={text.room(whole.format(total), whole.format(budget))} />\n            {running && onStop && (\n              <button type=\"button\" onClick={onStop} aria-label={text.stop} title={text.stop} className={`grid size-9 place-items-center rounded-(--sr-radius-control) border border-(--sr-edge) hover:bg-(--sr-lift) ${FOCUS}`}>\n                <span className=\"size-3 rounded-[2px] bg-(--sr-ink)\" />\n              </button>\n            )}\n            {(!running || value.trim() !== \"\") && (\n              <button type=\"submit\" disabled={!ready} aria-label={running ? text.queue : text.send} title={running ? text.queue : text.send} className={`grid size-9 place-items-center rounded-(--sr-radius-control) bg-(--sr-mark) text-(--sr-on-mark) transition-colors duration-(--sr-dur-quick) hover:bg-(--sr-mark-hover) disabled:bg-(--sr-lift) disabled:text-(--sr-ink-3) ${FOCUS}`}>\n                <svg viewBox=\"0 0 16 16\" className=\"size-4\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.7\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n                  <path d=\"M8 13V3.5M3.8 7.6 8 3.4l4.2 4.2\" />\n                </svg>\n              </button>\n            )}\n          </div>\n        </div>\n      </div>\n      <p id={`${id}-over`} role=\"status\" className={`mt-2 min-h-5 px-1 ${over || failed ? \"text-(--sr-bad)\" : \"text-(--sr-ink-2)\"}`}>\n        {over ? text.over : failed ? text.failed : current?.hint}\n      </p>\n      <span role=\"status\" className=\"sr-only\">{mention ? (found.length ? text.found(found.length) : text.none) : \"\"}</span>\n    </form>\n  );\n}\n\nfunction Cross() {\n  return (\n    <svg viewBox=\"0 0 16 16\" className=\"size-3.5\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" aria-hidden=\"true\">\n      <path d=\"M4.5 4.5l7 7M11.5 4.5l-7 7\" />\n    </svg>\n  );\n}\n\n/** La place prise dans la mémoire du modèle. Le détail en jetons est au survol, et dans le nom lu. */\nfunction Gauge({ share, percent, label }: { share: number; percent: string; label: string }) {\n  const full = Math.min(1, share);\n  const tone = share > 1 ? \"text-(--sr-bad)\" : share > 0.8 ? \"text-(--sr-warn)\" : \"text-(--sr-ink-2)\";\n  return (\n    <span role=\"img\" aria-label={label} title={label} className={`flex items-center gap-1.5 px-1 text-(length:--sr-text-xs)/[1.4] tabular-nums ${tone}`}>\n      <svg viewBox=\"0 0 16 16\" className=\"size-4 -rotate-90\" fill=\"none\" strokeWidth=\"2.2\" aria-hidden=\"true\">\n        <circle cx=\"8\" cy=\"8\" r=\"6\" stroke=\"var(--sr-rule-strong)\" />\n        <circle cx=\"8\" cy=\"8\" r=\"6\" stroke=\"currentColor\" pathLength=\"1\" strokeDasharray=\"1\" className=\"transition-[stroke-dashoffset] duration-(--sr-dur-slow) ease-(--sr-ease-enter)\" style={{ strokeDashoffset: 1 - full }} />\n      </svg>\n      <bdi>{percent}</bdi>\n    </span>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-float.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-float.ts",
+      "content": "import { useLayoutEffect, type RefObject } from \"react\";\n\ninterface FloatOptions {\n  /** Bord de l'ancre sur lequel le panneau s'aligne, dans le sens de lecture. */\n  align?: \"start\" | \"end\";\n  /** Le panneau prend la largeur de l'ancre. */\n  fit?: boolean;\n  /** Côté préféré. L'autre sert quand la place y manque. */\n  side?: \"bottom\" | \"top\";\n  /** Écart avec l'ancre, en pixels. */\n  gap?: number;\n}\n\n/**\n * Pose un panneau à côté de son ancre, dans la couche du dessus du navigateur : ni un parent qui coupe ce qui dépasse,\n * ni une fenêtre ouverte ne le cachent. Il change de côté s'il manque de place (`data-side`).\n * Le panneau porte `popover=\"manual\"`. Sans cet attribut, il reste dans son parent et rien n'est calculé.\n */\nexport function useFloat(anchorRef: RefObject<HTMLElement | null>, panelRef: RefObject<HTMLElement | null>, open: boolean, { align = \"start\", fit = false, side = \"bottom\", gap = 6 }: FloatOptions = {}) {\n  useLayoutEffect(() => {\n    const el = panelRef.current;\n    const from = anchorRef.current;\n    if (!open || !el || !from || !el.popover) return;\n    el.showPopover();\n    const place = () => {\n      const a = from.getBoundingClientRect();\n      const wide = document.documentElement.clientWidth;\n      if (fit) el.style.width = `${a.width}px`;\n      const below = window.innerHeight - a.bottom - gap - 8;\n      const above = a.top - gap - 8;\n      const tall = el.offsetHeight;\n      const up = side === \"top\" ? tall <= above || above > below : tall > below && above > below;\n      const atRight = (align === \"end\") !== (getComputedStyle(from).direction === \"rtl\");\n      el.dataset.side = up ? \"top\" : \"bottom\";\n      el.style.left = `${Math.max(8, Math.min(wide - el.offsetWidth - 8, atRight ? a.right - el.offsetWidth : a.left))}px`;\n      el.style.top = `${up ? a.top - gap - tall : a.bottom + gap}px`;\n    };\n    place();\n    // La page peut défiler sous un panneau ouvert, et une liste filtrée change de hauteur.\n    const observer = new ResizeObserver(place);\n    observer.observe(el);\n    observer.observe(from);\n    window.addEventListener(\"scroll\", place, { capture: true, passive: true });\n    window.addEventListener(\"resize\", place);\n    return () => {\n      observer.disconnect();\n      window.removeEventListener(\"scroll\", place, { capture: true });\n      window.removeEventListener(\"resize\", place);\n      if (el.matches(\":popover-open\")) el.hidePopover();\n    };\n  }, [anchorRef, panelRef, open, align, fit, side, gap]);\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/keys.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/keys.ts",
+      "content": "/**\n * Vrai pendant une composition (japonais, chinois, accent mort) : Entrée y choisit un caractère, elle ne valide rien.\n * Safari ne le signale que par le code 229.\n */\nexport const composing = (event: { nativeEvent: { isComposing: boolean; keyCode: number } }) => event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229;\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-quick": "150ms",
+        "--sr-dur-base": "230ms",
+        "--sr-dur-slow": "380ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-ease-settle": "linear( 0, 0.041, 0.139, 0.264, 0.397, 0.524, 0.639, 0.737, 0.817, 0.88, 0.929, 0.964, 0.988, 1.004, 1.013, 1.018, 1.02, 1.019, 1.018, 1.015, 1.013, 1.01, 1 )",
+        "--sr-surface": "#fafafb",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-warn": "#7d5200",
+        "--sr-bad": "#b32d16",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-surface": "#fafafb",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-warn": "#7d5200",
+        "--sr-bad": "#b32d16",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-surface": "#0b0b0d",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-mark-hover": "#d2d2d8",
+        "--sr-on-mark": "#050505",
+        "--sr-warn": "#f0b64f",
+        "--sr-bad": "#ff8a70",
+        "--sr-float": "0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -16px rgb(0 0 0 / 0.9)"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms",
+          "--sr-dur-base": "100ms",
+          "--sr-dur-slow": "120ms",
+          "--sr-ease-settle": "linear"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms",
+        "--sr-dur-base": "100ms",
+        "--sr-dur-slow": "120ms",
+        "--sr-ease-settle": "linear"
+      }
+    }
+  },
+  "meta": {
+    "family": "agent-ui",
+    "group": "Parler avec l'agent",
+    "file": "packages/ui/agent-ui/agent-composer.tsx",
+    "export": "AgentComposer",
+    "line": "Tout ce qu'il faut savoir avant d'envoyer",
+    "when": "Le champ principal d'un produit à agent, là où une consigne part avec des fichiers et une permission.",
+    "avoid": "Un simple champ de recherche ou un commentaire : la jauge et les permissions n'y ont pas de sens.",
+    "weight": {
+      "first": 4
+    },
+    "needs": [
+      {
+        "what": "Champ qui grandit avec le texte",
+        "since": "Chrome et Edge 123, Firefox 152, Safari 26.2",
+        "without": "Il garde sa hauteur et défile."
+      }
+    ],
+    "props": [
+      {
+        "name": "onSend",
+        "type": "(message: ComposerMessage) => unknown",
+        "required": true,
+        "description": "Rendez une promesse : si l'envoi échoue, le texte et les pièces jointes reviennent dans le champ."
+      },
+      {
+        "name": "running",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "L'agent travaille : le bouton devient Arrêter, et un envoi se met en file."
+      },
+      {
+        "name": "onStop",
+        "type": "() => void",
+        "required": false,
+        "description": "Appelé quand la personne arrête l'agent. Sans lui, pas de bouton d'arrêt."
+      },
+      {
+        "name": "queue",
+        "type": "readonly string[]",
+        "required": false,
+        "description": "Messages en attente, du premier au dernier."
+      },
+      {
+        "name": "onUnqueue",
+        "type": "(index: number) => void",
+        "required": false,
+        "description": "Appelé quand un message en file est retiré, avec sa place dans la file."
+      },
+      {
+        "name": "sources",
+        "type": "readonly ContextItem[]",
+        "required": false,
+        "description": "Ce que l'on peut joindre en tapant"
+      },
+      {
+        "name": "defaultContext",
+        "type": "readonly ContextItem[]",
+        "required": false,
+        "description": "Pièces jointes au départ."
+      },
+      {
+        "name": "modes",
+        "type": "readonly ComposerMode[]",
+        "required": false,
+        "description": "Du plus prudent au plus libre. Le choix reste visible : c'est une permission."
+      },
+      {
+        "name": "defaultMode",
+        "type": "string",
+        "required": false,
+        "description": "Permission choisie au départ, par son identifiant. Sans elle, la première."
+      },
+      {
+        "name": "budget",
+        "type": "number",
+        "required": false,
+        "default": "200000",
+        "description": "Taille de la fenêtre du modèle, en jetons."
+      },
+      {
+        "name": "used",
+        "type": "number",
+        "required": false,
+        "description": "Jetons déjà pris par la conversation."
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "description": "Texte montré tant que rien n'est saisi."
+      },
+      {
+        "name": "defaultText",
+        "type": "string",
+        "required": false,
+        "description": "Texte de départ."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": "\"fr-FR\"",
+        "description": "Langue des nombres et des dates."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "ComposerMessage",
+        "code": "interface ComposerMessage {\n  text: string;\n  mode: string;\n  context: ContextItem[];\n}"
+      },
+      {
+        "name": "ContextItem",
+        "code": "interface ContextItem {\n  id: string;\n  /** Nom affiché : un fichier, une page, une conversation. */\n  label: string;\n  /** Précision qui distingue deux noms proches : un chemin, une date. */\n  hint?: string;\n  /** Poids dans la fenêtre du modèle, en jetons. */\n  tokens: number;\n}"
+      },
+      {
+        "name": "ComposerMode",
+        "code": "interface ComposerMode {\n  id: string;\n  label: string;\n  /** Ce que l'agent a le droit de faire, en une phrase. */\n  hint: string;\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  field: \"Message à l’agent\",\n  send: \"Envoyer\",\n  queue: \"Mettre en file\",\n  stop: \"Arrêter l’agent\",\n  attach: \"Joindre\",\n  remove: \"Retirer\",\n  waiting: \"En file\",\n  sources: \"À joindre\",\n  none: \"Rien ne porte ce nom.\",\n  found: (count: number) => (count > 1 ? `${count} pièces proposées` : `${count} pièce proposée`),\n  mode: \"Ce que l’agent peut faire\",\n  room: (used: string, budget: string) => `${used} jetons sur ${budget}`,\n  over: \"Le contexte dépasse la mémoire du modèle. Retirez une pièce jointe.\",\n  failed: \"Le message n’est pas parti. Il est revenu dans le champ.\",\n};"
+      }
+    ],
+    "usage": "<AgentComposer onSend={send} running={busy} onStop={stop} sources={files} modes={MODES} />",
+    "prompt": "Ajoute AgentComposer (Sillage Research) à ce projet React 19 et Tailwind v4. La saisie d'un agent : le message, les pièces qu'il emporte, ce que l'agent a le droit de faire, et la mémoire qu'il reste.\nFichier : packages/ui/agent-ui/agent-composer.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/agent-composer\nImport : import { AgentComposer } from \"@/components/sillage/agent-ui/agent-composer\"\nProps : onSend: (message: ComposerMessage) => unknown; running?: boolean; onStop?: () => void; queue?: readonly string[]; onUnqueue?: (index: number) => void; sources?: readonly ContextItem[]; defaultContext?: readonly ContextItem[]; modes?: readonly ComposerMode[]; defaultMode?: string; budget?: number; used?: number; placeholder?: string; defaultText?: string; locale?: string; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Le champ principal d'un produit à agent, là où une consigne part avec des fichiers et une permission.\nÀ éviter : Un simple champ de recherche ou un commentaire : la jauge et les permissions n'y ont pas de sens.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- running : false\n- budget : 200000\n- locale : \"fr-FR\""
+  }
+}

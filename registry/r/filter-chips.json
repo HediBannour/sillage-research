@@ -1,0 +1,160 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "filter-chips",
+  "type": "registry:component",
+  "title": "Magnetic Filter Chips",
+  "description": "Des filtres qui se rassemblent en tête quand on les active, et penchent légèrement vers le pointeur.",
+  "categories": [
+    "interactions",
+    "formulaire",
+    "pointeur",
+    "liste"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/filter-chips.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/filter-chips.tsx",
+      "content": "\"use client\";\n\nimport { useImperativeHandle, useLayoutEffect, useRef, type ComponentProps, type PointerEvent, type ReactNode } from \"react\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\n\nexport interface FilterChip {\n  id: string;\n  label: string;\n  /** Résultats que ce filtre laisserait. */\n  count?: number;\n  icon?: ReactNode;\n}\n\nexport interface FilterChipsProps extends Omit<ComponentProps<\"div\">, \"aria-label\" | \"children\" | \"onChange\" | \"role\"> {\n  /** Les filtres, avec le nombre de résultats que chacun laisserait. */\n  options: readonly FilterChip[];\n  /** Identifiants des filtres actifs. */\n  value: readonly string[];\n  /** Appelé avec les filtres actifs après le geste. */\n  onChange: (value: string[]) => void;\n  /** Ce que l'on filtre, pour les lecteurs d'écran. */\n  label: string;\n  /**\n   * Attraction vers le pointeur, en pixels. 0 pour l'éteindre.\n   * @default 4\n   */\n  pull?: number;\n  /**\n   * Range les filtres actifs en tête.\n   * @default true\n   */\n  gather?: boolean;\n  /** Nom du champ dans un formulaire. Chaque filtre actif part sous ce nom. */\n  name?: string;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = { clear: \"Tout effacer\" };\n\n/** Des filtres qui se rassemblent en tête quand on les active, et penchent vers le pointeur. */\nexport function FilterChips({ options, value, onChange, label, pull = 4, gather = true, name, labels, className = \"\", ref, ...rest }: FilterChipsProps) {\n  const words = { ...LABELS, ...labels };\n  const root = useRef<HTMLDivElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLDivElement, []);\n  const places = useRef(new Map<string, { x: number; y: number }>());\n  const reduced = useReducedMotion(root);\n  const on = (id: string) => value.includes(id);\n  const sorted = gather ? [...options.filter((o) => on(o.id)), ...options.filter((o) => !on(o.id))] : options;\n\n  // Une puce qui change de rang glisse jusqu'à sa nouvelle place, au lieu d'y apparaître.\n  useLayoutEffect(() => {\n    const base = root.current?.getBoundingClientRect();\n    if (!base) return;\n    for (const el of root.current?.querySelectorAll<HTMLElement>(\"[data-chip]\") ?? []) {\n      const key = el.dataset.chip ?? \"\";\n      const now = { x: el.offsetLeft, y: el.offsetTop };\n      const old = places.current.get(key);\n      if (old && !reduced && (old.x !== now.x || old.y !== now.y))\n        el.animate({ transform: [`translate(${old.x - now.x}px, ${old.y - now.y}px)`, \"none\"] }, { duration: 320, easing: \"cubic-bezier(0.16, 0.84, 0.32, 1)\" });\n      places.current.set(key, now);\n    }\n  }, [value, options, gather, reduced]);\n\n  const lean = (e: PointerEvent<HTMLElement>) => {\n    if (reduced || pull === 0 || e.pointerType !== \"mouse\") return;\n    const box = e.currentTarget.getBoundingClientRect();\n    e.currentTarget.style.translate = `${(((e.clientX - box.left) / box.width - 0.5) * 2 * pull).toFixed(1)}px ${(((e.clientY - box.top) / box.height - 0.5) * 2 * pull).toFixed(1)}px`;\n  };\n  const straighten = (e: PointerEvent<HTMLElement>) => (e.currentTarget.style.translate = \"\");\n  const clear = () => {\n    // Le bouton disparaît avec le dernier filtre : le focus passe à la première puce, il ne se perd pas.\n    root.current?.querySelector<HTMLElement>(\"[data-chip]\")?.focus();\n    onChange([]);\n  };\n\n  return (\n    <div {...rest} ref={root} role=\"group\" aria-label={label} className={`[:where(&)]:relative flex flex-wrap items-center gap-2 ${className}`}>\n      {sorted.map((o) => (\n        <button\n          key={o.id}\n          type=\"button\"\n          data-chip={o.id}\n          aria-pressed={on(o.id)}\n          onClick={() => onChange(on(o.id) ? value.filter((v) => v !== o.id) : [...value, o.id])}\n          onPointerMove={lean}\n          onPointerLeave={straighten}\n          className=\"flex min-h-9 items-center gap-2 rounded-full border border-(--sr-rule-strong) px-3.5 text-(length:--sr-text-sm)/[1.45] font-medium whitespace-nowrap text-(--sr-ink-2) outline-(--sr-mark) outline-offset-2 [transition:translate_var(--sr-dur-base)_var(--sr-ease-enter),scale_var(--sr-dur-tap),background-color_var(--sr-dur-quick),color_var(--sr-dur-quick),border-color_var(--sr-dur-quick)] hover:border-(--sr-edge) hover:text-(--sr-ink) focus-visible:outline-2 active:scale-(--sr-press) aria-pressed:border-(--sr-mark) aria-pressed:bg-(--sr-mark) aria-pressed:text-(--sr-on-mark) forced-colors:aria-pressed:bg-[Highlight] forced-colors:aria-pressed:text-[HighlightText]\"\n        >\n          {o.icon}\n          {o.label}\n          {o.count !== undefined && <span className=\"font-normal tabular-nums opacity-70\">{o.count}</span>}\n        </button>\n      ))}\n      {value.length > 0 && (\n        <button type=\"button\" onClick={clear} className=\"min-h-9 rounded-full px-2.5 text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2) underline decoration-(--sr-rule-strong) underline-offset-4 outline-(--sr-mark) [transition:opacity_var(--sr-dur-base)] hover:text-(--sr-ink) focus-visible:outline-2 starting:opacity-0\">\n          {words.clear}\n        </button>\n      )}\n      {name && value.map((id) => <input key={id} type=\"hidden\" name={name} value={id} />)}\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * Vrai si le système demande moins de mouvement, ou si l'élément vit sous un\n * conteneur `data-motion=\"reduce\"`. Se met à jour si l'un des deux change.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-dur-tap": "90ms",
+        "--sr-dur-quick": "150ms",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-press": "0.97",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-on-mark": "#050505"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms",
+          "--sr-dur-base": "100ms",
+          "--sr-press": "1"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms",
+        "--sr-dur-base": "100ms",
+        "--sr-press": "1"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Choisir et régler",
+    "file": "packages/ui/interactions/filter-chips.tsx",
+    "export": "FilterChips",
+    "line": "Les filtres actifs passent devant",
+    "when": "Quatre à douze filtres qui se cumulent, au-dessus d'une liste ou d'une carte.",
+    "avoid": "Un choix unique : un contrôle segmenté dit mieux qu'une seule réponse est possible.",
+    "weight": {
+      "first": 1.5
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "options",
+        "type": "readonly FilterChip[]",
+        "required": true,
+        "description": "Les filtres, avec le nombre de résultats que chacun laisserait."
+      },
+      {
+        "name": "value",
+        "type": "readonly string[]",
+        "required": true,
+        "description": "Identifiants des filtres actifs."
+      },
+      {
+        "name": "onChange",
+        "type": "(value: string[]) => void",
+        "required": true,
+        "description": "Appelé avec les filtres actifs après le geste."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Ce que l'on filtre, pour les lecteurs d'écran."
+      },
+      {
+        "name": "pull",
+        "type": "number",
+        "required": false,
+        "default": "4",
+        "description": "Attraction vers le pointeur, en pixels. 0 pour l'éteindre."
+      },
+      {
+        "name": "gather",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Range les filtres actifs en tête."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "Nom du champ dans un formulaire. Chaque filtre actif part sous ce nom."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "FilterChip",
+        "code": "interface FilterChip {\n  id: string;\n  label: string;\n  /** Résultats que ce filtre laisserait. */\n  count?: number;\n  icon?: ReactNode;\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = { clear: \"Tout effacer\" };"
+      }
+    ],
+    "usage": "<FilterChips label=\"Filtrer les ateliers\" options={options} value={filters} onChange={setFilters} />",
+    "prompt": "Ajoute FilterChips (Sillage Research) à ce projet React 19 et Tailwind v4. Des filtres qui se rassemblent en tête quand on les active, et penchent légèrement vers le pointeur.\nFichier : packages/ui/interactions/filter-chips.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/filter-chips\nImport : import { FilterChips } from \"@/components/sillage/interactions/filter-chips\"\nProps : options: readonly FilterChip[]; value: readonly string[]; onChange: (value: string[]) => void; label: string; pull?: number; gather?: boolean; name?: string; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Quatre à douze filtres qui se cumulent, au-dessus d'une liste ou d'une carte.\nÀ éviter : Un choix unique : un contrôle segmenté dit mieux qu'une seule réponse est possible.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- pull : 4\n- gather : true"
+  }
+}

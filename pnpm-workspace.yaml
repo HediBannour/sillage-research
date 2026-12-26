@@ -1,0 +1,11 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+onlyBuiltDependencies:
+  - esbuild
+  - sharp
+overrides:
+  # @lume/element 0.16.2 attend un nom que classy-solid 0.4.4 a changé.
+  classy-solid: 0.4.3
+  # Faille GHSA-wp8c-jm64-5g84, sans correctif en version 7. Lume l'amène pour un outil de compilation que rien ici n'appelle.
+  parse5: ^8.1.1

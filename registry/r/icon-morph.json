@@ -1,0 +1,53 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-morph",
+  "type": "registry:item",
+  "title": "Icon morph",
+  "description": "Ce bouton fait-il encore la même chose ?",
+  "categories": [
+    "transitions",
+    "css",
+    "navigation"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/icon-morph/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/icon-morph.css",
+      "content": "/* icon-morph — les trois mêmes traits dessinent le menu, la croix et la flèche. Rien n'apparaît, tout pivote. */\n:root {\n  --icon-morph-duration: var(--sr-dur-slow, 380ms);\n  --icon-morph-size: 24px;\n  --icon-morph-stroke: 1.75px;\n  --icon-morph-gap: 6px; /* écart entre deux traits du menu */\n}\n.icon-morph {\n  display: inline-grid;\n  place-items: center;\n  width: var(--icon-morph-size);\n  height: var(--icon-morph-size);\n}\n.icon-morph > i {\n  grid-area: 1 / 1;\n  width: 75%;\n  height: var(--icon-morph-stroke);\n  border-radius: 9px;\n  background: currentColor;\n  transition:\n    translate var(--icon-morph-duration) var(--sr-ease-move, ease-in-out),\n    rotate var(--icon-morph-duration) var(--sr-ease-move, ease-in-out),\n    scale var(--icon-morph-duration) var(--sr-ease-move, ease-in-out);\n}\n.icon-morph > i:nth-child(1) {\n  translate: 0 calc(var(--icon-morph-gap) * -1);\n}\n.icon-morph > i:nth-child(3) {\n  translate: 0 var(--icon-morph-gap);\n}\n/* Fermer */\n.icon-morph[data-icon=\"close\"] > i {\n  translate: 0 0;\n}\n.icon-morph[data-icon=\"close\"] > i:nth-child(1) {\n  rotate: 45deg;\n}\n.icon-morph[data-icon=\"close\"] > i:nth-child(2) {\n  scale: 0 1;\n}\n.icon-morph[data-icon=\"close\"] > i:nth-child(3) {\n  rotate: -45deg;\n}\n/* Revenir : le trait du milieu devient la hampe, les deux autres la pointe. */\n.icon-morph[data-icon=\"back\"] > i:nth-child(1) {\n  translate: -24% calc(var(--icon-morph-size) * -0.13);\n  rotate: -42deg;\n  scale: 0.52 1;\n}\n.icon-morph[data-icon=\"back\"] > i:nth-child(3) {\n  translate: -24% calc(var(--icon-morph-size) * 0.13);\n  rotate: 42deg;\n  scale: 0.52 1;\n}\n.icon-morph:dir(rtl)[data-icon=\"back\"] {\n  rotate: 180deg;\n}\n@media (prefers-reduced-motion: reduce) {\n  .icon-morph > i {\n    transition: none;\n  }\n}\n[data-motion=\"reduce\"] .icon-morph > i {\n  transition: none;\n}\n\n/* HTML attendu :\n\n<button type=\"button\" aria-label=\"Fermer le menu\">\n  <span class=\"icon-morph\" data-icon=\"close\" aria-hidden=\"true\"><i></i><i></i><i></i></span>\n</button>\n*/\n"
+    }
+  ],
+  "docs": "Un fichier CSS, à importer une fois : sillage/transitions/icon-morph.css. Le HTML attendu est à la fin.",
+  "meta": {
+    "family": "transitions",
+    "group": "Changements d'état",
+    "file": "craft/transitions/icon-morph/transition.css",
+    "line": "Trois traits, trois sens",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--icon-morph-duration",
+        "value": "var(--sr-dur-slow, 380ms)",
+        "description": ""
+      },
+      {
+        "name": "--icon-morph-size",
+        "value": "24px",
+        "description": ""
+      },
+      {
+        "name": "--icon-morph-stroke",
+        "value": "1.75px",
+        "description": ""
+      },
+      {
+        "name": "--icon-morph-gap",
+        "value": "6px",
+        "description": "écart entre deux traits du menu"
+      }
+    ],
+    "usage": "<button type=\"button\" aria-label=\"Fermer le menu\">\n  <span class=\"icon-morph\" data-icon=\"close\" aria-hidden=\"true\"><i></i><i></i><i></i></span>\n</button>",
+    "prompt": "Applique la transition « Icon morph » de Sillage Research à l'élément concerné. Elle répond à cette question : Ce bouton fait-il encore la même chose ?\nFichier : craft/transitions/icon-morph/transition.css\nInstallation : npx shadcn@latest add HediBannour/sillage-research/icon-morph\nVariables : --icon-morph-duration, --icon-morph-size, --icon-morph-stroke, --icon-morph-gap\nRéglages choisis :\n{{reglages}}\nGarde le bloc prefers-reduced-motion.",
+    "defaults": "- --icon-morph-duration : var(--sr-dur-slow, 380ms)\n- --icon-morph-size : 24px\n- --icon-morph-stroke : 1.75px\n- --icon-morph-gap : 6px"
+  }
+}

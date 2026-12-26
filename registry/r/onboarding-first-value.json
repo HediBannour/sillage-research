@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "onboarding-first-value",
+  "type": "registry:item",
+  "title": "Le premier résultat utile",
+  "description": "Raccourcit le chemin entre l'inscription et le premier résultat utile, en mesurant où les gens s'arrêtent, en repoussant ce qui peut l'être et en partant de leurs vraies données. Utiliser quand beaucoup de comptes sont créés et peu reviennent, quand l'installation est longue, ou avant de refaire l'accueil d'un produit. Ne pas utiliser pour attirer plus de visites, ni pour former une nouvelle recrue.",
+  "categories": [
+    "skills",
+    "produit"
+  ],
+  "files": [
+    {
+      "path": "skills/produit/onboarding-first-value/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/onboarding-first-value/SKILL.md",
+      "content": "---\nname: onboarding-first-value\ndescription: Raccourcit le chemin entre l'inscription et le premier résultat utile, en mesurant où les gens s'arrêtent, en repoussant ce qui peut l'être et en partant de leurs vraies données. Utiliser quand beaucoup de comptes sont créés et peu reviennent, quand l'installation est longue, ou avant de refaire l'accueil d'un produit. Ne pas utiliser pour attirer plus de visites, ni pour former une nouvelle recrue.\nmetadata:\n  domain: produit\n  version: \"1.0\"\n---\n\n# Le premier résultat utile\n\nPersonne ne s'inscrit pour découvrir un produit. On s'inscrit pour obtenir quelque chose avant de refermer l'onglet. Une visite guidée en sept bulles est presque toujours le signe que ce quelque chose arrive trop tard.\n\n## Quand l'activer\n\n- « 1 000 inscrits, 80 actifs », une installation que les gens repoussent au lendemain.\n\n## Quand ne pas l'activer\n\n- Trop peu d'inscriptions pour voir un motif : regarder dix personnes, avec `usability-test-script`.\n- Les gens restent un mois puis partent : `cohort-retention-read`.\n- Ils s'arrêtent dans un formulaire précis : `form-completion-audit`.\n\n## Procédure\n\n### 1. Définir le premier résultat\n\nUn fait observable qui prouve que le produit a servi : « a vu une relance prête pour sa propre facture ». Pas « a terminé la visite ». Vérifier dans les données : les personnes qui l'ont atteint reviennent-elles davantage ? C'est un indice, pas une preuve de cause.\n\n### 2. Chronométrer la réalité\n\nAvec un compte neuf, un téléphone et un vrai fichier. Compter étapes, champs, courriels à ouvrir, décisions à prendre. Noter le temps jusqu'au premier résultat.\n\n### 3. Trouver la chute\n\n| Étape | Arrivés | Passés | Temps médian |\n|---|---|---|---|\n\nPrendre la **plus grande perte en personnes**, pas en pourcentage. Lire cinq parcours réels à cet endroit.\n\n### 4. Classer chaque étape\n\n- **Nécessaire avant** : sans elle, aucun résultat.\n- **Nécessaire après** : mot de passe, équipe, logo, facturation. Elle descend.\n- **Déductible** : fuseau, langue, secteur d'après le fichier. On la propose remplie.\n- **Pour nous** : « Comment nous avez-vous connus ? » Elle sort, ou devient facultative à la fin.\n\n### 5. Montrer avec leurs données\n\nUn exemple prêt aide à comprendre, mais il n'est pas le résultat. Le chemin court : l'exemple est déjà là, un bouton « Avec mon fichier ». Quand c'est impossible, une saisie d'une seule ligne.\n\n### 6. Aider au moment du blocage\n\nPas de visite. Une aide au bon endroit, déclenchée par une hésitation réelle. Pour les cas difficiles, une personne : au début, installer à la place du client apprend plus que tout.\n\n### 7. Mesurer le bon délai\n\nPart des inscrits qui atteignent le premier résultat **en une séance**, et retour à sept jours. Changer une chose à la fois. Avec peu de monde, comparer des semaines et le dire.\n\n### 8. Rendre\n\nLa définition, le chemin actuel chronométré, la chute principale avec des cas réels, le chemin proposé, ce qui est déplacé ou retiré, la mesure.\n\n## Exemples\n\n### Réussi : onze étapes devenues quatre\n\n> Premier résultat : voir le planning de la semaine. Avant : 11 étapes, 14 minutes. Équipe, logo et horaires d'ouverture demandés **avant**. Après : importer ou coller cinq noms, choisir un modèle, voir le planning. Le reste arrive au moment de partager. 3 minutes.\n\n### Réussi : le blocage n'était pas là\n\n> La chute se situe au courriel de confirmation : 38 % n'y cliquent jamais. La confirmation passe après le premier résultat, exigée seulement pour envoyer.\n\n### Contre-exemple : la visite en sept bulles\n\n> « Voici le menu ! » « Voici vos réglages ! » `Suivant` `Suivant` `Passer`. Puis une page vide.\n\nOn a montré l'écran, pas le résultat.\n\n## Limites et modes d'échec\n\n- Dans un produit d'équipe, le premier résultat dépend d'autres personnes : mesurer aussi l'arrivée de la deuxième.\n- Retarder la vérification d'une adresse peut ouvrir la porte aux abus : garder une limite avant l'envoi.\n- Un premier résultat rapide n'en garantit pas un deuxième.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Produit",
+    "domain": "produit",
+    "file": "skills/produit/onboarding-first-value/SKILL.md",
+    "evals": "skills/produit/onboarding-first-value/eval.json",
+    "cases": 5,
+    "prompt": "Installe le skill « onboarding-first-value » (skills/produit/onboarding-first-value/SKILL.md) dans le dossier de skills de ce projet, puis applique-le à ma demande.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/onboarding-first-value"
+  }
+}

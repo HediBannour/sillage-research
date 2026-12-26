@@ -1,0 +1,65 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "popover-origin",
+  "type": "registry:item",
+  "title": "Popover origin",
+  "description": "D'où vient ce menu ?",
+  "categories": [
+    "transitions",
+    "css",
+    "navigation",
+    "clavier"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/popover-origin/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/popover-origin.css",
+      "content": "/* popover-origin — un menu s'ouvre depuis le coin exact de son bouton, et repart plus vite. */\n:root {\n  --popover-origin-in: var(--sr-dur-base, 230ms);\n  --popover-origin-out: var(--sr-dur-quick, 150ms);\n  --popover-origin-scale: 0.95;\n  --popover-origin-gap: 6px;\n}\n.popover-origin {\n  margin: var(--popover-origin-gap) 0 0;\n  inset: auto;\n  position-area: block-end span-inline-end;\n  position-try-fallbacks: flip-block, flip-inline;\n  transform-origin: 0 0;\n  /* État fermé : ces durées sont celles de la sortie. */\n  opacity: 0;\n  scale: var(--popover-origin-scale);\n  transition:\n    opacity var(--popover-origin-out) var(--sr-ease-exit, ease-out),\n    scale var(--popover-origin-out) var(--sr-ease-exit, ease-out),\n    overlay var(--popover-origin-out) allow-discrete,\n    display var(--popover-origin-out) allow-discrete;\n}\n.popover-origin:dir(rtl) {\n  transform-origin: 100% 0;\n}\n.popover-origin:popover-open {\n  opacity: 1;\n  scale: 1;\n  transition-duration: var(--popover-origin-in);\n  transition-timing-function: var(--sr-ease-enter, ease-out);\n}\n@starting-style {\n  .popover-origin:popover-open {\n    opacity: 0;\n    scale: var(--popover-origin-scale);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  :root {\n    --popover-origin-scale: 1;\n  }\n}\n[data-motion=\"reduce\"] .popover-origin {\n  --popover-origin-scale: 1;\n}\n\n/* HTML attendu :\n\n<!-- L'ancre est implicite : le bouton qui porte popovertarget. Aucun JavaScript. -->\n<button type=\"button\" popovertarget=\"actions\">Actions</button>\n<div id=\"actions\" popover class=\"popover-origin\">\n  <button type=\"button\">Renommer</button>\n  <button type=\"button\">Dupliquer</button>\n</div>\n*/\n"
+    }
+  ],
+  "docs": "Un fichier CSS, à importer une fois : sillage/transitions/popover-origin.css. Le HTML attendu est à la fin.",
+  "meta": {
+    "family": "transitions",
+    "group": "Entrées",
+    "file": "craft/transitions/popover-origin/transition.css",
+    "line": "Le menu naît de son bouton",
+    "needs": [
+      {
+        "what": "Placement par ancre",
+        "since": "Chrome et Edge 129, Firefox 147, Safari 26",
+        "without": "Le menu s'ouvre à la suite de son bouton, sans se retourner au bord de l'écran."
+      },
+      {
+        "what": "Sortie jouée au-dessus de la page",
+        "since": "Chrome et Edge 117",
+        "without": "Elle se joue aussi, mais passe sous un élément posé plus haut."
+      }
+    ],
+    "variables": [
+      {
+        "name": "--popover-origin-in",
+        "value": "var(--sr-dur-base, 230ms)",
+        "description": ""
+      },
+      {
+        "name": "--popover-origin-out",
+        "value": "var(--sr-dur-quick, 150ms)",
+        "description": ""
+      },
+      {
+        "name": "--popover-origin-scale",
+        "value": "0.95",
+        "description": ""
+      },
+      {
+        "name": "--popover-origin-gap",
+        "value": "6px",
+        "description": ""
+      }
+    ],
+    "usage": "<!-- L'ancre est implicite : le bouton qui porte popovertarget. Aucun JavaScript. -->\n<button type=\"button\" popovertarget=\"actions\">Actions</button>\n<div id=\"actions\" popover class=\"popover-origin\">\n  <button type=\"button\">Renommer</button>\n  <button type=\"button\">Dupliquer</button>\n</div>",
+    "prompt": "Applique la transition « Popover origin » de Sillage Research à l'élément concerné. Elle répond à cette question : D'où vient ce menu ?\nFichier : craft/transitions/popover-origin/transition.css\nInstallation : npx shadcn@latest add HediBannour/sillage-research/popover-origin\nVariables : --popover-origin-in, --popover-origin-out, --popover-origin-scale, --popover-origin-gap\nRéglages choisis :\n{{reglages}}\nGarde le bloc prefers-reduced-motion.",
+    "defaults": "- --popover-origin-in : var(--sr-dur-base, 230ms)\n- --popover-origin-out : var(--sr-dur-quick, 150ms)\n- --popover-origin-scale : 0.95\n- --popover-origin-gap : 6px"
+  }
+}

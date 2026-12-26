@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-progressive-reasoning-steps",
+  "type": "registry:item",
+  "title": "Progressive Reasoning Steps",
+  "description": "Une ligne qui avance, un détail qui s'ouvre",
+  "categories": [
+    "demos",
+    "agents"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/reasoning-steps"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Interfaces IA et agents",
+    "file": "packages/demos/17-progressive-reasoning-steps.json",
+    "component": "reasoning-steps",
+    "inspiration": "ChatGPT et Gemini : ce que fait le modèle pendant l'attente.",
+    "why": [
+      "Une étape remplace l'autre au même endroit : la réponse ne descend pas pendant la lecture.",
+      "L'attente a un contenu, elle paraît plus courte et se comprend.",
+      "À la fin, tout se résume en une ligne que l'on peut rouvrir."
+    ],
+    "when": "Une réponse de plus de trois secondes, qui passe par plusieurs recherches.",
+    "avoid": "Une attente d'une seconde : l'indicateur ne ferait que clignoter.",
+    "prompt": "Reproduis le geste « Progressive Reasoning Steps » avec le composant reasoning-steps de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/reasoning-steps\nPourquoi il fonctionne :\n- Une étape remplace l'autre au même endroit : la réponse ne descend pas pendant la lecture.\n- L'attente a un contenu, elle paraît plus courte et se comprend.\n- À la fin, tout se résume en une ligne que l'on peut rouvrir.\nÀ utiliser : Une réponse de plus de trois secondes, qui passe par plusieurs recherches.\nÀ éviter : Une attente d'une seconde : l'indicateur ne ferait que clignoter.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

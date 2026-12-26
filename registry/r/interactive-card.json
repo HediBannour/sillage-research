@@ -1,0 +1,151 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "interactive-card",
+  "type": "registry:component",
+  "title": "Interactive Card",
+  "description": "Une carte qui a une épaisseur : elle s'incline sous le pointeur, se fait tourner à la main et montre son verso.",
+  "categories": [
+    "interactions",
+    "pointeur",
+    "clavier",
+    "css"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/interactive-card.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/interactive-card.tsx",
+      "content": "\"use client\";\n\nimport { useCallback, useEffect, useImperativeHandle, useRef, useState, type ComponentProps, type PointerEvent, type ReactNode } from \"react\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\n\nexport interface InteractiveCardProps extends Omit<ComponentProps<\"div\">, \"aria-label\" | \"children\" | \"onPointerCancel\" | \"onPointerDown\" | \"onPointerLeave\" | \"onPointerMove\" | \"onPointerUp\" | \"role\"> {\n  /** Nom de la carte, lu par les lecteurs d'écran. */\n  label: string;\n  /** Recto. */\n  front: ReactNode;\n  /** Verso. Sans lui, la carte s'incline mais ne se retourne pas. */\n  back?: ReactNode;\n  /**\n   * Épaisseur en pixels. La tranche se voit dès que la carte s'incline.\n   * @default 6\n   */\n  thickness?: number;\n  /**\n   * Inclinaison maximale sous le pointeur, en degrés.\n   * @default 9\n   */\n  tilt?: number;\n  /**\n   * Force du reflet qui balaie la surface, de 0 à 1.\n   * @default 0.5\n   */\n  sheen?: number;\n  /** Côté visible, si vous le pilotez. */\n  flipped?: boolean;\n  /** Appelé quand la carte se retourne. */\n  onFlip?: (flipped: boolean) => void;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  /** Taille de la carte. */\n  className?: string;\n}\n\nconst LABELS = { flip: \"Retourner la carte\" };\nconst DRAG = 6;\n\n/** Écrit la position dans le style. Le reflet est une bande fixe dans la pièce : c'est la carte qui passe dessous. */\nfunction pose(el: HTMLElement | null, x: number, y: number) {\n  if (!el) return;\n  const away = ((((y + 90) % 180) + 180) % 180) - 90;\n  el.style.transform = `rotateX(${x.toFixed(2)}deg) rotateY(${y.toFixed(2)}deg)`;\n  el.style.setProperty(\"--sheen-at\", `${(50 + away * 2.6 + x * 1.6).toFixed(1)}%`);\n}\n\n/** Une carte qui a une épaisseur : elle s'incline sous le pointeur, se fait tourner à la main et montre son verso. */\nexport function InteractiveCard({ label, front, back, thickness = 6, tilt = 9, sheen = 0.5, flipped, onFlip, labels, className = \"\", ref, ...rest }: InteractiveCardProps) {\n  const words = { ...LABELS, ...labels };\n  const host = useRef<HTMLDivElement>(null);\n  useImperativeHandle(ref, () => host.current as HTMLDivElement, []);\n  const body = useRef<HTMLDivElement>(null);\n  const reduced = useReducedMotion(host);\n  const [own, setOwn] = useState(false);\n  const turned = flipped ?? own;\n  // Angles courants, vitesses et cibles : aucun rendu React par image.\n  const now = useRef({ x: 0, y: turned ? 180 : 0, vx: 0, vy: 0, tx: 0, ty: 0, base: turned ? 180 : 0, frame: 0, last: 0 });\n  const drag = useRef<{ x: number; from: number; moved: boolean; time: number; speed: number } | null>(null);\n\n  const run = useCallback(() => {\n    const s = now.current;\n    if (s.frame) return;\n    s.last = 0;\n    const step = (time: number) => {\n      const delta = s.last ? Math.min(0.032, (time - s.last) / 1000) : 1 / 60;\n      s.last = time;\n      const held = drag.current?.moved ?? false;\n      const goalY = held ? s.ty : s.base + s.ty;\n      s.vx += ((s.tx - s.x) * 130 - s.vx * 17) * delta;\n      s.vy += ((goalY - s.y) * (held ? 420 : 95) - s.vy * (held ? 40 : 15)) * delta;\n      s.x += s.vx * delta;\n      s.y += s.vy * delta;\n      const still = Math.abs(s.tx - s.x) + Math.abs(goalY - s.y) < 0.02 && Math.abs(s.vx) + Math.abs(s.vy) < 0.05;\n      if (still) Object.assign(s, { x: s.tx, y: goalY, vx: 0, vy: 0 });\n      pose(body.current, s.x, s.y);\n      s.frame = still ? 0 : requestAnimationFrame(step);\n    };\n    s.frame = requestAnimationFrame(step);\n  }, []);\n\n  /** Un demi-tour part du côté le plus proche : la carte ne revient jamais sur ses pas. */\n  useEffect(() => {\n    const s = now.current;\n    const side = ((Math.round(s.base / 180) % 2) + 2) % 2 === 1;\n    if (side !== turned) s.base += 180;\n    if (reduced) {\n      cancelAnimationFrame(s.frame);\n      Object.assign(s, { x: 0, y: s.base, vx: 0, vy: 0, tx: 0, ty: 0, frame: 0 });\n      pose(body.current, 0, s.base);\n    } else run();\n  }, [turned, reduced, run]);\n  useEffect(() => {\n    const s = now.current;\n    return () => {\n      cancelAnimationFrame(s.frame);\n      s.frame = 0;\n    };\n  }, []);\n\n  const flip = (next = !turned) => {\n    if (!back) return;\n    setOwn(next);\n    if (next !== turned) onFlip?.(next);\n  };\n\n  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {\n    if (reduced) return;\n    const s = now.current;\n    // Bouton relâché ailleurs : la carte n'est plus tenue.\n    if (event.buttons === 0) drag.current = null;\n    const d = drag.current;\n    if (d && back && (d.moved || Math.abs(event.clientX - d.x) > DRAG)) {\n      if (!d.moved) {\n        d.moved = true;\n        d.from = s.y;\n        event.currentTarget.setPointerCapture(event.pointerId);\n      }\n      const goal = d.from + (event.clientX - d.x) * 0.55;\n      d.speed = (goal - s.ty) / Math.max(1, event.timeStamp - d.time);\n      d.time = event.timeStamp;\n      s.ty = goal;\n      s.tx = 0;\n    } else if (event.pointerType === \"mouse\") {\n      const box = event.currentTarget.getBoundingClientRect();\n      const px = (event.clientX - box.left) / box.width - 0.5;\n      const py = (event.clientY - box.top) / box.height - 0.5;\n      s.ty = px * 2 * tilt;\n      s.tx = -py * 2 * tilt;\n    }\n    run();\n  };\n  const release = (event: PointerEvent<HTMLDivElement>) => {\n    const d = drag.current;\n    drag.current = null;\n    const s = now.current;\n    if (!d?.moved) return;\n    s.ty = 0;\n    // Geste repris par le système : la carte revient à sa face. Lâchée avec de l'élan, elle finit son tour ; sinon elle retombe au plus proche.\n    if (event.type === \"pointercancel\") return run();\n    s.base = Math.round((s.y + Math.max(-1, Math.min(1, d.speed)) * 90) / 180) * 180;\n    if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);\n    flip(((s.base / 180) % 2 + 2) % 2 === 1);\n    run();\n  };\n  const leave = () => {\n    if (drag.current?.moved) return;\n    now.current.tx = 0;\n    now.current.ty = 0;\n    run();\n  };\n\n  const slices = Math.max(0, Math.min(16, Math.round(thickness)));\n  const face = \"absolute inset-0 overflow-hidden rounded-(--sr-radius-panel) bg-(--sr-card) backface-hidden\";\n  const light = (\n    <span\n      aria-hidden=\"true\"\n      className=\"pointer-events-none absolute inset-0\"\n      style={{ opacity: sheen, background: \"linear-gradient(105deg, transparent calc(var(--sheen-at, 50%) - 26%), color-mix(in oklab, var(--sr-ink) 20%, transparent) var(--sheen-at, 50%), transparent calc(var(--sheen-at, 50%) + 14%))\" }}\n    />\n  );\n  return (\n    <div {...rest}\n      ref={host}\n      role=\"group\"\n      aria-label={label}\n      onPointerDown={(e) => {\n        if (e.button === 0 && e.isPrimary && !(e.target as Element).closest(\"a, button, input\")) drag.current = { x: e.clientX, from: 0, moved: false, time: e.timeStamp, speed: 0 };\n      }}\n      onPointerMove={onPointerMove}\n      onPointerUp={release}\n      onPointerCancel={release}\n      onPointerLeave={leave}\n      className={`[:where(&)]:relative touch-pan-y select-none [perspective:1100px] ${back ? \"mb-14 cursor-grab active:cursor-grabbing\" : \"\"} ${className}`}\n    >\n      <div ref={body} className=\"relative size-full transform-3d\">\n        {/* La tranche : des feuilles d'un pixel, plus claires au bord pour accrocher la lumière. */}\n        {Array.from({ length: slices }, (_, i) => (\n          <span\n            key={i}\n            aria-hidden=\"true\"\n            className=\"absolute inset-0 rounded-(--sr-radius-panel) border border-(--sr-edge) bg-(--sr-lift)\"\n            style={{ transform: `translateZ(${i + 0.5 - slices / 2}px)`, borderColor: i === 0 || i === slices - 1 ? \"var(--sr-ink-3)\" : undefined }}\n          />\n        ))}\n        <div className={face} inert={turned} style={{ transform: `translateZ(${slices / 2 + 0.5}px)` }}>\n          {front}\n          {light}\n        </div>\n        {back && (\n          <div className={face} inert={!turned} style={{ transform: `rotateY(180deg) translateZ(${slices / 2 + 0.5}px)` }}>\n            {back}\n            {light}\n          </div>\n        )}\n      </div>\n      {back && (\n        <button\n          type=\"button\"\n          aria-pressed={turned}\n          onClick={() => flip()}\n          className=\"absolute -bottom-14 left-1/2 min-h-10 -translate-x-1/2 rounded-(--sr-radius-control) px-4 text-(length:--sr-text-sm)/[1.45] font-medium whitespace-nowrap text-(--sr-ink-2) outline-(--sr-mark) hover:bg-(--sr-lift) hover:text-(--sr-ink) focus-visible:outline-2\"\n        >\n          {words.flip}\n        </button>\n      )}\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * Vrai si le système demande moins de mouvement, ou si l'élément vit sous un\n * conteneur `data-motion=\"reduce\"`. Se met à jour si l'un des deux change.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Montrer et convaincre",
+    "file": "packages/ui/interactions/interactive-card.tsx",
+    "export": "InteractiveCard",
+    "line": "Une carte qui a une épaisseur",
+    "when": "Un objet que l'on possède : carte de membre, billet, badge, moyen de paiement. Le verso porte une information utile.",
+    "avoid": "Chaque carte d'une grille : l'effet se remarque plus que le contenu. Un texte long, difficile à lire incliné.",
+    "weight": {
+      "first": 2.1
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Nom de la carte, lu par les lecteurs d'écran."
+      },
+      {
+        "name": "front",
+        "type": "ReactNode",
+        "required": true,
+        "description": "Recto."
+      },
+      {
+        "name": "back",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Verso. Sans lui, la carte s'incline mais ne se retourne pas."
+      },
+      {
+        "name": "thickness",
+        "type": "number",
+        "required": false,
+        "default": "6",
+        "description": "Épaisseur en pixels. La tranche se voit dès que la carte s'incline."
+      },
+      {
+        "name": "tilt",
+        "type": "number",
+        "required": false,
+        "default": "9",
+        "description": "Inclinaison maximale sous le pointeur, en degrés."
+      },
+      {
+        "name": "sheen",
+        "type": "number",
+        "required": false,
+        "default": "0.5",
+        "description": "Force du reflet qui balaie la surface, de 0 à 1."
+      },
+      {
+        "name": "flipped",
+        "type": "boolean",
+        "required": false,
+        "description": "Côté visible, si vous le pilotez."
+      },
+      {
+        "name": "onFlip",
+        "type": "(flipped: boolean) => void",
+        "required": false,
+        "description": "Appelé quand la carte se retourne."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Taille de la carte."
+      }
+    ],
+    "types": [
+      {
+        "name": "LABELS",
+        "code": "const LABELS = { flip: \"Retourner la carte\" };"
+      }
+    ],
+    "usage": "<InteractiveCard label=\"Carte de bibliothèque\" front={<Front />} back={<Back />} className=\"aspect-[8/5] w-80\" />",
+    "prompt": "Ajoute InteractiveCard (Sillage Research) à ce projet React 19 et Tailwind v4. Une carte qui a une épaisseur : elle s'incline sous le pointeur, se fait tourner à la main et montre son verso.\nFichier : packages/ui/interactions/interactive-card.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/interactive-card\nImport : import { InteractiveCard } from \"@/components/sillage/interactions/interactive-card\"\nProps : label: string; front: ReactNode; back?: ReactNode; thickness?: number; tilt?: number; sheen?: number; flipped?: boolean; onFlip?: (flipped: boolean) => void; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Un objet que l'on possède : carte de membre, billet, badge, moyen de paiement. Le verso porte une information utile.\nÀ éviter : Chaque carte d'une grille : l'effet se remarque plus que le contenu. Un texte long, difficile à lire incliné.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- thickness : 6\n- tilt : 9\n- sheen : 0.5"
+  }
+}

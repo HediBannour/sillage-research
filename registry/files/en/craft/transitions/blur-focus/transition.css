@@ -1,0 +1,40 @@
+/* blur-focus — one sharp step, the others set back. The eye knows where to land. */
+:root {
+  --blur-focus-duration: var(--sr-dur-slow, 380ms);
+  --blur-focus-radius: 3px;
+  --blur-focus-dim: 0.5; /* opacity of the steps set back */
+}
+.blur-focus > * {
+  transition:
+    filter var(--blur-focus-duration) var(--sr-ease-move, ease-in-out),
+    opacity var(--blur-focus-duration) linear;
+}
+/* Nothing is blurred as long as no step is chosen. */
+.blur-focus:has(> [data-on]) > * {
+  filter: blur(var(--blur-focus-radius));
+  opacity: var(--blur-focus-dim);
+}
+/* Hovering or reaching a step makes it sharp: the blur suggests, it does not forbid. */
+.blur-focus > :is([data-on], :hover, :focus-within) {
+  filter: blur(0) !important;
+  opacity: 1 !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .blur-focus > * {
+    transition: opacity 120ms linear;
+    filter: none !important;
+  }
+}
+[data-motion="reduce"] .blur-focus > * {
+  transition: opacity 120ms linear;
+  filter: none !important;
+}
+
+/* Expected HTML:
+
+<ol class="blur-focus">
+  <li data-on aria-current="step">Pierce the sections</li>
+  <li>Pass the first thread</li>
+  <li>Tighten without folding</li>
+</ol>
+*/

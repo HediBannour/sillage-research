@@ -1,0 +1,117 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "skeleton-reveal",
+  "type": "registry:component",
+  "title": "Zero-Shift Skeleton",
+  "description": "Un chargement dont rien ne bouge à l'arrivée : chaque barre occupe exactement la place du texte à venir.",
+  "categories": [
+    "interactions",
+    "attente",
+    "texte"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/skeleton-reveal.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/skeleton-reveal.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from \"react\";\n\nexport interface SkeletonRevealProps extends Omit<ComponentProps<\"div\">, \"aria-busy\" | \"children\"> {\n  /** Vrai quand le contenu réel est arrivé. */\n  ready: boolean;\n  /**\n   * Le composant réel, rempli de données d'exemple de la bonne longueur tant que `ready` est faux.\n   * Chaque ligne de texte, image, icône et champ devient une barre de même place et de même taille.\n   */\n  children: ReactNode;\n  /**\n   * Attente avant de montrer les barres, en millisecondes. Une réponse plus rapide ne clignote pas.\n   * @default 180\n   */\n  delay?: number;\n  /**\n   * Durée minimale des barres une fois montrées, en millisecondes.\n   * @default 420\n   */\n  hold?: number;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = { loading: \"Chargement\" };\n\n/** Ce qui se remplace d'un bloc. `data-bar` force un bloc là où l'on veut une seule barre. */\nconst WHOLE = \"img, svg, video, canvas, picture, input, textarea, select, button, [data-bar]\";\n\n/** Le contour de chaque ligne de texte et de chaque image, à sa place exacte, en un seul tracé. `soft` : l'arrondi d'une ligne. */\nfunction barsOf(root: HTMLElement, soft: string): string {\n  const base = root.getBoundingClientRect();\n  const scale = base.width / root.offsetWidth || 1;\n  const bars: string[] = [];\n  const add = (box: DOMRect, radius: string, inset: number) => {\n    // Un texte réservé aux lecteurs d'écran n'occupe qu'un pixel : il n'a pas de barre.\n    if (box.width < 3 || box.height < 3) return;\n    const [w, h] = [box.width / scale, (box.height * (1 - inset * 2)) / scale];\n    const given = Number.parseFloat(radius) || 0;\n    const r = Math.min(radius.includes(\"%\") ? (given * w) / 100 : given, w / 2, h / 2);\n    const turn = (x: number, y: number) => `a${r} ${r} 0 0 1 ${x} ${y}`;\n    bars.push(`M${(box.x - base.x) / scale + r} ${(box.y - base.y + box.height * inset) / scale}h${w - 2 * r}${turn(r, r)}v${h - 2 * r}${turn(-r, r)}h${2 * r - w}${turn(-r, -r)}v${2 * r - h}${turn(r, -r)}z`);\n  };\n  const range = document.createRange();\n  const read = (node: Node) => {\n    if (node instanceof Text) {\n      if (!node.data.trim()) return;\n      range.selectNodeContents(node);\n      for (const line of range.getClientRects()) add(line, soft, 0.16);\n    } else if (node instanceof Element) {\n      if (node.matches(WHOLE)) add(node.getBoundingClientRect(), getComputedStyle(node).borderRadius, 0);\n      else node.childNodes.forEach(read);\n    }\n  };\n  root.childNodes.forEach(read);\n  return bars.join(\"\");\n}\n\n/** Un chargement dont rien ne bouge à l'arrivée : les barres occupent la place exacte du texte réel, déjà posé dessous. */\nexport function SkeletonReveal({ ready, children, delay = 180, hold = 420, labels, className = \"\", ...rest }: SkeletonRevealProps) {\n  const words = { ...LABELS, ...labels };\n  const stage = useRef<HTMLDivElement>(null);\n  const [shown, setShown] = useState(false);\n  const cover = useRef<HTMLDivElement>(null);\n  const since = useRef(0);\n\n  useEffect(() => {\n    if (!ready) {\n      const timer = setTimeout(() => {\n        since.current = Date.now();\n        setShown(true);\n      }, delay);\n      return () => clearTimeout(timer);\n    }\n    const left = since.current === 0 ? 0 : Math.max(0, hold - (Date.now() - since.current));\n    const timer = setTimeout(() => {\n      since.current = 0;\n      setShown(false);\n    }, left);\n    return () => clearTimeout(timer);\n  }, [ready, delay, hold]);\n\n  const waiting = !ready || shown;\n  useLayoutEffect(() => {\n    const [el, over] = [stage.current, cover.current];\n    if (!waiting || !el || !over) return;\n    const observer = new ResizeObserver(() => (over.style.clipPath = `path(\"${barsOf(el, getComputedStyle(over).borderTopLeftRadius)}\")`));\n    observer.observe(el);\n    return () => observer.disconnect();\n  }, [waiting, children]);\n\n  // Le texte d'exemple n'est jamais visible, dans aucune balise : on pourrait le prendre pour un vrai montant.\n  const veil = \"forced-color-adjust-none text-transparent select-none [&_*]:text-transparent! [&_:is(img,svg,video,canvas,picture,input,textarea,select,button)]:opacity-0\";\n  return (\n    <div {...rest} className={`[:where(&)]:relative ${className}`} aria-busy={waiting}>\n      <style href=\"sr-skeleton\" precedence=\"default\">{`@keyframes sr-skeleton { from { transform: translateX(-100%); } to { transform: translateX(200%); } }`}</style>\n      <span role=\"status\" className=\"sr-only\">{shown ? words.loading : \"\"}</span>\n      <div ref={stage} inert={waiting} aria-hidden={waiting || undefined} className={waiting ? veil : \"[&_*]:[transition:color_var(--sr-dur-slow)]\"}>\n        {children}\n      </div>\n      {waiting && (\n        // Une seule lueur passe derrière la découpe de toutes les barres. Elle glisse même quand la page est occupée à charger.\n        <div ref={cover} aria-hidden=\"true\" className={`pointer-events-none absolute inset-0 rounded-(--sr-radius-inner) bg-(--sr-lift) transition-opacity duration-(--sr-dur-base) [clip-path:inset(50%)] forced-colors:bg-[GrayText] ${shown ? \"\" : \"opacity-0\"}`}>\n          <span className=\"absolute inset-y-0 left-0 w-1/2 animate-[sr-skeleton_1.6s_linear_infinite] bg-[linear-gradient(100deg,transparent,var(--sr-rule-strong),transparent)] [animation-play-state:var(--sr-loop)]\" />\n        </div>\n      )}\n    </div>\n  );\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-radius-inner": "4px",
+        "--sr-dur-base": "230ms",
+        "--sr-dur-slow": "380ms",
+        "--sr-loop": "running",
+        "--sr-lift": "#e9e9ec",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-lift": "#e9e9ec",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-lift": "#1b1b1f",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms",
+          "--sr-dur-slow": "120ms",
+          "--sr-loop": "paused"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms",
+        "--sr-dur-slow": "120ms",
+        "--sr-loop": "paused"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Dire ce qui se passe",
+    "file": "packages/ui/interactions/skeleton-reveal.tsx",
+    "export": "SkeletonReveal",
+    "line": "Les barres sont déjà à la bonne place",
+    "when": "Une fiche ou une liste dont la forme est connue avant son contenu, et qui met plus de deux dixièmes de seconde à venir.",
+    "avoid": "Un contenu dont on ignore la longueur : mieux vaut une seule ligne d'attente que dix barres fausses.",
+    "weight": {
+      "first": 1.4
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "ready",
+        "type": "boolean",
+        "required": true,
+        "description": "Vrai quand le contenu réel est arrivé."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": true,
+        "description": "Le composant réel, rempli de données d'exemple de la bonne longueur tant que `ready` est faux. Chaque ligne de texte, image, icône et champ devient une barre de même place et de même taille."
+      },
+      {
+        "name": "delay",
+        "type": "number",
+        "required": false,
+        "default": "180",
+        "description": "Attente avant de montrer les barres, en millisecondes. Une réponse plus rapide ne clignote pas."
+      },
+      {
+        "name": "hold",
+        "type": "number",
+        "required": false,
+        "default": "420",
+        "description": "Durée minimale des barres une fois montrées, en millisecondes."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "LABELS",
+        "code": "const LABELS = { loading: \"Chargement\" };"
+      }
+    ],
+    "usage": "<SkeletonReveal ready={profile !== null}>\n  <Profile {...(profile ?? SAMPLE)} />\n</SkeletonReveal>",
+    "prompt": "Ajoute SkeletonReveal (Sillage Research) à ce projet React 19 et Tailwind v4. Un chargement dont rien ne bouge à l'arrivée : chaque barre occupe exactement la place du texte à venir.\nFichier : packages/ui/interactions/skeleton-reveal.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/skeleton-reveal\nImport : import { SkeletonReveal } from \"@/components/sillage/interactions/skeleton-reveal\"\nProps : ready: boolean; children: ReactNode; delay?: number; hold?: number; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Une fiche ou une liste dont la forme est connue avant son contenu, et qui met plus de deux dixièmes de seconde à venir.\nÀ éviter : Un contenu dont on ignore la longueur : mieux vaut une seule ligne d'attente que dix barres fausses.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- delay : 180\n- hold : 420"
+  }
+}

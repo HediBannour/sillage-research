@@ -1,0 +1,44 @@
+/* badge-pop — the badge grows from the point where it is attached. It greets a rise, never a drop. */
+:root {
+  --badge-pop-duration: var(--sr-dur-slow, 380ms);
+  --badge-pop-from: 0.4; /* starting size */
+  --badge-pop-origin: 0% 100%; /* corner turned toward the icon */
+}
+.badge-pop {
+  transform-origin: var(--badge-pop-origin);
+  transition:
+    scale var(--sr-dur-quick, 150ms) var(--sr-ease-exit, ease-out),
+    opacity var(--sr-dur-quick, 150ms) linear;
+}
+/* To replay when the number goes up: change the element's key, it will be created again. */
+.badge-pop[data-up] {
+  animation: badge-pop-in var(--badge-pop-duration) var(--sr-ease-settle, ease-out);
+}
+.badge-pop[data-empty] {
+  scale: var(--badge-pop-from);
+  opacity: 0;
+}
+@keyframes badge-pop-in {
+  from {
+    scale: var(--badge-pop-from);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .badge-pop,
+  .badge-pop[data-up] {
+    animation: none;
+    transition: none;
+  }
+}
+[data-motion="reduce"] .badge-pop {
+  animation: none;
+  transition: none;
+}
+
+/* Expected HTML:
+
+<button type="button" aria-label="Messages, 4 unread">
+  <svg aria-hidden="true"></svg>
+  <span class="badge-pop" data-up aria-hidden="true">4</span>
+</button>
+*/

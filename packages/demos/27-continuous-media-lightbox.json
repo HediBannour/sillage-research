@@ -1,0 +1,14 @@
+{
+  "title": "Continuous Media Lightbox",
+  "group": "narration",
+  "component": "media-lightbox",
+  "line": "La vignette et l'image sont le même objet",
+  "inspiration": "Apple Photos et Pinterest : l'image qui grandit depuis sa place.",
+  "why": [
+    "L'image part de sa vignette et y retourne : on ne perd pas sa position dans la grille.",
+    "Tirer vers le bas referme : pas de croix à viser du pouce.",
+    "Un seul axe à la fois : tourner la page ne referme jamais par erreur."
+  ],
+  "use": "Trois à cinquante images que l'on regarde de près, l'une après l'autre.",
+  "avoid": "Une image seule, ou des schémas à zoomer finement."
+}

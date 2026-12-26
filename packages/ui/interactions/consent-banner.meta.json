@@ -1,0 +1,15 @@
+{
+  "title": "Consent Banner",
+  "summary": "Le choix des cookies en une seule page : chaque usage avec son interrupteur, éteint au départ, et deux boutons qui se valent.",
+  "line": "Refuser coûte un clic, comme accepter",
+  "group": "accueil",
+  "rank": 74,
+  "tags": ["formulaire", "clavier"],
+  "when": "Votre site dépose des traceurs qui demandent un accord : publicité, partage vers des réseaux, mesure confiée à un tiers.",
+  "avoid": "Vous n'avez rien à demander : n'affichez rien. Un cookie de connexion, un panier ou une langue ne demandent pas d'accord.",
+  "detail": "Pas de seconde page où cacher le refus : tout est là, et « Tout refuser » a la taille et le poids de « Tout accepter ». Tant que rien n'est choisi, `value` vaut `null`, et rien ne doit être déposé.",
+  "a11y": "Au premier passage il ne prend pas le focus : la page reste lisible et utilisable. Rouvert depuis un lien, il le prend, puis le rend. Chaque interrupteur est lu avec ce qu'il autorise.",
+  "keyboard": [["Espace", "Allumer ou éteindre un usage"], ["Échap", "Fermer sans rien changer, une fois un premier choix fait"]],
+  "usage": "<ConsentBanner open={open} onOpenChange={setOpen} purposes={PURPOSES} value={consent} onChange={save} />",
+  "mini": { "width": 420, "zoom": 0.76 }
+}

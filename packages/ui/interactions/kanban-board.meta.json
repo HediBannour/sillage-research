@@ -1,0 +1,15 @@
+{
+  "title": "Kanban Board",
+  "summary": "Des cartes que l'on fait avancer de colonne en colonne. Une colonne limitée montre ses places libres, et refuse avant que l'on lâche.",
+  "line": "La colonne pleine le dit avant",
+  "group": "rangement",
+  "rank": 57,
+  "tags": ["geste", "liste", "clavier"],
+  "when": "Un travail qui passe par des étapes, avec un plafond sur certaines : des commandes, des candidatures, des tickets.",
+  "avoid": "Un simple ordre dans une liste : Reorder List. Des centaines de cartes : une Data Grid avec un filtre.",
+  "detail": "La limite ne se découvre pas après coup. Chaque place permise est dessinée, et survoler une colonne pleine écrit pourquoi la carte n'y entre pas.",
+  "a11y": "Chaque carte a une poignée. Les flèches la déplacent, une colonne qui refuse est sautée, et le résultat est annoncé. Au doigt, la poignée prend la carte et le reste fait défiler.",
+  "keyboard": [["↑ ↓", "Changer de rang"], ["← →", "Changer de colonne"], ["Échap", "Reposer la carte tenue"]],
+  "usage": "<KanbanBoard label=\"Commandes\" columns={COLUMNS} items={orders} onChange={setOrders} nameOf={(o) => o.title}>{(o) => o.title}</KanbanBoard>",
+  "span": 2
+}

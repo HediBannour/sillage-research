@@ -1,0 +1,41 @@
+{
+  "title": "Chaînon",
+  "line": "Votre agent s’est trompé. Voici où",
+  "summary": "Page d’accueil d’un outil qui trace les agents. À gauche, une réponse absurde ; à droite, la même avec sa chaîne d’étapes à la craie, dont un maillon a lâché. On corrige l’unité, tout ce qui suit se recalcule.",
+  "group": "ai",
+  "rank": 10,
+  "hero": "compare",
+  "moods": [
+    "dark",
+    "technical"
+  ],
+  "inspired": {
+    "name": "LangChain",
+    "href": "https://www.langchain.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "L’invisible dessiné",
+      "text": "LangChain ouvre sur un réseau de lignes dans le noir. Ici, une chaîne à la craie, dont chaque maillon est une vraie étape."
+    },
+    {
+      "part": "features",
+      "title": "Un cycle, pas une liste",
+      "text": "Construire, essayer, mettre en ligne, surveiller : la référence suit la vie d’un agent. Ici aussi, dans cet ordre et numérotés, car ils ne s’échangent pas."
+    },
+    {
+      "part": "extra",
+      "title": "La preuve par le nombre d’essais",
+      "text": "Une bonne réponse ne prouve rien. Soixante chambres repassent l’examen à chaque changement de règle, sous vos yeux."
+    }
+  ],
+  "mood": "Un tableau d’école, de la craie blanche, un peu de jaune et de rouge pâle. Sérieux et malicieux.",
+  "motion": "Le maillon cassé fait pencher tous les suivants ; réparé, la chaîne se remet d’aplomb.",
+  "niche": "Observation et tests d’agents",
+  "uses": [
+    "Un outil de suivi ou de contrôle qualité",
+    "Une école ou un cours en ligne",
+    "Un produit qui doit expliquer une erreur"
+  ]
+}

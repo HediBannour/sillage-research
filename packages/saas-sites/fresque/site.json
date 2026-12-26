@@ -1,0 +1,41 @@
+{
+  "title": "Fresque",
+  "line": "De près des notes, de loin une image",
+  "summary": "Page d’accueil d’un tableau partagé. Deux mille notes collées dessinent une rue ; on s’approche, et l’atelier du jour apparaît dans le soleil. Les idées se trient par leurs mots, on vote, le minuteur tourne.",
+  "group": "collab",
+  "rank": 5,
+  "hero": "bento",
+  "moods": [
+    "light",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Miro",
+    "href": "https://miro.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Le tableau autour du titre",
+      "text": "Miro entoure sa phrase de morceaux de tableau reliés par des courbes, avec des flèches qui portent des prénoms. Ici, le tableau est une vraie case de la page, et les prénoms s’y promènent."
+    },
+    {
+      "part": "extra",
+      "title": "Des chiffres que l’on voit",
+      "text": "La référence aligne des nombres d’utilisateurs. Ici, un seul calcul, mais dessiné : la même fresque en vrai papier, à côté d’une personne."
+    },
+    {
+      "part": "features",
+      "title": "Montrer le travail des autres",
+      "text": "Ses exemples sont pleins de mains et de curseurs. Ici, la table des ressemblances explique pourquoi deux notes se sont rapprochées."
+    }
+  ],
+  "mood": "Du papier quadrillé, des couleurs de notes collantes, un grand soleil jaune. Une salle des fêtes un matin d’atelier.",
+  "motion": "La vue plonge du mur entier jusqu’à une note, puis recule. Les notes glissent quand on les trie.",
+  "niche": "Tableau blanc partagé et ateliers",
+  "uses": [
+    "Un tableau blanc en ligne",
+    "Un outil d’atelier, de vote ou de concertation",
+    "Une page qui veut montrer le tout et le détail"
+  ]
+}

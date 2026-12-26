@@ -1,0 +1,38 @@
+/* fade-rise — une liste arrive dans l'ordre de lecture. Le retard est plafonné : personne n'attend le vingtième. */
+:root {
+  --fade-rise-duration: var(--sr-dur-slow, 380ms);
+  --fade-rise-distance: var(--sr-shift-2, 8px);
+  --fade-rise-step: 45ms; /* retard entre deux éléments */
+  --fade-rise-last: 6; /* au-delà de ce rang, tout arrive ensemble */
+}
+/* --i est le rang, à partir de 0. Les navigateurs récents le trouvent seuls. */
+@supports (order: sibling-index()) {
+  .fade-rise > * {
+    --i: calc(sibling-index() - 1);
+  }
+}
+/* « backwards » et non « both » : une fois posé, l'élément ne garde aucune transformation. */
+.fade-rise > * {
+  --fade-rise-delay: calc(min(var(--i, 0), var(--fade-rise-last)) * var(--fade-rise-step));
+  animation:
+    fade-rise-in calc(var(--fade-rise-duration) * 0.6) linear var(--fade-rise-delay) backwards,
+    fade-rise-up var(--fade-rise-duration) var(--sr-ease-enter, ease-out) var(--fade-rise-delay) backwards;
+}
+@keyframes fade-rise-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-rise-up {
+  from {
+    translate: 0 var(--fade-rise-distance);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fade-rise > * {
+    animation: fade-rise-in 120ms linear;
+  }
+}
+[data-motion="reduce"] .fade-rise > * {
+  animation: fade-rise-in 120ms linear;
+}

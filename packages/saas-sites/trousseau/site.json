@@ -1,0 +1,41 @@
+{
+  "title": "Trousseau",
+  "line": "Une embauche ouvre tout, un départ referme tout",
+  "summary": "Page d’accueil d’un outil qui prépare l’arrivée d’un salarié. Un anneau de clés pend dans la moitié droite : le métier décide des clés, elles s’enfilent une à une, et tombent toutes le jour du départ.",
+  "group": "finance",
+  "rank": 7,
+  "hero": "split",
+  "moods": [
+    "light",
+    "futuristic"
+  ],
+  "inspired": {
+    "name": "Rippling",
+    "href": "https://www.rippling.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Une personne, et tout ce qui la suit",
+      "text": "Rippling montre une fiche d’employée qui réunit salaire, ordinateur, logiciels et carte. Ici, chacun de ces droits est une clé, et la fiche est l’anneau qui les tient."
+    },
+    {
+      "part": "extra",
+      "title": "Ce que l’on n’a pas le droit de voir",
+      "text": "Une de ses images montre une question refusée, faute d’autorisation. Ici, le tableau de la loge répond à la question inverse : qui a encore la clé."
+    },
+    {
+      "part": "hero",
+      "title": "Deux couleurs qui ne s’excusent pas",
+      "text": "Rippling assume le prune et le jaune. Ici, la moutarde porte les mots, l’aubergine porte l’objet, et la ligne entre les deux sépare dire et montrer."
+    }
+  ],
+  "mood": "Moutarde, aubergine, acier brillant. Une loge de gardien où tout est à sa place.",
+  "motion": "Les clés se balancent pour de bon et l’on peut les pousser. Une arrivée les fait tinter, un départ les fait tomber.",
+  "niche": "Arrivées, départs, paie et accès des salariés",
+  "uses": [
+    "Un outil de ressources humaines",
+    "Une gestion d’accès ou de matériel",
+    "Un produit où tout part d’une seule fiche"
+  ]
+}

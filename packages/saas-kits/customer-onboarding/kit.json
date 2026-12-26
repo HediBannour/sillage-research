@@ -1,0 +1,18 @@
+{
+  "title": "Customer Onboarding",
+  "rank": 7,
+  "line": "Mener quelqu’un de l’arrivée au premier résultat, sans compte ni visite guidée",
+  "summary": "Le premier jour d’un client, sur l’exemple d’une page de réservation. Elle s’écrit en une phrase, se voit pendant qu’on l’écrit, et le compte n’est demandé qu’au moment où il sert. Ensuite, les premiers pas se cochent par ce qui est vraiment fait.",
+  "states": [
+    { "id": "new", "label": "Première visite" },
+    { "id": "draft", "label": "Brouillon retrouvé" },
+    { "id": "live", "label": "Le lendemain" }
+  ],
+  "launch": [
+    "Montez `<App />` sur la route où mène votre bouton « Commencer », sans demander de compte avant. Donnez l’adresse de votre page de connexion avec `signIn`.",
+    "Écrivez votre serveur sur le modèle de `Host`, dans `host.ts`. Chaque fonction rend une promesse ; refusée, elle affiche son message, et rien de ce qui était écrit ne se perd.",
+    "Au retour, rendez dans `initial` le brouillon que `keepDraft` a gardé, ou la page déjà en ligne.",
+    "Sur la page publique, montez `Storefront`, de `storefront.tsx`. C’est la pièce de l’aperçu : l’une ne peut pas mentir sur l’autre.",
+    "Pour votre propre produit, réécrivez la phrase dans `sentence.tsx` : trois ou quatre mots à changer, et le résultat à côté. Puis supprimez `sample.ts`."
+  ]
+}

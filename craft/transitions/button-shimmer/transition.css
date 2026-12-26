@@ -1,0 +1,45 @@
+/* button-shimmer — un reflet traverse le bouton une fois, quand le pointeur arrive. */
+:root {
+  --button-shimmer-duration: 700ms;
+  --button-shimmer-angle: 105deg;
+  --button-shimmer-light: color-mix(in oklab, var(--sr-on-veil, white) 28%, transparent);
+}
+.button-shimmer {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+}
+.button-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  translate: -100% 0;
+  mix-blend-mode: plus-lighter; /* de la lumière s'ajoute : un bouton clair s'éclaire, il ne s'assombrit pas */
+  background: linear-gradient(var(--button-shimmer-angle), transparent 25%, var(--button-shimmer-light) 50%, transparent 75%);
+}
+/* Au repos, le reflet est hors du bouton. Quitter le bouton l'y renvoie sans le rejouer. */
+.button-shimmer:is(:focus-visible, [data-on])::after {
+  animation: button-shimmer-pass var(--button-shimmer-duration) var(--sr-ease-move, ease-in-out);
+}
+@media (hover: hover) {
+  .button-shimmer:hover::after {
+    animation: button-shimmer-pass var(--button-shimmer-duration) var(--sr-ease-move, ease-in-out);
+  }
+}
+.button-shimmer:disabled::after {
+  display: none;
+}
+@keyframes button-shimmer-pass {
+  to {
+    translate: 100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button-shimmer::after {
+    display: none;
+  }
+}
+[data-motion="reduce"] .button-shimmer::after {
+  display: none;
+}

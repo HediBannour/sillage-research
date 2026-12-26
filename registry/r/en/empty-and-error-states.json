@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "empty-and-error-states",
+  "type": "registry:item",
+  "title": "The states the mock-up forgets",
+  "description": "Draws up the full list of the states of a screen (empty, partial, waiting, error, forbidden, offline, overfull) and writes for each one what is seen, what is said and what can be done. Use when a screen only exists with its ideal data, before a release, or when support receives screenshots of empty screens. Do not use to redo the visual identity or to fix the breakdown itself.",
+  "categories": [
+    "skills",
+    "design"
+  ],
+  "files": [
+    {
+      "path": "en/skills/empty-and-error-states/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/empty-and-error-states/SKILL.md",
+      "content": "---\nname: empty-and-error-states\ndescription: Draws up the full list of the states of a screen (empty, partial, waiting, error, forbidden, offline, overfull) and writes for each one what is seen, what is said and what can be done. Use when a screen only exists with its ideal data, before a release, or when support receives screenshots of empty screens. Do not use to redo the visual identity or to fix the breakdown itself.\nmetadata:\n  domain: design\n  version: \"1.0\"\n  translated-from: \"fr-540c5a58c75a\"\n---\n\n# The states the mock-up forgets\n\nThe mockup shows twelve customers with short names. On the first day, there are none. The next day, the network goes down. A screen is finished when those days are designed.\n\n## When to use it\n\n- “The screen is ready”, with a single, filled mockup.\n- Messages such as “An error occurred” in the product.\n\n## When not to use it\n\n- The outage is happening now: repair it, see `incident-first-hour`.\n- People abandon a form: `form-completion-audit`.\n- The request is about the general tone of the brand.\n\n## Procedure\n\n### 1. Draw up the grid\n\nFor each area that displays data:\n\n| State | Question |\n|---|---|\n| Empty, first time | What to do so that it is no longer empty? |\n| Empty after a filter | How to go back? |\n| Waiting | What do we already know? How long? |\n| Partial | What is missing, and is the rest reliable? |\n| Error by the person | What to correct, and where? |\n| Error on our side | Is the work lost? What to do now? |\n| Forbidden | Who can give access? |\n| Offline | What can still be done? |\n| Too full | 1, 100 and 100,000 rows; a name of 80 characters |\n\nA cell can be “impossible here”, with the reason.\n\n### 2. Tell two kinds of empty apart\n\nThe empty state **at the start** teaches: one sentence, one action. The empty state **of a filter** reassures: “No results for *paid in March*” and a button to remove the filter. Mixing them up makes people think the data has disappeared.\n\n### 3. Write each message in three beats\n\n1. What happened, in the person's words.\n2. What is safe: “Your draft is kept.”\n3. What they can do, as a verb on the button.\n\nNo mechanical apology, no code on its own, no humor when someone has lost something. An error code is useful to support: small, copyable, at the end.\n\n### 4. Do not lie about the wait\n\n- Under 300 ms: nothing. A flash of loading makes it feel slower.\n- From 0.3 to 2 s: a skeleton **in the shape of the content**.\n- Beyond that: say which step is under way. A percentage only if it is real.\n- After 10 s: let people leave and tell them when it is done.\n\n### 5. Put the error in the right place\n\nUnder the field if it concerns a field. At the top of the area if the area failed. Full page only if nothing else can be used. A notification that disappears **never** carries an error to correct.\n\n### 6. Check by provoking\n\nCut the network, answer 500, 403 and an empty list, slow down to 5 seconds, paste a name of 80 characters. Take a screenshot of each. With a screen reader, the error must be announced and focus must go to the first field at fault.\n\n### 7. Deliver\n\nThe filled grid, the final texts, the screenshots or the way to provoke each state, and what remains unanswered.\n\n## Examples\n\n### Good: empty list at the start\n\n> **No invoices yet.** Import last year's, or create the first one. `Import a file` `Create an invoice`\n\nTwo real paths, no drawing of an empty box.\n\n### Good: failed save\n\n> **Your changes are not saved yet.** The connection is down. They stay on this device and will be sent when the network is back. `Try again now`\n\nWe know what is lost: nothing.\n\n### Counterexample: the error that does not help\n\n> 😕 Oops! Something went wrong. Error 0x8004. `OK`\n\nNo cause, no word on the work, no next step. The button closes the only information.\n\n## Limits and failure modes\n\n- Every state designed must exist in the code. An error mockup without a trigger will never be seen.\n- Some errors must not be precise: a refused sign-in does not say whether the address exists.\n- Too many states in one frame often signals a screen doing two jobs.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Design and motion",
+    "domain": "design",
+    "file": "en/skills/empty-and-error-states/SKILL.md",
+    "evals": "skills/design/empty-and-error-states/eval.json",
+    "cases": 5,
+    "prompt": "Install the skill “empty-and-error-states” (en/skills/empty-and-error-states/SKILL.md) in this project's skills folder, then apply it to my request.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/empty-and-error-states"
+  }
+}

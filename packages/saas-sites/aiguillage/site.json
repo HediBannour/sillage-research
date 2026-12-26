@@ -1,0 +1,41 @@
+{
+  "title": "Aiguillage",
+  "line": "Vos services sur un plan de voies",
+  "summary": "Page d’accueil d’une plateforme d’hébergement racontée comme une gare de triage. Les trains de nuit roulent derrière le titre ; plus bas, on touche deux services pour poser une voie entre eux.",
+  "group": "dev",
+  "rank": 4,
+  "hero": "shader",
+  "moods": [
+    "dark",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Railway",
+    "href": "https://railway.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Un paysage, pas un dégradé",
+      "text": "Railway peint une vallée de nuit derrière son titre. Ici, une gare vue d’en haut, avec ses signaux et des trains qui passent vraiment."
+    },
+    {
+      "part": "demo",
+      "title": "L’application est un plan",
+      "text": "Railway montre les services comme des cases reliées sur une toile. Ici, relier deux services pose une voie, et le premier paquet l’emprunte aussitôt."
+    },
+    {
+      "part": "end",
+      "title": "Une métaphore tenue jusqu’au bout",
+      "text": "Le voyage commence dans le nom et finit au bas de la page. Ici, la gare nomme le menu, les heures de pointe, les tarifs et jusqu’à la dernière phrase."
+    }
+  ],
+  "mood": "Bleu de nuit, ambre des signaux, faisceaux de phares. Le calme d’une gare quand tout roule.",
+  "motion": "Les trains roulent lentement et ne s’arrêtent jamais. Une voie posée apparaît en fondu, et les trains y roulent aussitôt.",
+  "niche": "Hébergement de services reliés entre eux",
+  "uses": [
+    "Une plateforme d’infrastructure",
+    "Un outil d’orchestration ou de réseau",
+    "Un service de transport ou de logistique"
+  ]
+}

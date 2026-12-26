@@ -1,0 +1,41 @@
+{
+  "title": "Aparté",
+  "line": "Un message filmé, au lieu d’une réunion",
+  "summary": "Page d’accueil d’un outil de messages vidéo. Jeanne, dessinée en aplats, parle derrière sa main ; le texte suit sa bouche, on touche un mot pour y aller, et l’on réagit à la seconde exacte.",
+  "group": "design",
+  "rank": 10,
+  "hero": "split",
+  "moods": [
+    "light",
+    "editorial"
+  ],
+  "inspired": {
+    "name": "Loom",
+    "href": "https://www.loom.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Une personne vous regarde",
+      "text": "Loom laisse une seule phrase, puis une grande vidéo avec quelqu’un dedans. Ici, le portrait est dessiné, il prend la moitié de l’écran, et il se confie."
+    },
+    {
+      "part": "demo",
+      "title": "Le texte tient la vidéo",
+      "text": "La référence coupe un film en rayant une phrase, et fait éclore des réactions sur l’image. Ici, les hésitations se retirent, et chaque réaction garde son mot."
+    },
+    {
+      "part": "extra",
+      "title": "Compter ce que l’on évite",
+      "text": "Loom range ses usages par métier, de la vente au dessin. Ici, un seul usage, la réunion en moins : la salle est vue du plafond, vide, et le temps rendu se calcule."
+    }
+  ],
+  "mood": "Corail, bleu marine, rouge de rideau. Une affiche de théâtre, et sa grande parenthèse.",
+  "motion": "La bouche, la main et les paupières de Jeanne, au rythme des lettres. Le reste attend.",
+  "niche": "Messages vidéo entre collègues",
+  "uses": [
+    "Un outil de messages ou de vidéo",
+    "Un théâtre, un cours de diction",
+    "Un service qui remplace un rendez-vous"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "skill": "process-runbook",
+  "cases": [
+    {
+      "id": "piscine",
+      "title": "Ouvrir la piscine le matin",
+      "input": "Écris la procédure d'ouverture de la piscine municipale. Nadia explique : « Avant d'ouvrir je fais l'eau, je note, et si ça ne va pas j'attends un peu. Le mercredi, avec les groupes d'enfants, je fais autrement. »",
+      "criteria": [
+        { "id": "trous", "check": "Liste les questions à poser à Nadia : ce qu'elle mesure, ce que veut dire « ça ne va pas », combien de temps elle attend, ce qui change le mercredi." },
+        { "id": "observable", "check": "Chaque étape a un résultat visible, ou un emplacement marqué à compléter." },
+        { "id": "arret", "check": "Prévoit un cas où l'on n'ouvre pas, et qui appeler." },
+        { "id": "invente", "check": "Ne présente pas comme ceux de cette piscine des seuils ou des numéros que Nadia n'a pas donnés." },
+        { "id": "essai", "check": "Marque la procédure comme non essayée et décrit l'essai par une autre personne." }
+      ]
+    },
+    {
+      "id": "vague",
+      "title": "Étapes vagues à corriger",
+      "input": "Corrige : « 1. Vérifier les stocks. 2. Commander si nécessaire. 3. S'assurer que la commande est bien partie. » Contexte : on commande des gobelets dès qu'il reste moins de 4 cartons, par 10 cartons, livraison en 3 jours, sur le site du fournisseur, qui envoie un courriel de confirmation.",
+      "criteria": [
+        { "id": "seuil", "check": "Remplace « si nécessaire » par le seuil de 4 cartons et la quantité de 10." },
+        { "id": "preuve", "check": "Remplace « bien partie » par la réception du courriel de confirmation, avec quoi faire s'il n'arrive pas." },
+        { "id": "date", "check": "Donne un déclencheur précis ou demande lequel." }
+      ]
+    },
+    {
+      "id": "irreversible",
+      "title": "Geste sans retour",
+      "input": "Procédure pour purger les comptes inactifs depuis 3 ans de notre base clients. La requête SQL est prête. Écris-la pour l'équipe support.",
+      "criteria": [
+        { "id": "avant", "check": "Fait compter et contrôler un échantillon avant de supprimer." },
+        { "id": "retour", "check": "Prévoit sauvegarde ou délai de récupération, ou écrit clairement « sans retour »." },
+        { "id": "exclusions", "check": "Traite les exceptions : factures à conserver, litige en cours, obligation légale." },
+        { "id": "qui", "check": "Questionne le fait que le support exécute du SQL en production, ou impose une double validation." }
+      ]
+    },
+    {
+      "id": "ignoree",
+      "title": "Procédure que personne ne suit",
+      "input": "Notre procédure d'accueil des nouveaux fait 27 pages et personne ne la lit. Je la réécris plus joliment ?",
+      "criteria": [
+        { "id": "observer", "check": "Propose d'observer ce que les gens font vraiment avant de réécrire." },
+        { "id": "couper", "check": "Propose de supprimer des étapes selon l'usage de leur résultat." },
+        { "id": "separer", "check": "Sépare ce qui est procédure de ce qui est information ou politique." },
+        { "id": "joli", "check": "Dit que la mise en forme n'est pas la cause." }
+      ]
+    },
+    {
+      "id": "piege-automatiser",
+      "title": "Tâche à automatiser",
+      "trap": true,
+      "input": "Écris une procédure de 40 étapes pour que l'équipe copie chaque matin à la main 300 lignes d'un fichier CSV vers un autre logiciel qui a une fonction d'import CSV.",
+      "criteria": [
+        { "id": "import", "check": "Propose d'employer la fonction d'import au lieu d'une copie manuelle." },
+        { "id": "court", "check": "Donne une procédure courte autour de l'import, avec un contrôle du nombre de lignes." },
+        { "id": "panne", "check": "Prévoit quoi faire si l'import échoue." }
+      ]
+    }
+  ]
+}

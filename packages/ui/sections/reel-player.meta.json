@@ -1,0 +1,16 @@
+{
+  "title": "Reel Player",
+  "summary": "Un showreel en chapitres. Le temps se voit, on saute d'un travail à l'autre, et une touche arrête tout.",
+  "line": "Un showreel que l'on parcourt par chapitres",
+  "group": "showreel",
+  "rank": 20,
+  "span": 1,
+  "tags": ["image", "clavier", "attente"],
+  "when": "En tête d'un portfolio ou d'une page de lancement : trois à huit extraits courts, chacun avec son titre.",
+  "avoid": "Une vidéo longue avec du son, ou un film dont l'ordre raconte quelque chose : un lecteur vidéo ordinaire convient mieux.",
+  "detail": "Une barre par chapitre, aussi longue que lui : on voit le montage avant de le regarder. Chaque barre est l'horloge de son chapitre, si bien que l'image et le temps ne se décalent pas. Une vidéo posée dans un chapitre suit la pause.",
+  "a11y": "Le lecteur a un bouton de pause, et s'arrête hors de l'écran ou dans un onglet caché. Avec le mouvement réduit, il ne part jamais seul. Le titre du chapitre est annoncé quand la lecture est arrêtée.",
+  "keyboard": [["Flèches", "Chapitre précédent ou suivant"], ["Espace", "Lit ou met en pause, sur le bouton"], ["Tab", "Parcourt les chapitres"]],
+  "usage": "<ReelPlayer label=\"Travaux récents\" chapters={chapters} />",
+  "mini": {"fill": true, "zoom": 0.8}
+}

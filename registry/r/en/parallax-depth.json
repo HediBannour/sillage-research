@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "parallax-depth",
+  "type": "registry:item",
+  "title": "Parallax depth",
+  "description": "What is in front?",
+  "categories": [
+    "transitions",
+    "css",
+    "defilement",
+    "image"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/parallax-depth/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/parallax-depth.css",
+      "content": "/* parallax-depth — layers that scroll at different speeds. The browser follows the scroll, without a script. */\n:root {\n  --parallax-depth-travel: 48px; /* travel of the nearest layer */\n}\n.parallax-depth {\n  position: relative;\n  overflow: clip;\n  view-timeline: --parallax-depth block;\n}\n/* --depth: 0 for a distant, fixed layer, 1 for the nearest. Each layer sticks out of the frame by its travel. */\n.parallax-depth > [data-plane] {\n  position: absolute;\n  inset: calc(var(--parallax-depth-travel) * -1) 0;\n}\n/* Without scroll-driven animation, the layers stay in place: the image is complete. */\n@supports (animation-timeline: view()) {\n  .parallax-depth > [data-plane] {\n    animation: parallax-depth-drift linear both;\n    animation-timeline: --parallax-depth;\n  }\n}\n@keyframes parallax-depth-drift {\n  from {\n    translate: 0 calc(var(--depth, 0) * var(--parallax-depth-travel));\n  }\n  to {\n    translate: 0 calc(var(--depth, 0) * var(--parallax-depth-travel) * -1);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .parallax-depth > [data-plane] {\n    animation: none;\n  }\n}\n[data-motion=\"reduce\"] .parallax-depth > [data-plane] {\n  animation: none;\n}\n\n/* Expected HTML:\n\n<figure class=\"parallax-depth\">\n  <img data-plane style=\"--depth: 0\" src=\"sky.svg\" alt=\"\">\n  <img data-plane style=\"--depth: 0.4\" src=\"ridge.svg\" alt=\"\">\n  <img data-plane style=\"--depth: 1\" src=\"firs.svg\" alt=\"\">\n</figure>\n*/\n"
+    }
+  ],
+  "docs": "One CSS file, to import once: sillage/transitions/parallax-depth.css. The expected HTML is at the end.",
+  "meta": {
+    "family": "transitions",
+    "group": "Scroll",
+    "file": "craft/transitions/parallax-depth/transition.css",
+    "line": "Each layer scrolls at its own speed",
+    "needs": [
+      {
+        "what": "Animation driven by scrolling",
+        "since": "Chrome and Edge 115, Firefox 159, Safari 26",
+        "without": "The image stays still, in full."
+      }
+    ],
+    "variables": [
+      {
+        "name": "--parallax-depth-travel",
+        "value": "48px",
+        "description": "travel of the nearest layer"
+      }
+    ],
+    "usage": "<figure class=\"parallax-depth\">\n  <img data-plane style=\"--depth: 0\" src=\"sky.svg\" alt=\"\">\n  <img data-plane style=\"--depth: 0.4\" src=\"ridge.svg\" alt=\"\">\n  <img data-plane style=\"--depth: 1\" src=\"firs.svg\" alt=\"\">\n</figure>",
+    "prompt": "Apply the Sillage Research transition “Parallax depth” to the element concerned. It answers this question: What is in front?\nFile: craft/transitions/parallax-depth/transition.css\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/parallax-depth\nVariables: --parallax-depth-travel\nChosen settings:\n{{reglages}}\nKeep the prefers-reduced-motion block.",
+    "defaults": "- --parallax-depth-travel: 48px"
+  }
+}

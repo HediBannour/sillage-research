@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "first-30-days-plan",
+  "type": "registry:item",
+  "title": "The first thirty days",
+  "description": "Prepares the arrival of a new person with the accesses before the first day, a first real contribution in the first week, useful meetings, written expectations at 30 days and questions to correct the welcome. Use when someone arrives, changes teams or returns from a long absence, or when arrivals go badly. Do not use to recruit, or for the onboarding of a product's customers.",
+  "categories": [
+    "skills",
+    "rh"
+  ],
+  "files": [
+    {
+      "path": "en/skills/first-30-days-plan/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/first-30-days-plan/SKILL.md",
+      "content": "---\nname: first-30-days-plan\ndescription: Prepares the arrival of a new person with the accesses before the first day, a first real contribution in the first week, useful meetings, written expectations at 30 days and questions to correct the welcome. Use when someone arrives, changes teams or returns from a long absence, or when arrivals go badly. Do not use to recruit, or for the onboarding of a product's customers.\nmetadata:\n  domain: hr\n  version: \"1.0\"\n  translated-from: \"fr-f3dda7c4ca70\"\n---\n\n# The first thirty days\n\nThe first week tells the person whether they were expected. Three days without access, then forty pages to read, answer no.\n\n## When to use it\n\n- A start date is known, a return from long leave, “new people take six months”.\n\n## When not to use it\n\n- The person has not been chosen yet: `structured-hiring-loop`.\n- Welcoming customers: `onboarding-first-value`.\n- The person is leaving: `employee-offboarding`.\n\n## Procedure\n\n### 1. Write what “it's going well” means at 30 days\n\nThree observable sentences: “Handles simple requests alone.” “Knows whom to ask for what.” “Has suggested an improvement.” Give them **on the first day**, not at the review.\n\n### 2. Prepare before the arrival\n\nContract and formalities, equipment, accounts tested, desk, lunch on the first day, a message with the time, the address and the name of the person welcoming them. Test a brand-new account: half of all bad first days are decided there.\n\n### 3. Name two people\n\n- **The manager**: the direction, the expectations, 30 minutes a week.\n- **The buddy**: the questions people do not dare to ask. One hour a day in the first week, **taken off their workload**.\n\n### 4. Give real work before Friday\n\nSmall, useful, finished, visible. Correct a page, handle a case, ship a fix. Not an exercise. The person thus goes through the whole circuit: tool, review, delivery.\n\n### 5. Spread out the information\n\n| When | What |\n|---|---|\n| Day 1 | The people, the access rights, why the team exists |\n| Week 1 | The circuit of a piece of work, from the request to the end |\n| Week 2 | The customers: listen to three real exchanges |\n| Week 3 | The rarer rules and tools, with a case |\n| Week 4 | The projects under way, the history of the decisions |\n\nAn introductory meeting must have a reason. Eight in two days leave no memory at all.\n\n### 6. Collect the fresh eye\n\nAsk them to note everything that surprises them, for a month. Read it together on day 10 and on day 30, and **fix at least one thing**. After that, the person will no longer see it.\n\n### 7. Hold three check-ins\n\n- **Day 5**: “What did you lack?”\n- **Day 15**: what works, what blocks, one request from each side.\n- **Day 30**: reread the three sentences, **with facts**. A doubt is stated here, not on the eve of the end of the trial period.\n\n### 8. Deliver\n\nThe pre-arrival list with a person responsible per line, the plan of the four weeks, the first task chosen, the three sentences, the questions of the three check-ins.\n\n## Examples\n\n### Good: useful by Thursday\n\n> Awa joins support. Monday: access tested on Friday, lunch for four. Tuesday: listening to six calls. Thursday: she rewrites a help article that lost her as well; it is published. On day 30, eleven fewer requests on that subject.\n\nHer fresh eye was the tool.\n\n### Good: the return from leave\n\n> Nine months of absence. We do not redo the welcome: a page “what has changed and why”, their former projects and what became of them, a gradual return agreed.\n\n### Counterexample: the pile\n\n> Day 1: the computer arrives on Thursday. “In the meantime, read the wiki.” 214 pages, half of which date from 2021. The buddy is on leave.\n\nWhat the person mostly learns is that nothing was ready.\n\n## Limits and failure modes\n\n- Remotely, the questions cannot be seen: double the short check-ins in the first week.\n- Thirty days are enough to be useful, rarely to be autonomous in a complex job.\n- The trial period has its rules and deadlines: check them with human resources.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Human resources",
+    "domain": "rh",
+    "file": "en/skills/first-30-days-plan/SKILL.md",
+    "evals": "skills/rh/first-30-days-plan/eval.json",
+    "cases": 5,
+    "prompt": "Install the skill “first-30-days-plan” (en/skills/first-30-days-plan/SKILL.md) in this project's skills folder, then apply it to my request.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/first-30-days-plan"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Liquid Chrome Sphere",
+  "summary": "Une bille de métal liquide éclairée comme en studio : ses reflets tournent et sa surface monte vers le pointeur.",
+  "line": "Du métal liquide, attiré par le pointeur",
+  "group": "matiere",
+  "rank": 15,
+  "span": 2,
+  "tags": ["shader", "3d", "pointeur"],
+  "when": "La première image d'une page de lancement, ou une matière abstraite qui doit capter l'œil avant le texte.",
+  "avoid": "Un écran de travail : elle bouge sans rien dire. Pour l'état d'un agent, préférer Thinking Orb.",
+  "detail": "Le métal n'a pas de couleur à lui : tout vient du studio qu'il reflète, avec sa boîte à lumière, ses deux bandes et sa ligne de sol. C'est cette ligne d'horizon qui le fait lire comme du chrome et non comme une bulle.",
+  "a11y": "Décor ignoré par les lecteurs d'écran, sauf si `label` est rempli. En mouvement réduit, une image fixe du même rendu.",
+  "usage": "<LiquidChromeSphere fluidity={0.55} tone=\"steel\" className=\"size-96\" />",
+  "mini": { "fill": true }
+}

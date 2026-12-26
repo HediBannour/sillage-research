@@ -1,0 +1,41 @@
+{
+  "title": "Essaim",
+  "line": "Un lecteur en amène un autre",
+  "summary": "Page d’accueil d’un outil de lettre d’information qui mise sur le bouche-à-oreille. Une abeille par lecteur : on règle qui transmet et combien il en amène, et la nuée grossit, semaine après semaine, par-dessus les cases de la page.",
+  "group": "commerce",
+  "rank": 7,
+  "hero": "bento",
+  "moods": [
+    "light",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Beehiiv",
+    "href": "https://www.beehiiv.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Des lettres larges, puis un damier",
+      "text": "Beehiiv crie trois mots en capitales très larges, puis range six produits dans un damier. Ici, le damier est le premier écran, et une nuée vivante passe par-dessus ses bords."
+    },
+    {
+      "part": "plans",
+      "title": "Le prix au bout du doigt",
+      "text": "Un curseur y donne le tarif selon le nombre d’abonnés. Même geste ici : le prix suit la taille de l’essaim, palier par palier, et chaque ligne est écrite."
+    },
+    {
+      "part": "demo",
+      "title": "Grandir, mais jusqu’où",
+      "text": "Toute leur page parle de croissance, entre portraits et grands nombres. Ici, elle se calcule, et l’on voit aussi ce qui l’arrête : le moment où tout le monde a déjà la lettre."
+    }
+  ],
+  "mood": "Un jaune de miel plein cadre, un brun presque noir, des lettres rondes et larges. Midi en juin, près d’une ruche.",
+  "motion": "Les abeilles suivent leurs voisines, personne n’a dessiné leur vol. Posées, elles se serrent sous une branche et respirent.",
+  "niche": "Lettres d’information et recommandation",
+  "uses": [
+    "Un outil de lettre d’information",
+    "Un programme de parrainage",
+    "Une communauté qui grandit par ses membres"
+  ]
+}

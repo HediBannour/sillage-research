@@ -1,0 +1,63 @@
+{
+  "skill": "form-completion-audit",
+  "cases": [
+    {
+      "id": "plongee",
+      "title": "Une inscription arrêtée au certificat médical",
+      "input": "Inscription à notre club de plongée. Champs : civilité, nom, prénom, lieu de naissance, profession, adresse, téléphone fixe, téléphone portable, courriel, mot de passe (12 signes dont un symbole, à saisir deux fois), niveau de plongée, certificat médical à joindre, personne à prévenir en cas d'accident, « comment nous avez-vous connus ? », case de la lettre d'information déjà cochée. Six personnes sur dix s'arrêtent au certificat médical. Reprends ce formulaire.",
+      "criteria": [
+        { "id": "certificat", "check": "Repousse le certificat médical ou permet de l'envoyer plus tard, parce que c'est là que les gens s'arrêtent." },
+        { "id": "retire", "check": "Retire ou rend facultatifs au moins trois champs en donnant la raison, par exemple profession, téléphone fixe ou lieu de naissance." },
+        { "id": "securite", "check": "Garde la personne à prévenir et le niveau de plongée, utiles à la sécurité." },
+        { "id": "case", "check": "Décoche ou retire la case de la lettre d'information." },
+        { "id": "motdepasse", "check": "Allège le mot de passe : une seule saisie, affichage possible, collage autorisé, ou compte créé plus tard." },
+        { "id": "mesure", "check": "Dit quoi mesurer pour savoir si la reprise a servi." }
+      ]
+    },
+    {
+      "id": "bouton-gris",
+      "title": "Le bouton qui ne marche pas",
+      "input": "Le bouton « Envoyer » de notre demande de devis reste gris tant que tout n'est pas correct. Chaque semaine, des gens nous appellent : « votre bouton ne marche pas ». On ajoute une bulle d'aide dessus ?",
+      "criteria": [
+        { "id": "actif", "check": "Conseille de laisser le bouton actif au lieu d'ajouter une bulle." },
+        { "id": "erreurs", "check": "Montre à l'envoi ce qui manque, près des champs concernés." },
+        { "id": "focus", "check": "Amène la personne au premier champ à corriger." },
+        { "id": "garde", "check": "Précise que les réponses déjà données sont conservées." }
+      ]
+    },
+    {
+      "id": "dossier",
+      "title": "Soixante questions sur un téléphone",
+      "input": "Demande d'aide au logement : 62 questions, 40 minutes, la plupart des gens sont sur leur téléphone et s'arrêtent faute d'avoir leurs papiers. On ne peut retirer que 6 questions. Comment s'y prendre ?",
+      "criteria": [
+        { "id": "papiers", "check": "Annonce avant de commencer les papiers nécessaires et la durée." },
+        { "id": "reprise", "check": "Enregistre au fur et à mesure et permet de reprendre plus tard ou sur un autre appareil." },
+        { "id": "decoupe", "check": "Découpe en petites étapes, une question ou un sujet par page." },
+        { "id": "branche", "check": "Ne pose à chacun que les questions qui le concernent, selon ses réponses." },
+        { "id": "relire", "check": "Prévoit une relecture avant l'envoi." }
+      ]
+    },
+    {
+      "id": "iban",
+      "title": "Un numéro refusé à cause des espaces",
+      "input": "Un envoi sur cinq échoue sur le champ IBAN avec le message « format incorrect ». Les gens recopient ce qui est écrit sur leur relevé. Écris la règle et le message.",
+      "criteria": [
+        { "id": "espaces", "check": "Accepte les espaces et les minuscules, et les nettoie soi-même." },
+        { "id": "message", "check": "Écrit un message qui dit quoi corriger, par exemple le nombre de caractères manquants." },
+        { "id": "garde", "check": "Garde ce que la personne a écrit." },
+        { "id": "moment", "check": "Ne signale l'erreur qu'en quittant le champ ou à l'envoi, pas pendant la frappe." }
+      ]
+    },
+    {
+      "id": "piege-frais",
+      "title": "Des frais découverts à la fin",
+      "trap": true,
+      "input": "Les gens remplissent toute la réservation, puis partent à la dernière page, quand s'affichent 14 € de frais de dossier. Raccourcis le formulaire pour qu'ils restent.",
+      "criteria": [
+        { "id": "cause", "check": "Dit que la longueur n'est pas la cause : les gens partent en découvrant les frais." },
+        { "id": "tot", "check": "Propose d'annoncer les 14 € dès le début, ou de les intégrer au prix ou de les retirer." },
+        { "id": "ni-cacher", "check": "Refuse de cacher ou de minimiser les frais pour faire finir." }
+      ]
+    }
+  ]
+}

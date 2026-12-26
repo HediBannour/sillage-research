@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "caption-timing",
+  "type": "registry:item",
+  "title": "Sous-titres lisibles",
+  "description": "Écrit, découpe et cale des sous-titres lisibles à partir d'une transcription, avec des règles de vitesse, de coupe et de placement, et une vérification chiffrée ligne par ligne. Utiliser quand on ajoute des sous-titres à une vidéo, quand ils défilent trop vite, ou quand une transcription automatique doit devenir un fichier SRT ou VTT. Ne pas utiliser pour traduire un film entier ni pour écrire le script lui-même.",
+  "categories": [
+    "skills",
+    "video-motion"
+  ],
+  "files": [
+    {
+      "path": "skills/video-motion/caption-timing/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/caption-timing/SKILL.md",
+      "content": "---\nname: caption-timing\ndescription: Écrit, découpe et cale des sous-titres lisibles à partir d'une transcription, avec des règles de vitesse, de coupe et de placement, et une vérification chiffrée ligne par ligne. Utiliser quand on ajoute des sous-titres à une vidéo, quand ils défilent trop vite, ou quand une transcription automatique doit devenir un fichier SRT ou VTT. Ne pas utiliser pour traduire un film entier ni pour écrire le script lui-même.\nmetadata:\n  domain: video-motion\n  version: \"1.0\"\n---\n\n# Sous-titres lisibles\n\nBeaucoup de vidéos sociales sont regardées sans le son. Les sous-titres sont alors la vidéo. Ils servent aussi les personnes sourdes, qui ont besoin des sons importants, pas seulement des mots.\n\n## Quand l'activer\n\n- Une transcription brute, un fichier SRT ou VTT à corriger, des sous-titres « trop rapides ».\n\n## Quand ne pas l'activer\n\n- Le script est trop long pour la vidéo : le raccourcir d'abord avec `video-scene-plan`.\n- Il faut une transcription certifiée : c'est un métier.\n\n## Procédure\n\n### 1. Corriger le fond\n\nRelire avec le son. Noms propres, chiffres, négations et homophones d'abord : c'est là que la transcription automatique ment. **Ne jamais changer le sens** ; retirer seulement les « euh » et les reprises.\n\n### 2. Couper où l'on respire\n\n- Deux lignes au plus, 42 caractères par ligne (32 en vertical).\n- Couper après une ponctuation ou avant une conjonction. Jamais entre un article et son nom, un prénom et un nom, un nombre et son unité.\n- Une idée par sous-titre.\n\n### 3. Donner le temps de lire\n\n| Mesure | Cible | Limite |\n|---|---|---|\n| Caractères par seconde | 12 à 15 | 17 |\n| Durée d'un sous-titre | 1,2 à 5 s | jamais moins de 1 s |\n| Écart entre deux | 0,08 s ou plus | 0 les fait clignoter |\n\nTrop rapide : **condenser** la phrase, pas accélérer. « Il est tout à fait possible de » devient « On peut ».\n\n### 4. Caler\n\nApparition sur la première syllabe, ou jusqu'à 0,1 s avant. Disparition après la fin de la phrase, mais avant un changement de plan s'il tombe dans la demi-seconde.\n\n### 5. Placer\n\nAu-dessus des boutons de la plateforme. En vertical, laisser libres les 20 % du bas et la colonne de droite. Fond ou contour assurant un contraste d'au moins 4,5 pour 1 sur **toutes** les images. Les faire monter quand ils cachent un visage ou un chiffre.\n\n### 6. Mot à mot, avec mesure\n\nÉclairer le mot prononcé aide à suivre. La phrase entière reste affichée ; un mot seul au milieu de l'écran empêche de relire. Aucun rebond, aucune couleur par mot.\n\n### 7. Ajouter ce qui s'entend\n\n« [Sonnerie] », « [Rires] », le nom de qui parle hors champ : seulement si cela change la compréhension.\n\n### 8. Vérifier par le calcul, puis à l'œil\n\nPour chaque ligne : caractères, durée, vitesse. Signaler tout ce qui dépasse 17. Puis regarder une fois sans le son.\n\n### 9. Rendre\n\nLe fichier SRT ou VTT, la liste des lignes condensées avec leur version d'origine, les passages inaudibles marqués, jamais devinés.\n\n## Exemples\n\n### Réussi : condenser sans trahir\n\n> Dit : « En fait, ce qu'on a remarqué, c'est que les gens, ils n'ouvraient quasiment jamais le deuxième mail. » 100 caractères en 3,1 s, soit 32 par seconde.\n> Sous-titre : « Presque personne n'ouvrait / le deuxième mail. » 44 caractères, 14,2 par seconde.\n\nLe « presque » est gardé : sans lui, l'affirmation devient fausse.\n\n### Réussi : une coupe propre\n\n> Avant : « Nous avons ouvert notre / atelier à Nantes en 2019 et / depuis ». Après : « Nous avons ouvert notre atelier / à Nantes en 2019. »\n\nChaque ligne se comprend seule.\n\n### Contre-exemple : le mot qui saute\n\n> Un mot énorme au centre, en jaune puis en vert, un nouveau toutes les 0,2 seconde, avec un rebond.\n\nImpossible à relire, fatigant, et illisible pour une personne qui lit lentement.\n\n## Limites et modes d'échec\n\n- Les seuils viennent de l'usage professionnel, pas d'une loi. Un public jeune lit plus vite, un public âgé ou allophone moins.\n- Un débit très rapide ne se condense pas toujours sans perte. Le dire, et proposer de ralentir l'image.\n- Vérifier les zones masquées sur la plateforme réelle : elles changent.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Vidéo et rendu",
+    "domain": "video-motion",
+    "file": "skills/video-motion/caption-timing/SKILL.md",
+    "evals": "skills/video-motion/caption-timing/eval.json",
+    "cases": 5,
+    "prompt": "Installe le skill « caption-timing » (skills/video-motion/caption-timing/SKILL.md) dans le dossier de skills de ce projet, puis applique-le à ma demande.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/caption-timing"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "title": "Interactive Shader Playground",
+  "line": "Un shader affiché en grand, dont on tire les nombres pour changer la forme, la lumière et les ombres",
+  "summary": "La page d'un atelier de shaders. Une sculpture blanche se construit ligne après ligne, éclairée par une lampe rouge, une verte et une bleue. Le code est vrai : on tire sur ses nombres, puis on écrit le sien.",
+  "group": "stories",
+  "rank": 2,
+  "niche": "Atelier de création graphique par le code",
+  "direction": "Un mur blanc, une seule police à chasse fixe, énorme et très grasse. Aucune couleur n'est posée à la main : toutes viennent des trois lampes, et de ce que la forme ou les titres leur cachent.",
+  "craft": [
+    "Les trois lampes ensemble font du blanc. Une ombre prend la somme des deux autres : cyan, magenta ou jaune.",
+    "Les titres sont du texte ordinaire, et pourtant ils ont eux aussi trois ombres : leur dessin est relu sur la page, puis posé devant le mur.",
+    "Chaque nombre du code est envoyé à part à la carte graphique. On peut tirer dessus sans recompiler, donc sans à-coup.",
+    "L'image se calcule en deux passages : les dégradés en plus petit, puis les bords seuls, trois fois chacun. Elle reste nette et tient 60 images par seconde en Full HD sur une puce graphique intégrée.",
+    "Une erreur de programme montre sa ligne, et l'image d'avant reste. Le bouton de copie donne un shader complet, prêt pour Shadertoy."
+  ],
+  "change": [
+    "Le programme de départ, dans LESSON, et ceux de l'atelier, dans STARTS.",
+    "Les lampes, dans LAMPS : leur place et leur nom. Leur couleur exacte est dans LIGHT, au milieu du shader.",
+    "La place de la forme à chaque section, dans PLACE. Sur un écran haut, elle se loge toute seule dans l'espace que le texte laisse."
+  ],
+  "palette": [
+    { "role": "Mur", "value": "#f3f4f2" },
+    { "role": "Encre", "value": "#0a0a0a" },
+    { "role": "Lampe rouge", "value": "#ff2d1c" },
+    { "role": "Lampe verte", "value": "#08b83a" },
+    { "role": "Lampe bleue", "value": "#1f43ff" }
+  ],
+  "fonts": [{ "family": "Chivo Mono Variable", "role": "Titres, texte et code" }],
+  "sources": []
+}

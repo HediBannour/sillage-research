@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "error-nudge",
+  "type": "registry:item",
+  "title": "Error nudge",
+  "description": "Why did my form not go through?",
+  "categories": [
+    "transitions",
+    "css",
+    "formulaire"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/error-nudge/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/error-nudge.css",
+      "content": "/* error-nudge — an entry is refused: the field shakes its head, then explains. */\n:root {\n  --error-nudge-duration: 340ms;\n  --error-nudge-amplitude: var(--sr-shift-1, 4px);\n  --error-nudge-color: var(--sr-bad, #d93a26);\n}\n.error-nudge [data-field] {\n  transition:\n    border-color var(--sr-dur-quick, 150ms) linear,\n    box-shadow var(--sr-dur-quick, 150ms) linear;\n}\n.error-nudge[data-invalid] [data-field] {\n  border-color: var(--error-nudge-color);\n  /* Three back and forths that die down. Plays once, never loops. */\n  animation: error-nudge var(--error-nudge-duration) linear;\n}\n.error-nudge [data-message] {\n  display: grid;\n  grid-template-rows: 0fr;\n  opacity: 0;\n  color: var(--error-nudge-color);\n  transition:\n    grid-template-rows var(--sr-dur-base, 230ms) var(--sr-ease-move, ease-in-out),\n    opacity var(--sr-dur-quick, 150ms) linear;\n}\n.error-nudge [data-message] > * {\n  min-height: 0;\n  overflow: clip;\n}\n/* The message waits for the end of the first back and forth: one signal at a time. */\n.error-nudge[data-invalid] [data-message] {\n  grid-template-rows: 1fr;\n  opacity: 1;\n  transition-delay: calc(var(--error-nudge-duration) * 0.35);\n}\n@keyframes error-nudge {\n  0%, 100% { translate: 0 0; }\n  16% { translate: calc(var(--error-nudge-amplitude) * -1) 0; }\n  38% { translate: calc(var(--error-nudge-amplitude) * 0.75) 0; }\n  60% { translate: calc(var(--error-nudge-amplitude) * -0.4) 0; }\n  80% { translate: calc(var(--error-nudge-amplitude) * 0.2) 0; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .error-nudge[data-invalid] [data-field] {\n    animation: none;\n  }\n}\n[data-motion=\"reduce\"] .error-nudge[data-invalid] [data-field] {\n  animation: none;\n}\n\n/* Expected HTML:\n\n<!-- Set data-invalid and aria-invalid together, on submit and not on every keystroke. -->\n<div class=\"error-nudge\" data-invalid>\n  <label for=\"company-number\">Account number</label>\n  <input id=\"company-number\" data-field aria-invalid=\"true\" aria-describedby=\"company-number-error\" />\n  <div data-message id=\"company-number-error\" role=\"alert\"><p>2 digits are missing: an account number has 14.</p></div>\n</div>\n*/\n"
+    }
+  ],
+  "docs": "One CSS file, to import once: sillage/transitions/error-nudge.css. The expected HTML is at the end.",
+  "meta": {
+    "family": "transitions",
+    "group": "Gestures",
+    "file": "craft/transitions/error-nudge/transition.css",
+    "line": "A refusal you can feel",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--error-nudge-duration",
+        "value": "340ms",
+        "description": ""
+      },
+      {
+        "name": "--error-nudge-amplitude",
+        "value": "var(--sr-shift-1, 4px)",
+        "description": ""
+      },
+      {
+        "name": "--error-nudge-color",
+        "value": "var(--sr-bad, #d93a26)",
+        "description": ""
+      }
+    ],
+    "usage": "<!-- Set data-invalid and aria-invalid together, on submit and not on every keystroke. -->\n<div class=\"error-nudge\" data-invalid>\n  <label for=\"company-number\">Account number</label>\n  <input id=\"company-number\" data-field aria-invalid=\"true\" aria-describedby=\"company-number-error\" />\n  <div data-message id=\"company-number-error\" role=\"alert\"><p>2 digits are missing: an account number has 14.</p></div>\n</div>",
+    "prompt": "Apply the Sillage Research transition “Error nudge” to the element concerned. It answers this question: Why did my form not go through?\nFile: craft/transitions/error-nudge/transition.css\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/error-nudge\nVariables: --error-nudge-duration, --error-nudge-amplitude, --error-nudge-color\nChosen settings:\n{{reglages}}\nKeep the prefers-reduced-motion block.",
+    "defaults": "- --error-nudge-duration: 340ms\n- --error-nudge-amplitude: var(--sr-shift-1, 4px)\n- --error-nudge-color: var(--sr-bad, #d93a26)"
+  }
+}

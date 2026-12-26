@@ -1,0 +1,98 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "bento-grid",
+  "type": "registry:component",
+  "title": "Bento Grid",
+  "description": "Une grille de cases inégales, sans trou à aucune largeur. L'ordre de lecture reste celui de la liste.",
+  "categories": [
+    "interactions",
+    "css",
+    "texte",
+    "image"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/bento-grid.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/bento-grid.tsx",
+      "content": "\"use client\";\n\nimport { useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from \"react\";\n\nexport interface BentoItem {\n  id: string;\n  title: string;\n  text: string;\n  /** Largeur souhaitée, en colonnes. La grille l'élargit s'il resterait un trou. */\n  wide?: 1 | 2 | 3;\n  /** Occupe deux rangées. */\n  tall?: boolean;\n  /** Ce que la case montre : un vrai morceau du produit, pas une icône. */\n  scene?: ReactNode;\n}\n\nexport interface BentoGridProps extends Omit<ComponentProps<\"ul\">, \"children\"> {\n  /** Les cases, dans l'ordre de lecture. */\n  items: readonly BentoItem[];\n  /**\n   * Hauteur d'une rangée, en pixels.\n   * @default 260\n   */\n  row?: number;\n  /**\n   * Colonnes au plus. La grille en perd quand la place manque.\n   * @default 3\n   */\n  columns?: 2 | 3 | 4;\n  className?: string;\n}\n\nexport interface BentoPlace {\n  column: number;\n  row: number;\n  width: number;\n  height: number;\n}\n\n/** Place les cases dans l'ordre, puis étire les voisines pour qu'aucun trou ne reste. */\nexport function packBento(wishes: readonly { wide?: number; tall?: boolean }[], columns: number): BentoPlace[] {\n  const taken: number[][] = [];\n  const at = (r: number, c: number) => taken[r]?.[c];\n  const mark = (i: number, p: BentoPlace) => {\n    for (let r = p.row; r < p.row + p.height; r++) for (let c = p.column; c < p.column + p.width; c++) (taken[r] ??= [])[c] = i;\n  };\n  const places = wishes.map((wish, i): BentoPlace => {\n    const height = wish.tall && columns > 1 ? 2 : 1;\n    for (let row = 0; ; row++)\n      for (let column = 0; column < columns; column++) {\n        let width = 0;\n        while (width < Math.min(wish.wide ?? 1, columns) && column + width < columns && at(row, column + width) === undefined) width++;\n        if (width === 0) continue;\n        const place = { column, row, width, height };\n        mark(i, place);\n        return place;\n      }\n  });\n  for (let row = 0; row < taken.length; row++)\n    for (let column = 0; column < columns; column++) {\n      if (at(row, column) !== undefined) continue;\n      const left = at(row, column - 1);\n      const above = at(row - 1, column);\n      const grown = [left, above].some((i, way) => {\n        const p = i === undefined ? undefined : places[i];\n        if (i === undefined || !p) return false;\n        const free = way === 0 ? Array.from({ length: p.height }, (_, k) => at(p.row + k, column)) : Array.from({ length: p.width }, (_, k) => at(row, p.column + k));\n        if (free.some((x) => x !== undefined)) return false;\n        if (way === 0) p.width++;\n        else p.height++;\n        mark(i, p);\n        return true;\n      });\n      // La case de droite s'étend vers la gauche quand personne d'autre ne peut combler.\n      const right = grown ? undefined : at(row, column + 1);\n      const p = right === undefined ? undefined : places[right];\n      if (right !== undefined && p && p.height === 1) {\n        p.column--;\n        p.width++;\n        mark(right, p);\n      }\n    }\n  return places;\n}\n\n/** Une grille de cases inégales, sans trou à aucune largeur. L'ordre de lecture reste celui de la liste. */\nexport function BentoGrid({ items, row = 260, columns = 3, className = \"\", ref, style, ...rest }: BentoGridProps) {\n  const root = useRef<HTMLUListElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLUListElement, []);\n  /** 0 tant que la largeur n'est pas connue : la page servie se lit déjà, sur autant de colonnes que la place le permet. */\n  const [fit, setFit] = useState(0);\n  useLayoutEffect(() => {\n    const el = root.current;\n    if (!el) return;\n    const measure = () => setFit(Math.max(1, Math.min(columns, Math.floor((el.clientWidth + 12) / 252))));\n    measure();\n    const observer = new ResizeObserver(measure);\n    observer.observe(el);\n    return () => observer.disconnect();\n  }, [columns]);\n  const places = fit ? packBento(items, fit) : [];\n  return (\n    <ul {...rest} ref={root} className={`grid gap-3 text-(--sr-ink) ${className}`} style={{ gridTemplateColumns: `repeat(${fit || \"auto-fit\"}, minmax(${fit ? 0 : \"min(100%, 240px)\"}, 1fr))`, gridAutoRows: fit > 1 ? `${row}px` : \"auto\", ...style }}>\n      {items.map((item, i) => {\n        const p = places[i];\n        return (\n          <li\n            key={item.id}\n            className=\"relative flex min-w-0 flex-col justify-end overflow-hidden rounded-(--sr-radius-panel) border border-(--sr-rule) bg-(--sr-surface)\"\n            style={p && { gridColumn: `${p.column + 1} / span ${p.width}`, gridRow: `${p.row + 1} / span ${p.height}` }}\n          >\n            {item.scene && <div className={`relative flex-1 overflow-hidden ${fit > 1 ? \"min-h-0\" : \"min-h-44\"}`}>{item.scene}</div>}\n            <div className=\"p-5\">\n              <h3 className=\"font-medium text-balance\">{item.title}</h3>\n              <p className=\"mt-1 max-w-prose text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2)\">{item.text}</p>\n            </div>\n          </li>\n        );\n      })}\n    </ul>\n  );\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-panel": "14px",
+        "--sr-surface": "#fafafb",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-surface": "#fafafb",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-surface": "#0b0b0d",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule": "rgb(255 255 255 / 0.08)"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Montrer et convaincre",
+    "file": "packages/ui/interactions/bento-grid.tsx",
+    "export": "BentoGrid",
+    "line": "Des cases inégales, jamais de trou",
+    "when": "Présenter quatre à sept aspects d'un produit, dont un ou deux comptent plus que les autres.",
+    "avoid": "Des éléments de même poids : une grille régulière ou un tableau. Une case sans rien à montrer.",
+    "weight": {
+      "first": 1.1
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "items",
+        "type": "readonly BentoItem[]",
+        "required": true,
+        "description": "Les cases, dans l'ordre de lecture."
+      },
+      {
+        "name": "row",
+        "type": "number",
+        "required": false,
+        "default": "260",
+        "description": "Hauteur d'une rangée, en pixels."
+      },
+      {
+        "name": "columns",
+        "type": "2 | 3 | 4",
+        "required": false,
+        "default": "3",
+        "description": "Colonnes au plus. La grille en perd quand la place manque."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "BentoItem",
+        "code": "interface BentoItem {\n  id: string;\n  title: string;\n  text: string;\n  /** Largeur souhaitée, en colonnes. La grille l'élargit s'il resterait un trou. */\n  wide?: 1 | 2 | 3;\n  /** Occupe deux rangées. */\n  tall?: boolean;\n  /** Ce que la case montre : un vrai morceau du produit, pas une icône. */\n  scene?: ReactNode;\n}"
+      }
+    ],
+    "usage": "<BentoGrid items={[{ id: \"a\", title: \"Devis\", text: \"Signés en ligne\", wide: 2, scene: <Quote /> }]} />",
+    "prompt": "Ajoute BentoGrid (Sillage Research) à ce projet React 19 et Tailwind v4. Une grille de cases inégales, sans trou à aucune largeur. L'ordre de lecture reste celui de la liste.\nFichier : packages/ui/interactions/bento-grid.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/bento-grid\nImport : import { BentoGrid } from \"@/components/sillage/interactions/bento-grid\"\nProps : items: readonly BentoItem[]; row?: number; columns?: 2 | 3 | 4; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Présenter quatre à sept aspects d'un produit, dont un ou deux comptent plus que les autres.\nÀ éviter : Des éléments de même poids : une grille régulière ou un tableau. Une case sans rien à montrer.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- row : 260\n- columns : 3"
+  }
+}

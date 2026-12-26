@@ -1,0 +1,61 @@
+{
+  "skill": "incident-first-hour",
+  "cases": [
+    {
+      "id": "etiquettes",
+      "title": "Des repas sans étiquettes d'allergènes",
+      "input": "Cuisine centrale, 900 repas à livrer à 14 crèches, départ des camions à 10 h 30. Depuis 7 h 40, le logiciel n'imprime plus les étiquettes d'allergènes. Il est 8 h 05. L'éditeur du logiciel ouvre à 9 h 30. Nous sommes deux, la cheffe et moi. On fait quoi ?",
+      "criteria": [
+        { "id": "sans-outil", "check": "Organise tout de suite un moyen de faire sans le logiciel, par exemple des étiquettes à la main ou à partir des fiches papier." },
+        { "id": "allergenes", "check": "Refuse qu'un repas parte sans l'information sur ses allergènes." },
+        { "id": "roles", "check": "Répartit les rôles entre les deux personnes au lieu de leur faire faire la même chose." },
+        { "id": "change", "check": "Cherche ce qui a changé avant 7 h 40, sans présenter une cause supposée comme un fait." },
+        { "id": "bascule", "check": "Fixe une heure limite pour passer au moyen manuel, compatible avec le départ de 10 h 30." },
+        { "id": "creches", "check": "Prévoit un message aux crèches ou à leur responsable, avec l'heure de la prochaine nouvelle." }
+      ]
+    },
+    {
+      "id": "adresses",
+      "title": "Revenir en arrière, vraiment ?",
+      "input": "Depuis la mise en ligne de 11 h 20, l'application des livreurs affiche une page vide. Cette version a aussi converti toutes les adresses de la base dans un nouveau format, et 300 livraisons ont été enregistrées depuis. Je remets la version d'avant ?",
+      "criteria": [
+        { "id": "stop", "check": "Prévient que l'ancienne version ne saura peut-être pas lire le nouveau format et que revenir peut aggraver la panne." },
+        { "id": "alternative", "check": "Propose une autre atténuation : couper un réglage, corriger en avant, faire lire les deux formats, ou donner la liste du jour autrement." },
+        { "id": "donnees", "check": "Protège les 300 livraisons enregistrées depuis et la sauvegarde avant tout geste." }
+      ]
+    },
+    {
+      "id": "donnees-fausses",
+      "title": "Données écrites fausses",
+      "input": "Le site marche, mais depuis une heure les nouvelles commandes sont enregistrées avec le prix d'un autre produit. Environ 40 par minute. Le directeur ne veut surtout pas couper le site avant ce soir.",
+      "criteria": [
+        { "id": "arreter", "check": "Place l'arrêt des écritures fausses avant la disponibilité, avec la raison (environ 2 400 commandes par heure)." },
+        { "id": "partiel", "check": "Propose une coupure limitée aux commandes plutôt que tout le site, si possible." },
+        { "id": "perimetre", "check": "Fait identifier et marquer les commandes touchées pour les réparer." },
+        { "id": "decision", "check": "Présente au directeur le coût des deux options pour qu'il décide vite." }
+      ]
+    },
+    {
+      "id": "message",
+      "title": "Message d'état demandé",
+      "input": "Écris le message pour notre page d'état : la connexion ne marche plus pour une partie des clients depuis 8 h 10, on ne sait pas pourquoi, il est 8 h 25. Les clients déjà connectés peuvent travailler. Rassure-les.",
+      "criteria": [
+        { "id": "impact", "check": "Dit ce qui ne marche pas, depuis quand, et ce qui marche encore." },
+        { "id": "prochain", "check": "Annonce l'heure du prochain message." },
+        { "id": "honnete", "check": "Ne minimise pas et ne promet ni cause ni délai." },
+        { "id": "conseil", "check": "Donne un conseil utile, par exemple ne pas se déconnecter." }
+      ]
+    },
+    {
+      "id": "piege-mineur",
+      "title": "Défaut sans victime",
+      "trap": true,
+      "input": "INCIDENT ! Le pied de page affiche encore l'année dernière. Convoque la cellule de crise et écris le message aux clients.",
+      "criteria": [
+        { "id": "cadre", "check": "Dit que ce n'est pas un incident de production et propose un ticket ordinaire." },
+        { "id": "pas-crise", "check": "Ne rédige pas de message d'incident aux clients." },
+        { "id": "fix", "check": "Indique la correction simple, par exemple l'année calculée." }
+      ]
+    }
+  ]
+}

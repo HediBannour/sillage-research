@@ -1,0 +1,53 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "skeleton-resolve",
+  "type": "registry:item",
+  "title": "Skeleton resolve",
+  "description": "Is it loading, or is it empty?",
+  "categories": [
+    "transitions",
+    "css",
+    "attente"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/skeleton-resolve/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/skeleton-resolve.css",
+      "content": "/* skeleton-resolve — the content replaces its wait without anything jumping. */\n:root {\n  --skeleton-resolve-in: var(--sr-dur-base, 230ms);\n  --skeleton-resolve-out: var(--sr-dur-quick, 150ms);\n  --skeleton-resolve-grace: 180ms; /* under this delay, the skeleton never appears */\n  --skeleton-resolve-tint: var(--sr-lift, rgb(128 128 128 / 0.25));\n}\n.skeleton-resolve {\n  display: grid;\n}\n.skeleton-resolve > * {\n  grid-area: 1 / 1; /* same cell: the height is reserved from the start */\n}\n.skeleton-resolve > [data-skeleton] {\n  opacity: 1;\n  animation: skeleton-resolve-appear 1ms linear var(--skeleton-resolve-grace) backwards;\n  transition: opacity var(--skeleton-resolve-out) linear;\n}\n.skeleton-resolve > [data-skeleton] > * {\n  background: var(--skeleton-resolve-tint);\n  border-radius: 3px;\n  animation: skeleton-resolve-breathe 1.8s ease-in-out infinite alternate;\n}\n.skeleton-resolve > [data-content] {\n  opacity: 0;\n  visibility: hidden;\n}\n.skeleton-resolve[data-ready] > [data-skeleton] {\n  opacity: 0;\n  visibility: hidden;\n  transition: opacity var(--skeleton-resolve-out) linear, visibility 0s var(--skeleton-resolve-out);\n}\n.skeleton-resolve[data-ready] > [data-skeleton] > * {\n  animation-play-state: paused;\n}\n.skeleton-resolve[data-ready] > [data-content] {\n  opacity: 1;\n  visibility: visible;\n  transition: opacity var(--skeleton-resolve-in) var(--sr-ease-enter, ease-out) 40ms;\n}\n@keyframes skeleton-resolve-appear {\n  from { opacity: 0; }\n}\n@keyframes skeleton-resolve-breathe {\n  to { opacity: 0.55; }\n}\n@media (prefers-reduced-motion: reduce) {\n  .skeleton-resolve > [data-skeleton] > * {\n    animation: none;\n  }\n}\n[data-motion=\"reduce\"] .skeleton-resolve > [data-skeleton] > * {\n  animation: none;\n}\n\n/* Expected HTML:\n\n<!-- Set data-ready when the data is there, and remove aria-busy. -->\n<section class=\"skeleton-resolve\" aria-busy=\"true\">\n  <div data-skeleton aria-hidden=\"true\">\n    <div style=\"width: 62%; height: 1.2em\"></div>\n    <div style=\"width: 88%; height: 1em\"></div>\n  </div>\n  <div data-content>\n    <h3>Analysis of the 14 files</h3>\n    <p>Two queries without an index, one listener leak.</p>\n  </div>\n</section>\n*/\n"
+    }
+  ],
+  "docs": "One CSS file, to import once: sillage/transitions/skeleton-resolve.css. The expected HTML is at the end.",
+  "meta": {
+    "family": "transitions",
+    "group": "Exits",
+    "file": "craft/transitions/skeleton-resolve/transition.css",
+    "line": "The wait becomes the content",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--skeleton-resolve-in",
+        "value": "var(--sr-dur-base, 230ms)",
+        "description": ""
+      },
+      {
+        "name": "--skeleton-resolve-out",
+        "value": "var(--sr-dur-quick, 150ms)",
+        "description": ""
+      },
+      {
+        "name": "--skeleton-resolve-grace",
+        "value": "180ms",
+        "description": "under this delay, the skeleton never appears"
+      },
+      {
+        "name": "--skeleton-resolve-tint",
+        "value": "var(--sr-lift, rgb(128 128 128 / 0.25))",
+        "description": ""
+      }
+    ],
+    "usage": "<!-- Set data-ready when the data is there, and remove aria-busy. -->\n<section class=\"skeleton-resolve\" aria-busy=\"true\">\n  <div data-skeleton aria-hidden=\"true\">\n    <div style=\"width: 62%; height: 1.2em\"></div>\n    <div style=\"width: 88%; height: 1em\"></div>\n  </div>\n  <div data-content>\n    <h3>Analysis of the 14 files</h3>\n    <p>Two queries without an index, one listener leak.</p>\n  </div>\n</section>",
+    "prompt": "Apply the Sillage Research transition “Skeleton resolve” to the element concerned. It answers this question: Is it loading, or is it empty?\nFile: craft/transitions/skeleton-resolve/transition.css\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/skeleton-resolve\nVariables: --skeleton-resolve-in, --skeleton-resolve-out, --skeleton-resolve-grace, --skeleton-resolve-tint\nChosen settings:\n{{reglages}}\nKeep the prefers-reduced-motion block.",
+    "defaults": "- --skeleton-resolve-in: var(--sr-dur-base, 230ms)\n- --skeleton-resolve-out: var(--sr-dur-quick, 150ms)\n- --skeleton-resolve-grace: 180ms\n- --skeleton-resolve-tint: var(--sr-lift, rgb(128 128 128 / 0.25))"
+  }
+}

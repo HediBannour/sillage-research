@@ -1,0 +1,41 @@
+{
+  "title": "Servante",
+  "line": "Un écran de gestion sorti d’un tiroir",
+  "summary": "Page d’accueil d’un outil qui fabrique des écrans internes. Une servante d’atelier rouge garde les morceaux d’écran dans sa mousse ; on en sort un, on le relie, et la table des commandes se met à répondre.",
+  "group": "data",
+  "rank": 3,
+  "hero": "bento",
+  "moods": [
+    "light",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Retool",
+    "href": "https://retool.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "L’atelier entier dès l’arrivée",
+      "text": "Retool remplit son premier écran d’applications vues en perspective, avec un champ où décrire la sienne. Ici, le meuble est ouvert, et l’on pose les pièces soi-même."
+    },
+    {
+      "part": "extra",
+      "title": "Les droits ont leur propre section",
+      "text": "Retool consacre une partie de sa page au contrôle et à la sécurité. Ici, ils deviennent un mur d’outils : ce que votre équipe n’a pas laisse sa silhouette peinte."
+    },
+    {
+      "part": "proof",
+      "title": "Montrer ce que les gens ont construit",
+      "text": "Chez Retool, une bande de vraies applications sert de preuve. Ici, trois maisons racontent l’écran qu’elles se sont fait, avant et après."
+    }
+  ],
+  "mood": "Rouge de carrosserie, gris de sol lavé, mousse découpée au couteau. Un garage où tout est à sa place.",
+  "motion": "Un tiroir glisse, une pièce tombe à sa place. Le mouvement dit d’où vient l’outil, puis se tait.",
+  "niche": "Fabrication d’écrans internes",
+  "uses": [
+    "Un outil pour construire des applications d’équipe",
+    "Un catalogue de composants ou de modules",
+    "Un produit qui se vend par ses pièces"
+  ]
+}

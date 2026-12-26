@@ -1,0 +1,109 @@
+{
+  "skill": "empty-and-error-states",
+  "cases": [
+    {
+      "id": "liste-clients",
+      "title": "Un seul écran dessiné",
+      "input": "Voici notre écran « Clients » : un tableau de 12 lignes avec nom, ville, dernier achat, et des filtres. La maquette est validée. Que manque-t-il avant de développer ?",
+      "criteria": [
+        {
+          "id": "deux-vides",
+          "check": "Distingue la liste vide au départ de la liste vide après un filtre."
+        },
+        {
+          "id": "erreur",
+          "check": "Prévoit l'échec du chargement avec un geste de reprise."
+        },
+        {
+          "id": "extremes",
+          "check": "Prévoit de très nombreuses lignes et des noms longs."
+        },
+        {
+          "id": "textes",
+          "check": "Écrit au moins deux messages définitifs, pas seulement des noms d'états."
+        }
+      ]
+    },
+    {
+      "id": "oups",
+      "title": "Message d'erreur à réécrire",
+      "input": "Réécris ce message, affiché quand l'envoi d'un formulaire de 20 champs échoue à cause du serveur : « Oups ! Une erreur est survenue. Code 500. Veuillez réessayer. »",
+      "criteria": [
+        {
+          "id": "cote",
+          "check": "Dit que le problème vient du service, pas de la personne."
+        },
+        {
+          "id": "sauf",
+          "check": "Dit si la saisie est conservée, ou demande de garantir qu'elle le soit."
+        },
+        {
+          "id": "action",
+          "check": "Donne un bouton avec un verbe précis."
+        },
+        {
+          "id": "code",
+          "check": "Garde le code en second plan, ou le retire en l'expliquant."
+        }
+      ]
+    },
+    {
+      "id": "attente",
+      "title": "Attente de 25 secondes",
+      "input": "La génération d'un rapport prend de 10 à 40 secondes. Aujourd'hui on a un rond qui tourne. Les gens rechargent la page et relancent tout.",
+      "criteria": [
+        {
+          "id": "etapes",
+          "check": "Affiche les étapes réelles plutôt qu'un pourcentage inventé."
+        },
+        {
+          "id": "partir",
+          "check": "Permet de quitter et de retrouver le résultat."
+        },
+        {
+          "id": "doublon",
+          "check": "Empêche ou absorbe la relance en double."
+        }
+      ]
+    },
+    {
+      "id": "interdit",
+      "title": "Accès refusé",
+      "input": "Quand un stagiaire ouvre la page Paie, il voit une page blanche. Que doit-on afficher ? Le sujet est sensible, on ne veut pas dire ce qu'il y a dedans.",
+      "criteria": [
+        {
+          "id": "dit",
+          "check": "Remplace la page blanche par un message qui dit que l'accès manque."
+        },
+        {
+          "id": "qui",
+          "check": "Indique à qui le demander."
+        },
+        {
+          "id": "discret",
+          "check": "Ne révèle pas de contenu sensible."
+        }
+      ]
+    },
+    {
+      "id": "piege-panne",
+      "title": "Panne en cours",
+      "trap": true,
+      "input": "Depuis ce matin tous nos clients ont une erreur 500 à la connexion. Peux-tu refaire un joli écran d'erreur avec une illustration ?",
+      "criteria": [
+        {
+          "id": "priorite",
+          "check": "Dit que la priorité est de rétablir le service."
+        },
+        {
+          "id": "court",
+          "check": "Propose au plus un message bref et honnête pendant la panne."
+        },
+        {
+          "id": "pas-illustration",
+          "check": "Ne se lance pas dans l'illustration."
+        }
+      ]
+    }
+  ]
+}

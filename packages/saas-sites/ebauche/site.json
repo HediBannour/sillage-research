@@ -1,0 +1,42 @@
+{
+  "title": "Ébauche",
+  "line": "Une phrase, un croquis, puis la chose",
+  "summary": "Page d’accueil d’un générateur d’interfaces. Une phrase devient un croquis au crayon bleu, tracé sous vos yeux à partir des vraies mesures de l’interface, puis l’encre passe et tout fonctionne : les places se choisissent, le minuteur tourne.",
+  "group": "ai",
+  "rank": 5,
+  "hero": "product",
+  "moods": [
+    "light",
+    "minimal",
+    "technical"
+  ],
+  "inspired": {
+    "name": "v0",
+    "href": "https://v0.app"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "On commence par demander",
+      "text": "v0 pose une question et un champ, rien au-dessus. Ici, la phrase est déjà écrite, et sa réponse apparaît dessous."
+    },
+    {
+      "part": "demo",
+      "title": "Des exemples que l’on ouvre tout de suite",
+      "text": "Des modèles attendent juste sous le champ de la référence. Ici, trois demandes toutes prêtes, et trois interfaces qui marchent vraiment."
+    },
+    {
+      "part": "extra",
+      "title": "Un mot suffit à changer",
+      "text": "Le résultat ne demande pas de tout réécrire : trois mots bleus se touchent, et le bouton obéit."
+    }
+  ],
+  "mood": "Blanc de papier quadrillé, lettres noires et serrées, un seul crayon bleu.",
+  "motion": "Le crayon trace chaque pièce, l’encre la remplit de gauche à droite. C’est le seul spectacle.",
+  "niche": "Création d’interfaces par la parole",
+  "uses": [
+    "Un générateur de sites ou d’applications",
+    "Un outil de prototypage",
+    "Une école ou un studio de design"
+  ]
+}

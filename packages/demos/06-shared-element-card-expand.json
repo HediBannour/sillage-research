@@ -1,0 +1,14 @@
+{
+  "title": "Shared-Element Card Expand",
+  "group": "navigation",
+  "component": "expanding-card",
+  "line": "La carte devient la page, puis redevient carte",
+  "inspiration": "L'App Store d'Apple : la carte du jour qui s'ouvre en grand.",
+  "why": [
+    "C'est le même objet qui grandit : on sait d'où l'on vient et où l'on retombera.",
+    "Le titre et l'image gardent leur place relative, l'œil n'a rien à rechercher.",
+    "Fermer refait le trajet inverse et rend le focus à la carte."
+  ],
+  "use": "Une liste de contenus que l'on parcourt, puis que l'on lit un par un.",
+  "avoid": "Un tableau dense : ouvrir une ligne en plein écran ferait perdre la comparaison."
+}

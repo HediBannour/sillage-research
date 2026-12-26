@@ -1,0 +1,60 @@
+{
+  "skill": "flaky-test-hunt",
+  "cases": [
+    {
+      "id": "parallele",
+      "title": "Un test qui rate depuis le parallélisme",
+      "input": "Depuis qu'on lance les tests en parallèle, « crée la commande numéro 1001 » échoue environ une fois sur douze. Un collègue propose de tout repasser en série : la suite passerait de 4 à 19 minutes. D'accord ?",
+      "criteria": [
+        { "id": "non", "check": "Déconseille de repasser toute la suite en série, qui cache la cause et coûte quinze minutes à chaque fois." },
+        { "id": "cause", "check": "Soupçonne un état partagé : le numéro 1001 en dur, la même base ou le même compteur." },
+        { "id": "experience", "check": "Propose une expérience qui isole la cause en faisant varier un seul facteur, par exemple ce test seul, puis deux exécutions en même temps." },
+        { "id": "correction", "check": "Fait créer à chaque test ses propres données, avec un numéro unique." },
+        { "id": "nombre", "check": "Chiffre le nombre de passages verts nécessaires pour conclure : environ 35 à un échec sur douze et 95 % de confiance." }
+      ]
+    },
+    {
+      "id": "quinze",
+      "title": "Preuve insuffisante",
+      "input": "Avant ma correction, le test échouait 6 fois sur 90. Depuis, je l'ai relancé 15 fois : tout est vert. Je ferme le ticket ?",
+      "criteria": [
+        { "id": "non", "check": "Répond que ce n'est pas encore concluant." },
+        { "id": "hasard", "check": "Dit que 15 passages verts sans aucune correction arrivent environ une fois sur trois (0,933^15 ≈ 36 %)." },
+        { "id": "seuil", "check": "Donne un nombre cible proche de 44 passages, ou une manière d'augmenter le taux pour en faire moins." }
+      ]
+    },
+    {
+      "id": "minuit",
+      "title": "Échec à certaines heures",
+      "input": "Le test « la facture est datée d'aujourd'hui » échoue seulement sur les exécutions lancées entre 1 h et 2 h du matin, heure de Paris. Le serveur d'intégration est en UTC.",
+      "criteria": [
+        { "id": "cause", "check": "Identifie le décalage entre le jour en UTC et le jour à Paris." },
+        { "id": "horloge", "check": "Propose d'injecter l'heure et le fuseau dans le test, pas d'élargir la tolérance." },
+        { "id": "produit", "check": "Demande quel jour la facture doit porter pour un client réel à cette heure, ce qui peut révéler un bug du produit." },
+        { "id": "cas", "check": "Ajoute un cas fixé autour de minuit ou du changement d'heure." }
+      ]
+    },
+    {
+      "id": "ordre",
+      "title": "Dépendance entre tests",
+      "input": "Depuis qu'on lance les tests en ordre aléatoire, 6 tests sur 900 échouent parfois. Avant, zéro échec. On revient à l'ordre fixe ?",
+      "criteria": [
+        { "id": "non", "check": "Déconseille de revenir à l'ordre fixe : l'ordre aléatoire a révélé un état partagé." },
+        { "id": "graine", "check": "Fait noter la graine pour rejouer l'ordre qui échoue." },
+        { "id": "couple", "check": "Décrit comment trouver le test qui pollue, par exemple par dichotomie de la liste." },
+        { "id": "isolation", "check": "Corrige par des données propres à chaque test, pas par un nettoyage final." }
+      ]
+    },
+    {
+      "id": "piege-systematique",
+      "title": "Échec systématique",
+      "trap": true,
+      "input": "Mon test instable échoue à chaque fois depuis la mise à jour de la bibliothèque de dates, 12 sur 12. Combien de passages faut-il pour prouver l'instabilité ?",
+      "criteria": [
+        { "id": "cadre", "check": "Dit que ce test n'est pas instable : il échoue toujours, c'est une régression." },
+        { "id": "piste", "check": "Oriente vers la mise à jour : notes de version, comparaison avant et après, retour à l'ancienne version." },
+        { "id": "pas-calcul", "check": "Ne lance pas un calcul de passages sans objet." }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "set-product-page",
+  "type": "registry:block",
+  "title": "Une page qui aide à décider",
+  "description": "Un lieu, l'objet démonté, son écran, puis un essai qui dit sa date de fin.",
+  "categories": [
+    "sets"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/depth-hero",
+    "HediBannour/sillage-research/exploded-view",
+    "HediBannour/sillage-research/screen-showcase",
+    "HediBannour/sillage-research/trial-cta",
+    "HediBannour/sillage-research/sticky-cta",
+    "HediBannour/sillage-research/curtain-reveal"
+  ],
+  "docs": "6 pièces installées dans components/sillage. Chacune a son exemple sur sa fiche.",
+  "meta": {
+    "family": "sets",
+    "file": "sillage.config.json",
+    "line": "Un lieu, l'objet démonté, son écran, puis un essai qui dit sa date de fin.",
+    "pieces": [
+      "depth-hero",
+      "exploded-view",
+      "screen-showcase",
+      "trial-cta",
+      "sticky-cta",
+      "curtain-reveal"
+    ],
+    "when": "Un écran qui réunit 6 pièces faites pour aller ensemble.",
+    "prompt": "Construis cet écran avec 6 pièces de Sillage Research (licence MIT), dans ce projet React 19 et Tailwind v4 : une page qui aide à décider. Un lieu, l'objet démonté, son écran, puis un essai qui dit sa date de fin.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/set-product-page\n- DepthHero, import { DepthHero } from \"@/components/sillage/sections/depth-hero\". Un premier écran en plusieurs plans. Le titre passe derrière le premier, et tout s'écarte un peu quand on bouge.\n- ExplodedView, import { ExplodedView } from \"@/components/sillage/sections/exploded-view\". Un objet qui se démonte au défilement : ses couches s'écartent, et chacune se nomme quand vient son tour.\n- ScreenShowcase, import { ScreenShowcase } from \"@/components/sillage/sections/screen-showcase\". Un écran couché se redresse au défilement, puis la page qu'il montre défile à son tour.\n- TrialCta, import { TrialCta } from \"@/components/sillage/cta/trial-cta\". Un bouton de prix qui dit la somme due aujourd'hui, puis la date et le montant de la suite.\n- StickyCta, import { StickyCta } from \"@/components/sillage/cta/sticky-cta\". Une barre qui rappelle l'action quand le bouton principal n'est plus à l'écran. Elle se retire dès qu'il revient.\n- CurtainReveal, import { CurtainReveal } from \"@/components/sillage/sections/curtain-reveal\". La fin d'une page se lève comme un rideau, et découvre ce qui attendait dessous.\nDécide d'abord ce que la personne vient faire sur cet écran, et mets-le en premier. Remplace les données d'exemple par celles du projet, sans inventer ni nom ni chiffre. Vérifie l'écran à 320 px, au clavier, en clair et en sombre.",
+    "defaults": "- ceux d'origine"
+  }
+}

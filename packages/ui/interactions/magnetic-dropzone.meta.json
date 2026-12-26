@@ -1,0 +1,27 @@
+{
+  "title": "Magnetic Dropzone",
+  "summary": "Une zone de dépôt qui s'ouvre vers le fichier qu'on approche et refuse avant le lâcher.",
+  "tags": [
+    "pointeur",
+    "formulaire"
+  ],
+  "when": "Déposer un ou plusieurs fichiers, avec un envoi qui prend du temps ou peut échouer.",
+  "avoid": "Un unique petit fichier dans un formulaire court : un champ fichier standard est plus clair.",
+  "detail": "La zone réagit dès qu'un fichier entre dans la fenêtre. Un type refusé est signalé pendant le geste, pas après. Un fichier lâché à côté ne remplace plus la page.",
+  "a11y": "Un bouton « Parcourir » et le collage couvrent tout ce que fait le glisser-déposer. Chaque fichier a sa barre de progression nommée et ses propres boutons.",
+  "keyboard": [
+    [
+      "Entrée",
+      "Ouvrir le sélecteur de fichiers"
+    ],
+    [
+      "Ctrl ou Cmd + V",
+      "Envoyer une image copiée"
+    ]
+  ],
+  "usage": "<MagneticDropzone accept=\".pdf,image/*\" maxBytes={10_000_000} hint=\"PDF ou image, 10 Mo au plus\" onUpload={upload} />",
+  "line": "Le refus arrive avant le lâcher",
+  "group": "champs",
+  "rank": 60,
+  "span": 2
+}

@@ -1,0 +1,74 @@
+/* dialog-lift — une décision interrompt la page : le dialogue monte et se pose, la page s'assombrit. */
+:root {
+  --dialog-lift-in: var(--sr-dur-base, 230ms);
+  --dialog-lift-out: var(--sr-dur-quick, 150ms);
+  --dialog-lift-rise: var(--sr-shift-3, 16px);
+  --dialog-lift-scale: 0.97;
+  --dialog-lift-veil: rgb(0 0 0 / 0.6);
+}
+.dialog-lift {
+  margin: auto;
+  opacity: 0;
+  translate: 0 calc(var(--dialog-lift-rise) * 0.4); /* il repart moins loin qu'il n'est venu */
+  scale: var(--dialog-lift-scale);
+  transition:
+    opacity var(--dialog-lift-out) linear,
+    translate var(--dialog-lift-out) var(--sr-ease-exit, ease-out),
+    scale var(--dialog-lift-out) var(--sr-ease-exit, ease-out),
+    overlay var(--dialog-lift-out) allow-discrete,
+    display var(--dialog-lift-out) allow-discrete;
+}
+.dialog-lift[open] {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  transition-duration: var(--dialog-lift-in);
+  transition-timing-function: linear, var(--sr-ease-enter, ease-out), var(--sr-ease-enter, ease-out), linear, linear;
+}
+@starting-style {
+  .dialog-lift[open] {
+    opacity: 0;
+    translate: 0 var(--dialog-lift-rise);
+    scale: var(--dialog-lift-scale);
+  }
+}
+.dialog-lift::backdrop {
+  background: var(--dialog-lift-veil);
+  opacity: 0;
+  transition:
+    opacity var(--dialog-lift-out) linear,
+    overlay var(--dialog-lift-out) allow-discrete,
+    display var(--dialog-lift-out) allow-discrete;
+}
+.dialog-lift[open]::backdrop {
+  opacity: 1;
+  transition-duration: var(--dialog-lift-in);
+}
+@starting-style {
+  .dialog-lift[open]::backdrop {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --dialog-lift-rise: 0px;
+    --dialog-lift-scale: 1;
+  }
+}
+[data-motion="reduce"] .dialog-lift {
+  --dialog-lift-rise: 0px;
+  --dialog-lift-scale: 1;
+}
+
+/* HTML attendu :
+
+<!-- Ouvrir avec showModal() : focus retenu, Échap et page inerte sont fournis. -->
+<dialog class="dialog-lift" aria-labelledby="title">
+  <h2 id="title">Supprimer le projet « Atelier nord » ?</h2>
+  <p>Ses 42 fichiers seront effacés dans 30 jours.</p>
+  <form method="dialog">
+    <button value="cancel" autofocus>Garder le projet</button>
+    <button value="delete">Supprimer</button>
+  </form>
+</dialog>
+*/

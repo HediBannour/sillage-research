@@ -1,0 +1,15 @@
+{
+  "title": "Aurora Ribbon Shader",
+  "summary": "Un ruban de lumière qui se plie lentement, à très faible intensité, derrière un titre ou un chiffre.",
+  "line": "Un ruban de lumière, presque éteint",
+  "group": "matiere",
+  "rank": 75,
+  "span": 2,
+  "tags": ["shader"],
+  "when": "Donner de la profondeur à un grand vide noir : un en-tête, une page de connexion, un écran d'attente.",
+  "avoid": "Plusieurs sur une page, ou une intensité au-dessus de 0,5 derrière du texte.",
+  "detail": "Ce n'est pas un dégradé : trente fils forment une bande, et la lumière ne monte que là où la bande se replie sur elle-même. L'intensité est portée par la transparence, donc il se pose sur n'importe quel fond.",
+  "a11y": "Le canvas est masqué, le contenu posé devant reste du texte normal. En mouvement réduit, le ruban est une image fixe.",
+  "usage": "<AuroraRibbonShader opacity={0.3} className=\"h-96\">\n  <h1>Votre titre</h1>\n</AuroraRibbonShader>",
+  "mini": { "fill": true }
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Modal Dialog",
+  "summary": "Une fenêtre qui naît du bouton qui l'ouvre et y retourne. Le reste de la page attend, sans bouger.",
+  "line": "Naît du bouton, y retourne",
+  "group": "ouverture",
+  "rank": 46,
+  "tags": ["clavier", "css", "formulaire"],
+  "when": "Une décision ou une saisie courte qui doit être réglée avant de continuer.",
+  "avoid": "Une information : un message suffit. Un long formulaire : une page. Une confirmation que l'on pourrait annuler après coup.",
+  "detail": "Un clic commencé dans la fenêtre et relâché dehors ne la ferme pas : on peut sélectionner du texte sans tout perdre. La sortie est plus courte que l'entrée.",
+  "a11y": "L'élément dialog du navigateur : focus retenu, page inerte, titre et description annoncés. En fermant, le focus revient au bouton de départ.",
+  "keyboard": [["Échap", "Fermer"], ["Tab", "Circuler dans la fenêtre"]],
+  "usage": "<ModalDialog open={open} onOpenChange={setOpen} title=\"Clore l'exercice ?\" actions={<button>Clore</button>} />",
+  "mini": { "width": 392, "zoom": 0.84 }
+}

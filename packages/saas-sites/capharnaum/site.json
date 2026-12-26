@@ -1,0 +1,41 @@
+{
+  "title": "Capharnaüm",
+  "line": "Tout l’outillage d’un produit sur un seul bureau",
+  "summary": "Page d’accueil d’une suite d’analyse, déguisée en ordinateur ancien. Six fenêtres se déplacent, s’empilent et se ferment, au doigt comme au clavier ; toutes recomptent les mêmes six cents visiteurs.",
+  "group": "sales",
+  "rank": 7,
+  "hero": "bento",
+  "moods": [
+    "light",
+    "technical"
+  ],
+  "inspired": {
+    "name": "PostHog",
+    "href": "https://posthog.com"
+  },
+  "principles": [
+    {
+      "part": "demo",
+      "title": "Un site rangé comme un bureau",
+      "text": "PostHog présente son site comme un bureau, avec ses icônes, sa fenêtre et sa barre de menus. Ici, les fenêtres sont les outils, et toucher à l’une change les autres."
+    },
+    {
+      "part": "end",
+      "title": "L’humour jusqu’au dernier bouton",
+      "text": "Même sa bannière de cookies plaisante. Ici, la page se ferme comme un programme, sur une question que l’on n’attendait pas."
+    },
+    {
+      "part": "extra",
+      "title": "Des chiffres, et leur origine",
+      "text": "Sa page donne les chiffres de la veille, en énorme. Ici, on compose soi-même la question en français, et chaque personne comptée est dessinée."
+    }
+  ],
+  "mood": "Le beige des vieux écrans, un bleu de menu, des caractères massifs. Un désordre où l’on se sent chez soi.",
+  "motion": "Les fenêtres glissent et rebondissent à peine. Une fois rangées, plus rien ne bouge.",
+  "niche": "Analyse de produit, expériences et sondages",
+  "uses": [
+    "Une suite d’outils pour équipes produit",
+    "Un produit à plusieurs modules qui partagent leurs données",
+    "Une marque qui assume son humour"
+  ]
+}

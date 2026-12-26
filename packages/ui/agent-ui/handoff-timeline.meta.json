@@ -1,0 +1,16 @@
+{
+  "title": "Handoff Timeline",
+  "summary": "Qui a tenu le travail, quand, et ce qui s'est transmis à chaque passage, entre agents et personnes.",
+  "line": "Qui avait la main, et ce qui est passé",
+  "group": "travail",
+  "rank": 45,
+  "span": 2,
+  "tags": ["mesure", "clavier", "statut"],
+  "when": "Un travail qui passe entre plusieurs agents, ou d'un agent à une personne.",
+  "avoid": "Un seul agent : Trace Waterfall. Des tâches simultanées : une main ne se tient qu'à un endroit.",
+  "detail": "Ce qui est transmis est écrit à chaque passage. Quand un travail se dégrade, c'est presque toujours là : le suivant n'a pas reçu ce que le précédent savait.",
+  "a11y": "Chaque passage est un bouton qui se lit en entier : heure, destinataire, raison. Le détail est annoncé. Une personne et un agent se distinguent par la forme.",
+  "keyboard": [["Tab", "Passage suivant"], ["Entrée", "Voir le détail"]],
+  "usage": "<HandoffTimeline actors={actors} handoffs={handoffs} end={95} />",
+  "mini": { "width": 690, "zoom": 1 }
+}

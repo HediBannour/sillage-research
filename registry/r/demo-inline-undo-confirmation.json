@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-inline-undo-confirmation",
+  "type": "registry:item",
+  "title": "Inline Undo Confirmation",
+  "description": "La ligne part, sa place reste, on peut revenir",
+  "categories": [
+    "demos",
+    "confiance"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/undo-bar"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Feedback, états et micro-confiance",
+    "file": "packages/demos/22-inline-undo-confirmation.json",
+    "component": "undo-bar",
+    "inspiration": "Gmail et Superhuman : annuler, plutôt que confirmer.",
+    "why": [
+      "Aucune question avant d'agir : on va à la vitesse de son geste.",
+      "L'annulation est à la place de l'élément, pas dans un coin de l'écran.",
+      "Le temps restant se voit, et s'arrête si l'on approche."
+    ],
+    "when": "Archiver, retirer, marquer comme fait : des gestes fréquents.",
+    "avoid": "Un effacement définitif côté serveur : il faut alors un vrai accord.",
+    "prompt": "Reproduis le geste « Inline Undo Confirmation » avec le composant undo-bar de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/undo-bar\nPourquoi il fonctionne :\n- Aucune question avant d'agir : on va à la vitesse de son geste.\n- L'annulation est à la place de l'élément, pas dans un coin de l'écran.\n- Le temps restant se voit, et s'arrête si l'on approche.\nÀ utiliser : Archiver, retirer, marquer comme fait : des gestes fréquents.\nÀ éviter : Un effacement définitif côté serveur : il faut alors un vrai accord.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

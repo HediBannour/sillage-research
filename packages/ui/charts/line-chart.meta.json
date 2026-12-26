@@ -1,0 +1,16 @@
+{
+  "title": "Line Chart",
+  "summary": "Plusieurs évolutions, nommées au bout de leur ligne. Un bouton les ramène à la même base pour comparer leur allure.",
+  "line": "Des tailles, ou des progressions",
+  "group": "suivre",
+  "rank": 12,
+  "span": 2,
+  "tags": ["mesure", "pointeur", "clavier"],
+  "when": "Suivre une à trois séries dans le temps, et retrouver ce qui les a fait bouger.",
+  "avoid": "Deux mesures d'unités différentes sur deux axes : deux graphiques, ou la base 100.",
+  "detail": "Une série dix fois plus petite paraît toujours plate. Ramenées à 100 au départ, on voit laquelle progresse. Une mesure absente coupe la ligne au lieu d'être inventée.",
+  "a11y": "Les noms sont au bout des lignes, pas dans une légende à décoder. Les flèches lisent toutes les séries d'un repère, évènement compris.",
+  "keyboard": [["← →", "Repère précédent, suivant"], ["Début, Fin", "Premier, dernier"]],
+  "usage": "<LineChart title=\"Abonnés\" series={[\"Lettre\", \"Journal\"]} data={weeks} events={[{ at: 4, label: \"Nouveau prix\" }]} />",
+  "mini": { "width": 690, "zoom": 1 }
+}

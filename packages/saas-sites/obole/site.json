@@ -1,0 +1,42 @@
+{
+  "title": "Obole",
+  "line": "Votre code est libre, pas votre loyer",
+  "summary": "Page d’accueil d’un service qui fait payer autour d’un logiciel libre. Quatre lignes d’un fichier décident du nom, du prix et du rythme ; une pièce frappée à ce prix tourne au-dessus de la page de paiement, qui suit chaque frappe.",
+  "group": "commerce",
+  "rank": 2,
+  "hero": "terminal",
+  "moods": [
+    "light",
+    "technical",
+    "minimal"
+  ],
+  "inspired": {
+    "name": "Polar",
+    "href": "https://polar.sh"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Un objet sans couleur",
+      "text": "Polar pose sur sa page des objets rendus en gris, seuls dans le noir. Ici, il n’y en a qu’un, sur du blanc : une pièce à la tranche striée, et sa face porte ce qui vous reste du prix que l’on vient d’écrire."
+    },
+    {
+      "part": "demo",
+      "title": "Le prix est un fichier",
+      "text": "Chez Polar, un prix s’écrit comme du code, et la page montre le fichier. Ici, on change vraiment les quatre lignes. Une faute s’explique en une phrase, et la page de paiement garde la dernière version juste."
+    },
+    {
+      "part": "proof",
+      "title": "Des filets plutôt que des cartes",
+      "text": "Polar tient ses citations entre deux filets, sans cadre ni photo. Le registre des projets suit la même règle : trois colonnes, des lignes, et la somme de vie que cela paie."
+    }
+  ],
+  "mood": "Du noir, du blanc, et des tailles de gravure en guise de gris. Sec comme un reçu, précis comme une frappe.",
+  "motion": "La pièce tourne et ralentit de face, le temps qu’on la lise. Payée, elle saute et tombe dans la fente ; la suivante descend.",
+  "niche": "Revenus pour logiciels libres",
+  "uses": [
+    "Un service de paiement pour développeurs",
+    "Un projet ouvert qui cherche à vivre",
+    "Un outil qui se règle par un fichier"
+  ]
+}

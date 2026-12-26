@@ -1,0 +1,28 @@
+{
+  "title": "AI Lab Frontier",
+  "line": "Une loupe de verre passe sur le texte et montre ce qu'un modèle de langage en lit",
+  "summary": "La page d'un laboratoire de recherche qui ouvre les modèles de langage. Le titre est du vrai texte ; sous la lentille, le même texte apparaît découpé en morceaux, numéroté, relié.",
+  "group": "tech",
+  "rank": 1,
+  "niche": "Recherche en intelligence artificielle",
+  "direction": "Monochrome optique. Du papier clair, une encre, une linéale serrée à la limite du collage, et un seul objet en volume : la loupe. Aucune autre couleur que la frange du verre.",
+  "craft": [
+    "La loupe suit les lois du verre : deux calottes, un indice par longueur d'onde, un reflet au revers. La frange de couleur vient de là.",
+    "Le texte sous la lentille est relevé dans la page : même place, même taille, même police, quel que soit l'écran.",
+    "La démonstration sur « elle » et « il » reprend une vraie question de compréhension du langage, posée par Terry Winograd.",
+    "Sans pointeur, la loupe se promène seule sur les mots assez grands pour être lus."
+  ],
+  "change": [
+    "Le nom du laboratoire, la phrase d'ouverture et l'adresse de contact.",
+    "Les trois travaux, leurs dates et leurs résumés.",
+    "La phrase de la démonstration, si votre sujet en a une meilleure."
+  ],
+  "palette": [
+    { "role": "Papier", "value": "#e7eaec" },
+    { "role": "Encre", "value": "#0b0e11" },
+    { "role": "Encre discrète", "value": "#4d565e" },
+    { "role": "Filet", "value": "#b9c0c5" }
+  ],
+  "fonts": [{ "family": "Instrument Sans Variable", "role": "Titres et texte" }],
+  "sources": [{ "label": "Winograd Schema Challenge", "href": "https://en.wikipedia.org/wiki/Winograd_schema_challenge" }]
+}

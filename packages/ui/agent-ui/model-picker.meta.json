@@ -1,0 +1,15 @@
+{
+  "title": "Model Picker",
+  "summary": "Choisir un modèle selon le travail. Le coût affiché est celui de la demande en cours, pas un tarif à convertir.",
+  "line": "Le prix de cette demande, pas du million",
+  "group": "dialogue",
+  "rank": 55,
+  "tags": ["formulaire", "mesure", "clavier"],
+  "when": "Deux à cinq modèles dont le prix ou la vitesse change vraiment la décision.",
+  "avoid": "Un public qui ne connaît pas les modèles : choisir pour lui, et le dire.",
+  "detail": "« 3 € le million de jetons lus » ne se compare à rien. « 4 centimes pour cette demande, cinq fois plus que celui-ci » se décide en une seconde.",
+  "a11y": "Des boutons radio natifs, groupés et nommés. Les échelles se lisent « 4 sur 5 ». Un modèle indisponible dit pourquoi.",
+  "keyboard": [["↑ ↓", "Changer de modèle"]],
+  "usage": "<ModelPicker label=\"Modèle\" models={models} value={model} onChange={setModel} estimate={[12000, 1800]} />",
+  "mini": { "width": 400, "zoom": 0.82 }
+}

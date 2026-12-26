@@ -1,0 +1,38 @@
+{
+  "title": "OTP Input",
+  "summary": "La saisie d'un code reçu par SMS ou par mail : des cases à l'écran, un seul vrai champ dessous.",
+  "tags": [
+    "formulaire",
+    "clavier"
+  ],
+  "when": "Un code court à recopier : connexion, paiement, appairage d'un appareil.",
+  "avoid": "Un mot de passe, un numéro long, un code qu'on doit pouvoir relire en entier : un champ ordinaire.",
+  "detail": "Coller un message entier fonctionne : le code y est retrouvé. Accepté, les cases se rejoignent en une seule ; refusé, tout est sélectionné et la frappe suivante remplace le code.",
+  "a11y": "Un seul champ, donc une seule étape au clavier et un remplissage automatique par le téléphone (one-time-code). Le message est annoncé quand il change. Les cases sont masquées aux lecteurs d'écran.",
+  "keyboard": [
+    [
+      "0 à 9",
+      "Remplit la case et passe à la suivante"
+    ],
+    [
+      "← →",
+      "Change de case"
+    ],
+    [
+      "Retour arrière",
+      "Efface la case précédente"
+    ],
+    [
+      "Ctrl ou Cmd + V",
+      "Retrouve le code dans le texte collé"
+    ],
+    [
+      "Entrée",
+      "Envoie un code corrigé"
+    ]
+  ],
+  "usage": "<OtpInput label=\"Code reçu par SMS\" onComplete={verify} status={status} message={message} />",
+  "line": "Six cases, un seul geste",
+  "group": "champs",
+  "rank": 40
+}

@@ -1,0 +1,176 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "consent-banner",
+  "type": "registry:component",
+  "title": "Consent Banner",
+  "description": "Le choix des cookies en une seule page : chaque usage avec son interrupteur, éteint au départ, et deux boutons qui se valent.",
+  "categories": [
+    "interactions",
+    "formulaire",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/consent-banner.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/consent-banner.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useImperativeHandle, useRef, useState, type ComponentProps, type ReactNode } from \"react\";\n\nexport interface Purpose {\n  id: string;\n  /** Ce que ça fait, en quelques mots : « Mesurer l'audience ». */\n  label: string;\n  /** Qui s'en sert, et pour quoi. Une phrase, sans jargon. */\n  detail: ReactNode;\n  /** Le site ne marche pas sans : dit, mais pas demandé. */\n  required?: boolean;\n}\n/** Le choix, tel que vous le gardez. */\nexport interface Consent {\n  /** Finalités acceptées. */\n  given: string[];\n  /** Toutes celles proposées ce jour-là. Une nouvelle se redemande. */\n  asked: string[];\n  /** Date du choix, au format ISO. */\n  at: string;\n}\n\nexport interface ConsentBannerProps extends Omit<ComponentProps<\"section\">, \"aria-labelledby\" | \"children\" | \"onChange\"> {\n  open: boolean;\n  /** Reçoit `false` après un choix, ou quand on referme sans rien changer. */\n  onOpenChange: (open: boolean) => void;\n  /** Ce à quoi les traceurs servent, un usage par ligne. */\n  purposes: readonly Purpose[];\n  /** Le choix enregistré. `null` tant qu'il n'y en a pas : rien ne doit être déposé. */\n  value: Consent | null;\n  /** Le choix, à garder tel quel. Un refus est un choix : il arrive ici aussi. */\n  onChange: (value: Consent) => void;\n  /** Qui demande, et où lire le reste. */\n  children?: ReactNode;\n  /** Reste dans le parent positionné au lieu de flotter au-dessus de la page. */\n  contained?: boolean;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  title: \"Ce que vous acceptez, ou pas\",\n  refuse: \"Tout refuser\",\n  accept: \"Tout accepter\",\n  save: \"Garder ce choix\",\n  always: \"Toujours actif\",\n  close: \"Fermer sans rien changer\",\n};\n\n/** Faut-il demander ? Oui sans choix enregistré, si une finalité s'est ajoutée, ou si le choix a vieilli. Non quand il n'y a rien à refuser. */\nexport function mustAsk(purposes: readonly Purpose[], saved: Consent | null, now: Date, months = 6): boolean {\n  const optional = purposes.filter((one) => !one.required);\n  if (!optional.length) return false;\n  if (!saved || optional.some((one) => !saved.asked.includes(one.id))) return true;\n  const until = new Date(saved.at);\n  until.setMonth(until.getMonth() + months);\n  // Une date illisible ne prouve rien : on redemande.\n  return !(now < until);\n}\n\nconst FOCUS = \"outline-(--sr-mark) outline-offset-2 focus-visible:outline-2\";\nconst BUTTON = `min-h-11 rounded-(--sr-radius-control) px-3 font-medium ${FOCUS}`;\n\n/** Le choix des cookies en une seule page : chaque usage avec son interrupteur, éteint au départ, et deux boutons qui se valent. */\nexport function ConsentBanner({ open, onOpenChange, purposes, value, onChange, children, contained = false, labels, className = \"\", ref, ...rest }: ConsentBannerProps) {\n  const words = { ...LABELS, ...labels };\n  const id = useId();\n  const root = useRef<HTMLElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLElement, []);\n  const title = useRef<HTMLHeadingElement>(null);\n  const origin = useRef<Element | null>(null);\n  const optional = purposes.filter((one) => !one.required).map((one) => one.id);\n  const saved = optional.filter((one) => value?.given.includes(one));\n  const [draft, setDraft] = useState<string[] | null>(null);\n  const picked = draft ?? saved;\n  const changed = picked.length !== saved.length || picked.some((one) => !saved.includes(one));\n\n  // Rouvert depuis un lien, il prend le focus et le rend. Au premier passage, il ne le vole pas : on peut lire la page d'abord.\n  const before = useRef(open);\n  useEffect(() => {\n    if (before.current === open) return;\n    before.current = open;\n    if (open) {\n      // Montré dans une zone inerte, il ne prend pas le focus : il n'a rien à rendre.\n      origin.current = root.current?.closest(\"[inert]\") ? null : document.activeElement;\n      title.current?.focus({ preventScroll: true });\n    } else if (document.activeElement === document.body && origin.current instanceof HTMLElement) origin.current.focus({ preventScroll: true });\n  }, [open]);\n\n  const leave = () => {\n    setDraft(null);\n    onOpenChange(false);\n  };\n  const choose = (given: string[]) => {\n    onChange({ given, asked: optional, at: new Date().toISOString() });\n    leave();\n  };\n  if (!open) return null;\n  return (\n    <section\n      {...rest}\n      ref={root}\n      aria-labelledby={`${id}-title`}\n      onKeyDown={(e) => {\n        // Sans choix enregistré, Échap ne décide de rien à la place de la personne.\n        if (e.key !== \"Escape\" || !value) return;\n        e.preventDefault();\n        e.stopPropagation();\n        leave();\n      }}\n      className={`${contained ? \"absolute\" : \"fixed\"} inset-x-4 bottom-4 z-40 flex flex-col rounded-(--sr-radius-panel) bg-(--sr-surface) text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) shadow-(--sr-float) [:where(&)]:max-h-[min(40rem,85%)] [:where(&)]:max-w-md [transition:opacity_var(--sr-dur-slow),translate_var(--sr-dur-slow)_var(--sr-ease-enter)] starting:translate-y-(--sr-shift-3) starting:opacity-0 ${className}`}\n    >\n      <div className=\"min-h-0 overflow-y-auto overscroll-contain px-5 pt-5 pb-1\">\n        <div className=\"flex items-start justify-between gap-3\">\n          <h3 ref={title} id={`${id}-title`} tabIndex={-1} className=\"rounded-(--sr-radius-inner) text-(length:--sr-text-base)/[1.55] font-medium text-balance outline-(--sr-mark) outline-offset-4 focus-visible:outline-2\">{words.title}</h3>\n          {value && (\n            <button type=\"button\" aria-label={words.close} onClick={leave} className={`-me-2 -mt-1.5 grid size-9 shrink-0 place-items-center rounded-(--sr-radius-control) text-(--sr-ink-2) hover:bg-(--sr-lift) hover:text-(--sr-ink) pointer-coarse:size-11 ${FOCUS}`}>\n              <svg viewBox=\"0 0 16 16\" className=\"size-4\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" aria-hidden=\"true\">\n                <path d=\"m4 4 8 8M12 4l-8 8\" />\n              </svg>\n            </button>\n          )}\n        </div>\n        {children && <div className=\"mt-1 text-pretty text-(--sr-ink-2)\">{children}</div>}\n        <ul className=\"mt-3 divide-y divide-(--sr-rule) border-t border-(--sr-rule)\">\n          {purposes.map((one) => (\n            <li key={one.id}>\n              {one.required ? (\n                <div className=\"flex items-start justify-between gap-4 py-3\">\n                  <div className=\"min-w-0\">\n                    <p className=\"font-medium\">{one.label}</p>\n                    <div className=\"text-pretty text-(--sr-ink-2)\">{one.detail}</div>\n                  </div>\n                  <span className=\"shrink-0 text-(--sr-ink-2)\">{words.always}</span>\n                </div>\n              ) : (\n                <label className=\"flex cursor-pointer items-start justify-between gap-4 py-3\">\n                  <span className=\"min-w-0\">\n                    <span id={`${id}-${one.id}`} className=\"block font-medium\">{one.label}</span>\n                    <span id={`${id}-${one.id}-detail`} className=\"block text-pretty text-(--sr-ink-2)\">{one.detail}</span>\n                  </span>\n                  <span className=\"relative mt-0.5 h-6 w-11 shrink-0\">\n                    <input\n                      type=\"checkbox\"\n                      role=\"switch\"\n                      aria-labelledby={`${id}-${one.id}`}\n                      aria-describedby={`${id}-${one.id}-detail`}\n                      checked={picked.includes(one.id)}\n                      onChange={(e) => setDraft(e.target.checked ? [...picked, one.id] : picked.filter((x) => x !== one.id))}\n                      className=\"peer size-full cursor-pointer appearance-none rounded-full bg-(--sr-edge) outline-(--sr-mark) outline-offset-2 transition-colors duration-(--sr-dur-base) hover:bg-(--sr-ink-3) checked:bg-(--sr-mark) checked:hover:bg-(--sr-mark-hover) focus-visible:outline-2 forced-colors:border forced-colors:border-[ButtonText] forced-colors:checked:bg-[Highlight]\"\n                    />\n                    <span aria-hidden=\"true\" className=\"pointer-events-none absolute start-[3px] top-[3px] size-4.5 rounded-full bg-(--sr-paper) transition-[inset-inline-start,background-color] duration-(--sr-dur-base) ease-(--sr-ease-enter) peer-checked:start-[calc(100%-21px)] peer-checked:bg-(--sr-on-mark) forced-colors:bg-[ButtonText]\" />\n                  </span>\n                </label>\n              )}\n            </li>\n          ))}\n        </ul>\n      </div>\n      {/* Refuser et accepter : même taille, même poids, même niveau. Dès qu'un interrupteur bouge, son choix prend leur place, sans décaler la liste. */}\n      <div className=\"grid shrink-0 grid-cols-2 gap-2 border-t border-(--sr-rule) p-4\">\n        {changed ? (\n          <button type=\"button\" onClick={() => choose(picked)} className={`${BUTTON} col-span-2 bg-(--sr-mark) text-(--sr-on-mark) hover:bg-(--sr-mark-hover)`}>{words.save}</button>\n        ) : (\n          <>\n            <button type=\"button\" onClick={() => choose([])} className={`${BUTTON} border border-(--sr-edge) hover:bg-(--sr-lift)`}>{words.refuse}</button>\n            <button type=\"button\" onClick={() => choose(optional)} className={`${BUTTON} border border-(--sr-edge) hover:bg-(--sr-lift)`}>{words.accept}</button>\n          </>\n        )}\n      </div>\n    </section>\n  );\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-radius-inner": "4px",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-base": "230ms",
+        "--sr-dur-slow": "380ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-shift-3": "16px",
+        "--sr-paper": "#ffffff",
+        "--sr-surface": "#fafafb",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-paper": "#ffffff",
+        "--sr-surface": "#fafafb",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-paper": "#050505",
+        "--sr-surface": "#0b0b0d",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-mark-hover": "#d2d2d8",
+        "--sr-on-mark": "#050505",
+        "--sr-float": "0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -16px rgb(0 0 0 / 0.9)"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms",
+          "--sr-dur-slow": "120ms",
+          "--sr-shift-3": "0px"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms",
+        "--sr-dur-slow": "120ms",
+        "--sr-shift-3": "0px"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Accueillir",
+    "file": "packages/ui/interactions/consent-banner.tsx",
+    "export": "ConsentBanner",
+    "line": "Refuser coûte un clic, comme accepter",
+    "when": "Votre site dépose des traceurs qui demandent un accord : publicité, partage vers des réseaux, mesure confiée à un tiers.",
+    "avoid": "Vous n'avez rien à demander : n'affichez rien. Un cookie de connexion, un panier ou une langue ne demandent pas d'accord.",
+    "weight": {
+      "first": 1.9
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": true,
+        "description": "Vrai quand c'est ouvert."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "required": true,
+        "description": "Reçoit `false` après un choix, ou quand on referme sans rien changer."
+      },
+      {
+        "name": "purposes",
+        "type": "readonly Purpose[]",
+        "required": true,
+        "description": "Ce à quoi les traceurs servent, un usage par ligne."
+      },
+      {
+        "name": "value",
+        "type": "Consent | null",
+        "required": true,
+        "description": "Le choix enregistré. `null` tant qu'il n'y en a pas : rien ne doit être déposé."
+      },
+      {
+        "name": "onChange",
+        "type": "(value: Consent) => void",
+        "required": true,
+        "description": "Le choix, à garder tel quel. Un refus est un choix : il arrive ici aussi."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Qui demande, et où lire le reste."
+      },
+      {
+        "name": "contained",
+        "type": "boolean",
+        "required": false,
+        "description": "Reste dans le parent positionné au lieu de flotter au-dessus de la page."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "Purpose",
+        "code": "interface Purpose {\n  id: string;\n  /** Ce que ça fait, en quelques mots : « Mesurer l'audience ». */\n  label: string;\n  /** Qui s'en sert, et pour quoi. Une phrase, sans jargon. */\n  detail: ReactNode;\n  /** Le site ne marche pas sans : dit, mais pas demandé. */\n  required?: boolean;\n}"
+      },
+      {
+        "name": "Consent",
+        "code": "interface Consent {\n  /** Finalités acceptées. */\n  given: string[];\n  /** Toutes celles proposées ce jour-là. Une nouvelle se redemande. */\n  asked: string[];\n  /** Date du choix, au format ISO. */\n  at: string;\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  title: \"Ce que vous acceptez, ou pas\",\n  refuse: \"Tout refuser\",\n  accept: \"Tout accepter\",\n  save: \"Garder ce choix\",\n  always: \"Toujours actif\",\n  close: \"Fermer sans rien changer\",\n};"
+      }
+    ],
+    "usage": "<ConsentBanner open={open} onOpenChange={setOpen} purposes={PURPOSES} value={consent} onChange={save} />",
+    "prompt": "Ajoute ConsentBanner (Sillage Research) à ce projet React 19 et Tailwind v4. Le choix des cookies en une seule page : chaque usage avec son interrupteur, éteint au départ, et deux boutons qui se valent.\nFichier : packages/ui/interactions/consent-banner.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/consent-banner\nImport : import { ConsentBanner } from \"@/components/sillage/interactions/consent-banner\"\nProps : open: boolean; onOpenChange: (open: boolean) => void; purposes: readonly Purpose[]; value: Consent | null; onChange: (value: Consent) => void; children?: ReactNode; contained?: boolean; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Votre site dépose des traceurs qui demandent un accord : publicité, partage vers des réseaux, mesure confiée à un tiers.\nÀ éviter : Vous n'avez rien à demander : n'affichez rien. Un cookie de connexion, un panier ou une langue ne demandent pas d'accord.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- ceux d'origine"
+  }
+}

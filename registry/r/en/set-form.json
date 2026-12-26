@@ -1,0 +1,33 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "set-form",
+  "type": "registry:block",
+  "title": "A complete form",
+  "description": "Fields that wait until you are done, a submit button that says where it stands.",
+  "categories": [
+    "sets"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/text-field",
+    "HediBannour/sillage-research/en/choice-list",
+    "HediBannour/sillage-research/en/calendar-picker",
+    "HediBannour/sillage-research/en/magnetic-dropzone",
+    "HediBannour/sillage-research/en/state-button"
+  ],
+  "docs": "5 pieces installed in components/sillage. Each one has its example on its page.",
+  "meta": {
+    "family": "sets",
+    "file": "sillage.config.json",
+    "line": "Fields that wait until you are done, a submit button that says where it stands.",
+    "pieces": [
+      "text-field",
+      "choice-list",
+      "calendar-picker",
+      "magnetic-dropzone",
+      "state-button"
+    ],
+    "when": "A screen that brings together 5 pieces made to work side by side.",
+    "prompt": "Build this screen with 5 pieces from Sillage Research (MIT license), in this React 19 and Tailwind v4 project: a complete form. Fields that wait until you are done, a submit button that says where it stands.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/set-form\n- TextField, import { TextField } from \"@/components/sillage/interactions/text-field\". An input field. The error waits until you are done, says what is missing, and goes away as soon as it is fixed.\n- ChoiceList, import { ChoiceList } from \"@/components/sillage/interactions/choice-list\". Checkboxes. You check ten like one, by dragging along the list.\n- CalendarPicker, import { CalendarPicker } from \"@/components/sillage/interactions/calendar-picker\". A date is typed the way you say it, “Monday” or “12/3”, or picked in a calendar whose weeks scroll.\n- MagneticDropzone, import { MagneticDropzone } from \"@/components/sillage/interactions/magnetic-dropzone\". A drop area that opens toward the approaching file and refuses before the release.\n- StateButton, import { StateButton } from \"@/components/sillage/interactions/state-button\". A button that tells the story of its action: ready, in progress, done, then undoable for a few seconds.\nFirst decide what the person comes to do on this screen, and put it first. Replace the sample data with the project's own, without inventing names or figures. Check the screen at 320 px, with the keyboard, in light and dark.",
+    "defaults": "- the original ones"
+  }
+}

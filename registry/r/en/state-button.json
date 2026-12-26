@@ -1,0 +1,151 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "state-button",
+  "type": "registry:component",
+  "title": "4-State Action Button",
+  "description": "A button that tells the story of its action: ready, in progress, done, then undoable for a few seconds.",
+  "categories": [
+    "interactions",
+    "attente",
+    "statut",
+    "formulaire"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/state-button.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/state-button.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useLayoutEffect, useRef, useState, type ComponentProps } from \"react\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\n\nexport type ButtonPhase = \"idle\" | \"loading\" | \"success\" | \"error\";\n\nexport interface StateButtonProps extends Omit<ComponentProps<\"span\">, \"children\"> {\n  /** The work to do. The button waits for the promise to end, and shows the failure if it is rejected. */\n  onAction: () => Promise<unknown>;\n  /** Goes back. Without this function, no undo is offered. */\n  onUndo?: () => void;\n  /** The verb of each state: “Send”, “Sending”, “Sent”, “Try again”. */\n  labels: { idle: string; loading: string; success: string; error: string; undo?: string };\n  /**\n   * Time left to undo, in milliseconds.\n   * @default 5000\n   */\n  undoFor?: number;\n  className?: string;\n}\n\nconst LABELS = { undo: \"Undo\" };\n\n/** A button that tells its action: ready, in progress, done, then undoable. Its width follows its words. */\nexport function StateButton({ onAction, onUndo, labels, undoFor = 5000, className = \"\", ...rest }: StateButtonProps) {\n  const words = { ...LABELS, ...labels };\n  const [phase, setPhase] = useState<ButtonPhase>(\"idle\");\n  const [round, setRound] = useState(0);\n  const shell = useRef<HTMLButtonElement>(null);\n  const reduced = useReducedMotion(shell);\n  const width = useRef(0);\n  const alive = useRef(true);\n  const reversible = onUndo !== undefined;\n\n  useEffect(() => {\n    alive.current = true;\n    return () => {\n      alive.current = false;\n    };\n  }, []);\n\n  // The width goes from one word to the next: the button remains a single object. It comes from the text, so nothing has to be measured if it is hidden.\n  const word = words[phase];\n  useLayoutEffect(() => {\n    const el = shell.current;\n    if (!el) return;\n    const [from, to] = [width.current, el.offsetWidth];\n    width.current = to;\n    if (from && to && from !== to && !reduced) el.animate([{ width: `${from}px` }, { width: `${to}px` }], { duration: 380, easing: \"cubic-bezier(0.16, 0.84, 0.32, 1)\" });\n  }, [word, reduced]);\n\n  useEffect(() => {\n    if (phase !== \"success\") return;\n    const timer = setTimeout(() => setPhase(\"idle\"), reversible ? undoFor : 1800);\n    return () => clearTimeout(timer);\n  }, [phase, round, undoFor, reversible]);\n\n  const run = () => {\n    if (phase === \"loading\" || phase === \"success\") return;\n    setPhase(\"loading\");\n    setRound(round + 1);\n    onAction().then(\n      () => alive.current && setPhase(\"success\"),\n      () => alive.current && setPhase(\"error\"),\n    );\n  };\n\n  return (\n    <span {...rest} className={`inline-flex items-center gap-2 ${className}`}>\n      <button\n        ref={shell}\n        type=\"button\"\n        onClick={run}\n        aria-disabled={phase === \"loading\" || phase === \"success\"}\n        data-phase={phase}\n        className={`inline-flex h-11 items-center justify-center overflow-hidden rounded-(--sr-radius-control) px-5 text-(length:--sr-text-sm)/[1.45] font-medium whitespace-nowrap outline-(--sr-mark) outline-offset-2 [transition:background-color_var(--sr-dur-base),color_var(--sr-dur-base),scale_var(--sr-dur-tap)] focus-visible:outline-2 active:not-aria-disabled:scale-(--sr-press) aria-disabled:cursor-default forced-colors:border ${\n          phase === \"error\" ? \"bg-(--sr-bad-wash) text-(--sr-bad)\" : phase === \"success\" ? \"bg-(--sr-good-wash) text-(--sr-good)\" : \"bg-(--sr-mark) text-(--sr-on-mark) hover:not-aria-disabled:bg-(--sr-mark-hover)\"\n        }`}\n      >\n        <span key={phase} className=\"flex shrink-0 items-center gap-2 [transition:opacity_var(--sr-dur-base),translate_var(--sr-dur-base)_var(--sr-ease-enter)] starting:translate-y-(--sr-shift-3) starting:opacity-0\">\n          <Glyph phase={phase} />\n          {word}\n        </span>\n      </button>\n      {phase === \"success\" && onUndo && (\n        <button\n          type=\"button\"\n          onClick={() => {\n            onUndo();\n            setPhase(\"idle\");\n            shell.current?.focus();\n          }}\n          className=\"flex h-11 items-center gap-2 rounded-(--sr-radius-control) px-3 text-(length:--sr-text-sm)/[1.45] font-medium text-(--sr-ink-2) outline-(--sr-mark) [transition:opacity_var(--sr-dur-base),translate_var(--sr-dur-base)_var(--sr-ease-enter)] hover:bg-(--sr-lift) hover:text-(--sr-ink) focus-visible:outline-2 starting:-translate-x-(--sr-shift-2) starting:opacity-0\"\n        >\n          {/* The ring empties: the time left can be seen, without a countdown to read. */}\n          <svg viewBox=\"0 0 20 20\" className=\"size-4 -rotate-90\" fill=\"none\" strokeWidth=\"2\" aria-hidden=\"true\">\n            <circle cx=\"10\" cy=\"10\" r=\"8\" className=\"stroke-(--sr-rule-strong)\" />\n            <circle cx=\"10\" cy=\"10\" r=\"8\" pathLength=\"1\" className=\"stroke-(--sr-mark) [stroke-dasharray:1] [transition:stroke-dashoffset_var(--left)_linear] [stroke-dashoffset:1] starting:[stroke-dashoffset:0]\" style={{ [\"--left\" as string]: `${undoFor}ms` }} />\n          </svg>\n          {words.undo}\n        </button>\n      )}\n      <span role=\"status\" className=\"sr-only\">{phase === \"idle\" ? \"\" : word}</span>\n    </span>\n  );\n}\n\nfunction Glyph({ phase }: { phase: ButtonPhase }) {\n  if (phase === \"idle\") return null;\n  if (phase === \"loading\")\n    return (\n      <svg viewBox=\"0 0 16 16\" className=\"size-4 animate-spin [animation-play-state:var(--sr-loop)]\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2\" strokeLinecap=\"round\" aria-hidden=\"true\">\n        <path d=\"M8 2a6 6 0 0 1 6 6\" />\n      </svg>\n    );\n  return (\n    <svg viewBox=\"0 0 16 16\" className=\"size-4\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.8\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n      <path pathLength=\"1\" d={phase === \"success\" ? \"M3 8.5 6.5 12 13 4.5\" : \"M8 3.5v5.2M8 12v.1\"} className=\"[stroke-dasharray:1] [stroke-dashoffset:0] [transition:stroke-dashoffset_var(--sr-dur-slow)_var(--sr-ease-enter)_80ms] starting:[stroke-dashoffset:1]\" />\n    </svg>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * True if the system asks for less motion, or if the element lives under a\n * `data-motion=\"reduce\"` container. Updates if either one changes.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-control": "8px",
+        "--sr-dur-tap": "90ms",
+        "--sr-dur-base": "230ms",
+        "--sr-dur-slow": "380ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-shift-2": "8px",
+        "--sr-shift-3": "16px",
+        "--sr-press": "0.97",
+        "--sr-loop": "running",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-good": "#176b41",
+        "--sr-good-wash": "#e1f3e8",
+        "--sr-bad": "#b32d16",
+        "--sr-bad-wash": "#fce8e3"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-good": "#176b41",
+        "--sr-good-wash": "#e1f3e8",
+        "--sr-bad": "#b32d16",
+        "--sr-bad-wash": "#fce8e3"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-mark": "#f5f5f7",
+        "--sr-mark-hover": "#d2d2d8",
+        "--sr-on-mark": "#050505",
+        "--sr-good": "#63cf97",
+        "--sr-good-wash": "#10241a",
+        "--sr-bad": "#ff8a70",
+        "--sr-bad-wash": "#2d1510"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms",
+          "--sr-dur-slow": "120ms",
+          "--sr-shift-2": "0px",
+          "--sr-shift-3": "0px",
+          "--sr-press": "1",
+          "--sr-loop": "paused"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms",
+        "--sr-dur-slow": "120ms",
+        "--sr-shift-2": "0px",
+        "--sr-shift-3": "0px",
+        "--sr-press": "1",
+        "--sr-loop": "paused"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Say what is going on",
+    "file": "packages/ui/interactions/state-button.tsx",
+    "export": "StateButton",
+    "line": "Ready, in progress, done, undoable",
+    "when": "An action that takes more than half a second and that people may regret: send, publish, archive.",
+    "avoid": "An instant action: four states for nothing make it feel slow.",
+    "weight": {
+      "first": 1.7
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "onAction",
+        "type": "() => Promise<unknown>",
+        "required": true,
+        "description": "The work to do. The button waits for the promise to end, and shows the failure if it is rejected."
+      },
+      {
+        "name": "onUndo",
+        "type": "() => void",
+        "required": false,
+        "description": "Goes back. Without this function, no undo is offered."
+      },
+      {
+        "name": "labels",
+        "type": "{ idle: string; loading: string; success: string; error: string; undo?: string }",
+        "required": true,
+        "description": "The verb of each state: “Send”, “Sending”, “Sent”, “Try again”."
+      },
+      {
+        "name": "undoFor",
+        "type": "number",
+        "required": false,
+        "default": "5000",
+        "description": "Time left to undo, in milliseconds."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [],
+    "usage": "<StateButton onAction={send} onUndo={recall} labels={{ idle: \"Send\", loading: \"Sending\", success: \"Sent\", error: \"Try again\" }} />",
+    "prompt": "Add StateButton (Sillage Research) to this React 19 and Tailwind v4 project. A button that tells the story of its action: ready, in progress, done, then undoable for a few seconds.\nFile: packages/ui/interactions/state-button.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/state-button\nImport: import { StateButton } from \"@/components/sillage/interactions/state-button\"\nProps: onAction: () => Promise<unknown>; onUndo?: () => void; labels: { idle: string; loading: string; success: string; error: string; undo?: string }; undoFor?: number; className?: string\nChosen settings:\n{{reglages}}\nUse it when: An action that takes more than half a second and that people may regret: send, publish, archive.\nAvoid it when: An instant action: four states for nothing make it feel slow.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- undoFor: 5000"
+  }
+}

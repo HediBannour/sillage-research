@@ -1,0 +1,41 @@
+{
+  "title": "Cordon",
+  "line": "Relier une banque, et voir ce qui passe",
+  "summary": "Page d’accueil d’un service qui relie une application à un compte bancaire. On prend une fiche au bout d’un fil rouge et on la branche ; trois choses passent, trois ne passeront jamais. Le fil descend ensuite toute la page.",
+  "group": "finance",
+  "rank": 9,
+  "hero": "product",
+  "moods": [
+    "light",
+    "minimal"
+  ],
+  "inspired": {
+    "name": "Plaid",
+    "href": "https://plaid.com"
+  },
+  "principles": [
+    {
+      "part": "demo",
+      "title": "Le consentement est le produit",
+      "text": "Plaid montre son écran d’accord, celui qui nomme l’application et demande de continuer. Ici, cet accord est toute la démonstration, et chaque interrupteur coupe vraiment ce qui passe."
+    },
+    {
+      "part": "extra",
+      "title": "Un trait pour tout relier",
+      "text": "Chez Plaid, une courbe court d’une notification à l’autre. Ici, un seul fil rouge sort de l’application, traverse chaque section et finit branché au dernier bouton."
+    },
+    {
+      "part": "end",
+      "title": "Rappeler qui décide",
+      "text": "Une phrase de Plaid dit que la personne garde la main sur ses données. Ici, débrancher est aussi facile que brancher, et les places vides du câble disent ce que l’on refuse."
+    }
+  ],
+  "mood": "Noir, blanc, et un rouge réservé au fil. Aussi net qu’une prise au mur.",
+  "motion": "Le fil pend, se tend et claque quand on le branche. En défilant, on le tire vers le bas de la page.",
+  "niche": "Connexion bancaire pour applications",
+  "uses": [
+    "Un service qui relie deux systèmes",
+    "Un parcours de consentement à expliquer",
+    "Une page tenue par un seul trait"
+  ]
+}

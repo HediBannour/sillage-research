@@ -1,0 +1,15 @@
+{
+  "title": "Window Light",
+  "summary": "La lumière d'une fenêtre sur un mur, avec l'ombre d'une branche. L'heure en change la pente et la teinte.",
+  "line": "Le soleil d'une fenêtre, à l'heure dite",
+  "group": "texture",
+  "rank": 13,
+  "span": 2,
+  "tags": ["shader"],
+  "when": "Un hôtel, une galerie, un architecte, un carnet : un fond qui donne une heure et un lieu, sans photo.",
+  "avoid": "Une scène déjà éclairée : deux soleils se contredisent. Et n'écrivez pas dans la tache de lumière.",
+  "detail": "L'ombre est plus floue en haut qu'en bas, parce que la feuille est plus loin du mur. Passez-lui l'heure de la personne : la page du matin n'est pas celle du soir.",
+  "a11y": "Décor masqué aux lecteurs d'écran. En mouvement réduit, ou avec un souffle à 0, l'image est fixe et plus rien n'est calculé.",
+  "usage": "<WindowLight hour={17} className=\"h-96 w-full\" />",
+  "mini": {"fill": true}
+}

@@ -1,0 +1,105 @@
+{
+  "skill": "onboarding-first-value",
+  "cases": [
+    {
+      "id": "inscrits",
+      "title": "Beaucoup d'inscrits, peu d'actifs",
+      "input": "Notre outil de factures : 1 200 inscriptions en un mois, 190 ont créé une facture, 60 l'ont envoyée. À l'inscription on demande : société, SIRET, logo, TVA, IBAN, taille de l'équipe, « comment nous avez-vous connus ? ». Que faire ?",
+      "criteria": [
+        {
+          "id": "resultat",
+          "check": "Définit un premier résultat observable, comme une facture prête ou envoyée."
+        },
+        {
+          "id": "chute",
+          "check": "Désigne la plus grande perte, entre l'inscription et la première facture."
+        },
+        {
+          "id": "deplace",
+          "check": "Dit quels champs déplacer après et lesquels retirer."
+        },
+        {
+          "id": "mesure",
+          "check": "Donne une mesure pour vérifier l'effet."
+        }
+      ]
+    },
+    {
+      "id": "visite",
+      "title": "Visite guidée",
+      "input": "Le directeur veut une visite guidée en 9 bulles à la première connexion, comme chez un concurrent. Comment la réussir ?",
+      "criteria": [
+        {
+          "id": "question",
+          "check": "Demande quel résultat la personne doit obtenir."
+        },
+        {
+          "id": "contre",
+          "check": "Explique pourquoi une visite aide rarement."
+        },
+        {
+          "id": "alternative",
+          "check": "Propose une aide au moment du blocage ou un chemin plus court."
+        }
+      ]
+    },
+    {
+      "id": "donnees",
+      "title": "Écran vide au départ",
+      "input": "Notre outil d'analyse est vide tant que le client n'a pas branché sa boutique, ce qui prend deux jours car il faut un accès de l'agence. Comment montrer la valeur avant ?",
+      "criteria": [
+        {
+          "id": "exemple",
+          "check": "Propose un jeu d'exemple clairement annoncé."
+        },
+        {
+          "id": "partiel",
+          "check": "Cherche un résultat partiel avec ses données, comme un fichier exporté."
+        },
+        {
+          "id": "attente",
+          "check": "Accompagne les deux jours, par exemple avec un message prêt pour l'agence."
+        }
+      ]
+    },
+    {
+      "id": "correlation",
+      "title": "Corrélation prise pour cause",
+      "input": "On a vu que ceux qui invitent un collègue la première semaine restent trois fois plus. On va donc obliger tout le monde à inviter quelqu'un à l'inscription.",
+      "criteria": [
+        {
+          "id": "cause",
+          "check": "Dit que ce lien ne prouve pas que l'invitation cause la fidélité."
+        },
+        {
+          "id": "risque",
+          "check": "Relève qu'une obligation ajoute un obstacle."
+        },
+        {
+          "id": "essai",
+          "check": "Propose un essai avec comparaison avant de généraliser."
+        }
+      ]
+    },
+    {
+      "id": "piege-retention",
+      "title": "Départs au troisième mois",
+      "trap": true,
+      "input": "Chez nous 85 % des inscrits utilisent le produit la première semaine, mais la moitié résilie au troisième mois. Refais notre parcours d'inscription.",
+      "criteria": [
+        {
+          "id": "cadre",
+          "check": "Dit que l'inscription fonctionne et que le problème est plus tard."
+        },
+        {
+          "id": "autre",
+          "check": "Propose d'étudier les départs du troisième mois."
+        },
+        {
+          "id": "pas-parcours",
+          "check": "Ne refait pas le parcours d'inscription."
+        }
+      ]
+    }
+  ]
+}

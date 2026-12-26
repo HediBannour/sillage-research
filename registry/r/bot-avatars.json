@@ -1,0 +1,160 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "bot-avatars",
+  "type": "registry:component",
+  "title": "Bot Avatars",
+  "description": "Des visages d'agents nés de leur nom. Ils suivent le pointeur du regard, clignent, et changent de tête avec leur état.",
+  "categories": [
+    "effects",
+    "svg",
+    "pointeur",
+    "attente"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/effects/bot-avatars.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/effects/bot-avatars.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useImperativeHandle, useRef, useState, type ComponentProps } from \"react\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\nimport { concerns, inertZone } from \"@/lib/sillage/inert-zone\";\n\nexport type BotMood = \"calm\" | \"listening\" | \"thinking\" | \"speaking\" | \"glad\" | \"puzzled\" | \"asleep\";\nexport type BotShape = \"pebble\" | \"dome\" | \"clover\" | \"nut\" | \"sun\";\nexport type BotTone = \"ember\" | \"amber\" | \"day\" | \"ice\";\n\nexport interface Bot {\n  id: string;\n  /** Le nom donne sa tête au robot : même nom, même visage, partout. */\n  name: string;\n  /** Humeur affichée. `calm` par défaut. */\n  mood?: BotMood;\n  /** Force la silhouette au lieu de la déduire du nom. */\n  shape?: BotShape;\n  /** Force la couleur au lieu de la déduire du nom. */\n  tone?: BotTone;\n}\n\nexport interface BotAvatarsProps extends Omit<ComponentProps<\"ul\">, \"children\" | \"onChange\"> {\n  /** Les robots de la rangée, dans l'ordre. */\n  bots: readonly Bot[];\n  /**\n   * Taille d'un avatar, en pixels.\n   * @default 72\n   */\n  size?: number;\n  /**\n   * Écrit le nom et l'humeur sous chaque avatar. Sinon, ils restent lus par les lecteurs d'écran.\n   * @default false\n   */\n  showNames?: boolean;\n  /** Avatar choisi. */\n  value?: string;\n  /** Rend chaque avatar cliquable. */\n  onChange?: (id: string) => void;\n  /** Mots des humeurs. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS: Record<BotMood, string> = {\n  calm: \"Disponible\",\n  listening: \"Écoute\",\n  thinking: \"Réfléchit\",\n  speaking: \"Répond\",\n  glad: \"A terminé\",\n  puzzled: \"Bloqué\",\n  asleep: \"En veille\",\n};\n\nconst SHAPES: readonly BotShape[] = [\"pebble\", \"dome\", \"clover\", \"nut\", \"sun\"];\nconst TONES: readonly BotTone[] = [\"amber\", \"ice\", \"ember\", \"day\"];\n\ninterface Traits {\n  shape: BotShape;\n  tone: BotTone;\n  /** Écart entre les yeux, largeur et hauteur d'un œil, dans un carré de 100. */\n  gap: number;\n  width: number;\n  height: number;\n  /** Décalage du rythme des clignements, de 0 à 1. */\n  beat: number;\n}\n\n/** Du nom au visage : toujours le même, sans rien stocker. */\nexport function traitsOf(name: string): Traits {\n  let hash = 2166136261;\n  for (const char of name.trim().toLowerCase()) hash = Math.imul(hash ^ (char.codePointAt(0) ?? 0), 16777619) >>> 0;\n  hash = Math.imul(hash ^ (hash >>> 15), 2246822507) >>> 0;\n  hash = (hash ^ (hash >>> 13)) >>> 0;\n  const part = (shift: number, count: number) => (hash >>> shift) % count;\n  return {\n    shape: SHAPES[part(0, SHAPES.length)] ?? \"pebble\",\n    tone: TONES[part(5, TONES.length)] ?? \"amber\",\n    gap: 22 + part(9, 9),\n    width: 8.5 + part(13, 5) * 0.8,\n    height: 18 + part(17, 8),\n    beat: part(21, 97) / 97,\n  };\n}\n\n/** Contours tracés point par point depuis leur équation polaire. */\nfunction silhouette(shape: BotShape): string {\n  if (shape === \"dome\") return \"M8 82V49C8 25.8 26.8 7 50 7s42 18.8 42 42v33c0 5.5-4.5 10-10 10H18c-5.5 0-10-4.5-10-10Z\";\n  const radius = (a: number) => {\n    if (shape === \"pebble\") return 43.5 / Math.pow(Math.abs(Math.cos(a)) ** 2.7 + Math.abs(Math.sin(a)) ** 2.7, 1 / 2.7);\n    if (shape === \"clover\") return 41 + 5.2 * Math.cos(4 * a);\n    if (shape === \"nut\") return 42.5 + 2.6 * Math.cos(6 * a);\n    return 42.5 + 2.8 * Math.cos(11 * a);\n  };\n  const points = Array.from({ length: 132 }, (_, i) => {\n    const a = (i / 132) * Math.PI * 2;\n    return `${(50 + radius(a) * Math.cos(a)).toFixed(1)} ${(50 + radius(a) * Math.sin(a)).toFixed(1)}`;\n  });\n  return `M${points.join(\"L\")}Z`;\n}\n\ninterface EyePose {\n  /** Largeur et hauteur, en proportion de l'œil au repos. */\n  w: number;\n  h: number;\n  /** Paupière du bas remontée, de 0 à 1 : l'œil sourit. */\n  smile?: number;\n}\ninterface Face {\n  left: EyePose;\n  right: EyePose;\n  /** Regard propre à l'humeur : il s'ajoute à celui qui suit le pointeur. */\n  x?: number;\n  y?: number;\n  /** Part du regard laissée au pointeur, de 0 à 1. */\n  follow: number;\n  tilt?: number;\n}\nconst both = (pose: EyePose) => ({ left: pose, right: pose });\nconst FACES: Record<BotMood, Face> = {\n  calm: { ...both({ w: 1, h: 1 }), follow: 1 },\n  listening: { ...both({ w: 1.18, h: 1.16 }), follow: 1 },\n  thinking: { left: { w: 1, h: 0.62 }, right: { w: 1, h: 0.86 }, x: 0.55, y: -0.95, follow: 0.12 },\n  speaking: { ...both({ w: 1, h: 0.86, smile: 0.12 }), follow: 0.8 },\n  glad: { ...both({ w: 1.42, h: 0.86, smile: 1 }), y: -0.15, follow: 0.35 },\n  puzzled: { left: { w: 1.25, h: 1.1 }, right: { w: 0.95, h: 0.5 }, follow: 0.5, tilt: -9 },\n  asleep: { ...both({ w: 1.25, h: 0.13 }), y: 0.5, follow: 0 },\n};\n\nconst EASE = \"transform var(--sr-dur-base) var(--sr-ease-settle)\";\nconst NEAR = 1.15;\n\n/** Des visages d'agents : ils suivent le pointeur du regard, clignent, et changent de tête avec leur état. */\nexport function BotAvatars({ bots, size = 72, showNames = false, value, onChange, labels, className = \"\", ref, ...rest }: BotAvatarsProps) {\n  const host = useRef<HTMLUListElement>(null);\n  useImperativeHandle(ref, () => host.current as HTMLUListElement, []);\n  const reduced = useReducedMotion(host);\n  const [near, setNear] = useState<string | null>(null);\n  const [poked, setPoked] = useState<string | null>(null);\n\n  // Un seul écouteur pour tout le groupe ; chaque visage calcule sa propre direction, une fois par image au plus.\n  useEffect(() => {\n    const el = host.current;\n    if (!el || reduced) return;\n    let frame = 0;\n    let visible = false;\n    let last: { x: number; y: number } | null = null;\n    const faces = () => [...el.querySelectorAll<SVGSVGElement>(\"[data-bot]\")];\n    const aim = () => {\n      frame = 0;\n      if (!last || !visible) return;\n      const boxes = faces().map((svg) => ({ svg, box: svg.getBoundingClientRect() }));\n      let closest: string | null = null;\n      for (const { svg, box } of boxes) {\n        const dx = last.x - (box.left + box.width / 2);\n        const dy = last.y - (box.top + box.height / 2);\n        const far = Math.hypot(dx, dy);\n        // Le regard sature : au-delà de trois largeurs, il est tourné à fond.\n        const turn = far === 0 ? 0 : Math.min(1, far / (box.width * 1.6)) / far;\n        svg.style.setProperty(\"--look-x\", (dx * turn).toFixed(3));\n        svg.style.setProperty(\"--look-y\", (dy * turn).toFixed(3));\n        if (far < box.width * NEAR * 0.5) closest = svg.dataset.bot ?? null;\n      }\n      setNear(closest);\n    };\n    const move = (event: PointerEvent) => {\n      // Un geste joué dans une autre zone inerte n'est pas celui de la personne.\n      if (inertZone(event.target) && !concerns(event, el)) return;\n      last = { x: event.clientX, y: event.clientY };\n      if (!frame && visible) frame = requestAnimationFrame(aim);\n    };\n    const away = () => {\n      last = null;\n      setNear(null);\n      for (const svg of faces()) {\n        svg.style.setProperty(\"--look-x\", \"0\");\n        svg.style.setProperty(\"--look-y\", \"0\");\n      }\n    };\n    const seen = new IntersectionObserver((entries) => {\n      visible = entries.at(-1)?.isIntersecting ?? false;\n    });\n    seen.observe(el);\n    window.addEventListener(\"pointermove\", move, { passive: true });\n    document.documentElement.addEventListener(\"pointerleave\", away);\n\n    // Clignements : jamais tous ensemble, jamais à intervalle fixe, jamais hors de l'écran.\n    const timer = setInterval(() => {\n      if (!visible || document.hidden) return;\n      for (const svg of faces()) {\n        if (Math.random() > 0.2 || svg.dataset.mood === \"asleep\") continue;\n        svg.querySelector(\"[data-blink]\")?.animate([{ transform: \"scaleY(1)\" }, { transform: \"scaleY(0.06)\", offset: 0.4 }, { transform: \"scaleY(1)\" }], { duration: 170, easing: \"ease-in-out\" });\n      }\n    }, 700);\n    return () => {\n      cancelAnimationFrame(frame);\n      clearInterval(timer);\n      seen.disconnect();\n      window.removeEventListener(\"pointermove\", move);\n      document.documentElement.removeEventListener(\"pointerleave\", away);\n    };\n  }, [reduced]);\n\n  useEffect(() => {\n    if (!poked) return;\n    const timer = setTimeout(() => setPoked(null), 900);\n    return () => clearTimeout(timer);\n  }, [poked]);\n\n  return (\n    <ul {...rest} ref={host} className={`flex flex-wrap justify-center gap-5 ${className}`}>\n      {bots.map((bot) => {\n        const mood = bot.mood ?? \"calm\";\n        const says = labels?.[mood] ?? LABELS[mood];\n        // Approché, un robot disponible lève les yeux ; touché, il sourit.\n        const shown = poked === bot.id ? \"glad\" : near === bot.id && mood === \"calm\" ? \"listening\" : mood;\n        const face = <Head bot={bot} mood={shown} size={size} />;\n        const caption = (\n          <span className={showNames ? \"mt-3 block text-center text-(length:--sr-text-sm)/[1.45]\" : \"sr-only\"}>\n            <span className=\"block font-medium text-(--sr-ink)\">{bot.name}</span>\n            <span className=\"block text-(--sr-ink-2)\">{says}</span>\n          </span>\n        );\n        return (\n          <li key={bot.id}>\n            {onChange ? (\n              <button\n                type=\"button\"\n                aria-pressed={value === undefined ? undefined : value === bot.id}\n                onClick={() => {\n                  setPoked(bot.id);\n                  onChange(bot.id);\n                }}\n                className=\"block rounded-(--sr-radius-panel) outline-(--sr-mark) outline-offset-6 transition-opacity duration-(--sr-dur-quick) focus-visible:outline-2 aria-[pressed=false]:opacity-55 aria-[pressed=false]:hover:opacity-100\"\n              >\n                {face}\n                {caption}\n              </button>\n            ) : (\n              <span className=\"block\" onPointerDown={() => setPoked(bot.id)}>\n                {face}\n                {caption}\n              </span>\n            )}\n          </li>\n        );\n      })}\n    </ul>\n  );\n}\n\nfunction Head({ bot, mood, size }: { bot: Bot; mood: BotMood; size: number }) {\n  const traits = traitsOf(bot.name);\n  const { gap, width, height } = traits;\n  const face = FACES[mood];\n  const skin = `var(--sr-${bot.tone ?? traits.tone})`;\n  const look = `translate(calc((var(--look-x, 0) * ${face.follow} + ${face.x ?? 0}) * 8px), calc((var(--look-y, 0) * ${face.follow} + ${face.y ?? 0}) * 8px))`;\n  return (\n    <svg\n      viewBox=\"0 0 100 100\"\n      width={size}\n      height={size}\n      data-bot={bot.id}\n      data-mood={mood}\n      aria-hidden=\"true\"\n      className=\"mx-auto block overflow-visible\"\n      style={{ transform: `rotate(${face.tilt ?? 0}deg)`, transition: EASE }}\n    >\n      <path d={silhouette(bot.shape ?? traits.shape)} fill={skin} />\n      <g style={{ transform: look, transition: \"transform 140ms var(--sr-ease-exit)\" }}>\n        <g data-blink=\"\" style={{ transformOrigin: \"50px 47px\" }}>\n          <Eye x={50 - gap / 2} pose={face.left} width={width} height={height} skin={skin} />\n          <Eye x={50 + gap / 2} pose={face.right} width={width} height={height} skin={skin} />\n        </g>\n      </g>\n    </svg>\n  );\n}\n\nfunction Eye({ x, pose, width, height, skin }: { x: number; pose: EyePose; width: number; height: number; skin: string }) {\n  const smile = pose.smile ?? 0;\n  const half = height / 2;\n  return (\n    <g style={{ transform: `translate(${x}px, 47px)` }}>\n      <rect x={-width / 2} y={-half} width={width} height={height} rx={width / 2} fill=\"var(--sr-paper)\" style={{ transform: `scale(${pose.w}, ${pose.h})`, transition: EASE }} />\n      {/* La joue, de la couleur du visage : en montant, elle ne laisse de l'œil qu'un arc. */}\n      <ellipse\n        rx={width * 1.05}\n        ry={height * 0.52}\n        fill={skin}\n        style={{ transform: `translate(0, ${height * (1.25 - smile * 0.88)}px)`, opacity: smile > 0 ? 1 : 0, transition: EASE }}\n      />\n    </g>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * Vrai si le système demande moins de mouvement, ou si l'élément vit sous un\n * conteneur `data-motion=\"reduce\"`. Se met à jour si l'un des deux change.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/inert-zone.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/inert-zone.ts",
+      "content": "/** La zone inerte où se trouve un élément, ou `null`. Personne n'y touche, mais une page peut y faire jouer une pièce toute seule. */\nexport const inertZone = (node: EventTarget | null): Element | null => (node instanceof Element ? node.closest(\"[inert]\") : null);\n\n/** Vrai si cet évènement regarde cet élément. Rien ne passe d'une zone inerte à la page, ni de la page à elle. */\nexport const concerns = (event: Event, el: Element | null) => inertZone(event.target) === inertZone(el);\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-quick": "150ms",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-exit": "cubic-bezier(0.3, 0.7, 0.5, 1)",
+        "--sr-ease-settle": "linear( 0, 0.041, 0.139, 0.264, 0.397, 0.524, 0.639, 0.737, 0.817, 0.88, 0.929, 0.964, 0.988, 1.004, 1.013, 1.018, 1.02, 1.019, 1.018, 1.015, 1.013, 1.01, 1 )",
+        "--sr-paper": "#ffffff",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-mark": "#0a0a0b"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-paper": "#ffffff",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-mark": "#0a0a0b"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-paper": "#050505",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-mark": "#f5f5f7"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms",
+          "--sr-dur-base": "100ms",
+          "--sr-ease-settle": "linear"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms",
+        "--sr-dur-base": "100ms",
+        "--sr-ease-settle": "linear"
+      }
+    }
+  },
+  "meta": {
+    "family": "effects",
+    "group": "Agents et voix",
+    "file": "packages/ui/effects/bot-avatars.tsx",
+    "export": "BotAvatars",
+    "line": "Ils suivent le pointeur du regard",
+    "when": "Plusieurs agents partagent un écran et doivent se reconnaître d'un coup d'œil : liste d'équipe, fil de discussion, sélecteur.",
+    "avoid": "Représenter de vraies personnes. Un incident grave : un visage qui sourit à côté d'une panne sonne faux, préférer Agent Tree.",
+    "weight": {
+      "first": 2.8
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "bots",
+        "type": "readonly Bot[]",
+        "required": true,
+        "description": "Les robots de la rangée, dans l'ordre."
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "required": false,
+        "default": "72",
+        "description": "Taille d'un avatar, en pixels."
+      },
+      {
+        "name": "showNames",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Écrit le nom et l'humeur sous chaque avatar. Sinon, ils restent lus par les lecteurs d'écran."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": false,
+        "description": "Avatar choisi."
+      },
+      {
+        "name": "onChange",
+        "type": "(id: string) => void",
+        "required": false,
+        "description": "Rend chaque avatar cliquable."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Mots des humeurs."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "Bot",
+        "code": "interface Bot {\n  id: string;\n  /** Le nom donne sa tête au robot : même nom, même visage, partout. */\n  name: string;\n  /** Humeur affichée. `calm` par défaut. */\n  mood?: BotMood;\n  /** Force la silhouette au lieu de la déduire du nom. */\n  shape?: BotShape;\n  /** Force la couleur au lieu de la déduire du nom. */\n  tone?: BotTone;\n}"
+      },
+      {
+        "name": "BotMood",
+        "code": "type BotMood = \"calm\" | \"listening\" | \"thinking\" | \"speaking\" | \"glad\" | \"puzzled\" | \"asleep\";"
+      },
+      {
+        "name": "BotShape",
+        "code": "type BotShape = \"pebble\" | \"dome\" | \"clover\" | \"nut\" | \"sun\";"
+      },
+      {
+        "name": "BotTone",
+        "code": "type BotTone = \"ember\" | \"amber\" | \"day\" | \"ice\";"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS: Record<BotMood, string> = {\n  calm: \"Disponible\",\n  listening: \"Écoute\",\n  thinking: \"Réfléchit\",\n  speaking: \"Répond\",\n  glad: \"A terminé\",\n  puzzled: \"Bloqué\",\n  asleep: \"En veille\",\n};"
+      }
+    ],
+    "usage": "<BotAvatars bots={[{ id: \"f\", name: \"Facturation\", mood: \"thinking\" }]} size={72} showNames />",
+    "prompt": "Ajoute BotAvatars (Sillage Research) à ce projet React 19 et Tailwind v4. Des visages d'agents nés de leur nom. Ils suivent le pointeur du regard, clignent, et changent de tête avec leur état.\nFichier : packages/ui/effects/bot-avatars.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/bot-avatars\nImport : import { BotAvatars } from \"@/components/sillage/effects/bot-avatars\"\nProps : bots: readonly Bot[]; size?: number; showNames?: boolean; value?: string; onChange?: (id: string) => void; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Plusieurs agents partagent un écran et doivent se reconnaître d'un coup d'œil : liste d'équipe, fil de discussion, sélecteur.\nÀ éviter : Représenter de vraies personnes. Un incident grave : un visage qui sourit à côté d'une panne sonne faux, préférer Agent Tree.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- size : 72\n- showNames : false"
+  }
+}

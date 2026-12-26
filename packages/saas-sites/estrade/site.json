@@ -1,0 +1,40 @@
+{
+  "title": "Estrade",
+  "line": "Un projecteur change, toute la salle suit",
+  "summary": "Page d’accueil d’un outil de présentation. Cinq projecteurs éclairent une estrade : on en allume un, et toutes les diapos prennent sa couleur, sa police et ses coins, de proche en proche.",
+  "group": "design",
+  "rank": 7,
+  "hero": "bento",
+  "moods": [
+    "dark"
+  ],
+  "inspired": {
+    "name": "Pitch",
+    "href": "https://pitch.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Les diapos forment le décor",
+      "text": "Pitch laisse flotter ses diapos derrière un titre immense. Ici, elles sont montées sur une estrade, et forment le damier du premier écran."
+    },
+    {
+      "part": "demo",
+      "title": "L’identité tenue d’un seul bout",
+      "text": "La référence promet des présentations fidèles à la marque. Ici, un seul réglage les habille toutes, et le contraste du texte est recalculé."
+    },
+    {
+      "part": "extra",
+      "title": "La salle, pas seulement l’écran",
+      "text": "Ses titres vont de la création à la livraison. Ici, on va s’asseoir au dernier rang, et l’on mesure si la diapo se lit encore."
+    }
+  ],
+  "mood": "Vert de forêt, rose de projecteur, un rideau. L’instant juste avant d’entrer en scène.",
+  "motion": "Les cinq lumières passent une fois. À chaque choix, la nouvelle gagne les diapos de proche en proche.",
+  "niche": "Présentations d’équipe",
+  "uses": [
+    "Un outil de diapositives",
+    "Un théâtre, un festival, une conférence",
+    "Un produit à plusieurs thèmes"
+  ]
+}

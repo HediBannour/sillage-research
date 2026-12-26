@@ -1,0 +1,16 @@
+{
+  "title": "Data Grid",
+  "summary": "Un tableau que l'on trie et que l'on additionne : choisir des lignes donne leur somme, comme dans un tableur.",
+  "line": "Cocher des lignes, c'est les additionner",
+  "group": "point",
+  "rank": 18,
+  "span": 2,
+  "tags": ["liste", "mesure", "clavier"],
+  "when": "Dix à quelques centaines de lignes que l'on compare, trie et sélectionne.",
+  "avoid": "Des milliers de lignes sans pagination. Trois lignes : une liste suffit.",
+  "detail": "Un nombre se trie d'abord du plus grand au plus petit, un nom de A à Z. Le troisième clic rend l'ordre d'origine, que l'on croyait perdu. Une valeur manquante reste en dernier dans les deux sens. `actions` ajoute des boutons pour les lignes choisies.",
+  "a11y": "Un vrai tableau : en-têtes, sens du tri, cases nommées par leur ligne. La somme de la sélection est annoncée.",
+  "keyboard": [["Tab", "En-tête ou ligne suivante"], ["Entrée", "Trier"], ["Espace", "Choisir la ligne"]],
+  "usage": "<DataGrid label=\"Factures\" columns={columns} rows={invoices} defaultSort={{ column: \"amount\", down: true }} />",
+  "mini": { "width": 680, "zoom": 1 }
+}

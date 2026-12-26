@@ -1,0 +1,53 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "icon-swap",
+  "type": "registry:item",
+  "title": "Icon swap",
+  "description": "Was my click taken into account?",
+  "categories": [
+    "transitions",
+    "css",
+    "attente"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/icon-swap/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/icon-swap.css",
+      "content": "/* icon-swap — one icon replaces another in the same place: the action has changed state. */\n:root {\n  --icon-swap-in: var(--sr-dur-base, 230ms);\n  --icon-swap-out: var(--sr-dur-quick, 150ms);\n  --icon-swap-scale: 0.5;\n  --icon-swap-blur: 3px;\n}\n.icon-swap {\n  display: inline-grid;\n  place-items: center;\n}\n.icon-swap > * {\n  grid-area: 1 / 1;\n  opacity: 0;\n  scale: var(--icon-swap-scale);\n  filter: blur(var(--icon-swap-blur));\n  transition:\n    opacity var(--icon-swap-out) linear,\n    scale var(--icon-swap-out) var(--sr-ease-exit, ease-out),\n    filter var(--icon-swap-out) linear;\n}\n/* The newcomer waits for a third of the exit: the two drawings are never read together. */\n.icon-swap > [data-on] {\n  opacity: 1;\n  scale: 1;\n  filter: blur(0);\n  transition:\n    opacity var(--icon-swap-in) linear calc(var(--icon-swap-out) * 0.33),\n    scale var(--icon-swap-in) var(--sr-ease-settle, ease-out) calc(var(--icon-swap-out) * 0.33),\n    filter var(--icon-swap-in) linear calc(var(--icon-swap-out) * 0.33);\n}\n@media (prefers-reduced-motion: reduce) {\n  :root {\n    --icon-swap-scale: 1;\n    --icon-swap-blur: 0px;\n  }\n}\n[data-motion=\"reduce\"] .icon-swap {\n  --icon-swap-scale: 1;\n  --icon-swap-blur: 0px;\n}\n\n/* Expected HTML:\n\n<!-- data-on marks the visible icon. The button's name changes with it. -->\n<button type=\"button\" aria-label=\"Copy the link\">\n  <span class=\"icon-swap\" aria-hidden=\"true\">\n    <svg data-on viewBox=\"0 0 16 16\"><!-- copy --></svg>\n    <svg viewBox=\"0 0 16 16\"><!-- check --></svg>\n  </span>\n</button>\n<span class=\"sr-only\" role=\"status\"></span>\n*/\n"
+    }
+  ],
+  "docs": "One CSS file, to import once: sillage/transitions/icon-swap.css. The expected HTML is at the end.",
+  "meta": {
+    "family": "transitions",
+    "group": "State changes",
+    "file": "craft/transitions/icon-swap/transition.css",
+    "line": "The icon changes its mind",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--icon-swap-in",
+        "value": "var(--sr-dur-base, 230ms)",
+        "description": ""
+      },
+      {
+        "name": "--icon-swap-out",
+        "value": "var(--sr-dur-quick, 150ms)",
+        "description": ""
+      },
+      {
+        "name": "--icon-swap-scale",
+        "value": "0.5",
+        "description": ""
+      },
+      {
+        "name": "--icon-swap-blur",
+        "value": "3px",
+        "description": ""
+      }
+    ],
+    "usage": "<!-- data-on marks the visible icon. The button's name changes with it. -->\n<button type=\"button\" aria-label=\"Copy the link\">\n  <span class=\"icon-swap\" aria-hidden=\"true\">\n    <svg data-on viewBox=\"0 0 16 16\"><!-- copy --></svg>\n    <svg viewBox=\"0 0 16 16\"><!-- check --></svg>\n  </span>\n</button>\n<span class=\"sr-only\" role=\"status\"></span>",
+    "prompt": "Apply the Sillage Research transition “Icon swap” to the element concerned. It answers this question: Was my click taken into account?\nFile: craft/transitions/icon-swap/transition.css\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/icon-swap\nVariables: --icon-swap-in, --icon-swap-out, --icon-swap-scale, --icon-swap-blur\nChosen settings:\n{{reglages}}\nKeep the prefers-reduced-motion block.",
+    "defaults": "- --icon-swap-in: var(--sr-dur-base, 230ms)\n- --icon-swap-out: var(--sr-dur-quick, 150ms)\n- --icon-swap-scale: 0.5\n- --icon-swap-blur: 3px"
+  }
+}

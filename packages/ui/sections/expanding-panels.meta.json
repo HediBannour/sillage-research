@@ -1,0 +1,16 @@
+{
+  "title": "Expanding Panels",
+  "summary": "Des panneaux côte à côte. Celui que l'on approche prend la place, les autres gardent leur titre debout.",
+  "line": "Le panneau que l'on approche prend la place",
+  "group": "pointeur",
+  "rank": 10,
+  "span": 2,
+  "tags": ["pointeur", "clavier", "image"],
+  "when": "Trois à six lieux, métiers ou collections, avec une belle image chacun, et une phrase à dire.",
+  "avoid": "Du texte à comparer, ou des images qui ne supportent pas d'être coupées. Sur un téléphone, les panneaux s'empilent.",
+  "detail": "L'image ne s'étire jamais : elle est cadrée pour le panneau ouvert, et le panneau la découvre. Les fermés perdent leur couleur, pas leur titre : on sait où aller avant d'y aller.",
+  "a11y": "Chaque panneau est un bouton qui dit s'il est ouvert. Son texte reste lisible par un lecteur d'écran même fermé. Au doigt, on touche ; au clavier, le focus ouvre.",
+  "keyboard": [["Tab", "Ouvre le panneau suivant"]],
+  "usage": "<ExpandingPanels label=\"Nos ateliers\" panels={panels} />",
+  "mini": {"fill": true, "zoom": 0.86}
+}

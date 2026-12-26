@@ -1,0 +1,41 @@
+{
+  "title": "Ciseaux",
+  "line": "On barre le mot, le son part avec",
+  "summary": "Page d’accueil d’un outil de montage par le texte. Le premier écran est la table de montage : chaque mot tient son morceau de bande, on le barre, les ciseaux passent, et la durée baisse d’autant.",
+  "group": "collab",
+  "rank": 3,
+  "hero": "product",
+  "moods": [
+    "light",
+    "editorial"
+  ],
+  "inspired": {
+    "name": "Descript",
+    "href": "https://www.descript.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Le texte est la table de montage",
+      "text": "Descript pose sa transcription au milieu de l’écran, comme un document que l’on corrige. Ici, elle occupe toute la largeur, et chaque mot est cousu à sa bande."
+    },
+    {
+      "part": "demo",
+      "title": "Un geste connu de tous",
+      "text": "Monter une vidéo en corrigeant son texte : la promesse se comprend d’un coup, parce que tout le monde sait corriger un texte. Ici, le geste est encore plus vieux, on barre."
+    },
+    {
+      "part": "faq",
+      "title": "Répondre à la question qui gêne",
+      "text": "Sa liste de questions commence par la façon dont le montage par le texte fonctionne. Ici, la première demande si l’on entend la coupure."
+    }
+  ],
+  "mood": "Du papier blanc, de la bande noire, une encre magenta. Une salle de montage bien rangée, avec des chutes par terre.",
+  "motion": "Les ciseaux traversent l’écran, se ferment, et le morceau tombe. Rien d’autre ne bouge.",
+  "niche": "Montage audio et sous-titres",
+  "uses": [
+    "Un outil de montage de voix ou de vidéo",
+    "Un service de transcription",
+    "Un éditeur de texte avec une matière derrière les mots"
+  ]
+}

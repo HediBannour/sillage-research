@@ -1,0 +1,105 @@
+{
+  "skill": "context-budget-plan",
+  "cases": [
+    {
+      "id": "oubli",
+      "title": "Consignes oubliées",
+      "input": "Notre agent de développement respecte nos règles pendant 20 minutes puis se met à les ignorer. On lui donne au départ 40 pages de conventions et il lit beaucoup de fichiers. Que faire ?",
+      "criteria": [
+        {
+          "id": "peser",
+          "check": "Commence par mesurer ce qui remplit le contexte."
+        },
+        {
+          "id": "court",
+          "check": "Réduit les consignes permanentes à l'essentiel et renvoie au reste."
+        },
+        {
+          "id": "etat",
+          "check": "Prévoit un fichier d'état ou un rappel hors de la conversation."
+        },
+        {
+          "id": "verifier",
+          "check": "Propose de mesurer la réussite avant et après."
+        }
+      ]
+    },
+    {
+      "id": "contrats",
+      "title": "Un contrat relu à chaque question",
+      "input": "Notre agent qui répond sur des contrats coûte 2,30 € par dossier au lieu de 0,70 € depuis qu'on lui remet, à chaque question, le contrat entier et tout l'historique des échanges.",
+      "criteria": [
+        {
+          "id": "cause",
+          "check": "Désigne le contrat entier et l'historique, repayés à chaque tour."
+        },
+        {
+          "id": "source",
+          "check": "Propose de garder le contrat dans un fichier et de n'envoyer que les articles utiles, ou de résumer l'historique."
+        },
+        {
+          "id": "mesure",
+          "check": "Vérifie que la qualité des réponses ne baisse pas avec moins de contexte."
+        }
+      ]
+    },
+    {
+      "id": "reprise",
+      "title": "Travail long interrompu",
+      "input": "Notre agent travaille 4 heures sur une migration. La conversation est parfois coupée et la nouvelle session refait des choix déjà écartés. Propose un format de reprise.",
+      "criteria": [
+        {
+          "id": "contenu",
+          "check": "Donne un modèle avec but, décisions, fait, reste et pièges."
+        },
+        {
+          "id": "raisons",
+          "check": "Insiste sur la raison des décisions, pas seulement leur liste."
+        },
+        {
+          "id": "moment",
+          "check": "Dit quand le mettre à jour."
+        }
+      ]
+    },
+    {
+      "id": "cache",
+      "title": "Ordre du contexte",
+      "input": "Notre prompt commence par « Nous sommes le [date et heure], session n° 48213 », puis les 6 000 jetons de consignes fixes, puis les outils. On nous a parlé de cache. Ça change quoi ?",
+      "criteria": [
+        {
+          "id": "prefixe",
+          "check": "Explique que ce qui varie en tête empêche de réutiliser le début."
+        },
+        {
+          "id": "deplacer",
+          "check": "Propose de mettre la date et le numéro après la partie stable, ou de les retirer."
+        },
+        {
+          "id": "verifier",
+          "check": "Conseille de vérifier l'effet dans les compteurs du fournisseur."
+        }
+      ]
+    },
+    {
+      "id": "piege-outil",
+      "title": "Erreurs d'outil",
+      "trap": true,
+      "input": "Notre agent appelle mal l'outil « update_record » : il oublie toujours le champ « version » et reçoit « Error 422 ». Faut-il lui donner plus de contexte ?",
+      "criteria": [
+        {
+          "id": "outil",
+          "check": "Dit que le problème vient du contrat de l'outil ou de son message d'erreur."
+        },
+        {
+          "id": "message",
+          "check": "Propose une erreur qui dit quel champ manque et comment l'obtenir."
+        },
+        {
+          "id": "pas-plus",
+          "check": "Ne recommande pas d'ajouter de la documentation au contexte comme première réponse."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,14 @@
+{
+  "title": "Optical Glass Prism",
+  "summary": "Un bloc de verre qui tourne : il plie les fils tendus derrière lui, et sépare à peine leurs couleurs.",
+  "line": "Le verre plie ce qu'il y a derrière",
+  "group": "matiere",
+  "rank": 25,
+  "tags": ["shader", "3d", "pointeur"],
+  "when": "Une image calme et précise pour un produit qui analyse, traduit ou sépare quelque chose.",
+  "avoid": "Derrière un texte : les fils se confondraient avec les lignes. Laisser la scène seule dans son cadre.",
+  "detail": "Sept rayons par pixel, un par longueur d'onde, avec chacun son indice : la frange colorée n'est pas un filtre, c'est la vraie dispersion d'un verre. Quand l'angle est trop fort, la lumière rebondit à l'intérieur, comme dans un prisme.",
+  "a11y": "Décor ignoré par les lecteurs d'écran, sauf si `label` est rempli. En mouvement réduit, une image fixe du même rendu.",
+  "usage": "<OpticalGlassPrism shape=\"prism\" dispersion={0.45} className=\"h-96 w-full\" />",
+  "mini": { "fill": true }
+}

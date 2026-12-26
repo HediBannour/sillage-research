@@ -1,0 +1,117 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "skeleton-reveal",
+  "type": "registry:component",
+  "title": "Zero-Shift Skeleton",
+  "description": "A loading state where nothing moves on arrival: each bar takes exactly the place of the text to come.",
+  "categories": [
+    "interactions",
+    "attente",
+    "texte"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/skeleton-reveal.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/skeleton-reveal.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from \"react\";\n\nexport interface SkeletonRevealProps extends Omit<ComponentProps<\"div\">, \"aria-busy\" | \"children\"> {\n  /** True when the real content has arrived. */\n  ready: boolean;\n  /**\n   * The real component, filled with sample data of the right length as long as `ready` is false.\n   * Each line of text, image, icon and field becomes a bar of the same place and the same size.\n   */\n  children: ReactNode;\n  /**\n   * Wait before showing the bars, in milliseconds. A faster answer does not flicker.\n   * @default 180\n   */\n  delay?: number;\n  /**\n   * Minimum duration of the bars once shown, in milliseconds.\n   * @default 420\n   */\n  hold?: number;\n  /** Interface texts. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = { loading: \"Loading\" };\n\n/** What is replaced as one block. `data-bar` forces a block where a single bar is wanted. */\nconst WHOLE = \"img, svg, video, canvas, picture, input, textarea, select, button, [data-bar]\";\n\n/** The outline of every line of text and every image, exactly in place, in a single path. `soft`: the rounding of a line. */\nfunction barsOf(root: HTMLElement, soft: string): string {\n  const base = root.getBoundingClientRect();\n  const scale = base.width / root.offsetWidth || 1;\n  const bars: string[] = [];\n  const add = (box: DOMRect, radius: string, inset: number) => {\n    // A text reserved for screen readers only takes one pixel: it has no bar.\n    if (box.width < 3 || box.height < 3) return;\n    const [w, h] = [box.width / scale, (box.height * (1 - inset * 2)) / scale];\n    const given = Number.parseFloat(radius) || 0;\n    const r = Math.min(radius.includes(\"%\") ? (given * w) / 100 : given, w / 2, h / 2);\n    const turn = (x: number, y: number) => `a${r} ${r} 0 0 1 ${x} ${y}`;\n    bars.push(`M${(box.x - base.x) / scale + r} ${(box.y - base.y + box.height * inset) / scale}h${w - 2 * r}${turn(r, r)}v${h - 2 * r}${turn(-r, r)}h${2 * r - w}${turn(-r, -r)}v${2 * r - h}${turn(r, -r)}z`);\n  };\n  const range = document.createRange();\n  const read = (node: Node) => {\n    if (node instanceof Text) {\n      if (!node.data.trim()) return;\n      range.selectNodeContents(node);\n      for (const line of range.getClientRects()) add(line, soft, 0.16);\n    } else if (node instanceof Element) {\n      if (node.matches(WHOLE)) add(node.getBoundingClientRect(), getComputedStyle(node).borderRadius, 0);\n      else node.childNodes.forEach(read);\n    }\n  };\n  root.childNodes.forEach(read);\n  return bars.join(\"\");\n}\n\n/** A loading state where nothing moves on arrival: the bars take the exact place of the real text, already laid out underneath. */\nexport function SkeletonReveal({ ready, children, delay = 180, hold = 420, labels, className = \"\", ...rest }: SkeletonRevealProps) {\n  const words = { ...LABELS, ...labels };\n  const stage = useRef<HTMLDivElement>(null);\n  const [shown, setShown] = useState(false);\n  const cover = useRef<HTMLDivElement>(null);\n  const since = useRef(0);\n\n  useEffect(() => {\n    if (!ready) {\n      const timer = setTimeout(() => {\n        since.current = Date.now();\n        setShown(true);\n      }, delay);\n      return () => clearTimeout(timer);\n    }\n    const left = since.current === 0 ? 0 : Math.max(0, hold - (Date.now() - since.current));\n    const timer = setTimeout(() => {\n      since.current = 0;\n      setShown(false);\n    }, left);\n    return () => clearTimeout(timer);\n  }, [ready, delay, hold]);\n\n  const waiting = !ready || shown;\n  useLayoutEffect(() => {\n    const [el, over] = [stage.current, cover.current];\n    if (!waiting || !el || !over) return;\n    const observer = new ResizeObserver(() => (over.style.clipPath = `path(\"${barsOf(el, getComputedStyle(over).borderTopLeftRadius)}\")`));\n    observer.observe(el);\n    return () => observer.disconnect();\n  }, [waiting, children]);\n\n  // The sample text is never visible, in any tag: it could be mistaken for a real amount.\n  const veil = \"forced-color-adjust-none text-transparent select-none [&_*]:text-transparent! [&_:is(img,svg,video,canvas,picture,input,textarea,select,button)]:opacity-0\";\n  return (\n    <div {...rest} className={`[:where(&)]:relative ${className}`} aria-busy={waiting}>\n      <style href=\"sr-skeleton\" precedence=\"default\">{`@keyframes sr-skeleton { from { transform: translateX(-100%); } to { transform: translateX(200%); } }`}</style>\n      <span role=\"status\" className=\"sr-only\">{shown ? words.loading : \"\"}</span>\n      <div ref={stage} inert={waiting} aria-hidden={waiting || undefined} className={waiting ? veil : \"[&_*]:[transition:color_var(--sr-dur-slow)]\"}>\n        {children}\n      </div>\n      {waiting && (\n        // A single gleam passes behind the cutout of all the bars. It glides even while the page is busy loading.\n        <div ref={cover} aria-hidden=\"true\" className={`pointer-events-none absolute inset-0 rounded-(--sr-radius-inner) bg-(--sr-lift) transition-opacity duration-(--sr-dur-base) [clip-path:inset(50%)] forced-colors:bg-[GrayText] ${shown ? \"\" : \"opacity-0\"}`}>\n          <span className=\"absolute inset-y-0 left-0 w-1/2 animate-[sr-skeleton_1.6s_linear_infinite] bg-[linear-gradient(100deg,transparent,var(--sr-rule-strong),transparent)] [animation-play-state:var(--sr-loop)]\" />\n        </div>\n      )}\n    </div>\n  );\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-radius-inner": "4px",
+        "--sr-dur-base": "230ms",
+        "--sr-dur-slow": "380ms",
+        "--sr-loop": "running",
+        "--sr-lift": "#e9e9ec",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-lift": "#e9e9ec",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-lift": "#1b1b1f",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms",
+          "--sr-dur-slow": "120ms",
+          "--sr-loop": "paused"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms",
+        "--sr-dur-slow": "120ms",
+        "--sr-loop": "paused"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Say what is going on",
+    "file": "packages/ui/interactions/skeleton-reveal.tsx",
+    "export": "SkeletonReveal",
+    "line": "The bars are already in the right place",
+    "when": "A sheet or a list whose shape is known before its content, and that takes more than two tenths of a second to come.",
+    "avoid": "Content whose length is unknown: a single waiting line is better than ten false bars.",
+    "weight": {
+      "first": 1.4
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "ready",
+        "type": "boolean",
+        "required": true,
+        "description": "True when the real content has arrived."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": true,
+        "description": "The real component, filled with sample data of the right length as long as `ready` is false. Each line of text, image, icon and field becomes a bar of the same place and the same size."
+      },
+      {
+        "name": "delay",
+        "type": "number",
+        "required": false,
+        "default": "180",
+        "description": "Wait before showing the bars, in milliseconds. A faster answer does not flicker."
+      },
+      {
+        "name": "hold",
+        "type": "number",
+        "required": false,
+        "default": "420",
+        "description": "Minimum duration of the bars once shown, in milliseconds."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Interface texts."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "LABELS",
+        "code": "const LABELS = { loading: \"Loading\" };"
+      }
+    ],
+    "usage": "<SkeletonReveal ready={profile !== null}>\n  <Profile {...(profile ?? SAMPLE)} />\n</SkeletonReveal>",
+    "prompt": "Add SkeletonReveal (Sillage Research) to this React 19 and Tailwind v4 project. A loading state where nothing moves on arrival: each bar takes exactly the place of the text to come.\nFile: packages/ui/interactions/skeleton-reveal.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/skeleton-reveal\nImport: import { SkeletonReveal } from \"@/components/sillage/interactions/skeleton-reveal\"\nProps: ready: boolean; children: ReactNode; delay?: number; hold?: number; labels?: Partial<typeof LABELS>; className?: string\nChosen settings:\n{{reglages}}\nUse it when: A sheet or a list whose shape is known before its content, and that takes more than two tenths of a second to come.\nAvoid it when: Content whose length is unknown: a single waiting line is better than ten false bars.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- delay: 180\n- hold: 420"
+  }
+}

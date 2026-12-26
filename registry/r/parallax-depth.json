@@ -1,0 +1,45 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "parallax-depth",
+  "type": "registry:item",
+  "title": "Parallax depth",
+  "description": "Qu'est-ce qui est devant ?",
+  "categories": [
+    "transitions",
+    "css",
+    "defilement",
+    "image"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/parallax-depth/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/parallax-depth.css",
+      "content": "/* parallax-depth — des plans qui défilent à des vitesses différentes. Le navigateur suit le défilement, sans script. */\n:root {\n  --parallax-depth-travel: 48px; /* course du plan le plus proche */\n}\n.parallax-depth {\n  position: relative;\n  overflow: clip;\n  view-timeline: --parallax-depth block;\n}\n/* --depth : 0 pour un plan lointain et fixe, 1 pour le plus proche. Chaque plan déborde du cadre de sa course. */\n.parallax-depth > [data-plane] {\n  position: absolute;\n  inset: calc(var(--parallax-depth-travel) * -1) 0;\n}\n/* Sans animation liée au défilement, les plans restent en place : l'image est complète. */\n@supports (animation-timeline: view()) {\n  .parallax-depth > [data-plane] {\n    animation: parallax-depth-drift linear both;\n    animation-timeline: --parallax-depth;\n  }\n}\n@keyframes parallax-depth-drift {\n  from {\n    translate: 0 calc(var(--depth, 0) * var(--parallax-depth-travel));\n  }\n  to {\n    translate: 0 calc(var(--depth, 0) * var(--parallax-depth-travel) * -1);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .parallax-depth > [data-plane] {\n    animation: none;\n  }\n}\n[data-motion=\"reduce\"] .parallax-depth > [data-plane] {\n  animation: none;\n}\n\n/* HTML attendu :\n\n<figure class=\"parallax-depth\">\n  <img data-plane style=\"--depth: 0\" src=\"sky.svg\" alt=\"\">\n  <img data-plane style=\"--depth: 0.4\" src=\"ridge.svg\" alt=\"\">\n  <img data-plane style=\"--depth: 1\" src=\"firs.svg\" alt=\"\">\n</figure>\n*/\n"
+    }
+  ],
+  "docs": "Un fichier CSS, à importer une fois : sillage/transitions/parallax-depth.css. Le HTML attendu est à la fin.",
+  "meta": {
+    "family": "transitions",
+    "group": "Défilement",
+    "file": "craft/transitions/parallax-depth/transition.css",
+    "line": "Chaque plan défile à sa vitesse",
+    "needs": [
+      {
+        "what": "Animation menée par le défilement",
+        "since": "Chrome et Edge 115, Firefox 159, Safari 26",
+        "without": "L'image reste fixe, entière."
+      }
+    ],
+    "variables": [
+      {
+        "name": "--parallax-depth-travel",
+        "value": "48px",
+        "description": "course du plan le plus proche"
+      }
+    ],
+    "usage": "<figure class=\"parallax-depth\">\n  <img data-plane style=\"--depth: 0\" src=\"sky.svg\" alt=\"\">\n  <img data-plane style=\"--depth: 0.4\" src=\"ridge.svg\" alt=\"\">\n  <img data-plane style=\"--depth: 1\" src=\"firs.svg\" alt=\"\">\n</figure>",
+    "prompt": "Applique la transition « Parallax depth » de Sillage Research à l'élément concerné. Elle répond à cette question : Qu'est-ce qui est devant ?\nFichier : craft/transitions/parallax-depth/transition.css\nInstallation : npx shadcn@latest add HediBannour/sillage-research/parallax-depth\nVariables : --parallax-depth-travel\nRéglages choisis :\n{{reglages}}\nGarde le bloc prefers-reduced-motion.",
+    "defaults": "- --parallax-depth-travel : 48px"
+  }
+}

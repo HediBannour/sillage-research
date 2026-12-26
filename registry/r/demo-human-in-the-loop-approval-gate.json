@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-human-in-the-loop-approval-gate",
+  "type": "registry:item",
+  "title": "Human-in-the-Loop Approval Gate",
+  "description": "L'agent s'arrête et dit ce qu'il va faire",
+  "categories": [
+    "demos",
+    "agents"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/approval-card"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Interfaces IA et agents",
+    "file": "packages/demos/14-human-in-the-loop-approval-gate.json",
+    "component": "approval-card",
+    "inspiration": "affectUI et Claude Code : l'accord demandé avant une action qui engage.",
+    "why": [
+      "La conséquence est écrite en clair avant le bouton : ce qui change, où, et si l'on peut revenir.",
+      "Refuser permet de dire pourquoi, l'agent repart avec une consigne.",
+      "Une action irréversible demande un appui maintenu : un clic égaré n'approuve rien."
+    ],
+    "when": "Un envoi, une suppression, une dépense, un déploiement.",
+    "avoid": "Chaque lecture de fichier : à force de valider, on ne lit plus.",
+    "prompt": "Reproduis le geste « Human-in-the-Loop Approval Gate » avec le composant approval-card de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/approval-card\nPourquoi il fonctionne :\n- La conséquence est écrite en clair avant le bouton : ce qui change, où, et si l'on peut revenir.\n- Refuser permet de dire pourquoi, l'agent repart avec une consigne.\n- Une action irréversible demande un appui maintenu : un clic égaré n'approuve rien.\nÀ utiliser : Un envoi, une suppression, une dépense, un déploiement.\nÀ éviter : Chaque lecture de fichier : à force de valider, on ne lit plus.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

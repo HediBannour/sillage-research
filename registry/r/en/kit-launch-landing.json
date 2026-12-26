@@ -1,0 +1,164 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "kit-launch-landing",
+  "type": "registry:block",
+  "title": "Futuristic Launch Landing",
+  "description": "The launch page of a fictional sensor that corrects screens. The glass in the title splits light live, the story reads as you scroll, and the proof compares two calculated images, not two retouched photos.",
+  "categories": [
+    "kits"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/optical-glass-prism",
+    "HediBannour/sillage-research/en/before-after",
+    "HediBannour/sillage-research/en/fluid-accordion",
+    "HediBannour/sillage-research/en/modal-dialog",
+    "HediBannour/sillage-research/en/pill-nav",
+    "HediBannour/sillage-research/en/pricing-switcher",
+    "HediBannour/sillage-research/en/scroll-story"
+  ],
+  "files": [
+    {
+      "path": "packages/saas-kits/launch-landing/src/app.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/kits/launch-landing/app.tsx",
+      "content": "\"use client\";\n\nimport { useState } from \"react\";\nimport { OpticalGlassPrism } from \"@/components/sillage/effects/optical-glass-prism\";\nimport { FluidAccordion } from \"@/components/sillage/interactions/fluid-accordion\";\nimport { PillNav } from \"@/components/sillage/interactions/pill-nav\";\nimport { PricingSwitcher, type BillingPeriod } from \"@/components/sillage/interactions/pricing-switcher\";\nimport { ScrollStory } from \"@/components/sillage/interactions/scroll-story\";\nimport { Bench } from \"./bench\";\nimport { OFFERS, PAGE, PLANS, QUESTIONS, STORY, type Reserve } from \"./content\";\nimport { Proof } from \"./proof\";\nimport { ReserveDialog } from \"./reserve-dialog\";\nimport { sampleReserve, type Scene } from \"./sample\";\n\nconst MAIN = \"min-h-12 rounded-(--sr-radius-control) bg-(--sr-mark) px-6 font-medium text-(--sr-on-mark) transition-colors duration-(--sr-dur-quick) hover:bg-(--sr-mark-hover)\";\nconst WIDE = \"mx-auto w-full max-w-[84rem] px-6 sm:px-10\";\nconst { principle, proof, pricing, questions } = PAGE.sections;\n\nexport interface AppProps {\n  /** To your sending service. Without it, a sample submission. */\n  reserve?: Reserve;\n  /** The batch is sold out: nothing is sold any more, people ask to be told. */\n  soldout?: boolean;\n  /** The situation shown with the sample submission. */\n  state?: Scene;\n}\n\n/** Launch page of “Trueglass”, a fictional sensor that corrects screens. */\nexport function App({ state = \"live\", soldout = state === \"soldout\", reserve: given }: AppProps) {\n  const [reserve] = useState(() => given ?? sampleReserve(state));\n  const [asking, setAsking] = useState(false);\n  const [plan, setPlan] = useState<string | null>(null);\n  const [period, setPeriod] = useState<BillingPeriod>(\"year\");\n  const offer = soldout ? OFFERS.soldout : OFFERS.open;\n  const ask = (id: string | null) => {\n    setPlan(id);\n    setAsking(true);\n  };\n  return (\n    <div className=\"relative bg-(--sr-paper) text-(length:--sr-text-base)/[1.55] text-(--sr-ink)\">\n      <header className=\"absolute inset-x-0 top-0 z-10 flex flex-wrap items-center justify-between gap-4 p-5 sm:px-10\">\n        <p className=\"text-(length:--sr-text-lg)/[1.4] font-medium tracking-tight\">{PAGE.brand}</p>\n        <PillNav label={PAGE.nav} items={Object.entries(PAGE.sections).map(([id, { short }]) => ({ id, label: short, href: `#${id}` }))} />\n      </header>\n      <main>\n        <section className=\"relative grid min-h-svh overflow-hidden pt-40\">\n          <div className=\"absolute inset-0 mask-t-from-60% max-lg:bottom-48 lg:-end-1/4 lg:mask-t-from-100% lg:mask-l-from-55% lg:mask-l-to-95%\"><OpticalGlassPrism dispersion={0.6} speed={0.6} className=\"size-full\" /></div>\n          <div className={`relative self-end pb-12 sm:pb-16 ${WIDE}`}>\n            <h1 className=\"max-w-[13ch] text-(length:--sr-text-3xl)/[var(--sr-display-leading)] font-medium tracking-[-0.04em] text-balance\">{PAGE.title}</h1>\n            <p className=\"mt-5 max-w-md text-(length:--sr-text-lg)/[1.4] text-(--sr-ink-2)\">{PAGE.lead}</p>\n            <div className=\"mt-8 flex flex-wrap items-center gap-x-6 gap-y-4\">\n              <button type=\"button\" className={MAIN} onClick={() => ask(null)}>{offer.call}</button>\n              <p className=\"text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2)\">{offer.note}</p>\n            </div>\n          </div>\n        </section>\n\n        <section id=\"principle\" aria-labelledby=\"title-principle\">\n          <h2 id=\"title-principle\" className=\"sr-only\">{principle.title}</h2>\n          <ScrollStory steps={STORY} scene={(progress) => <Bench progress={progress} />} />\n        </section>\n\n        <section id=\"proof\" aria-labelledby=\"title-proof\" className={`pt-32 ${WIDE}`}>\n          <h2 id=\"title-proof\" className=\"max-w-2xl text-(length:--sr-text-2xl)/[1.08] font-medium tracking-tight text-balance\">{proof.title}</h2>\n          <p className=\"mt-4 mb-10 max-w-prose text-(--sr-ink-2)\">{proof.text}</p>\n          <Proof />\n        </section>\n\n        <section id=\"pricing\" aria-labelledby=\"title-pricing\" className={`pt-32 ${WIDE}`}>\n          <h2 id=\"title-pricing\" className=\"text-(length:--sr-text-2xl)/[1.08] font-medium tracking-tight\">{pricing.title}</h2>\n          <p className=\"mt-4 mb-10 max-w-prose text-(--sr-ink-2)\">{pricing.text}</p>\n          <PricingSwitcher plans={PLANS} period={period} onPeriodChange={setPeriod} onChoose={ask} featured=\"studio\" />\n        </section>\n\n        <section id=\"questions\" aria-labelledby=\"title-questions\" className={`grid gap-x-16 gap-y-8 pt-32 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] ${WIDE}`}>\n          <h2 id=\"title-questions\" className=\"text-(length:--sr-text-2xl)/[1.08] font-medium tracking-tight text-balance\">{questions.title}</h2>\n          <FluidAccordion items={QUESTIONS} name=\"questions\" defaultOpen=\"screens\" />\n        </section>\n      </main>\n\n      <footer className={`mt-32 flex flex-wrap items-end justify-between gap-8 border-t border-(--sr-rule) py-12 ${WIDE}`}>\n        <p className=\"max-w-md text-(length:--sr-text-xl)/[1.2] font-medium tracking-tight text-balance\">{PAGE.closing}</p>\n        <button type=\"button\" className={MAIN} onClick={() => ask(null)}>{offer.call}</button>\n        <p className=\"w-full text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-3)\">{PAGE.legal}</p>\n      </footer>\n      <ReserveDialog key={`${asking}`} open={asking} onClose={() => setAsking(false)} offer={offer} plan={plan} send={(email) => reserve({ email, plan: plan ? { id: plan, period } : null, waiting: soldout })} />\n    </div>\n  );\n}\n\nexport default App;\n"
+    },
+    {
+      "path": "packages/saas-kits/launch-landing/src/bench.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/kits/launch-landing/bench.tsx",
+      "content": "import { css, gapOf, meanGap, PATCHES, RESIDUE, responseOf, shownAs } from \"./color\";\nimport { PAGE } from \"./content\";\n\nconst clamp = (v: number) => Math.max(0, Math.min(1, v));\nconst ease = (t: number) => t * t * (3 - 2 * t);\nconst SIZE = 92;\nconst STEP = 100;\nconst place = (i: number) => [(i % 6) * STEP + SIZE / 2, Math.floor(i / 6) * STEP + SIZE / 2] as const;\nconst number = (v: number) => v.toLocaleString(\"en-US\", { minimumFractionDigits: 1, maximumFractionDigits: 1 });\nconst LAYERS = [\n  { layer: 0, tone: \"stroke-(--sr-bad)\" },\n  { layer: 1, tone: \"stroke-(--sr-good)\" },\n  { layer: 2, tone: \"stroke-(--sr-series-1)\" },\n] as const;\n\n/** The test chart under the sensor. Everything derives from the progress: the same scroll gives the same image. */\nexport function Bench({ progress }: { progress: number }) {\n  const at = progress * 4;\n  const down = ease(clamp(at * 1.6));\n  const reading = clamp((at - 1) * 1.05);\n  const fix = ease(clamp((at - 2.1) / 0.8)) * RESIDUE;\n  const away = ease(clamp((at - 2) * 3));\n  // The sensor stops on each square: the trip between two takes only a third of the time.\n  const spot = reading * (PATCHES.length - 1);\n  const [from, to] = [place(Math.floor(spot)), place(Math.min(PATCHES.length - 1, Math.floor(spot) + 1))];\n  const slide = ease(clamp(((spot % 1) - 0.65) / 0.35));\n  const [x, y] = [from[0] + (to[0] - from[0]) * slide, from[1] + (to[1] - from[1]) * slide];\n  return (\n    <div className=\"grid h-full content-start gap-8 px-6 pt-24 pe-12 sm:px-10 lg:grid-cols-[minmax(16rem,1fr)_minmax(0,2.1fr)] lg:content-center lg:pt-0\">\n      <div className=\"flex items-end gap-8 lg:mb-52 lg:flex-col lg:items-start\">\n        <p className=\"text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2)\">\n          {PAGE.gap}\n          <span className=\"block text-(length:--sr-text-3xl)/[var(--sr-display-leading)] font-medium tracking-tight text-(--sr-ink) tabular-nums\">{reading > 0 ? number(meanGap(fix)) : \"—\"}</span>\n        </p>\n        <svg viewBox=\"-2 -2 104 104\" className=\"w-24 overflow-visible lg:w-40\" style={{ opacity: clamp((at - 1.7) * 3) }}>\n          <path d=\"M0 0V100H100\" className=\"fill-none stroke-(--sr-rule-strong)\" vectorEffect=\"non-scaling-stroke\" />\n          <path d=\"M0 100L100 0\" className=\"fill-none stroke-(--sr-edge)\" strokeDasharray=\"2 3\" vectorEffect=\"non-scaling-stroke\" />\n          {LAYERS.map(({ layer, tone }) => (\n            <polyline key={layer} points={Array.from({ length: 21 }, (_, i) => `${i * 5},${(1 - responseOf(i / 20, layer, fix)) * 100}`).join(\" \")} className={`fill-none ${tone}`} strokeWidth=\"1.5\" vectorEffect=\"non-scaling-stroke\" />\n          ))}\n        </svg>\n      </div>\n      <svg viewBox=\"-4 -4 600 400\" className=\"w-full overflow-visible lg:max-h-[74dvh]\">\n        {PATCHES.map((color, i) => {\n          const [cx, cy] = place(i);\n          const seen = shownAs(color, fix);\n          const read = spot >= i && reading > 0;\n          const light = color[0] * 0.3 + color[1] * 0.6 + color[2] * 0.1 > 0.52;\n          return (\n            <g key={i} transform={`translate(${cx - SIZE / 2} ${cy - SIZE / 2})`}>\n              <rect width={SIZE} height={SIZE} rx=\"6\" fill={css(seen)} />\n              <path d={`M6 0H${SIZE - 6}Q${SIZE} 0 ${SIZE} 6V${SIZE / 2}H0V6Q0 0 6 0Z`} fill={css(color)} />\n              {read && <text x={SIZE - 9} y={SIZE - 10} textAnchor=\"end\" className=\"text-[13px] tabular-nums\" fill={light ? \"var(--sr-veil)\" : \"var(--sr-on-veil)\"}>{number(gapOf(color, seen))}</text>}\n            </g>\n          );\n        })}\n        <g transform={`translate(${x} ${y - (1 - down) * 420 - away * 520})`} style={{ opacity: 1 - away }}>\n          <path d=\"M0 -58V-700\" className=\"fill-none stroke-(--sr-ink)\" strokeWidth=\"5\" />\n          <circle r=\"58\" className=\"fill-(--sr-paper) stroke-(--sr-ink)\" strokeWidth=\"2\" />\n          <circle r=\"40\" className=\"fill-none stroke-(--sr-rule-strong)\" strokeWidth=\"2\" />\n          <circle r=\"7\" className=\"fill-(--sr-ink)\" />\n        </g>\n      </svg>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/saas-kits/launch-landing/src/color.ts",
+      "type": "registry:lib",
+      "target": "@components/sillage/kits/launch-landing/color.ts",
+      "content": "/** Red, green, blue, from 0 to 1, as the screen receives them. */\nexport type Rgb = readonly [number, number, number];\n\nconst linear = (v: number) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);\nconst cube = (t: number) => (t > 216 / 24_389 ? Math.cbrt(t) : (t * 24_389) / 27 / 116 + 16 / 116);\n\n/** Perceived color (CIE Lab, white D65): two points close to each other there really look alike to the eye. */\nexport function labOf([red, green, blue]: Rgb): [number, number, number] {\n  const [r, g, b] = [linear(red), linear(green), linear(blue)];\n  const x = cube((0.4124564 * r + 0.3575761 * g + 0.1804375 * b) / 0.95047);\n  const y = cube(0.2126729 * r + 0.7151522 * g + 0.072175 * b);\n  const z = cube((0.0193339 * r + 0.119192 * g + 0.9503041 * b) / 1.08883);\n  return [116 * y - 16, 500 * (x - y), 200 * (y - z)];\n}\n/** Perceived difference (ΔE 1976). Under 2, almost nobody sees it. */\nexport function gapOf(a: Rgb, b: Rgb): number {\n  const [p, q] = [labOf(a), labOf(b)];\n  return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]);\n}\n\n// An ordinary office screen, set too cold: red fades, blue spills over.\nconst GAIN: Rgb = [0.94, 0.98, 1];\nconst CURVE: Rgb = [1.12, 1.03, 0.88];\n/** Response of the screen for one channel, and the same once corrected by `fix` (from 0 to 1). */\nexport const responseOf = (value: number, layer: 0 | 1 | 2, fix = 0) => {\n  const wrong = GAIN[layer] * value ** CURVE[layer];\n  return wrong + (value - wrong) * fix;\n};\n/** What the screen shows when it is asked for a color. */\nexport const shownAs = ([r, g, b]: Rgb, fix = 0): Rgb => [responseOf(r, 0, fix), responseOf(g, 1, fix), responseOf(b, 2, fix)];\nexport const css = ([r, g, b]: Rgb) => `rgb(${(r * 255).toFixed(1)} ${(g * 255).toFixed(1)} ${(b * 255).toFixed(1)})`;\n\nexport function fromHsl(hue: number, saturation: number, light: number): Rgb {\n  const a = saturation * Math.min(light, 1 - light);\n  const at = (n: number) => {\n    const k = (n + hue / 30) % 12;\n    return light - a * Math.max(-1, Math.min(k - 3, 9 - k, 1));\n  };\n  return [at(0), at(8), at(4)];\n}\n\nconst HUES = [4, 38, 88, 158, 208, 286];\n/** The test chart: six vivid hues, six light ones, six deep ones, six grays. */\nexport const PATCHES: Rgb[] = [\n  ...HUES.map((h) => fromHsl(h, 0.62, 0.5)),\n  ...HUES.map((h) => fromHsl(h + 14, 0.38, 0.7)),\n  ...HUES.map((h) => fromHsl(h, 0.46, 0.27)),\n  ...[0.95, 0.78, 0.6, 0.43, 0.26, 0.1].map((v): Rgb => [v, v, v]),\n];\nexport const meanGap = (fix: number) => PATCHES.reduce((sum, c) => sum + gapOf(c, shownAs(c, fix)), 0) / PATCHES.length;\n/** What remains after correction: a sensor has its own margin of error. */\nexport const RESIDUE = 0.93;\n"
+    },
+    {
+      "path": "packages/saas-kits/launch-landing/src/content.ts",
+      "type": "registry:lib",
+      "target": "@components/sillage/kits/launch-landing/content.ts",
+      "content": "import type { BillingPeriod, PricingPlan } from \"@/components/sillage/interactions/pricing-switcher\";\nimport type { StoryStep } from \"@/components/sillage/interactions/scroll-story\";\nimport { meanGap, RESIDUE } from \"./color\";\n\n/** Every word of the page is here, prices included. The other files contain none. */\nconst PRICE = \"€149\";\n\nexport const PAGE = {\n  brand: \"Trueglass\",\n  nav: \"On this page\",\n  title: \"Your screen lies a little\",\n  lead: \"Trueglass measures by how much, then corrects it. One minute, resting on the glass.\",\n  /** These four sections also make up the menu. */\n  sections: {\n    principle: { short: \"Principle\", title: \"How it goes about it\" },\n    proof: {\n      short: \"Proof\",\n      title: \"The same file, on the same screen\",\n      text: \"On the left, an office screen out of its box: too cold, the reds dimmed. On the right, the same one after a measurement. The image is drawn by this page, with the difference measured above.\",\n    },\n    pricing: {\n      short: \"Pricing\",\n      title: \"The sensor, then the app\",\n      text: `The sensor is bought once, ${PRICE}. The app that corrects is paid by the month or by the year, and the one that measures is free.`,\n    },\n    questions: { short: \"Questions\", title: \"Before you decide\" },\n  },\n  sides: [\"Your screen\", \"With Trueglass\"],\n  gap: \"Average difference\",\n  closing: \"Send to print what you have really seen.\",\n  legal: \"Trueglass is a fictional product, written for this page template.\",\n} as const;\n\n/** What the buttons and the window say, depending on whether you sell or notify. */\nexport interface Offer {\n  call: string;\n  note: string;\n  title: string;\n  /** `plan`: the name of the plan chosen in the grid, if there is one. */\n  text: (plan: string | null) => string;\n  send: string;\n  sent: (email: string) => string;\n}\nexport const OFFERS: Record<\"open\" | \"soldout\", Offer> = {\n  open: {\n    call: `Reserve, ${PRICE}`,\n    note: \"Delivered in March 2027. Charged on shipping.\",\n    title: \"Reserve a sensor\",\n    text: (plan) => `${PRICE}, charged on shipping, in March 2027.${plan ? ` With the ${plan} app.` : \"\"}`,\n    send: \"Reserve\",\n    sent: (email) => `A single message will go to ${email}, the day your sensor is ready.`,\n  },\n  soldout: {\n    call: \"Be told about the next batch\",\n    note: \"First batch sold out in three days.\",\n    title: \"Be told about the next batch\",\n    text: () => \"The first batch went in three days. The second one is planned for June 2027.\",\n    send: \"Notify me\",\n    sent: (email) => `A single message will go to ${email}, the day the second batch opens.`,\n  },\n};\nexport const FORM = { email: \"Email address\", example: \"you@example.com\", sending: \"Sending…\", done: \"All noted\", failed: \"Sending failed. Nothing was sent, try again.\" };\n\nconst number = (v: number) => v.toLocaleString(\"en-US\", { maximumFractionDigits: 1 });\n\nexport const STORY: StoryStep[] = [\n  { id: \"place\", title: \"Rest it on the glass\", text: \"Each square shows two colors: at the top the one in the file, at the bottom the one your screen displays.\" },\n  { id: \"read\", title: \"It reads twenty-four colors\", text: `One minute, without touching anything. The average difference of this screen: ${number(meanGap(0))}. Above 3, a customer sees the difference on paper.` },\n  { id: \"correct\", title: \"It straightens the three curves\", text: \"Red, green and blue do not respond the same way. The correction is written in the computer, not in your images.\" },\n  { id: \"show\", title: \"The two colors become one\", text: `Remaining difference: ${number(meanGap(RESIDUE))}. What you approve on screen is what will come off the press.` },\n];\n\nexport const PLANS: PricingPlan[] = [\n  { id: \"notebook\", name: \"Notebook\", audience: \"To know where your screen stands.\", monthly: 0, yearly: 0, action: \"Get started\", features: [\"Difference measurement\", \"One screen\", \"Reminder every three months\"] },\n  { id: \"studio\", name: \"Studio\", audience: \"For those who deliver images to others.\", monthly: 9, yearly: 7, action: \"Choose Studio\", features: [\"Correction written into the system\", \"Three screens\", \"Proof from your printer\", \"History of the measurements\"] },\n  { id: \"fleet\", name: \"Fleet\", audience: \"For a team in front of different screens.\", monthly: 39, yearly: 31, action: \"Choose Fleet\", features: [\"Thirty screens\", \"Same rendering from one workstation to another\", \"Alert when a screen drifts\", \"Answer within a day\"] },\n];\n\nexport const QUESTIONS = [\n  { id: \"screens\", title: \"Which screens does it work with?\", content: \"Computer screens with an LCD or OLED panel, on macOS 13, Windows 11 and Linux. Not phones: their system does not let anyone touch their colors.\" },\n  { id: \"files\", title: \"Are my files modified?\", content: \"No. The correction lives in the screen profile. Remove it, and your images display as before.\" },\n  { id: \"often\", title: \"How often should I do it again?\", content: \"Every three months. A screen wears out and yellows, slowly enough that you do not notice.\" },\n  { id: \"stop\", title: \"What if I stop the subscription?\", content: \"The last correction stays in place. The sensor still measures, only the updates stop.\" },\n  { id: \"returns\", title: \"Can I return it?\", content: \"Within thirty days, shipping included, even opened. After that, it has a five-year warranty.\" },\n];\n\nexport interface Reservation {\n  email: string;\n  /** The plan chosen in the grid, and its billing. Null if the person comes from another button. */\n  plan: { id: string; period: BillingPeriod } | null;\n  /** True when the batch is sold out: it is a request to be told, not a sale. */\n  waiting: boolean;\n}\n/** To your sending service. Reject the promise if nothing was sent: its message shows under the field. */\nexport type Reserve = (asked: Reservation) => Promise<void>;\n"
+    },
+    {
+      "path": "packages/saas-kits/launch-landing/src/proof.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/kits/launch-landing/proof.tsx",
+      "content": "import { useId } from \"react\";\nimport { BeforeAfter } from \"@/components/sillage/interactions/before-after\";\nimport { css, fromHsl, shownAs, type Rgb } from \"./color\";\nimport { PAGE } from \"./content\";\n\n/** A drawn still life. Each hue goes through `paint`: that is where the screen distorts it, or not. */\nfunction StillLife({ fix }: { fix: number }) {\n  const id = useId();\n  const paint = (color: Rgb) => css(shownAs(color, fix));\n  const hsl = (h: number, s: number, l: number) => paint(fromHsl(h, s, l));\n  const fruit = (cx: number, cy: number, r: number, hue: number) => (\n    <g key={cx}>\n      <ellipse cx={cx + r * 0.35} cy={cy + r * 0.93} rx={r * 1.25} ry={r * 0.2} fill={hsl(22, 0.4, 0.2)} opacity=\"0.55\" />\n      <circle cx={cx} cy={cy} r={r} fill={`url(#${id}-${hue})`} />\n      <path d={`M${cx - 3} ${cy - r * 0.9}q4 -16 16 -20`} fill=\"none\" stroke={hsl(28, 0.4, 0.2)} strokeWidth=\"5\" strokeLinecap=\"round\" />\n    </g>\n  );\n  return (\n    <svg viewBox=\"0 0 1200 640\" preserveAspectRatio=\"xMidYMid slice\" className=\"block size-full\" aria-hidden=\"true\">\n      <defs>\n        <linearGradient id={`${id}-wall`} x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\">\n          <stop offset=\"0\" stopColor={hsl(40, 0.42, 0.86)} />\n          <stop offset=\"1\" stopColor={hsl(32, 0.26, 0.58)} />\n        </linearGradient>\n        <linearGradient id={`${id}-table`} x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\">\n          <stop offset=\"0\" stopColor={hsl(20, 0.46, 0.42)} />\n          <stop offset=\"1\" stopColor={hsl(16, 0.5, 0.24)} />\n        </linearGradient>\n        <linearGradient id={`${id}-vase`} x1=\"0\" y1=\"0\" x2=\"1\" y2=\"0\">\n          <stop offset=\"0\" stopColor={hsl(196, 0.36, 0.62)} />\n          <stop offset=\"0.45\" stopColor={hsl(204, 0.44, 0.4)} />\n          <stop offset=\"1\" stopColor={hsl(212, 0.5, 0.18)} />\n        </linearGradient>\n        {[24, 44, 8].map((hue) => (\n          <radialGradient key={hue} id={`${id}-${hue}`} cx=\"0.34\" cy=\"0.3\" r=\"0.8\">\n            <stop offset=\"0\" stopColor={hsl(hue + 12, 0.94, 0.76)} />\n            <stop offset=\"0.5\" stopColor={hsl(hue, 0.84, 0.52)} />\n            <stop offset=\"1\" stopColor={hsl(hue - 8, 0.72, 0.24)} />\n          </radialGradient>\n        ))}\n      </defs>\n      <rect width=\"1200\" height=\"640\" fill={`url(#${id}-wall)`} />\n      <path d=\"M0 0H430L250 430H0Z\" fill={hsl(46, 0.7, 0.93)} opacity=\"0.55\" />\n      <rect y=\"430\" width=\"1200\" height=\"210\" fill={`url(#${id}-table)`} />\n      <ellipse cx=\"880\" cy=\"548\" rx=\"190\" ry=\"24\" fill={hsl(22, 0.4, 0.2)} opacity=\"0.5\" />\n      <path d=\"M770 190C770 176 890 176 890 190C890 250 946 296 946 396C946 500 900 548 830 548C760 548 714 500 714 396C714 296 770 250 770 190Z\" fill={`url(#${id}-vase)`} />\n      <ellipse cx=\"830\" cy=\"190\" rx=\"60\" ry=\"11\" fill={hsl(212, 0.5, 0.14)} />\n      <path d=\"M826 190C800 110 838 60 822 -10M838 192C870 130 930 110 968 40M820 192C790 140 730 130 700 66\" fill=\"none\" stroke={hsl(96, 0.3, 0.26)} strokeWidth=\"6\" strokeLinecap=\"round\" />\n      {[[704, 74, -34], [742, 124, 24], [964, 48, 40], [908, 110, -14], [824, 66, 8], [838, 122, 62]].map(([x = 0, y = 0, turn = 0]) => (\n        <path key={x} transform={`translate(${x} ${y}) rotate(${turn})`} d=\"M0 0C24 -30 72 -28 96 0C72 26 24 26 0 0Z\" fill={hsl(104, 0.34, 0.34)} />\n      ))}\n      {fruit(300, 470, 78, 24)}\n      {fruit(566, 498, 66, 8)}\n      {fruit(436, 506, 84, 44)}\n    </svg>\n  );\n}\n\n/** The proof moves under the finger: same file, same instant, two settings. */\nexport function Proof() {\n  return <BeforeAfter sides={PAGE.sides} before={<StillLife fix={0} />} after={<StillLife fix={1} />} className=\"**:[svg]:aspect-[1200/640]\" />;\n}\n"
+    },
+    {
+      "path": "packages/saas-kits/launch-landing/src/reserve-dialog.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/kits/launch-landing/reserve-dialog.tsx",
+      "content": "import { useState, type FormEvent } from \"react\";\nimport { ModalDialog } from \"@/components/sillage/interactions/modal-dialog\";\nimport { FORM, PLANS, type Offer } from \"./content\";\n\nexport interface ReserveDialogProps {\n  open: boolean;\n  onClose: () => void;\n  offer: Offer;\n  /** Identifier of the plan chosen in the grid. */\n  plan: string | null;\n  send: (email: string) => Promise<void>;\n}\n\n/** An address, and the promise of what will be done with it. */\nexport function ReserveDialog({ open, onClose, offer, plan, send }: ReserveDialogProps) {\n  const [email, setEmail] = useState(\"\");\n  const [phase, setPhase] = useState<\"idle\" | \"sending\" | \"done\">(\"idle\");\n  const [problem, setProblem] = useState(\"\");\n  const submit = (event: FormEvent) => {\n    event.preventDefault();\n    if (phase === \"sending\") return;\n    setPhase(\"sending\");\n    setProblem(\"\");\n    send(email).then(\n      () => setPhase(\"done\"),\n      (error: unknown) => {\n        setPhase(\"idle\");\n        setProblem(error instanceof Error ? error.message : FORM.failed);\n      },\n    );\n  };\n  return (\n    <ModalDialog\n      open={open}\n      onOpenChange={onClose}\n      title={phase === \"done\" ? FORM.done : offer.title}\n      description={phase === \"done\" ? offer.sent(email) : offer.text(PLANS.find((p) => p.id === plan)?.name ?? null)}\n    >\n      {phase !== \"done\" && (\n        <form onSubmit={submit} className=\"grid gap-4\">\n          <label className=\"grid gap-2 text-(length:--sr-text-sm)/[1.45]\">\n            {FORM.email}\n            <input type=\"email\" required autoComplete=\"email\" value={email} onChange={(e) => setEmail(e.target.value)} placeholder={FORM.example} aria-invalid={problem !== \"\"} className=\"min-h-11 rounded-(--sr-radius-control) border border-(--sr-edge) bg-(--sr-card) px-3 placeholder:text-(--sr-ink-3) max-sm:text-(length:--sr-text-base)/[1.55]\" />\n          </label>\n          {problem && <p role=\"alert\" className=\"text-(length:--sr-text-sm)/[1.45] text-(--sr-bad)\">{problem}</p>}\n          <button type=\"submit\" aria-busy={phase === \"sending\"} className=\"min-h-11 rounded-(--sr-radius-control) bg-(--sr-mark) px-5 text-(length:--sr-text-sm)/[1.45] font-medium text-(--sr-on-mark) transition-colors duration-(--sr-dur-quick) hover:bg-(--sr-mark-hover)\">\n            {phase === \"sending\" ? FORM.sending : offer.send}\n          </button>\n        </form>\n      )}\n    </ModalDialog>\n  );\n}\n"
+    },
+    {
+      "path": "packages/saas-kits/launch-landing/src/sample.ts",
+      "type": "registry:lib",
+      "target": "@components/sillage/kits/launch-landing/sample.ts",
+      "content": "import type { Reserve } from \"./content\";\n\nexport type Scene = \"live\" | \"soldout\" | \"error\";\n/** A sample submission: it waits, then succeeds or fails. Delete it once yours is connected. */\nexport const sampleReserve =\n  (scene: Scene): Reserve =>\n  async () => {\n    await new Promise((done) => setTimeout(done, 700));\n    if (scene === \"error\") throw new Error(\"Your address could not be saved. Nothing was sent, try again.\");\n  };\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-veil": "rgb(5 5 6 / 0.72)",
+        "--sr-on-veil": "#f5f5f7",
+        "--sr-display-leading": "1",
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-text-lg": "1.1875rem",
+        "--sr-text-xl": "1.5rem",
+        "--sr-text-2xl": "2.25rem",
+        "--sr-text-3xl": "clamp(2.75rem, 1.2rem + 5.4vw, 5.5rem)",
+        "--sr-radius-control": "8px",
+        "--sr-dur-quick": "150ms",
+        "--sr-paper": "#ffffff",
+        "--sr-card": "#f2f2f4",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-good": "#176b41",
+        "--sr-bad": "#b32d16",
+        "--sr-series-1": "#1f78b4"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-paper": "#ffffff",
+        "--sr-card": "#f2f2f4",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-good": "#176b41",
+        "--sr-bad": "#b32d16",
+        "--sr-series-1": "#1f78b4"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-paper": "#050505",
+        "--sr-card": "#111114",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-mark-hover": "#d2d2d8",
+        "--sr-on-mark": "#050505",
+        "--sr-good": "#63cf97",
+        "--sr-bad": "#ff8a70",
+        "--sr-series-1": "#4aa3df"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms"
+      }
+    }
+  },
+  "docs": "Entry point: import App from \"@/components/sillage/kits/launch-landing/app\". It is a whole page: render it on its own, not inside a layout.",
+  "meta": {
+    "family": "kits",
+    "file": "packages/saas-kits/launch-landing/kit.json",
+    "line": "Announce a product: a principle, a proof people can handle, a price",
+    "components": [
+      "effects/optical-glass-prism",
+      "interactions/before-after",
+      "interactions/fluid-accordion",
+      "interactions/modal-dialog",
+      "interactions/pill-nav",
+      "interactions/pricing-switcher",
+      "interactions/scroll-story"
+    ],
+    "states": [
+      "Reservations open",
+      "Batch sold out",
+      "Sending fails"
+    ],
+    "launch": [
+      "Mount `<App />` on the home page. The glass requires WebGL 2; without it, a still image takes its place.",
+      "Change the texts, the prices, the plans and the questions in `content.ts`. No other file contains sales copy.",
+      "Write your submission on the model of `Reserve`: it receives the address, the chosen plan and its billing, and rejects its promise if nothing was sent. Give it with `<App reserve={…} />`, then delete `sample.ts`.",
+      "Replace `bench.tsx` with your own scene. It receives `progress`, from 0 to 1; the rest is already set."
+    ],
+    "prompt": "Set up the “Futuristic Launch Landing” kit (Sillage Research, MIT license) in this React 19 and Tailwind v4 project. The launch page of a fictional sensor that corrects screens. The glass in the title splits light live, the story reads as you scroll, and the proof compares two calculated images, not two retouched photos.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/kit-launch-landing\nEntry point: import App from \"@/components/sillage/kits/launch-landing/app\"\nComponents used: effects/optical-glass-prism, interactions/before-after, interactions/fluid-accordion, interactions/modal-dialog, interactions/pill-nav, interactions/pricing-switcher, interactions/scroll-story\nState to get right first: {{reglages}}\nGetting started:\n- Mount `<App />` on the home page. The glass requires WebGL 2; without it, a still image takes its place.\n- Change the texts, the prices, the plans and the questions in `content.ts`. No other file contains sales copy.\n- Write your submission on the model of `Reserve`: it receives the address, the chosen plan and its billing, and rejects its promise if nothing was sent. Give it with `<App reserve={…} />`, then delete `sample.ts`.\n- Replace `bench.tsx` with your own scene. It receives `progress`, from 0 to 1; the rest is already set.\nOnce the real data is connected, delete sample.ts. Keep the empty, error and loading states.",
+    "defaults": "reservations open"
+  }
+}

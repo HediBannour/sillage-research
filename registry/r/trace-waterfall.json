@@ -1,0 +1,176 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "trace-waterfall",
+  "type": "registry:component",
+  "title": "Trace Waterfall",
+  "description": "Le déroulé d'une exécution d'agent, étape par étape, avec le chemin qui a réellement fixé la durée.",
+  "categories": [
+    "agent-ui",
+    "mesure",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/agent-ui/trace-waterfall.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/agent-ui/trace-waterfall.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent } from \"react\";\nimport { formatDuration } from \"@/lib/sillage/duration\";\nimport { INKED } from \"@/lib/sillage/plot\";\n\nexport type SpanKind = \"model\" | \"tool\" | \"human\" | \"wait\";\n\nexport interface TraceSpan {\n  id: string;\n  parentId?: string;\n  name: string;\n  kind: SpanKind;\n  /** Début, en millisecondes depuis le début de la trace. */\n  start: number;\n  /** Fin. Absente : l'étape est en cours. */\n  end?: number;\n  status?: \"ok\" | \"error\";\n  /** Détail affiché quand l'étape est sélectionnée. */\n  detail?: string;\n}\n\nexport interface TraceWaterfallProps extends Omit<ComponentProps<\"section\">, \"aria-label\" | \"children\" | \"title\"> {\n  /** Étapes de l'exécution, dans n'importe quel ordre. */\n  spans: readonly TraceSpan[];\n  /** Temps écoulé depuis le début, en millisecondes. Nécessaire si une étape est en cours. */\n  now?: number;\n  /**\n   * Isole la suite d'étapes qui a fixé la durée totale : raccourcir les autres ne ferait rien gagner.\n   * @default false\n   */\n  criticalPath?: boolean;\n  /** Appelé quand le réglage « chemin critique » change. */\n  onCriticalPathChange?: (on: boolean) => void;\n  /** Titre de la trace. */\n  title?: string;\n  /** @default \"fr-FR\" */\n  locale?: string;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  title: \"Trace\",\n  model: \"Modèle\",\n  tool: \"Outil\",\n  human: \"Humain\",\n  wait: \"Attente\",\n  critical: \"Chemin critique\",\n  running: \"en cours\",\n  failed: \"échec\",\n  empty: \"Aucune étape enregistrée. La trace se remplit dès le premier appel de l’agent.\",\n  startsAt: \"commence à\",\n};\n\nconst FILL: Record<SpanKind, string> = { model: \"bg-(--sr-series-1)\", tool: \"bg-(--sr-series-3)\", human: \"bg-(--sr-series-2)\", wait: \"bg-(--sr-series-0)\" };\n\n/** Graduations rondes : 1, 2 ou 5 fois une puissance de dix, quatre intervalles au plus. */\nexport function ticks(total: number): number[] {\n  if (total <= 0) return [0];\n  const power = 10 ** Math.floor(Math.log10(total / 4));\n  const step = [1, 2, 5, 10].map((m) => m * power).find((s) => total / s <= 4.5) ?? total;\n  return Array.from({ length: Math.floor(total / step) + 1 }, (_, i) => i * step);\n}\n\n/**\n * Remonte depuis la fin : à chaque niveau, l'enfant terminé en dernier est celui qu'on attendait,\n * puis celui qui l'a précédé, et ainsi de suite.\n */\nexport function findCriticalPath(spans: readonly TraceSpan[], now: number): Set<string> {\n  const path = new Set<string>();\n  const endOf = (s: TraceSpan) => s.end ?? now;\n  const walk = (parentId: string | undefined, cursor: number) => {\n    const queue = spans.filter((s) => s.parentId === parentId).sort((a, b) => endOf(b) - endOf(a));\n    for (const span of queue) {\n      if (endOf(span) > cursor + 0.5) continue;\n      path.add(span.id);\n      walk(span.id, endOf(span));\n      cursor = span.start;\n    }\n  };\n  walk(undefined, Infinity);\n  return path;\n}\n\n/** Une étape dont le parent n'est pas (encore) arrivé se range à la racine : rien de reçu ne reste invisible. */\nexport function adopt(spans: readonly TraceSpan[]): TraceSpan[] {\n  const known = new Set(spans.map((s) => s.id));\n  return spans.map((s) => (s.parentId === undefined || (known.has(s.parentId) && s.parentId !== s.id) ? s : { ...s, parentId: undefined }));\n}\n\ninterface Row {\n  span: TraceSpan;\n  depth: number;\n  kids: number;\n}\nfunction order(spans: readonly TraceSpan[], closed: Set<string>, parentId?: string, depth = 0): Row[] {\n  return spans\n    .filter((s) => s.parentId === parentId)\n    .sort((a, b) => a.start - b.start)\n    .flatMap((span) => [\n      { span, depth, kids: spans.filter((s) => s.parentId === span.id).length },\n      ...(closed.has(span.id) ? [] : order(spans, closed, span.id, depth + 1)),\n    ]);\n}\n\n/** Déroulé d'une exécution d'agent : qui a pris du temps, et lequel comptait vraiment. */\nexport function TraceWaterfall({\n  spans: received,\n  now = 0,\n  criticalPath = false,\n  onCriticalPathChange,\n  title,\n  locale = \"fr-FR\",\n  labels,\n  className = \"\",\n  ...rest\n}: TraceWaterfallProps) {\n  const text = { ...LABELS, ...labels };\n  const duration = (ms: number) => formatDuration(ms, locale, ms < 10_000 ? 2 : 1);\n  const spans = useMemo(() => adopt(received), [received]);\n  const [closed, setClosed] = useState<Set<string>>(new Set());\n  const [cursor, setCursor] = useState<string | null>(null);\n  const [selected, setSelected] = useState<string | null>(null);\n  const body = useRef<HTMLDivElement>(null);\n  const rows = useMemo(() => order(spans, closed), [spans, closed]);\n  const total = Math.max(1, ...spans.map((s) => s.end ?? now));\n  const critical = useMemo(() => findCriticalPath(spans, now), [spans, now]);\n  const active = rows.some((r) => r.span.id === cursor) ? cursor : (rows[0]?.span.id ?? null);\n  const kinds = (Object.keys(FILL) as SpanKind[]).filter((k) => spans.some((s) => s.kind === k));\n  const moved = useRef(false);\n\n  useEffect(() => {\n    if (moved.current && active) body.current?.querySelector<HTMLElement>(`[data-id=\"${CSS.escape(active)}\"]`)?.focus();\n    moved.current = false;\n  }, [active]);\n\n  const toggle = (id: string) =>\n    setClosed((all) => {\n      const next = new Set(all);\n      if (!next.delete(id)) next.add(id);\n      return next;\n    });\n\n  const onKeyDown = (event: KeyboardEvent) => {\n    const at = rows.findIndex((r) => r.span.id === active);\n    const row = rows[at];\n    if (!row) return;\n    const rtl = body.current ? getComputedStyle(body.current).direction === \"rtl\" : false;\n    const [inward, outward] = rtl ? [\"ArrowLeft\", \"ArrowRight\"] : [\"ArrowRight\", \"ArrowLeft\"];\n    const go = (to: string | undefined) => {\n      if (!to) return;\n      moved.current = true;\n      setCursor(to);\n    };\n    if (event.key === \"ArrowDown\") go(rows[at + 1]?.span.id);\n    else if (event.key === \"ArrowUp\") go(rows[at - 1]?.span.id);\n    else if (event.key === \"Home\") go(rows[0]?.span.id);\n    else if (event.key === \"End\") go(rows.at(-1)?.span.id);\n    else if (event.key === inward && row.kids > 0) {\n      if (closed.has(row.span.id)) toggle(row.span.id);\n      else go(rows[at + 1]?.span.id);\n    } else if (event.key === outward) {\n      if (row.kids > 0 && !closed.has(row.span.id)) toggle(row.span.id);\n      else go(row.span.parentId);\n    } else if (event.key === \"Enter\" || event.key === \" \") setSelected((s) => (s === row.span.id ? null : row.span.id));\n    else return;\n    event.preventDefault();\n  };\n\n  return (\n    <section {...rest} className={`@container rounded-(--sr-radius-panel) border border-(--sr-rule) bg-(--sr-surface) text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`} aria-label={title ?? text.title}>\n      <header className=\"flex flex-wrap items-center gap-x-5 gap-y-2 px-4 pt-3.5 pb-3\">\n        <h3 className=\"me-auto font-medium\">\n          <bdi>{title ?? text.title}</bdi>\n          {spans.length > 0 && <span className=\"ms-2 font-normal text-(--sr-ink-2) tabular-nums\"><bdi>{duration(total)}</bdi></span>}\n        </h3>\n        <ul className=\"flex flex-wrap gap-x-4 gap-y-1 text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-2)\">\n          {kinds.map((kind) => (\n            <li key={kind} className=\"flex items-center gap-1.5\">\n              <span aria-hidden=\"true\" className={`size-2.5 rounded-[2px] ${INKED} ${FILL[kind]}`} />\n              {text[kind]}\n            </li>\n          ))}\n        </ul>\n        {onCriticalPathChange && spans.length > 0 && (\n          <label className=\"flex min-h-6 cursor-pointer items-center gap-2 text-(length:--sr-text-xs)/[1.4]\">\n            <input\n              type=\"checkbox\"\n              checked={criticalPath}\n              onChange={(e) => onCriticalPathChange(e.target.checked)}\n              className=\"size-4 accent-(--sr-mark) outline-(--sr-mark) outline-offset-2 focus-visible:outline-2\"\n            />\n            {text.critical}\n          </label>\n        )}\n      </header>\n\n      {spans.length === 0 ? (\n        <p className=\"border-t border-(--sr-rule) px-4 py-8 text-(--sr-ink-2)\">{text.empty}</p>\n      ) : (\n        <div ref={body} role=\"tree\" aria-label={title ?? text.title} onKeyDown={onKeyDown} className=\"border-t border-(--sr-rule) pb-1.5\">\n          <div aria-hidden=\"true\" className=\"grid grid-cols-1 px-4 @lg:grid-cols-[minmax(11rem,34%)_1fr]\">\n            <div className=\"relative h-6 @lg:col-start-2\">\n              {ticks(total).map((t) => (\n                <span\n                  key={t}\n                  className=\"absolute top-1.5 text-(length:--sr-text-xs)/[1.4] whitespace-nowrap text-(--sr-ink-3) tabular-nums first:translate-x-0 not-first:-translate-x-1/2 rtl:not-first:translate-x-1/2\"\n                  style={{ insetInlineStart: `${(t / total) * 100}%` }}\n                >\n                  <bdi>{t === 0 ? \"0\" : duration(t)}</bdi>\n                </span>\n              ))}\n            </div>\n          </div>\n          {rows.map(({ span, depth, kids }) => {\n            const end = Math.max(span.start, span.end ?? now);\n            const running = span.end === undefined;\n            const failed = span.status === \"error\";\n            const dim = criticalPath && !critical.has(span.id);\n            const open = selected === span.id;\n            const width = ((end - span.start) / total) * 100;\n            const from = (span.start / total) * 100;\n            // Barre qui remplit la ligne : plus de place à côté, sa durée monte près du nom.\n            const full = from < 22 && from + width > 78;\n            return (\n              <div\n                key={span.id}\n                role=\"treeitem\"\n                data-id={span.id}\n                aria-level={depth + 1}\n                aria-expanded={kids > 0 ? !closed.has(span.id) : undefined}\n                aria-selected={open}\n                aria-label={`${span.name}, ${text[span.kind]}, ${duration(end - span.start)}${running ? `, ${text.running}` : \"\"}${failed ? `, ${text.failed}` : \"\"}, ${text.startsAt} ${duration(span.start)}`}\n                tabIndex={span.id === active ? 0 : -1}\n                onClick={() => {\n                  setCursor(span.id);\n                  setSelected(open ? null : span.id);\n                }}\n                className=\"cursor-pointer px-4 -outline-offset-2 outline-(--sr-mark) hover:bg-(--sr-lift) focus-visible:outline-2 aria-selected:bg-(--sr-lift) forced-colors:aria-selected:outline-1\"\n              >\n                <div className=\"grid grid-cols-1 items-center @lg:min-h-8 @lg:grid-cols-[minmax(11rem,34%)_1fr]\">\n                  <div className=\"flex min-w-0 items-center gap-1.5 pt-1.5 @lg:pt-0 @lg:pe-3\" style={{ paddingInlineStart: `${depth * 0.9}rem` }}>\n                    {kids > 0 ? (\n                      <button\n                        type=\"button\"\n                        tabIndex={-1}\n                        aria-hidden=\"true\"\n                        onClick={(e) => {\n                          e.stopPropagation();\n                          toggle(span.id);\n                        }}\n                        className=\"-ms-1 grid size-6 shrink-0 place-items-center text-(--sr-ink-3) hover:text-(--sr-ink)\"\n                      >\n                        <svg viewBox=\"0 0 12 12\" className={`size-3 transition-transform duration-(--sr-dur-base) ease-(--sr-ease-enter) ${closed.has(span.id) ? \"rtl:rotate-180\" : \"rotate-90\"}`} fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\">\n                          <path d=\"M4 2l4 4-4 4\" />\n                        </svg>\n                      </button>\n                    ) : (\n                      <span className=\"w-5 shrink-0\" />\n                    )}\n                    <bdi className={`truncate ${dim ? \"text-(--sr-ink-3)\" : \"\"} ${failed ? \"text-(--sr-bad)\" : \"\"}`}>{span.name}</bdi>\n                    {failed && (\n                      <svg viewBox=\"0 0 16 16\" className=\"size-3.5 shrink-0 text-(--sr-bad)\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2\" strokeLinecap=\"round\" aria-hidden=\"true\">\n                        <path d=\"M4 4l8 8M12 4l-8 8\" />\n                      </svg>\n                    )}\n                    {full && <span className=\"ms-auto ps-2 text-(length:--sr-text-xs)/[1.4] whitespace-nowrap text-(--sr-ink-2) tabular-nums\"><bdi>{duration(end - span.start)}</bdi></span>}\n                  </div>\n                  <div className=\"relative h-7 @lg:h-8\">\n                    {ticks(total).map((t) => (\n                      <span key={t} aria-hidden=\"true\" className=\"absolute inset-y-0 border-s border-(--sr-rule)\" style={{ insetInlineStart: `${(t / total) * 100}%` }} />\n                    ))}\n                    <span\n                      className={`absolute top-1/2 h-3 min-w-[3px] -translate-y-1/2 rounded-e-[4px] transition-opacity duration-(--sr-dur-base) ${INKED} ${FILL[span.kind]} [--fade:to_right] rtl:[--fade:to_left] ${dim ? \"opacity-20\" : \"\"}`}\n                      style={{\n                        insetInlineStart: `${from}%`,\n                        width: `${width}%`,\n                        // En cours : la fin n'est pas nette, la durée n'est pas connue.\n                        maskImage: running ? \"linear-gradient(var(--fade), #000 calc(100% - 2.5rem), transparent)\" : undefined,\n                      }}\n                    />\n                    {!full && (\n                      <span\n                        className={`absolute top-1/2 -translate-y-1/2 text-(length:--sr-text-xs)/[1.4] whitespace-nowrap tabular-nums ${dim ? \"text-(--sr-ink-3)\" : \"text-(--sr-ink-2)\"}`}\n                        style={\n                          from + width > 78\n                            ? { insetInlineEnd: `${100 - from}%`, paddingInlineEnd: \"0.4rem\" }\n                            : { insetInlineStart: `${from + width}%`, paddingInlineStart: \"0.4rem\" }\n                        }\n                      >\n                        <bdi>{duration(end - span.start)}</bdi>\n                      </span>\n                    )}\n                  </div>\n                </div>\n                {open && span.detail && (\n                  <p className=\"pt-1 pb-3 whitespace-pre-wrap text-(--sr-ink-2)\" style={{ paddingInlineStart: `${depth * 0.9 + 1.6}rem` }}>\n                    {span.detail}\n                  </p>\n                )}\n              </div>\n            );\n          })}\n        </div>\n      )}\n    </section>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/duration.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/duration.ts",
+      "content": "/**\n * Une durée lisible : « 340 ms », « 4,2 s », « 2 min 05 s », « 1 h 04 min ».\n * Elle est arrondie avant d'être découpée : 119,7 s donne « 2 min 00 s », jamais « 1 min 60 s ».\n */\nexport function formatDuration(ms: number, locale: string, digits = 1): string {\n  const whole = Math.max(0, ms);\n  if (whole > 0 && Math.round(whole) < 1000) return `${Math.round(whole)} ms`;\n  const seconds = Number((whole / 1000).toFixed(digits));\n  if (seconds < 60) return `${seconds.toLocaleString(locale, { maximumFractionDigits: digits })} s`;\n  const two = (n: number) => String(n).padStart(2, \"0\");\n  const all = Math.round(whole / 1000);\n  if (all < 3600) return `${Math.floor(all / 60)} min ${two(all % 60)} s`;\n  const minutes = Math.round(whole / 60_000);\n  return `${Math.floor(minutes / 60)} h ${two(minutes % 60)} min`;\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/plot.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/plot.ts",
+      "content": "/** plot : le peu de calcul qu'un graphique demande. Tout est exprimé en pour cent de la zone tracée, donc rien n'est à mesurer. */\n\n/**\n * À poser sur ce que l'encre du graphique dessine avec un fond : barre, point, case.\n * Sans cela, le navigateur l'efface à l'impression, et Windows en contraste élevé.\n */\nexport const INKED = \"forced-color-adjust-none [print-color-adjust:exact]\";\n\n/**\n * Graduations rondes qui couvrent l'intervalle : 1, 2 ou 5 fois une puissance de dix, et 25, 250…\n * Jamais 2,5 : arrondies, 2,5 et 7,5 s'écriraient 3 et 8, des graduations fausses.\n * `least` est le plus petit pas permis : 1 pour des choses que l'on compte.\n */\nexport function ticksOf(low: number, high: number, least = 0): number[] {\n  const span = high - low || Math.abs(high) || 1;\n  const raw = Math.max(span / 4, least);\n  const power = 10 ** Math.floor(Math.log10(raw));\n  const step = ([1, 2, power === 1 ? 5 : 2.5, 5, 10].find((m) => m * power >= raw * 0.999) ?? 10) * power;\n  const first = Math.floor(low / step + 1e-9);\n  const last = Math.ceil(high / step - 1e-9);\n  return Array.from({ length: last - first + 1 }, (_, i) => Number(((first + i) * step).toPrecision(12)));\n}\n\n/** Le plus petit pas qui ait un sens : l'unité si toutes les valeurs sont entières. */\nexport const leastOf = (values: readonly number[]) => (values.every(Number.isInteger) ? 1 : 0);\n\n/** Un nombre en entier, comme cette langue l'écrit : c'est ce que l'on veut lire en visant un point. */\nexport function writerIn(locale: string, digits = 2): (value: number) => string {\n  const full = new Intl.NumberFormat(locale, { maximumFractionDigits: digits });\n  return (value) => full.format(value);\n}\n\n/** Une part de 0 à 1 : « 12 % » en français, « 12% » en anglais. */\nexport function percentIn(locale: string, digits = 0): (share: number) => string {\n  const full = new Intl.NumberFormat(locale, { style: \"percent\", maximumFractionDigits: digits });\n  return (share) => full.format(share);\n}\n\nexport interface PlotScale {\n  low: number;\n  high: number;\n  marks: { at: number; text: string }[];\n  /** Marge à gauche, pour la plus longue graduation. */\n  gutter: string;\n}\n\n/**\n * Graduations et leur écriture. Sans `format`, elles s'écrivent court tant que c'est exact : « 12,5 k », mais « 12 025 ».\n * Avec un `format` qui arrondit, le pas grandit jusqu'à ce que deux graduations ne s'écrivent plus pareil.\n */\nexport function scaleOf(values: readonly number[], locale: string, format?: (value: number) => string): PlotScale {\n  const known = values.filter(Number.isFinite);\n  const [min, max] = known.length ? [Math.min(...known), Math.max(...known)] : [0, 1];\n  const full = writerIn(locale, 6);\n  const short = new Intl.NumberFormat(locale, { notation: \"compact\", maximumFractionDigits: 1 });\n  let least = leastOf(known);\n  for (let turn = 0; ; turn++) {\n    const at = ticksOf(min, max, least);\n    // Le plus grand donne l'unité : mille, million. Court seulement si aucune graduation n'y perd un chiffre.\n    const unit = 10 ** (3 * Math.floor(Math.log10(Math.max(1, ...at.map(Math.abs))) / 3));\n    const exact = unit > 1 && at.every((v) => Number.isInteger(Number(((v / unit) * 10).toPrecision(9))) && (v === 0 || Math.abs(v) >= unit));\n    const texts = at.map(format ?? (exact ? (v) => short.format(v) : full));\n    if (turn > 4 || new Set(texts).size === texts.length) {\n      return { low: at[0] ?? 0, high: at.at(-1) ?? 1, marks: at.map((v, i) => ({ at: v, text: texts[i] ?? \"\" })), gutter: gutterOf(texts) };\n    }\n    least = ((at[1] ?? 1) - (at[0] ?? 0)) * 1.5;\n  }\n}\n\n/**\n * Échelle où chaque pas multiplie : 100, 1 000, 10 000. Pour des prix ou des durées qui vont du simple au centuple.\n * Tout y est en puissance de dix : `heightOf(Math.log10(valeur), low, high)`.\n */\nexport function logScaleOf(values: readonly number[], locale: string, format?: (value: number) => string): PlotScale {\n  const known = values.filter((v) => Number.isFinite(v) && v > 0);\n  const [min, max] = known.length ? [Math.min(...known), Math.max(...known)] : [1, 10];\n  const [from, to] = [Math.floor(Math.log10(min) + 1e-9), Math.ceil(Math.log10(max) - 1e-9)];\n  // Cinq graduations environ : moins il y a de puissances, plus on en montre les parts.\n  const span = Math.log10(max) - Math.log10(min);\n  const steps = span <= 1.2 ? [1, 2, 5] : span <= 2.4 ? [1, 3] : [1];\n  const all = Array.from({ length: Math.max(1, to - from) + 1 }, (_, i) => steps.map((m) => Number((m * 10 ** (from + i)).toPrecision(12)))).flat();\n  const at = all.slice(all.findLastIndex((v) => v <= min * 1.0001), all.findIndex((v) => v >= max * 0.9999) + 1 || undefined);\n  const shown = at.length > 1 ? at : all.slice(0, 2);\n  const texts = shown.map(format ?? writerIn(locale, 6));\n  return { low: Math.log10(shown[0] ?? 1), high: Math.log10(shown.at(-1) ?? 10), marks: shown.map((v, i) => ({ at: Math.log10(v), text: texts[i] ?? \"\" })), gutter: gutterOf(texts) };\n}\n\n/** Marge que demandent les graduations, d'après la plus longue : « 15 000 € » ne sort pas du cadre. */\nexport const gutterOf = (labels: readonly string[]) => `${Math.max(2.75, Math.max(0, ...labels.map((l) => l.length)) * 0.45 + 0.75)}rem`;\n\n/** Place d'une valeur entre deux bornes, en pour cent depuis le haut. */\nexport const heightOf = (value: number, low: number, high: number) => 100 - ((value - low) / (high - low || 1)) * 100;\n\n/** Place d'une valeur entre deux bornes, en pour cent depuis la gauche. */\nexport const acrossOf = (value: number, low: number, high: number) => ((value - low) / (high - low || 1)) * 100;\n\nexport type PlotPoint = readonly [x: number, y: number];\n\n/**\n * Tracé d'une ligne brisée. Un point manquant coupe la ligne au lieu d'inventer une valeur.\n * Un point seul entre deux trous reste visible : un trait de longueur nulle, que des bouts arrondis dessinent en point.\n */\nexport function lineOf(points: readonly (PlotPoint | null)[]): string {\n  return points\n    .map((p, i) => {\n      if (!p) return \"\";\n      const place = `${p[0].toFixed(2)} ${p[1].toFixed(2)}`;\n      return points[i - 1] ? `L${place}` : points[i + 1] ? `M${place}` : `M${place}h0`;\n    })\n    .join(\"\");\n}\n\n/** Écarte des étiquettes trop proches, sans les sortir du cadre : chacune garde son rang, à `gap` pour cent au moins de la voisine. */\nexport function spreadOf(places: readonly number[], gap: number): number[] {\n  const order = places.map((_, i) => i).sort((a, b) => (places[a] ?? 0) - (places[b] ?? 0));\n  const put = [...places];\n  order.forEach((i, rank) => {\n    const above = order[rank - 1];\n    if (above !== undefined) put[i] = Math.max(put[i] ?? 0, (put[above] ?? 0) + gap);\n  });\n  [...order].reverse().forEach((i, rank, back) => {\n    const below = back[rank - 1];\n    put[i] = Math.min(put[i] ?? 0, below === undefined ? 100 : (put[below] ?? 0) - gap);\n  });\n  return put;\n}\n\n/** Rangs écrits sous l'axe : le premier, le dernier, et celui du milieu. Sans doublon quand il y a peu de points. */\nexport const feetOf = (last: number, middle = Math.round(last / 2)) => [...new Set([0, middle, last])].filter((i) => i >= 0 && i <= last);\n\n/** Surface comprise entre deux lignes de même longueur. */\nexport const bandOf = (top: readonly PlotPoint[], bottom: readonly PlotPoint[]) => `${lineOf(top)}${lineOf([...bottom].reverse()).replace(\"M\", \"L\")}Z`;\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-surface": "#fafafb",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-bad": "#b32d16",
+        "--sr-series-1": "#1f78b4",
+        "--sr-series-2": "#c94a1c",
+        "--sr-series-3": "#0f7f5e",
+        "--sr-series-0": "#8b8b93"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-surface": "#fafafb",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-bad": "#b32d16",
+        "--sr-series-1": "#1f78b4",
+        "--sr-series-2": "#c94a1c",
+        "--sr-series-3": "#0f7f5e",
+        "--sr-series-0": "#8b8b93"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-surface": "#0b0b0d",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-mark": "#f5f5f7",
+        "--sr-bad": "#ff8a70",
+        "--sr-series-1": "#4aa3df",
+        "--sr-series-2": "#ee6a3c",
+        "--sr-series-3": "#2fae86",
+        "--sr-series-0": "#66666d"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "agent-ui",
+    "group": "Voir ce qu'il fait",
+    "file": "packages/ui/agent-ui/trace-waterfall.tsx",
+    "export": "TraceWaterfall",
+    "line": "Où le temps est vraiment passé",
+    "when": "Comprendre pourquoi une exécution a été lente, ou montrer à un utilisateur avancé ce que l'agent a fait et dans quel ordre.",
+    "avoid": "Informer un utilisateur final pendant l'attente : Tool Call Card ou Agent Tree parlent mieux. Plus de 200 étapes : filtrer avant d'afficher.",
+    "weight": {
+      "first": 3
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "spans",
+        "type": "readonly TraceSpan[]",
+        "required": true,
+        "description": "Étapes de l'exécution, dans n'importe quel ordre."
+      },
+      {
+        "name": "now",
+        "type": "number",
+        "required": false,
+        "description": "Temps écoulé depuis le début, en millisecondes. Nécessaire si une étape est en cours."
+      },
+      {
+        "name": "criticalPath",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Isole la suite d'étapes qui a fixé la durée totale : raccourcir les autres ne ferait rien gagner."
+      },
+      {
+        "name": "onCriticalPathChange",
+        "type": "(on: boolean) => void",
+        "required": false,
+        "description": "Appelé quand le réglage « chemin critique » change."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": false,
+        "description": "Titre de la trace."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": "\"fr-FR\"",
+        "description": "Langue des nombres et des dates."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "TraceSpan",
+        "code": "interface TraceSpan {\n  id: string;\n  parentId?: string;\n  name: string;\n  kind: SpanKind;\n  /** Début, en millisecondes depuis le début de la trace. */\n  start: number;\n  /** Fin. Absente : l'étape est en cours. */\n  end?: number;\n  status?: \"ok\" | \"error\";\n  /** Détail affiché quand l'étape est sélectionnée. */\n  detail?: string;\n}"
+      },
+      {
+        "name": "SpanKind",
+        "code": "type SpanKind = \"model\" | \"tool\" | \"human\" | \"wait\";"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  title: \"Trace\",\n  model: \"Modèle\",\n  tool: \"Outil\",\n  human: \"Humain\",\n  wait: \"Attente\",\n  critical: \"Chemin critique\",\n  running: \"en cours\",\n  failed: \"échec\",\n  empty: \"Aucune étape enregistrée. La trace se remplit dès le premier appel de l’agent.\",\n  startsAt: \"commence à\",\n};"
+      }
+    ],
+    "usage": "<TraceWaterfall title=\"Triage du ticket 4812\" spans={spans} criticalPath={on} onCriticalPathChange={setOn} />",
+    "prompt": "Ajoute TraceWaterfall (Sillage Research) à ce projet React 19 et Tailwind v4. Le déroulé d'une exécution d'agent, étape par étape, avec le chemin qui a réellement fixé la durée.\nFichier : packages/ui/agent-ui/trace-waterfall.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/trace-waterfall\nImport : import { TraceWaterfall } from \"@/components/sillage/agent-ui/trace-waterfall\"\nProps : spans: readonly TraceSpan[]; now?: number; criticalPath?: boolean; onCriticalPathChange?: (on: boolean) => void; title?: string; locale?: string; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Comprendre pourquoi une exécution a été lente, ou montrer à un utilisateur avancé ce que l'agent a fait et dans quel ordre.\nÀ éviter : Informer un utilisateur final pendant l'attente : Tool Call Card ou Agent Tree parlent mieux. Plus de 200 étapes : filtrer avant d'afficher.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- criticalPath : false\n- locale : \"fr-FR\""
+  }
+}

@@ -1,0 +1,32 @@
+{
+  "title": "Biotech Precision Lab",
+  "line": "Une coupe de tissu sous l'oculaire, de deux millimètres jusqu'à une lettre d'ADN",
+  "summary": "La page d'un laboratoire de biologie. En défilant, l'objectif passe de ×4 à ×100 sans coupure. Au milieu, c'est à vous de trouver la cellule qui se divise : la lame se déplace, la molette fait le point.",
+  "group": "industry",
+  "rank": 4,
+  "niche": "Laboratoire de biologie",
+  "direction": "Le blanc d'une paillasse, un seul cercle, et les deux colorants d'un vrai labo : le violet de l'hématoxyline, le rose de l'éosine. La police a été dessinée pour les personnes malvoyantes.",
+  "craft": [
+    "Le tissu est calculé en microns, une seule fois, pour toutes les échelles : on zoome soixante-quinze fois sans changer d'image.",
+    "Les couleurs suivent la loi de Beer et Lambert, avec les teintes relevées par Ruifrok et Johnston : deux colorants qui se superposent s'assombrissent comme au microscope.",
+    "Chaque noyau a sa profondeur. En tournant la molette, ils deviennent nets les uns après les autres.",
+    "La barre d'échelle est exacte, et reste un nombre rond à tous les grossissements.",
+    "La double hélice a les proportions de l'ADN : dix lettres et demie par tour, deux sillons inégaux."
+  ],
+  "change": [
+    "Le nom du laboratoire, les textes et l'adresse.",
+    "La largeur du champ à chaque étape, dans FIELDS.",
+    "Les deux colorants, dans la fonction light du shader."
+  ],
+  "palette": [
+    { "role": "Verre de la lame", "value": "#faf7fa" },
+    { "role": "Encre", "value": "#2b1236" },
+    { "role": "Hématoxyline", "value": "#5a3aa0" },
+    { "role": "Éosine", "value": "#c22766" }
+  ],
+  "fonts": [{ "family": "Atkinson Hyperlegible Next Variable", "role": "Tout le texte" }],
+  "sources": [
+    { "label": "Ruifrok et Johnston, Quantification of histochemical staining by color deconvolution", "href": "https://pubmed.ncbi.nlm.nih.gov/11531144/" },
+    { "label": "Drépanocytose : une seule lettre changée dans le gène HBB", "href": "https://medlineplus.gov/genetics/gene/hbb/" }
+  ]
+}

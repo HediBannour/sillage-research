@@ -1,0 +1,15 @@
+{
+  "title": "Run Compare",
+  "summary": "Deux essais de la même demande. On lit les réponses, on regarde ce qu'elles ont coûté, on en garde une.",
+  "line": "Deux réponses, un choix, son coût",
+  "group": "controle",
+  "rank": 70,
+  "span": 2,
+  "tags": ["mesure", "accord", "texte"],
+  "when": "Choisir entre deux modèles, deux consignes, ou avec et sans skill.",
+  "avoid": "Plus de deux essais à la fois : un tableau de scores. Conclure sur un seul exemple.",
+  "detail": "En mode aveugle, les noms n'apparaissent qu'après le choix. Beaucoup de préférences pour un modèle disparaissent quand on ne sait plus lequel a répondu.",
+  "a11y": "Deux articles nommés, puis un vrai tableau. La meilleure valeur est dite, pas seulement plus claire.",
+  "usage": "<RunCompare sides={[a, b]} measures={measures} value={picked} onChange={setPicked} blind />",
+  "mini": { "width": 720, "zoom": 0.95 }
+}

@@ -1,0 +1,41 @@
+{
+  "title": "Fascicule",
+  "line": "Un document qui refait ses comptes",
+  "summary": "Page d’accueil d’un document qui calcule. Sur la double page d’un fascicule agrafé, on tire un nombre dans la phrase : les mots d’après se réécrivent, accords compris, et un crayon rouge entoure ce qui a changé.",
+  "group": "automation",
+  "rank": 5,
+  "hero": "editorial",
+  "moods": [
+    "light",
+    "editorial"
+  ],
+  "inspired": {
+    "name": "Coda",
+    "href": "https://coda.io"
+  },
+  "principles": [
+    {
+      "part": "demo",
+      "title": "Le document est la démonstration",
+      "text": "Coda encadre d’un trait noir une page où le texte, les réactions et le tableau vivent ensemble. Ici, tout tient dans trois paragraphes, et la formule s’écrit dans la marge."
+    },
+    {
+      "part": "hero",
+      "title": "Une phrase qui occupe la page",
+      "text": "Sa page se tait autour d’une seule phrase, posée plein écran. Ici, le titre a une page de papier pour lui seul."
+    },
+    {
+      "part": "features",
+      "title": "Des usages qui ont un nom",
+      "text": "Quatre mots suffisent à dire à quoi sert le produit. Ici, six entrées de dictionnaire disent ce qui tient dans une phrase."
+    }
+  ],
+  "mood": "Papier bleu-gris, encre sombre, crayon rouge. Le bureau d’une correctrice.",
+  "motion": "Le crayon vient, entoure, repart. Plus bas, une feuille se plie en deux gestes et les pages se remettent dans l’ordre.",
+  "niche": "Documents qui calculent",
+  "uses": [
+    "Un éditeur de documents interactifs",
+    "Un simulateur ou un devis raconté en phrases",
+    "Une page très écrite qui reste vivante"
+  ]
+}

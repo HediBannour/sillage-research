@@ -1,0 +1,15 @@
+{
+  "title": "Morphing Breadcrumb",
+  "summary": "Un fil d'Ariane qui glisse quand on change de niveau, et qui ouvre les voisins de chaque étape.",
+  "line": "Monter, descendre, ou passer à côté",
+  "group": "orientation",
+  "rank": 35,
+  "tags": ["navigation", "clavier"],
+  "when": "Une arborescence où l'on passe souvent d'un dossier à son voisin : fichiers, projets, documentation.",
+  "avoid": "Deux niveaux seulement : un bouton de retour suffit.",
+  "detail": "Les niveaux qui restent ne sont pas redessinés : ils glissent de leur ancienne place à la nouvelle. L'œil garde le même repère, et ne relit que ce qui a changé.",
+  "a11y": "Une liste dans une navigation nommée, avec la page ouverte signalée. Les menus s'ouvrent au clavier, les flèches y circulent, Échap ferme.",
+  "keyboard": [["Entrée", "Remonter, ou ouvrir les voisins"], ["↑ ↓", "Choisir dans le menu"], ["Échap", "Fermer le menu"]],
+  "usage": "<MorphingBreadcrumb path={path} siblings={siblingsOf} onNavigate={setPath} />",
+  "mini": { "width": 420 }
+}

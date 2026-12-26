@@ -1,0 +1,21 @@
+{
+  "title": "Tool Call Card",
+  "summary": "Un appel d'outil résumé en une ligne, avec ses arguments et son résultat à portée de clic.",
+  "tags": [
+    "attente"
+  ],
+  "when": "Rendre vérifiable ce que l'agent a fait dans une conversation, sans noyer la réponse.",
+  "avoid": "Plus de cinq appels à la suite : les regrouper sous une seule ligne, ou passer à Trace Waterfall.",
+  "detail": "Un chemin de fichier trop long est coupé au milieu : le début et la fin sont ce qu'on reconnaît. Une erreur s'affiche sans avoir à ouvrir la carte, avec le bouton pour relancer.",
+  "a11y": "Le titre est un vrai bouton qui annonce son état ouvert ou fermé. L'erreur est une alerte. Chaque état a sa forme : pointillé, arc, coche, croix.",
+  "keyboard": [
+    [
+      "Entrée ou Espace",
+      "Ouvrir ou fermer"
+    ]
+  ],
+  "usage": "<ToolCallCard name=\"search_orders\" status=\"success\" args={{ status: \"late\", limit: 20 }} result={text} durationMs={412} />",
+  "line": "Un appel d'outil, en une ligne",
+  "group": "travail",
+  "rank": 70
+}

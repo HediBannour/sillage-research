@@ -1,0 +1,55 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scroll-progress",
+  "type": "registry:item",
+  "title": "Scroll progress",
+  "description": "How much do I have left to read?",
+  "categories": [
+    "transitions",
+    "css",
+    "defilement",
+    "mesure"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/scroll-progress/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/scroll-progress.css",
+      "content": "/* scroll-progress — the share already read, as a line and as a number. The percentage is counted by CSS. */\n@property --scroll-progress-read {\n  syntax: \"<integer>\";\n  inherits: false;\n  initial-value: 0;\n}\n:root {\n  --scroll-progress-height: 2px;\n  --scroll-progress-color: var(--sr-ink, currentColor);\n  --scroll-progress-track: var(--sr-rule, transparent);\n}\n/* To place in the area that scrolls. Hidden as long as the browser cannot follow the scroll. */\n.scroll-progress {\n  position: sticky;\n  inset-block-start: 0;\n  z-index: 1;\n  display: none;\n  height: var(--scroll-progress-height);\n  background: var(--scroll-progress-track);\n}\n@supports (animation-timeline: scroll()) {\n  .scroll-progress {\n    display: block;\n  }\n  .scroll-progress::before {\n    content: \"\";\n    display: block;\n    height: 100%;\n    background: var(--scroll-progress-color);\n    transform-origin: 0 50%;\n    animation: scroll-progress-draw linear both;\n    animation-timeline: scroll(nearest block);\n  }\n  .scroll-progress:dir(rtl)::before {\n    transform-origin: 100% 50%;\n  }\n  /* Optional: data-count writes the percentage at the end of the bar. */\n  .scroll-progress[data-count]::after {\n    counter-reset: read var(--scroll-progress-read);\n    content: counter(read) \"\\202f%\";\n    content: counter(read) \"\\202f%\" / \"\";\n    position: absolute;\n    inset-block-start: calc(100% + 8px);\n    inset-inline-end: 12px;\n    font-variant-numeric: tabular-nums;\n    animation: scroll-progress-count linear both;\n    animation-timeline: scroll(nearest block);\n  }\n}\n@keyframes scroll-progress-draw {\n  from {\n    scale: 0 1;\n  }\n}\n@keyframes scroll-progress-count {\n  to {\n    --scroll-progress-read: 100;\n  }\n}\n/* The bar follows the finger: it plays nothing by itself. So it stays useful, and identical, in reduced motion. */\n@media (prefers-reduced-motion: reduce) {\n  .scroll-progress {\n    transition: none;\n  }\n}\n[data-motion=\"reduce\"] .scroll-progress {\n  transition: none;\n}\n\n/* Expected HTML:\n\n<article>\n  <div class=\"scroll-progress\" data-count aria-hidden=\"true\"></div>\n  <h1>Bind a book without glue</h1>\n  <p>…</p>\n</article>\n*/\n"
+    }
+  ],
+  "docs": "One CSS file, to import once: sillage/transitions/scroll-progress.css. The expected HTML is at the end.",
+  "meta": {
+    "family": "transitions",
+    "group": "Scroll",
+    "file": "craft/transitions/scroll-progress/transition.css",
+    "line": "The share already read, counted by CSS",
+    "needs": [
+      {
+        "what": "Animation driven by scrolling",
+        "since": "Chrome and Edge 115, Firefox 159, Safari 26",
+        "without": "The bar is not shown."
+      }
+    ],
+    "variables": [
+      {
+        "name": "--scroll-progress-height",
+        "value": "2px",
+        "description": ""
+      },
+      {
+        "name": "--scroll-progress-color",
+        "value": "var(--sr-ink, currentColor)",
+        "description": ""
+      },
+      {
+        "name": "--scroll-progress-track",
+        "value": "var(--sr-rule, transparent)",
+        "description": ""
+      }
+    ],
+    "usage": "<article>\n  <div class=\"scroll-progress\" data-count aria-hidden=\"true\"></div>\n  <h1>Bind a book without glue</h1>\n  <p>…</p>\n</article>",
+    "prompt": "Apply the Sillage Research transition “Scroll progress” to the element concerned. It answers this question: How much do I have left to read?\nFile: craft/transitions/scroll-progress/transition.css\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/scroll-progress\nVariables: --scroll-progress-height, --scroll-progress-color, --scroll-progress-track\nChosen settings:\n{{reglages}}\nKeep the prefers-reduced-motion block.",
+    "defaults": "- --scroll-progress-height: 2px\n- --scroll-progress-color: var(--sr-ink, currentColor)\n- --scroll-progress-track: var(--sr-rule, transparent)"
+  }
+}

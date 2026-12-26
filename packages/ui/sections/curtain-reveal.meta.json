@@ -1,0 +1,14 @@
+{
+  "title": "Curtain Reveal",
+  "summary": "La fin d'une page se lève comme un rideau, et découvre ce qui attendait dessous.",
+  "line": "La page se lève, la suite attendait dessous",
+  "group": "defilement",
+  "rank": 60,
+  "tags": ["defilement"],
+  "when": "Un pied de page qui compte : une dernière phrase, une invitation, le chapitre suivant.",
+  "avoid": "Un pied de page plein de liens que l'on cherche en vitesse. Ou deux rideaux sur la même page.",
+  "detail": "Le dessous ne monte pas : il est déjà en place, et la page le découvre. S'il est plus haut que l'écran, il renonce à l'effet et défile comme le reste, pour qu'on puisse tout lire.",
+  "a11y": "L'ordre de lecture est celui de la page. Au clavier, un lien du dessous est atteint après le contenu, déjà découvert.",
+  "usage": "<CurtainReveal under={<Footer />}>{page}</CurtainReveal>",
+  "mini": {"fill": true, "zoom": 0.8}
+}

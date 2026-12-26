@@ -1,0 +1,14 @@
+{
+  "title": "Fluted Glass",
+  "summary": "Deux lumières lentes vues à travers un verre cannelé. Le pointeur en porte une troisième.",
+  "line": "La lumière, pliée par un verre cannelé",
+  "group": "texture",
+  "rank": 21,
+  "tags": ["shader", "pointeur"],
+  "when": "Un premier écran sobre, une fiche produit, le fond d'un panneau : le rythme vertical des cannelures range la page.",
+  "avoid": "Sous un tableau ou des colonnes serrées : les cannelures se liraient comme des lignes.",
+  "detail": "Chaque cannelure est un demi-cylindre calculé : la lumière saute d'un bord à l'autre, comme derrière une vraie porte vitrée. Quatre rayons un peu décalés évitent le bord net qui trahit un filtre.",
+  "a11y": "Décor masqué aux lecteurs d'écran, sans information. En mouvement réduit, l'image est fixe et ignore le pointeur.",
+  "usage": "<FlutedGlass className=\"h-96 w-full\" />",
+  "mini": {"fill": true}
+}

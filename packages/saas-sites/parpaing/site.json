@@ -1,0 +1,41 @@
+{
+  "title": "Parpaing",
+  "line": "Un mur de blocs, une page, le même CSS",
+  "summary": "Page d’accueil d’un outil de construction de sites. Un mur en volume se monte bloc par bloc, puis se regarde de face : c’est une page. La règle CSS affichée est celle qui tient le mur.",
+  "group": "design",
+  "rank": 3,
+  "hero": "split",
+  "moods": [
+    "light",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Webflow",
+    "href": "https://webflow.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Des pages traitées comme des volumes",
+      "text": "Webflow montre les sites de ses clients en perspective, comme un mur de panneaux. Ici, le mur est la page, et il se retourne pour devenir lisible."
+    },
+    {
+      "part": "features",
+      "title": "Un pan par métier",
+      "text": "La référence range ses arguments en bandes légendées, un métier à la fois. Ici, quatre étapes de chantier, dans l’ordre où l’on bâtit."
+    },
+    {
+      "part": "proof",
+      "title": "Des réalisations avec leurs chiffres",
+      "text": "Ses grandes cartes de clients portent des résultats. Ici, un registre dit ce qui a été monté et en combien de temps, et qu’il est inventé."
+    }
+  ],
+  "mood": "Béton banché et orange de signalisation. Un chantier propre, un dimanche matin.",
+  "motion": "Les blocs tombent un à un et se calent. Un réglage déplace le mur entier, sans à-coup.",
+  "niche": "Construction visuelle de sites",
+  "uses": [
+    "Un outil de mise en page",
+    "Un constructeur, un architecte, un fabricant",
+    "Un cours de CSS"
+  ]
+}

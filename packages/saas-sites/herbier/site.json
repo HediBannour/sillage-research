@@ -1,0 +1,41 @@
+{
+  "title": "Herbier",
+  "line": "Les modèles libres, rangés comme des plantes",
+  "summary": "Page d’accueil d’un dépôt de modèles ouverts. Chaque modèle a sa planche : une plante dessinée à partir de son nom, avec sa tige, ses limbes et sa fleur. Un vrai modèle de quelques centaines d’octets devine la langue dans la page.",
+  "group": "ai",
+  "rank": 7,
+  "hero": "bento",
+  "moods": [
+    "light",
+    "editorial"
+  ],
+  "inspired": {
+    "name": "Hugging Face",
+    "href": "https://huggingface.co"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "La liste avant le discours",
+      "text": "Hugging Face ouvre sur un cadre qui montre déjà ses tâches et ses modèles. Ici, la liste, la planche et l’essai tiennent dans le premier regard."
+    },
+    {
+      "part": "features",
+      "title": "Une fiche qui dit tout",
+      "text": "Chez la référence, un modèle vient avec sa carte. Ici, l’étiquette de la planche porte la tâche, l’auteur, le poids et la licence, et les limites viennent en premier."
+    },
+    {
+      "part": "extra",
+      "title": "Un signe à soi",
+      "text": "Un champ d’émojis ferme la page de référence. Ici, une prairie pousse à partir des prénoms de votre équipe."
+    }
+  ],
+  "mood": "Papier de botaniste, verts d’été, un romain étroit. Une bibliothèque au jardin.",
+  "motion": "La plante pousse quand on la choisit : la tige d’abord, puis les feuilles, puis la fleur.",
+  "niche": "Partage de modèles et de données ouvertes",
+  "uses": [
+    "Un catalogue ou une bibliothèque",
+    "Une communauté de contributeurs",
+    "Un musée, un jardin, une collection"
+  ]
+}

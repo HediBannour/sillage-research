@@ -1,0 +1,41 @@
+{
+  "title": "Perron",
+  "line": "On sonne, quelqu’un ouvre",
+  "summary": "Page d’accueil d’une messagerie d’aide. Une lampe répond d’après des articles que l’on voit. Quand elle ne sait pas, elle le dit, la porte s’ouvre en grand, et l’ombre d’une personne s’allonge sur les marches.",
+  "group": "sales",
+  "rank": 5,
+  "hero": "product",
+  "moods": [
+    "light",
+    "editorial"
+  ],
+  "inspired": {
+    "name": "Intercom",
+    "href": "https://www.intercom.com"
+  },
+  "principles": [
+    {
+      "part": "demo",
+      "title": "Deux répondants, deux signes",
+      "text": "Intercom vend deux produits et donne à chacun sa couleur : la boîte de l’équipe, et l’agent. Ici, la lampe éclaire en blanc, une personne en jaune ; on sait toujours qui parle."
+    },
+    {
+      "part": "plans",
+      "title": "Un siège, puis ce qui est réglé",
+      "text": "Son prix additionne une place et chaque question résolue par l’agent. Ici, un curseur fait cette addition, et passer la main ne coûte rien."
+    },
+    {
+      "part": "hero",
+      "title": "Un dessin plutôt qu’une capture",
+      "text": "Des dessins à l’encre aèrent sa page de service. Ici, il n’y en a qu’un, et il fonctionne : une porte, des marches, une ombre."
+    }
+  ],
+  "mood": "Une façade rose, une porte noire, une lumière qui vient de l’intérieur. Un conte, sans être enfantin.",
+  "motion": "Les battants s’ouvrent, la lumière s’étale sur les marches, l’ombre s’y plie. La porte se referme entre deux visiteurs.",
+  "niche": "Messagerie d’aide et assistance automatique",
+  "uses": [
+    "Un service client avec un agent automatique",
+    "Une petite maison qui répond elle-même",
+    "Un produit qui doit montrer quand un humain prend le relais"
+  ]
+}

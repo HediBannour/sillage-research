@@ -1,0 +1,41 @@
+{
+  "title": "Péage",
+  "line": "Encaisser sans arrêter la file",
+  "summary": "Page d’accueil d’un service de paiement en ligne. Une autoroute de nuit file derrière le titre ; on paie avec une carte d’essai, la barrière se lève ou non, et les évènements arrivent dans l’ordre à côté.",
+  "group": "finance",
+  "rank": 1,
+  "hero": "shader",
+  "moods": [
+    "dark",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Stripe",
+    "href": "https://stripe.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Un ruban de lumière, et une phrase dessus",
+      "text": "Stripe laisse un grand ruban de couleur couler le long de son titre. Ici, la coulée devient une route en pose longue : chaque trait est une voiture, et celle qui vient de payer brille plus fort."
+    },
+    {
+      "part": "demo",
+      "title": "Un compteur au-dessus de tout",
+      "text": "Avant même son titre, Stripe affiche un nombre à longues décimales, comme un compteur en marche. Ici, ce qui avance est une liste : les évènements reçus par le serveur, un par un, avec leur délai."
+    },
+    {
+      "part": "features",
+      "title": "De vraies pièces de produit pour illustrer",
+      "text": "Ses cases montrent des morceaux d’interface, pas des icônes. Ici, les deux figures marchent : une file d’attente que l’on débouche, un seuil de doute que l’on règle."
+    }
+  ],
+  "mood": "Bleu de nuit, ambre des lampes, rouge des feux. Une route où l’on roule bien.",
+  "motion": "Les phares passent sans arrêt, la barrière se lève en une seconde. Tout le reste attend un geste.",
+  "niche": "Paiement en ligne pour les commerces et les logiciels",
+  "uses": [
+    "Un service de paiement ou de facturation",
+    "Une interface de programmation à montrer en action",
+    "Un produit où l’ordre des évènements compte"
+  ]
+}

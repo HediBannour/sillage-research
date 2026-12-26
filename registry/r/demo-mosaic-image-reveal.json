@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-mosaic-image-reveal",
+  "type": "registry:item",
+  "title": "Mosaic Image Reveal",
+  "description": "L'image se précise au lieu d'apparaître",
+  "categories": [
+    "demos",
+    "narration"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/mosaic-reveal"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Data, média et narration",
+    "file": "packages/demos/26-mosaic-image-reveal.json",
+    "component": "mosaic-reveal",
+    "inspiration": "Libraries.dev : l'image qui naît de ses propres couleurs.",
+    "why": [
+      "Les premiers carreaux portent la couleur moyenne de leur zone : l'attente montre déjà quelque chose de vrai.",
+      "La place est réservée, la page ne saute pas.",
+      "Les zones sombres se précisent d'abord : les volumes arrivent avant les détails."
+    ],
+    "when": "Une image forte, seule dans son espace.",
+    "avoid": "Une grille de vignettes : vingt apparitions en même temps fatiguent.",
+    "prompt": "Reproduis le geste « Mosaic Image Reveal » avec le composant mosaic-reveal de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/mosaic-reveal\nPourquoi il fonctionne :\n- Les premiers carreaux portent la couleur moyenne de leur zone : l'attente montre déjà quelque chose de vrai.\n- La place est réservée, la page ne saute pas.\n- Les zones sombres se précisent d'abord : les volumes arrivent avant les détails.\nÀ utiliser : Une image forte, seule dans son espace.\nÀ éviter : Une grille de vignettes : vingt apparitions en même temps fatiguent.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

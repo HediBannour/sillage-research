@@ -1,0 +1,33 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "set-form",
+  "type": "registry:block",
+  "title": "Un formulaire complet",
+  "description": "Des champs qui attendent que l'on ait fini, un envoi qui dit où il en est.",
+  "categories": [
+    "sets"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/text-field",
+    "HediBannour/sillage-research/choice-list",
+    "HediBannour/sillage-research/calendar-picker",
+    "HediBannour/sillage-research/magnetic-dropzone",
+    "HediBannour/sillage-research/state-button"
+  ],
+  "docs": "5 pièces installées dans components/sillage. Chacune a son exemple sur sa fiche.",
+  "meta": {
+    "family": "sets",
+    "file": "sillage.config.json",
+    "line": "Des champs qui attendent que l'on ait fini, un envoi qui dit où il en est.",
+    "pieces": [
+      "text-field",
+      "choice-list",
+      "calendar-picker",
+      "magnetic-dropzone",
+      "state-button"
+    ],
+    "when": "Un écran qui réunit 5 pièces faites pour aller ensemble.",
+    "prompt": "Construis cet écran avec 5 pièces de Sillage Research (licence MIT), dans ce projet React 19 et Tailwind v4 : un formulaire complet. Des champs qui attendent que l'on ait fini, un envoi qui dit où il en est.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/set-form\n- TextField, import { TextField } from \"@/components/sillage/interactions/text-field\". Un champ de saisie. L'erreur attend que l'on ait fini, dit ce qui manque, et s'en va dès que c'est corrigé.\n- ChoiceList, import { ChoiceList } from \"@/components/sillage/interactions/choice-list\". Des cases à cocher. On en coche dix comme une, en glissant le long de la liste.\n- CalendarPicker, import { CalendarPicker } from \"@/components/sillage/interactions/calendar-picker\". Une date se tape comme on la dit, « lundi » ou « 12/3 », ou se prend dans un calendrier dont les semaines défilent.\n- MagneticDropzone, import { MagneticDropzone } from \"@/components/sillage/interactions/magnetic-dropzone\". Une zone de dépôt qui s'ouvre vers le fichier qu'on approche et refuse avant le lâcher.\n- StateButton, import { StateButton } from \"@/components/sillage/interactions/state-button\". Un bouton qui raconte son action : prêt, en cours, fait, puis annulable pendant quelques secondes.\nDécide d'abord ce que la personne vient faire sur cet écran, et mets-le en premier. Remplace les données d'exemple par celles du projet, sans inventer ni nom ni chiffre. Vérifie l'écran à 320 px, au clavier, en clair et en sombre.",
+    "defaults": "- ceux d'origine"
+  }
+}

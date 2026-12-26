@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-live-theme-preset-switcher",
+  "type": "registry:item",
+  "title": "Live Theme & Preset Switcher",
+  "description": "On règle, toute l'interface suit",
+  "categories": [
+    "demos",
+    "saisie"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/theme-switcher"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Sélection et saisie tactile",
+    "file": "packages/demos/12-live-theme-preset-switcher.json",
+    "component": "theme-switcher",
+    "inspiration": "Libraries.dev et Raycast : des thèmes prêts, essayés sur place.",
+    "why": [
+      "Chaque pastille est peinte par ses propres variables : l'aperçu ne peut pas mentir.",
+      "Le réglage s'applique pendant qu'on le touche, sans enregistrer pour voir.",
+      "Partir d'un thème prêt évite la page blanche."
+    ],
+    "when": "Une page de préférences, ou un outil que chaque client habille à ses couleurs.",
+    "avoid": "Proposer une couleur libre sans vérifier les contrastes.",
+    "prompt": "Reproduis le geste « Live Theme & Preset Switcher » avec le composant theme-switcher de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/theme-switcher\nPourquoi il fonctionne :\n- Chaque pastille est peinte par ses propres variables : l'aperçu ne peut pas mentir.\n- Le réglage s'applique pendant qu'on le touche, sans enregistrer pour voir.\n- Partir d'un thème prêt évite la page blanche.\nÀ utiliser : Une page de préférences, ou un outil que chaque client habille à ses couleurs.\nÀ éviter : Proposer une couleur libre sans vérifier les contrastes.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

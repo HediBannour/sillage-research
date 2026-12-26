@@ -1,0 +1,15 @@
+{
+  "title": "Expanding Card",
+  "summary": "Une carte qui grandit jusqu'à devenir la page. L'image et le titre restent à l'écran pendant tout le trajet.",
+  "line": "La carte devient la page",
+  "group": "ouverture",
+  "rank": 15,
+  "tags": ["image", "navigation"],
+  "when": "Une carte illustrée dont le contenu se lit sur place, puis se referme : une histoire, une recette, un projet.",
+  "avoid": "Une liste où l'on ouvre dix éléments de suite : le trajet devient une attente.",
+  "detail": "L'image change de cadre sans changer de contenu, donc l'œil ne la perd jamais. Le texte n'apparaît que dans la seconde moitié. Fermer pendant l'ouverture repart de la position exacte.",
+  "a11y": "La carte est un bouton, la fiche un dialogue nommé : focus gardé à l'intérieur, Échap referme et rend le focus à la carte. En mouvement réduit, la fiche s'ouvre d'un coup.",
+  "keyboard": [["Entrée", "Ouvrir"], ["Échap", "Refermer, focus rendu à la carte"]],
+  "usage": "<ExpandingCard media={<img src=\"/photo.webp\" alt=\"\" />} title=\"Une nuit à la caldeira\">\n  <p>Le récit</p>\n</ExpandingCard>",
+  "mini": { "width": 256, "zoom": 1 }
+}

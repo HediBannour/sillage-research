@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "accordion-unfold",
+  "type": "registry:item",
+  "title": "Accordion unfold",
+  "description": "Où se trouve la suite de cette question ?",
+  "categories": [
+    "transitions",
+    "css",
+    "clavier",
+    "texte"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/accordion-unfold/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/accordion-unfold.css",
+      "content": "/* accordion-unfold — une réponse se déplie : la place s'ouvre, puis le texte arrive. */\n:root {\n  --accordion-unfold-open: var(--sr-dur-slow, 380ms);\n  --accordion-unfold-close: var(--sr-dur-base, 230ms);\n  --accordion-unfold-shift: var(--sr-shift-2, 8px);\n}\n.accordion-unfold [data-panel] {\n  display: grid;\n  grid-template-rows: 0fr;\n  visibility: hidden; /* fermé : ni clavier, ni lecteur d'écran */\n  transition:\n    grid-template-rows var(--accordion-unfold-close) var(--sr-ease-exit, ease-out),\n    visibility 0s var(--accordion-unfold-close);\n}\n.accordion-unfold [data-panel] > * {\n  min-height: 0;\n  overflow: clip;\n  opacity: 0;\n  translate: 0 calc(-1 * var(--accordion-unfold-shift));\n  transition:\n    opacity calc(var(--accordion-unfold-close) * 0.6) linear,\n    translate var(--accordion-unfold-close) var(--sr-ease-exit, ease-out);\n}\n.accordion-unfold[data-open] [data-panel] {\n  grid-template-rows: 1fr;\n  visibility: visible;\n  transition:\n    grid-template-rows var(--accordion-unfold-open) var(--sr-ease-enter, ease-out),\n    visibility 0s;\n}\n.accordion-unfold[data-open] [data-panel] > * {\n  opacity: 1;\n  translate: 0 0;\n  transition:\n    opacity var(--accordion-unfold-open) linear calc(var(--accordion-unfold-open) * 0.2),\n    translate var(--accordion-unfold-open) var(--sr-ease-enter, ease-out);\n}\n/* Le « plus » perd sa barre verticale : le signe devient un « moins ». */\n.accordion-unfold [data-sign] {\n  position: relative;\n  flex: none;\n  width: 12px;\n  height: 12px;\n}\n.accordion-unfold [data-sign]::before,\n.accordion-unfold [data-sign]::after {\n  content: \"\";\n  position: absolute;\n  inset: 5.25px 0;\n  background: currentColor;\n}\n.accordion-unfold [data-sign]::after {\n  rotate: 90deg;\n  transition: rotate var(--accordion-unfold-close) var(--sr-ease-move, ease-in-out);\n}\n.accordion-unfold[data-open] [data-sign]::after {\n  rotate: 0deg;\n}\n@media (prefers-reduced-motion: reduce) {\n  .accordion-unfold :is([data-panel], [data-sign]::after) {\n    transition: none;\n  }\n  .accordion-unfold [data-panel] > * {\n    translate: 0 0;\n  }\n}\n[data-motion=\"reduce\"] .accordion-unfold [data-panel],\n[data-motion=\"reduce\"] .accordion-unfold [data-sign]::after {\n  transition: none;\n}\n[data-motion=\"reduce\"] .accordion-unfold [data-panel] > * {\n  translate: 0 0;\n}\n\n/* HTML attendu :\n\n<!-- data-open sur le conteneur, aria-expanded sur le bouton : les deux changent ensemble. -->\n<div class=\"accordion-unfold\" data-open>\n  <h3>\n    <button type=\"button\" aria-expanded=\"true\" aria-controls=\"answer-1\">\n      Puis-je changer de formule en cours de mois ?\n      <span data-sign aria-hidden=\"true\"></span>\n    </button>\n  </h3>\n  <div data-panel id=\"answer-1\" role=\"region\">\n    <div>Oui. La différence est calculée au jour près.</div>\n  </div>\n</div>\n*/\n"
+    }
+  ],
+  "docs": "Un fichier CSS, à importer une fois : sillage/transitions/accordion-unfold.css. Le HTML attendu est à la fin.",
+  "meta": {
+    "family": "transitions",
+    "group": "Changements d'état",
+    "file": "craft/transitions/accordion-unfold/transition.css",
+    "line": "La réponse se déplie à sa place",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--accordion-unfold-open",
+        "value": "var(--sr-dur-slow, 380ms)",
+        "description": ""
+      },
+      {
+        "name": "--accordion-unfold-close",
+        "value": "var(--sr-dur-base, 230ms)",
+        "description": ""
+      },
+      {
+        "name": "--accordion-unfold-shift",
+        "value": "var(--sr-shift-2, 8px)",
+        "description": ""
+      }
+    ],
+    "usage": "<!-- data-open sur le conteneur, aria-expanded sur le bouton : les deux changent ensemble. -->\n<div class=\"accordion-unfold\" data-open>\n  <h3>\n    <button type=\"button\" aria-expanded=\"true\" aria-controls=\"answer-1\">\n      Puis-je changer de formule en cours de mois ?\n      <span data-sign aria-hidden=\"true\"></span>\n    </button>\n  </h3>\n  <div data-panel id=\"answer-1\" role=\"region\">\n    <div>Oui. La différence est calculée au jour près.</div>\n  </div>\n</div>",
+    "prompt": "Applique la transition « Accordion unfold » de Sillage Research à l'élément concerné. Elle répond à cette question : Où se trouve la suite de cette question ?\nFichier : craft/transitions/accordion-unfold/transition.css\nInstallation : npx shadcn@latest add HediBannour/sillage-research/accordion-unfold\nVariables : --accordion-unfold-open, --accordion-unfold-close, --accordion-unfold-shift\nRéglages choisis :\n{{reglages}}\nGarde le bloc prefers-reduced-motion.",
+    "defaults": "- --accordion-unfold-open : var(--sr-dur-slow, 380ms)\n- --accordion-unfold-close : var(--sr-dur-base, 230ms)\n- --accordion-unfold-shift : var(--sr-shift-2, 8px)"
+  }
+}

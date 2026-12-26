@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-magnetic-filter-chips",
+  "type": "registry:item",
+  "title": "Magnetic Filter Chips",
+  "description": "Les filtres choisis viennent se ranger devant",
+  "categories": [
+    "demos",
+    "saisie"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/filter-chips"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Sélection et saisie tactile",
+    "file": "packages/demos/10-magnetic-filter-chips.json",
+    "component": "filter-chips",
+    "inspiration": "Airbnb et Cal.com : la rangée de filtres au-dessus d'une liste.",
+    "why": [
+      "Le nombre de résultats est écrit sur chaque filtre : aucun ne mène à une page vide par surprise.",
+      "Un filtre actif passe devant : on voit d'un regard ce qui restreint la liste.",
+      "Un bouton efface tout d'un coup, sans décocher un par un."
+    ],
+    "when": "Quatre à quinze filtres indépendants, au-dessus de résultats visibles.",
+    "avoid": "Des choix exclusifs : un contrôle segmenté le dit mieux.",
+    "prompt": "Reproduis le geste « Magnetic Filter Chips » avec le composant filter-chips de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/filter-chips\nPourquoi il fonctionne :\n- Le nombre de résultats est écrit sur chaque filtre : aucun ne mène à une page vide par surprise.\n- Un filtre actif passe devant : on voit d'un regard ce qui restreint la liste.\n- Un bouton efface tout d'un coup, sans décocher un par un.\nÀ utiliser : Quatre à quinze filtres indépendants, au-dessus de résultats visibles.\nÀ éviter : Des choix exclusifs : un contrôle segmenté le dit mieux.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

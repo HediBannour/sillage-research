@@ -1,0 +1,31 @@
+{
+  "title": "Climate Telemetry Observatory",
+  "line": "146 lames de verre plantées dans un désert de sel, une par année depuis 1880, avec les vraies mesures de la NASA",
+  "summary": "La page d'un observatoire du climat. Chaque lame est une année : sa hauteur et sa teinte viennent de la température moyenne du globe. Le défilement longe la rangée, un curseur trouve l'année de sa naissance, et un bouton fait sonner la série.",
+  "group": "commerce",
+  "rank": 4,
+  "niche": "Climat, données publiques",
+  "direction": "Un graphique que l'on pourrait visiter. De face, la rangée est un diagramme en barres ; de biais, c'est du verre dans la lumière. Tout le reste est du ciel, du sel et une seule famille de caractères, très maigre en grand.",
+  "craft": [
+    "Le verre retient la lumière selon l'épaisseur traversée : les lames se teintent l'une l'autre, et leurs ombres sont des vitraux couchés sur le sel.",
+    "Le titre se dresse dans le ciel, derrière le verre. Chaque lame qui passe devant colore la lettre qu'elle couvre.",
+    "Les 146 valeurs sont celles de la NASA, lisibles au survol, au clavier, dans un tableau et à copier.",
+    "La série s'écoute : le la est la moyenne de 1951 à 1980, un demi-ton vaut un vingtième de degré."
+  ],
+  "change": [
+    "La série : la constante SERIES, et FIRST pour la première année. Les textes qui citent une année sont à revoir avec elle.",
+    "Les prises de vue : la constante EYES, une place par section, et TALL_EYES pour un téléphone.",
+    "L'heure : les constantes TURN et RISE donnent la place du soleil, DUSK la couleur du soir."
+  ],
+  "palette": [
+    { "role": "Sel", "value": "#e9e9e8" },
+    { "role": "Encre", "value": "#0d1d28" },
+    { "role": "Ciel", "value": "#a9cfe3" },
+    { "role": "Année froide", "value": "#12589c" },
+    { "role": "Année chaude", "value": "#b3161f" }
+  ],
+  "fonts": [{ "family": "Public Sans Variable", "role": "Titres, texte et chiffres" }],
+  "sources": [
+    { "label": "GISTEMP v4, NASA Goddard Institute for Space Studies", "href": "https://data.giss.nasa.gov/gistemp/" }
+  ]
+}

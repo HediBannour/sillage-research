@@ -1,0 +1,15 @@
+{
+  "title": "Spring Sheet Drawer",
+  "summary": "Une feuille qui monte du bas, se pose à plusieurs hauteurs et garde l'élan du doigt.",
+  "line": "Tirez, lâchez : elle garde l'élan",
+  "group": "ouverture",
+  "rank": 10,
+  "tags": ["geste", "clavier", "navigation"],
+  "when": "Sur mobile, un détail qui accompagne ce qu'il y a derrière : un lieu sur une carte, une ligne d'une liste.",
+  "avoid": "Un long formulaire, ou une décision grave : une page ou une boîte de dialogue s'y prêtent mieux.",
+  "detail": "La hauteur d'arrivée est choisie par l'élan, pas par la position du doigt : un geste court mais vif suffit. Le ressort repart de la vitesse exacte du doigt, il n'y a donc aucune cassure au lâcher.",
+  "a11y": "C'est un dialogue natif : focus gardé, Échap ferme. La poignée est un bouton, les flèches changent la hauteur. En mouvement réduit, la feuille se place sans glisser.",
+  "keyboard": [["↑ ↓", "Changer de hauteur, sur la poignée"], ["Échap", "Fermer"]],
+  "usage": "<SheetDrawer open={open} onOpenChange={setOpen} label=\"Atelier du Quai\">\n  <Details />\n</SheetDrawer>",
+  "mini": { "width": 256, "zoom": 1 }
+}

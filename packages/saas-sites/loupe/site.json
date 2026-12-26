@@ -1,0 +1,40 @@
+{
+  "title": "Loupe",
+  "line": "L’écran se filme, et s’approche tout seul",
+  "summary": "Page d’accueil d’un enregistreur d’écran. Un film de quatorze secondes joue sur toute la largeur ; la caméra zoome là où l’on clique, et chaque zoom est un bloc que l’on déplace sur la bande.",
+  "group": "design",
+  "rank": 9,
+  "hero": "shader",
+  "moods": [
+    "dark"
+  ],
+  "inspired": {
+    "name": "Screen Studio",
+    "href": "https://screen.studio"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Le montage juste sous le titre",
+      "text": "Screen Studio place son éditeur et ses pistes colorées dès le premier regard. Ici, le film prend toute la largeur, et sa bande de montage se règle juste dessous."
+    },
+    {
+      "part": "demo",
+      "title": "Deux façons de s’approcher",
+      "text": "La référence propose un zoom classique et une loupe. Ici, les deux partagent les mêmes blocs, et changent l’image pendant que l’on règle."
+    },
+    {
+      "part": "extra",
+      "title": "Un même film, plusieurs formats",
+      "text": "Large, carré ou vertical : elle montre les trois. Ici, ils jouent ensemble, et chacun garde le curseur dans son cadre."
+    }
+  ],
+  "mood": "Aubergine et abricot, une salle de quartier un peu avant la séance.",
+  "motion": "Une caméra, amortie au départ comme à l’arrivée. Hors du film, seul défile le bandeau des équipes.",
+  "niche": "Enregistrement et montage d’écran",
+  "uses": [
+    "Un enregistreur ou un outil de démonstration",
+    "Un cours en vidéo",
+    "Un logiciel qui se vend en se montrant"
+  ]
+}

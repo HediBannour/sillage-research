@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-magnetic-file-dropzone",
+  "type": "registry:item",
+  "title": "Magnetic File Dropzone",
+  "description": "La zone s'avance vers le fichier",
+  "categories": [
+    "demos",
+    "confiance"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/magnetic-dropzone"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Feedback, états et micro-confiance",
+    "file": "packages/demos/23-magnetic-file-dropzone.json",
+    "component": "magnetic-dropzone",
+    "inspiration": "Kobra et Dropbox : le dépôt qui réagit avant que l'on lâche.",
+    "why": [
+      "La zone attire le fichier : on sait qu'il sera accepté avant de lâcher.",
+      "Un format refusé le dit pendant le survol, pas après l'envoi.",
+      "Le même endroit s'ouvre au clic et au clavier : le glisser n'est jamais obligatoire."
+    ],
+    "when": "Importer un ou plusieurs fichiers depuis un ordinateur.",
+    "avoid": "Un téléphone, où l'on ne glisse pas de fichier : un bouton suffit.",
+    "prompt": "Reproduis le geste « Magnetic File Dropzone » avec le composant magnetic-dropzone de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/magnetic-dropzone\nPourquoi il fonctionne :\n- La zone attire le fichier : on sait qu'il sera accepté avant de lâcher.\n- Un format refusé le dit pendant le survol, pas après l'envoi.\n- Le même endroit s'ouvre au clic et au clavier : le glisser n'est jamais obligatoire.\nÀ utiliser : Importer un ou plusieurs fichiers depuis un ordinateur.\nÀ éviter : Un téléphone, où l'on ne glisse pas de fichier : un bouton suffit.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

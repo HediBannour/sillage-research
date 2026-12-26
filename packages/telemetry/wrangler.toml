@@ -1,0 +1,26 @@
+name = "sillage-pulse"
+main = "src/worker.ts"
+compatibility_date = "2026-12-01"
+send_metrics = false
+
+# Les seuls sites qui peuvent lire et faire avancer le compteur, séparés par des virgules, sans barre finale.
+# Une copie du projet met ici sa propre adresse. Sur votre machine, « pnpm dev » autorise localhost à la place.
+[vars]
+ALLOWED_ORIGINS = "https://sillageresearch.com"
+
+# Un seul objet tient toutes les connexions. Il dort entre deux arrivées : c'est ce qui garde le tout gratuit.
+[[durable_objects.bindings]]
+name = "PULSE"
+class_name = "Pulse"
+
+# « new_sqlite_classes » est obligatoire sur le plan gratuit.
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Pulse"]
+
+# Vingt connexions par minute et par adresse : un bureau entier passe, un script qui gonfle le compteur est freiné.
+# L'adresse sert de clé le temps du calcul, elle n'est pas gardée. `namespace_id` doit être unique dans votre compte.
+[[ratelimits]]
+name = "GATE"
+namespace_id = "1001"
+simple = { limit = 20, period = 60 }

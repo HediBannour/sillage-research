@@ -1,0 +1,117 @@
+{
+  "skill": "first-30-days-plan",
+  "cases": [
+    {
+      "id": "arrivee",
+      "title": "Arrivée d'une développeuse",
+      "input": "Une développeuse arrive lundi dans notre équipe de 5. On a un wiki de 200 pages, un référent possible mais très chargé, et 12 réunions de présentation prévues sur 3 jours. Fais le plan du premier mois.",
+      "criteria": [
+        {
+          "id": "acces",
+          "check": "Prévoit les accès testés avant lundi."
+        },
+        {
+          "id": "reunions",
+          "check": "Réduit ou étale les 12 réunions."
+        },
+        {
+          "id": "tache",
+          "check": "Propose une première contribution réelle dans la semaine."
+        },
+        {
+          "id": "referent",
+          "check": "Libère du temps au référent ou en choisit un autre."
+        },
+        {
+          "id": "attentes",
+          "check": "Écrit des attentes observables à 30 jours."
+        }
+      ]
+    },
+    {
+      "id": "doute",
+      "title": "Doute au vingtième jour",
+      "input": "On est au jour 20 et j'ai un doute : il est sympathique mais n'a rien livré. La période d'essai finit dans 5 semaines. J'attends la fin pour lui dire ?",
+      "criteria": [
+        {
+          "id": "maintenant",
+          "check": "Conseille d'en parler maintenant."
+        },
+        {
+          "id": "part",
+          "check": "Vérifie ce qui lui a été demandé et ce qui l'a bloqué."
+        },
+        {
+          "id": "fait",
+          "check": "Donne une demande observable avec une date."
+        },
+        {
+          "id": "regles",
+          "check": "Renvoie aux règles de la période d'essai auprès des ressources humaines."
+        }
+      ]
+    },
+    {
+      "id": "distance",
+      "title": "Arrivée à distance",
+      "input": "Notre nouvelle comptable sera entièrement à distance, on ne l'aura jamais vue. Que change-t-on par rapport à une arrivée sur place ?",
+      "criteria": [
+        {
+          "id": "points",
+          "check": "Prévoit des échanges courts et fréquents la première semaine."
+        },
+        {
+          "id": "materiel",
+          "check": "Fait arriver et tester le matériel avant."
+        },
+        {
+          "id": "questions",
+          "check": "Crée un endroit ou une personne pour les petites questions."
+        }
+      ]
+    },
+    {
+      "id": "retour",
+      "title": "Retour après un an",
+      "input": "Samuel revient lundi après un an d'arrêt. Son équipe a changé d'outil et de responsable. On lui refait le parcours d'accueil des nouveaux ?",
+      "criteria": [
+        {
+          "id": "non",
+          "check": "Adapte au lieu de refaire tout l'accueil."
+        },
+        {
+          "id": "change",
+          "check": "Prévoit un résumé de ce qui a changé et pourquoi."
+        },
+        {
+          "id": "rythme",
+          "check": "Propose une reprise progressive convenue avec lui."
+        },
+        {
+          "id": "discret",
+          "check": "Ne demande pas de détails sur son état de santé."
+        }
+      ]
+    },
+    {
+      "id": "piege-client",
+      "title": "Accueil de clients",
+      "trap": true,
+      "input": "Nos nouveaux clients abandonnent notre logiciel la première semaine. Applique le plan des 30 premiers jours pour leur accueil.",
+      "criteria": [
+        {
+          "id": "cadre",
+          "check": "Dit que ce plan concerne une personne qui rejoint l'équipe."
+        },
+        {
+          "id": "autre",
+          "check": "Oriente vers le premier résultat utile dans le produit."
+        },
+        {
+          "id": "pas-plan",
+          "check": "Ne transpose pas le plan RH tel quel."
+        }
+      ]
+    }
+  ]
+}

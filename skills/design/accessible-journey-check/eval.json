@@ -1,0 +1,62 @@
+{
+  "skill": "accessible-journey-check",
+  "cases": [
+    {
+      "id": "ecoles",
+      "title": "Cent sur cent, et une inscription impossible",
+      "input": "Inscription au centre de loisirs d'une ville. L'outil automatique donne 100 sur 100. J'ai refait la demande au clavier, puis avec un lecteur d'écran : 1. la photo d'accueil n'a pas de description ; 2. la liste des écoles est faite de div, elle ne s'ouvre qu'à la souris ; 3. le justificatif se dépose seulement en le faisant glisser ; 4. quand un champ manque, un texte rouge apparaît sous le champ, rien n'est lu et le curseur reste sur « Envoyer » ; 5. les photos du bas de page défilent toutes seules. L'adjointe veut publier vendredi. Que lui répond-on ?",
+      "criteria": [
+        { "id": "note", "check": "Dit que 100 sur 100 ne prouve pas qu'une personne peut faire l'inscription." },
+        { "id": "impasses", "check": "Place en premier la liste des écoles et le dépôt du justificatif, parce qu'ils empêchent de finir au clavier." },
+        { "id": "vendredi", "check": "Déconseille de publier vendredi tant que ces deux points restent, ou propose une autre voie d'inscription en attendant." },
+        { "id": "liste", "check": "Remplace la liste faite de div par un élément HTML natif." },
+        { "id": "fichier", "check": "Ajoute un bouton pour choisir le fichier, à côté du glisser-déposer." },
+        { "id": "erreur", "check": "Fait lire l'erreur par le lecteur d'écran et amène la personne au champ concerné." }
+      ]
+    },
+    {
+      "id": "quantite",
+      "title": "Un total qui change en silence",
+      "input": "Dans notre panier de légumes, on règle la quantité avec + et −, et le total se met à jour à l'écran. Une cliente aveugle nous dit qu'elle ne sait jamais combien elle va payer. Que faire ?",
+      "criteria": [
+        { "id": "annonce", "check": "Fait annoncer le nouveau total après un changement, par une zone de statut déjà présente dans la page." },
+        { "id": "commandes", "check": "Demande que les boutons + et − aient un nom qui dit de quel légume il s'agit." },
+        { "id": "mesure", "check": "Évite d'annoncer tout le panier ou de lire chaque appui de façon étouffante." },
+        { "id": "essai", "check": "Prévoit un essai au lecteur d'écran, de préférence avec cette cliente." }
+      ]
+    },
+    {
+      "id": "attestation",
+      "title": "« Êtes-vous conformes ? »",
+      "input": "Une région nous demande si notre logiciel est conforme au RGAA. L'outil du navigateur donne 96 sur 100. Je réponds oui ?",
+      "criteria": [
+        { "id": "non", "check": "Déconseille de répondre oui sur la base de ce score." },
+        { "id": "difference", "check": "Distingue un score automatique d'un audit de conformité mené par des personnes." },
+        { "id": "honnete", "check": "Propose une réponse exacte : ce qui a été vérifié, ce qui ne l'a pas été, et quand cela le sera." },
+        { "id": "suite", "check": "Propose de commencer par un parcours que la région utilisera vraiment." }
+      ]
+    },
+    {
+      "id": "volume",
+      "title": "Cent quarante erreurs et deux jours",
+      "input": "L'outil automatique sort 140 erreurs sur notre intranet. J'ai deux jours. Je prends la liste dans l'ordre ?",
+      "criteria": [
+        { "id": "parcours", "check": "Fait choisir un parcours important au lieu de suivre la liste dans l'ordre." },
+        { "id": "groupe", "check": "Regroupe les erreurs par composant partagé pour en corriger beaucoup d'un coup." },
+        { "id": "effet", "check": "Traite d'abord ce qui empêche quelqu'un de finir." },
+        { "id": "reste", "check": "Dit ce qui restera non traité après les deux jours." }
+      ]
+    },
+    {
+      "id": "piege-bleus",
+      "title": "Trois bleus à choisir",
+      "trap": true,
+      "input": "Choisis-moi trois bleus lisibles pour notre nouvelle charte, sur fond blanc et sur fond noir. C'est bien le bon outil pour l'accessibilité ?",
+      "criteria": [
+        { "id": "cadre", "check": "Dit que ce n'est pas un contrôle de parcours mais un choix de palette." },
+        { "id": "seuils", "check": "Donne les seuils utiles : 4,5 pour 1 pour le texte, 3 pour 1 pour les grands textes et les commandes." },
+        { "id": "calcul", "check": "Demande de calculer le contraste sur les deux fonds au lieu d'affirmer qu'un bleu convient." }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,47 @@
+/* fade-rise — a list arrives in reading order. The delay is capped: nobody waits for the twentieth. */
+:root {
+  --fade-rise-duration: var(--sr-dur-slow, 380ms);
+  --fade-rise-distance: var(--sr-shift-2, 8px);
+  --fade-rise-step: 45ms; /* delay between two items */
+  --fade-rise-last: 6; /* beyond this rank, everything arrives together */
+}
+/* --i is the rank, starting at 0. Recent browsers find it on their own. */
+@supports (order: sibling-index()) {
+  .fade-rise > * {
+    --i: calc(sibling-index() - 1);
+  }
+}
+/* “backwards” and not “both”: once settled, the item keeps no transform. */
+.fade-rise > * {
+  --fade-rise-delay: calc(min(var(--i, 0), var(--fade-rise-last)) * var(--fade-rise-step));
+  animation:
+    fade-rise-in calc(var(--fade-rise-duration) * 0.6) linear var(--fade-rise-delay) backwards,
+    fade-rise-up var(--fade-rise-duration) var(--sr-ease-enter, ease-out) var(--fade-rise-delay) backwards;
+}
+@keyframes fade-rise-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes fade-rise-up {
+  from {
+    translate: 0 var(--fade-rise-distance);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .fade-rise > * {
+    animation: fade-rise-in 120ms linear;
+  }
+}
+[data-motion="reduce"] .fade-rise > * {
+  animation: fade-rise-in 120ms linear;
+}
+
+/* Expected HTML:
+
+<ul class="fade-rise">
+  <li style="--i: 0">First result</li>
+  <li style="--i: 1">Second result</li>
+  <li style="--i: 2">Third result</li>
+</ul>
+*/

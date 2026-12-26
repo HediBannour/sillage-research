@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-magnetic-file-dropzone",
+  "type": "registry:item",
+  "title": "Magnetic File Dropzone",
+  "description": "The area moves toward the file",
+  "categories": [
+    "demos",
+    "confiance"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/magnetic-dropzone"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Feedback, states and micro-trust",
+    "file": "packages/demos/23-magnetic-file-dropzone.json",
+    "component": "magnetic-dropzone",
+    "inspiration": "Kobra and Dropbox: the drop that reacts before you let go.",
+    "why": [
+      "The area attracts the file: you know it will be accepted before you let go.",
+      "A refused format says so during the hover, not after the upload.",
+      "The same place opens with a click and with the keyboard: dragging is never required."
+    ],
+    "when": "Importing one or several files from a computer.",
+    "avoid": "A phone, where nobody drags a file: a button is enough.",
+    "prompt": "Recreate the “Magnetic File Dropzone” gesture with the magnetic-dropzone component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/magnetic-dropzone\nWhy it works:\n- The area attracts the file: you know it will be accepted before you let go.\n- A refused format says so during the hover, not after the upload.\n- The same place opens with a click and with the keyboard: dragging is never required.\nUse it for: Importing one or several files from a computer.\nAvoid it for: A phone, where nobody drags a file: a button is enough.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

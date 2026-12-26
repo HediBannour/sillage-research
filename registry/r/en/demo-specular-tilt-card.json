@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-specular-tilt-card",
+  "type": "registry:item",
+  "title": "Specular Tilt Card",
+  "description": "A card that catches the light",
+  "categories": [
+    "demos",
+    "narration"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/holo-card-tilt"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Data, media and storytelling",
+    "file": "packages/demos/28-specular-tilt-card.json",
+    "component": "holo-card-tilt",
+    "inspiration": "Apple TV and Stripe Press: the object you tilt with your eyes.",
+    "why": [
+      "The reflection moves as on a real material: the object seems to be held in hand.",
+      "The tilt stays slight, the text can always be read.",
+      "Without a pointer or in reduced motion, the card keeps a fixed, careful lighting."
+    ],
+    "when": "A unique object to highlight: a member card, a cover, a product.",
+    "avoid": "A grid of twenty cards: everything would move, nothing would stand out.",
+    "prompt": "Recreate the “Specular Tilt Card” gesture with the holo-card-tilt component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/holo-card-tilt\nWhy it works:\n- The reflection moves as on a real material: the object seems to be held in hand.\n- The tilt stays slight, the text can always be read.\n- Without a pointer or in reduced motion, the card keeps a fixed, careful lighting.\nUse it for: A unique object to highlight: a member card, a cover, a product.\nAvoid it for: A grid of twenty cards: everything would move, nothing would stand out.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "title": "Streaming Citation",
+  "summary": "Une réponse qui s'écrit en montrant la source de chaque phrase, et signale celles qui n'en ont pas.",
+  "tags": [
+    "texte"
+  ],
+  "when": "Une réponse sera utilisée pour décider : juridique, santé, support, recherche documentaire.",
+  "avoid": "Une réponse créative ou conversationnelle : marquer chaque phrase comme « sans source » n'aurait pas de sens.",
+  "detail": "Une fois la réponse complète, les phrases sans source sont soulignées en pointillé. Survoler une source éclaire toutes les phrases qu'elle soutient, et l'inverse. Un marqueur reçu à moitié n'apparaît jamais.",
+  "a11y": "Le flux n'est pas lu mot à mot : la réponse est annoncée une fois terminée. Les marqueurs sont des boutons dont la carte s'ouvre aussi au focus.",
+  "keyboard": [
+    [
+      "Tab",
+      "Aller d'un marqueur à l'autre, sa source s'affiche"
+    ]
+  ],
+  "usage": "<StreamingCitation text={answer} sources={sources} streaming={status === \"streaming\"} />",
+  "line": "Chaque phrase montre sa source",
+  "group": "dialogue",
+  "rank": 50
+}

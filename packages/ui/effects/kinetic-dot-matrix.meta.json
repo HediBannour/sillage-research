@@ -1,0 +1,15 @@
+{
+  "title": "Kinetic Dot Matrix",
+  "summary": "Une nappe de points en perspective. Le pointeur y laisse un sillage dont la hauteur suit sa vitesse.",
+  "line": "Un doigt dans l'eau, en points",
+  "group": "champ",
+  "rank": 35,
+  "span": 2,
+  "tags": ["3d", "pointeur", "canvas"],
+  "when": "Un fond qui répond au geste : en-tête, page d'erreur, écran d'attente d'un long calcul.",
+  "avoid": "Sous un tableau ou un texte long : la nappe bouge à chaque passage du pointeur.",
+  "detail": "Les points ne suivent pas le curseur : ils obéissent à une équation d'onde. Un geste lent ride la surface, un geste vif lève une vague qui se propage, rebondit au bord et s'éteint.",
+  "a11y": "Décor masqué aux lecteurs d'écran, sans texte ni information. En mouvement réduit, la nappe est figée et ignore le pointeur.",
+  "usage": "<KineticDotMatrix gap={26} force={1} className=\"h-96 w-full\" />",
+  "mini": { "fill": true }
+}

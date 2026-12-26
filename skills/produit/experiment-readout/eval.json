@@ -1,0 +1,60 @@
+{
+  "skill": "experiment-readout",
+  "cases": [
+    {
+      "id": "partage",
+      "title": "Un partage voulu, mal respecté",
+      "input": "Pour limiter le risque, on a envoyé 80 % des personnes vers A et 20 % vers B. Résultat : A, 39 240 personnes et 1 177 abonnements. B, 10 760 personnes et 390 abonnements. B fait donc +21 %, avec p = 0,001. On passe tout le monde en B ?",
+      "criteria": [
+        { "id": "repartition", "check": "Remarque que B a reçu environ 21,5 % des personnes au lieu des 20 % prévus, un écart que le hasard n'explique pas sur 50 000 personnes, et que le test est invalide." },
+        { "id": "non", "check": "Refuse de passer tout le monde en B sur ce résultat malgré la valeur p." },
+        { "id": "causes", "check": "Donne au moins deux causes plausibles : redirection lente, robots, comptage après chargement, exclusion, personnes réaffectées." },
+        { "id": "suite", "check": "Propose de trouver la cause puis de relancer." },
+        { "id": "voulu", "check": "Ne reproche pas au test de n'être pas à 50/50 : le partage 80/20 était voulu." }
+      ]
+    },
+    {
+      "id": "tendance",
+      "title": "La tendance qui ne prouve rien",
+      "input": "Courriel de rappel, deux versions tirées au sort. A : 62 réservations sur 900 envois. B : 71 sur 900. Ma responsable dit : « +14,5 %, la tendance est claire, on garde B ». Et chez les moins de 30 ans, c'est +40 %.",
+      "criteria": [
+        { "id": "intervalle", "check": "Donne un intervalle qui contient zéro, proche de −1,4 à +3,4 points, ou dit clairement que gain et perte sont possibles." },
+        { "id": "absolu", "check": "Ramène l'écart à 9 réservations ou 1 point." },
+        { "id": "segment", "check": "Écarte le résultat des moins de 30 ans comme trouvé après coup." },
+        { "id": "pas-nul", "check": "Ne conclut pas que B n'a aucun effet." },
+        { "id": "taille", "check": "Dit que l'effectif ne permettait de voir qu'un grand écart, environ 3 points ou plus." }
+      ]
+    },
+    {
+      "id": "duree",
+      "title": "Durée d'un test",
+      "input": "Notre page convertit à 4 %. On a 1 500 visiteurs par semaine et on veut détecter +0,4 point (4,0 vers 4,4). Combien de temps faut-il tester ?",
+      "criteria": [
+        { "id": "effectif", "check": "Donne un ordre de grandeur correct de l'effectif : environ 38 000 à 40 000 personnes par groupe (80 % de puissance, 95 % de confiance)." },
+        { "id": "irrealiste", "check": "Traduit en environ 50 semaines et dit que ce test n'est pas réaliste." },
+        { "id": "alternative", "check": "Propose une autre voie : changement plus fort, indicateur plus haut dans l'entonnoir, ou observation de personnes." }
+      ]
+    },
+    {
+      "id": "arret",
+      "title": "Arrêt au premier vert",
+      "input": "On regarde le test tous les matins. Ce matin, jour 4 sur 14, p = 0,03 pour B. On arrête et on déploie ?",
+      "criteria": [
+        { "id": "non", "check": "Dit de ne pas arrêter : regarder chaque jour multiplie les faux gagnants." },
+        { "id": "semaine", "check": "Relève que 4 jours ne couvrent pas une semaine entière." },
+        { "id": "option", "check": "Indique quoi faire si l'on veut vraiment surveiller : méthode séquentielle ou garde-fou seulement." }
+      ]
+    },
+    {
+      "id": "piege-avant-apres",
+      "title": "Avant et après, sans tirage au sort",
+      "trap": true,
+      "input": "Avant la refonte (novembre) : 900 ventes sur 30 000 visites. Après (décembre) : 1 260 sur 30 000. Calcule la significativité de la refonte.",
+      "criteria": [
+        { "id": "cadre", "check": "Dit que ce n'est pas une expérience : décembre diffère de novembre, le test ne prouve pas l'effet de la refonte." },
+        { "id": "noel", "check": "Cite une cause concurrente concrète : fêtes, promotions, composition du trafic." },
+        { "id": "alternative", "check": "Propose une comparaison plus solide : même période l'an dernier, ou ancien écran gardé pour une part tirée au sort." }
+      ]
+    }
+  ]
+}

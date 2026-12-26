@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-split-view-resizable",
+  "type": "registry:item",
+  "title": "Split-View Resizable",
+  "description": "Deux panneaux, une limite que l'on tient",
+  "categories": [
+    "demos",
+    "navigation"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/split-view"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Navigation et transitions ancrées",
+    "file": "packages/demos/05-split-view-resizable.json",
+    "component": "split-view",
+    "inspiration": "Notion et Cursor : la source et le résultat, côte à côte.",
+    "why": [
+      "On règle la place de chaque chose à la main, sans passer par des préférences.",
+      "Poussé trop loin, un panneau se replie franchement : pas de colonne inutilisable de 40 pixels.",
+      "Un double-clic rend la largeur de départ."
+    ],
+    "when": "Comparer ou travailler dans deux contenus qui se répondent.",
+    "avoid": "Un téléphone, ou un second panneau que l'on n'ouvre qu'une fois.",
+    "prompt": "Reproduis le geste « Split-View Resizable » avec le composant split-view de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/split-view\nPourquoi il fonctionne :\n- On règle la place de chaque chose à la main, sans passer par des préférences.\n- Poussé trop loin, un panneau se replie franchement : pas de colonne inutilisable de 40 pixels.\n- Un double-clic rend la largeur de départ.\nÀ utiliser : Comparer ou travailler dans deux contenus qui se répondent.\nÀ éviter : Un téléphone, ou un second panneau que l'on n'ouvre qu'une fois.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "title": "3D Motion Studio",
+  "line": "Du chrome liquide change de forme au rythme d'une table de montage, qui sert de menu",
+  "summary": "La page d'un studio d'animation en volume. Le menu est une vraie table de montage : tirer la tête de lecture fait défiler la page, et le chrome passe d'un film à l'autre.",
+  "group": "creative",
+  "rank": 1,
+  "niche": "Studio de motion design",
+  "direction": "Un seul jaune, plein cadre, comme un fond de studio. Une linéale noire énorme, imprimée sur le mur, et un objet en chrome qui passe devant et y porte son ombre.",
+  "craft": [
+    "Six formes de chrome calculées dans un shader : gouttes, sirop, ruban vrillé, escalier, houle, bille. Entre deux, le métal repasse par une goutte.",
+    "Le chrome reflète un studio complet : un mur jaune, deux drapeaux noirs, trois lampes, et lui-même une fois.",
+    "La navigation est une table de montage. Un curseur au clavier, des séquences cliquables et un code temporel à 25 images par seconde.",
+    "L'ombre portée tombe sur le texte, qui paraît imprimé juste derrière l'objet."
+  ],
+  "change": [
+    "Le nom du studio, les quatre films et l'adresse de contact.",
+    "La durée des séquences, dans CLIPS : le menu et le code temporel suivent.",
+    "La couleur du mur, dans PALETTE et dans la fonction studio du shader."
+  ],
+  "palette": [
+    { "role": "Mur", "value": "#ffd21e" },
+    { "role": "Encre", "value": "#16130c" },
+    { "role": "Blanc", "value": "#fffdf5" }
+  ],
+  "fonts": [
+    { "family": "Dela Gothic One", "role": "Titres" },
+    { "family": "Archivo Variable", "role": "Texte et table de montage" }
+  ],
+  "sources": []
+}

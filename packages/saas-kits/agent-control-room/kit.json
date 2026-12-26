@@ -1,0 +1,17 @@
+{
+  "title": "AI Agent Control Room",
+  "rank": 1,
+  "line": "Suivre des agents, accorder ce qui engage, comprendre un échec",
+  "summary": "Une salle de contrôle pour des agents au travail : la liste des tâches avec ce qui vous attend en tête, la trace de chacune, les accords à donner, le budget et la mémoire.",
+  "states": [
+    { "id": "live", "label": "En direct" },
+    { "id": "empty", "label": "Rien en cours" },
+    { "id": "offline", "label": "Connexion perdue" }
+  ],
+  "launch": [
+    "Montez `<App />` sur une route qui occupe toute la hauteur de la fenêtre.",
+    "Écrivez votre moteur sur le modèle d’`Engine`, dans `engine.ts` : `read()` rend les tâches, `follow()` prévient quand elles changent, par SSE ou WebSocket.",
+    "Branchez `resume()`, `deny()` et `stop()` sur votre serveur. L’écran envoie la demande et attend la réponse : il ne décide de rien, et un refus s’affiche avec son message.",
+    "Donnez-le à l’écran avec `<App engine={…} />`, puis supprimez `sample.ts`. Quand le flux se coupe, rendez `link: \"lost\"` : les accords sont suspendus jusqu’au retour."
+  ]
+}

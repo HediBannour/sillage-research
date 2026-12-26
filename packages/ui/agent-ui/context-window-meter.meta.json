@@ -1,0 +1,14 @@
+{
+  "title": "Context Window Meter",
+  "summary": "Ce qui remplit la mémoire d'un agent, et la marge avant qu'il ne résume de lui-même.",
+  "line": "La place qu'il reste avant l'oubli",
+  "group": "controle",
+  "rank": 35,
+  "tags": ["mesure", "statut"],
+  "when": "Une session longue, ou un agent à qui l'on joint beaucoup de fichiers.",
+  "avoid": "Une question courte : le compteur inquiète pour rien. Une interface grand public, où le mot jeton ne dit rien.",
+  "detail": "Le seuil du résumé automatique est tracé sur la barre. Ce n'est pas la fenêtre pleine qui surprend les gens, c'est le moment où l'agent oublie un détail.",
+  "a11y": "Le taux est lu en une phrase. Chaque ligne donne un nom et un poids, sans dépendre des gris de la barre.",
+  "usage": "<ContextWindowMeter parts={parts} budget={200000} onCompact={compact} />",
+  "mini": { "width": 352, "zoom": 0.94 }
+}

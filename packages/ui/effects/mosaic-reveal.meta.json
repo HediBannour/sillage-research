@@ -1,0 +1,16 @@
+{
+  "title": "Mosaic Reveal",
+  "summary": "Une image en remplace une autre par carreaux qui se divisent jusqu'à la netteté.",
+  "tags": [
+    "shader",
+    "image"
+  ],
+  "when": "Une image est générée, régénérée ou remplacée sous les yeux de l'utilisateur, et ce passage mérite d'être vu.",
+  "avoid": "Une galerie qu'on fait défiler vite : la transition ralentit. Un portrait, où les carreaux évoquent un floutage.",
+  "detail": "Chaque carreau prend d'abord la couleur moyenne de sa zone, puis se divise en 2, 4 et 8. L'ordre « luma » résout les zones sombres d'abord : les volumes apparaissent avant les détails.",
+  "a11y": "Au repos il ne reste qu'une balise img avec son texte alternatif. En mouvement réduit, l'image change d'un coup. En cas d'échec, un message remplace le silence.",
+  "usage": "<MosaicReveal src={plate.src} alt={plate.alt} order=\"luma\" className=\"aspect-[4/3] rounded-panel\" />",
+  "line": "L'image se lève, carreau par carreau",
+  "group": "passage",
+  "rank": 70
+}

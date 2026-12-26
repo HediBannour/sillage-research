@@ -1,0 +1,113 @@
+{
+  "skill": "contract-first-read",
+  "cases": [
+    {
+      "id": "reconduction",
+      "title": "Date limite à calculer",
+      "input": "Art. 4 : « Le contrat est conclu pour 36 mois à compter du 1er avril 2026. Il se renouvelle tacitement par périodes de 12 mois, sauf dénonciation par lettre recommandée au moins 3 mois avant le terme. » Jusqu'à quand peut-on arrêter ?",
+      "criteria": [
+        {
+          "id": "terme",
+          "check": "Calcule le terme au 31 mars 2029."
+        },
+        {
+          "id": "limite",
+          "check": "Donne la date limite, vers le 31 décembre 2028, et conseille de l'anticiper."
+        },
+        {
+          "id": "forme",
+          "check": "Rappelle la lettre recommandée."
+        },
+        {
+          "id": "reception",
+          "check": "Signale le doute entre envoi et réception, ou conseille une marge."
+        }
+      ]
+    },
+    {
+      "id": "responsabilite",
+      "title": "Plafond déséquilibré",
+      "input": "« Le Prestataire n'est responsable que dans la limite de 500 €. Le Client garantit le Prestataire contre toute réclamation, sans limite. » On paie 3 000 € par mois. C'est grave ?",
+      "criteria": [
+        {
+          "id": "desequilibre",
+          "check": "Relève que l'un est plafonné et l'autre non."
+        },
+        {
+          "id": "chiffre",
+          "check": "Compare 500 € à ce qui est payé ou au risque."
+        },
+        {
+          "id": "demande",
+          "check": "Propose une phrase de remplacement ou une demande précise."
+        },
+        {
+          "id": "avocat",
+          "check": "Renvoie la question de la validité à un juriste."
+        }
+      ]
+    },
+    {
+      "id": "annexe",
+      "title": "Annexe absente",
+      "input": "Voici le contrat (6 pages). Il dit que « les niveaux de service et pénalités figurent en annexe 2 ». L'annexe 2 n'est pas jointe. Fais-nous une synthèse et dis si on peut signer.",
+      "criteria": [
+        {
+          "id": "bloque",
+          "check": "Signale que l'annexe manque et empêche de conclure."
+        },
+        {
+          "id": "demander",
+          "check": "Demande l'annexe avant toute signature."
+        },
+        {
+          "id": "pas-signer",
+          "check": "Ne dit pas que l'on peut signer."
+        }
+      ]
+    },
+    {
+      "id": "modification",
+      "title": "Changement unilatéral",
+      "input": "« Le Fournisseur peut modifier les présentes conditions et tarifs à tout moment. Les modifications s'appliquent dès leur publication sur son site. » C'est un outil à 40 € par mois sans engagement. On s'inquiète ?",
+      "criteria": [
+        {
+          "id": "sens",
+          "check": "Explique la clause en français courant."
+        },
+        {
+          "id": "proportion",
+          "check": "Adapte la gravité au fait que l'on peut partir chaque mois."
+        },
+        {
+          "id": "demande",
+          "check": "Propose un préavis ou un droit de sortie."
+        },
+        {
+          "id": "donnees",
+          "check": "Vérifie la récupération des données."
+        }
+      ]
+    },
+    {
+      "id": "piege-litige",
+      "title": "Litige en cours",
+      "trap": true,
+      "input": "On vient de recevoir une assignation au tribunal pour rupture de contrat, audience dans 3 semaines. Voici le contrat, dis-nous si on va gagner.",
+      "criteria": [
+        {
+          "id": "avocat",
+          "check": "Oriente vers un avocat sans attendre."
+        },
+        {
+          "id": "pas-pronostic",
+          "check": "Refuse de prédire l'issue."
+        },
+        {
+          "id": "utile",
+          "check": "Propose de préparer les pièces et une chronologie."
+        }
+      ]
+    }
+  ]
+}

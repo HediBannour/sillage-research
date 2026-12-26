@@ -1,0 +1,15 @@
+{
+  "title": "Hint Tooltip",
+  "summary": "L'aide au survol d'un bouton. La première attend, les suivantes viennent tout de suite.",
+  "line": "La première attend, les autres suivent",
+  "group": "ouverture",
+  "rank": 48,
+  "tags": ["pointeur", "clavier", "texte"],
+  "when": "Une barre d'outils faite d'icônes, où chaque bouton a déjà un nom accessible.",
+  "avoid": "Une information nécessaire : elle doit être écrite. Un écran tactile, où rien ne se survole.",
+  "detail": "Une demi-seconde évite les aides qui jaillissent au passage de la souris. Mais dès que l'une est ouverte, on lit les voisines sans attendre et sans animation : on les compare.",
+  "a11y": "L'aide complète le nom du bouton, elle ne le remplace pas. Elle s'ouvre au focus clavier, Échap la ferme, et elle n'intercepte jamais le pointeur.",
+  "keyboard": [["Tab", "Affiche l'aide du bouton atteint"], ["Échap", "Ferme l'aide"]],
+  "usage": "<HintTooltip label=\"Chercher\" keys={[\"Ctrl\", \"K\"]}>\n  <button aria-label=\"Chercher\"><SearchIcon /></button>\n</HintTooltip>",
+  "mini": { "width": 230, "zoom": 1.05 }
+}

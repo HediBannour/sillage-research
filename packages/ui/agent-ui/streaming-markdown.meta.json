@@ -1,0 +1,15 @@
+{
+  "title": "Streaming Markdown",
+  "summary": "La réponse d'un modèle, mise en forme pendant qu'elle s'écrit : titres, listes, tableaux, code et liens.",
+  "line": "La mise en forme arrive avec les mots",
+  "group": "dialogue",
+  "rank": 12,
+  "span": 2,
+  "tags": ["texte", "attente"],
+  "when": "Un modèle répond en Markdown et la réponse s'affiche au fil de l'eau.",
+  "avoid": "Un article que l'on publie : le convertir une fois, à la construction du site.",
+  "detail": "Une marque encore ouverte s'applique tout de suite, donc « ** » ne s'affiche jamais. Un bloc terminé n'est plus redessiné : on peut sélectionner le début pendant que la fin arrive.",
+  "a11y": "Les titres prennent un niveau en dessous de ceux de la page. Un tableau large défile au clavier. Le HTML reste du texte, une adresse en javascript: n'est jamais un lien, et une image distante n'est pas chargée sans votre accord.",
+  "usage": "<StreamingMarkdown text={answer} streaming={status === \"streaming\"} />",
+  "mini": { "width": 690, "zoom": 1 }
+}

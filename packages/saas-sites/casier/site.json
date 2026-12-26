@@ -1,0 +1,41 @@
+{
+  "title": "Casier",
+  "line": "Rangé une fois, visible partout",
+  "summary": "Page d’accueil d’une base de données pour tous. Un meuble de contreplaqué vu de face : la même liste de concerts en grille, en affiches, en mois et en colonnes ; une correction se voit dans les quatre casiers.",
+  "group": "automation",
+  "rank": 4,
+  "hero": "bento",
+  "moods": [
+    "light",
+    "minimal"
+  ],
+  "inspired": {
+    "name": "Airtable",
+    "href": "https://www.airtable.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "De grands aplats, un par idée",
+      "text": "Airtable descend de panneau en panneau, chacun d’une couleur franche : brique, vert, ciel, crème. Ici, chaque casier a la sienne, et la couleur dit où l’on est."
+    },
+    {
+      "part": "demo",
+      "title": "Une capture par usage",
+      "text": "Quatre écrans du produit, chacun sur son fond. Ici, les quatre sont les vues d’une seule liste, et on peut écrire dedans."
+    },
+    {
+      "part": "features",
+      "title": "Un titre léger, du blanc autour",
+      "text": "Entre deux panneaux, la référence laisse la page respirer. Ici, les six réponses sont du texte nu, sans cadre ni image."
+    }
+  ],
+  "mood": "Du bouleau, des pastels francs, des signes de papier découpé. Une salle de classe bien rangée.",
+  "motion": "Une fiche modifiée glisse vers sa nouvelle place dans chaque vue. Les portes tournent sur leurs gonds.",
+  "niche": "Base de données visuelle pour équipes",
+  "uses": [
+    "Un gestionnaire de données à plusieurs vues",
+    "Un outil de planning ou d’inventaire",
+    "Une bibliothèque de modèles à ouvrir"
+  ]
+}

@@ -1,0 +1,128 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "before-after",
+  "type": "registry:component",
+  "title": "Before / After Proof",
+  "description": "Deux versions superposées et une limite que l'on déplace, avec un bouton pour voir chacune en entier.",
+  "categories": [
+    "interactions",
+    "geste",
+    "clavier",
+    "image"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/before-after.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/before-after.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useRef, useState, type ComponentProps, type FocusEvent, type KeyboardEvent, type PointerEvent, type ReactNode } from \"react\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\nimport { spring } from \"@/lib/sillage/spring\";\n\nexport interface BeforeAfterProps extends Omit<ComponentProps<\"div\">, \"children\"> {\n  /** L'état d'avant. */\n  before: ReactNode;\n  /** L'état d'après, à la même taille. */\n  after: ReactNode;\n  /** Ce que montre chaque côté : « Sans skill », « Avec skill ». */\n  sides: readonly [string, string];\n  /**\n   * Position de départ de la limite, en pourcentage.\n   * @default 50\n   */\n  start?: number;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  shown: \"Version montrée\",\n  both: \"Les deux\",\n  limit: (before: string, after: string) => `Limite entre ${before} et ${after}`,\n  share: (before: string, percent: number) => `${before} sur ${percent} %`,\n};\n\nconst clampShare = (v: number) => Math.max(0, Math.min(100, v));\n/** 0 : tout au début, une version est cachée. 1 : presque. 2 : les deux se voient. 3 et 4 : l'autre bout. */\nconst zoneOf = (at: number) => [1, 8, 92, 99].filter((edge) => at >= edge).length;\n\n/** Deux versions superposées et une limite que l'on déplace. Un bouton par côté montre chacune en entier. */\nexport function BeforeAfter({ before, after, sides, start = 50, labels, className = \"\", ...rest }: BeforeAfterProps) {\n  const words = { ...LABELS, ...labels };\n  const stage = useRef<HTMLDivElement>(null);\n  const reduced = useReducedMotion(stage);\n  const limit = useRef<HTMLDivElement>(null);\n  /** La limite suit le doigt sans repasser par React, qui n'apprend que l'arrivée et le passage d'un bout. */\n  const at = useRef(start);\n  const [told, setTold] = useState(start);\n  const stop = useRef(() => {});\n  useEffect(() => () => stop.current(), []);\n  /** Écart entre le doigt et la limite au moment de la prise : elle ne saute pas sous lui. */\n  const grip = useRef<number | null>(null);\n\n  const put = (to: number, arrived = false) => {\n    const was = zoneOf(at.current);\n    at.current = clampShare(to);\n    const whole = Math.round(at.current);\n    stage.current?.style.setProperty(\"--at\", `${at.current}%`);\n    limit.current?.setAttribute(\"aria-valuenow\", `${whole}`);\n    limit.current?.setAttribute(\"aria-valuetext\", words.share(sides[0], whole));\n    if (arrived || was !== zoneOf(at.current)) setTold(at.current);\n  };\n  const glide = (to: number) => {\n    stop.current();\n    if (reduced) return put(to, true);\n    stop.current = spring({ from: at.current * 10, to: to * 10, stiffness: 170, damping: 0.92, onFrame: (v) => put(v / 10), onRest: () => put(to, true) });\n  };\n  const rtl = () => stage.current !== null && getComputedStyle(stage.current).direction === \"rtl\";\n  const shareAt = (x: number) => {\n    const box = stage.current?.getBoundingClientRect();\n    if (!box) return at.current;\n    return ((rtl() ? box.right - x : x - box.left) / box.width) * 100;\n  };\n  const keys = (e: KeyboardEvent) => {\n    const step = rtl() ? -5 : 5;\n    const to = { ArrowLeft: at.current - step, ArrowRight: at.current + step, Home: 0, End: 100 }[e.key];\n    if (to === undefined) return;\n    e.preventDefault();\n    stop.current();\n    put(to, true);\n  };\n  /** Tab mène à un bouton caché derrière l'autre version : la limite s'écarte pour le montrer. */\n  const reveal = (e: FocusEvent, first: boolean) => {\n    const box = e.target.getBoundingClientRect();\n    const [a, b] = [shareAt(box.left), shareAt(box.right)];\n    if (first ? Math.max(a, b) > at.current : Math.min(a, b) < at.current) glide(first ? 100 : 0);\n  };\n  const free = () => {\n    if (grip.current === null) return;\n    grip.current = null;\n    setTold(at.current);\n  };\n  const zone = zoneOf(told);\n  const side = zone < 2 ? 1 : zone > 2 ? 0 : null;\n  const choice = \"min-h-9 rounded-(--sr-radius-control) px-3 text-(length:--sr-text-sm)/[1.45] font-medium text-(--sr-ink-2) outline-(--sr-mark) hover:text-(--sr-ink) focus-visible:outline-2 aria-pressed:bg-(--sr-lift) aria-pressed:text-(--sr-ink) forced-colors:aria-pressed:bg-[Highlight] forced-colors:aria-pressed:text-[HighlightText]\";\n  return (\n    <div {...rest} className={className}>\n      <div role=\"group\" aria-label={words.shown} className=\"mb-3 flex flex-wrap gap-1\">\n        {sides.map((name, i) => (\n          <button key={name} type=\"button\" aria-pressed={side === i} onClick={() => glide(i === 0 ? 100 : 0)} className={choice}>\n            {name}\n          </button>\n        ))}\n        <button type=\"button\" aria-pressed={side === null} onClick={() => glide(50)} className={choice}>{words.both}</button>\n      </div>\n      <div ref={stage} className=\"relative isolate grid overflow-clip rounded-(--sr-radius-panel) border border-(--sr-rule)\" style={{ [\"--at\" as string]: `${start}%` }}>\n        {/* Chaque version est coupée à la limite : ce qui se voit se clique et se sélectionne, le reste ne gêne pas. */}\n        <div role=\"group\" aria-label={sides[1]} inert={zone === 4} onFocus={(e) => reveal(e, false)} className=\"col-start-1 row-start-1 min-w-0 [clip-path:inset(0_0_0_var(--at))] rtl:[clip-path:inset(0_var(--at)_0_0)]\">{after}</div>\n        <div role=\"group\" aria-label={sides[0]} inert={zone === 0} onFocus={(e) => reveal(e, true)} className=\"col-start-1 row-start-1 min-w-0 [clip-path:inset(0_calc(100%-var(--at))_0_0)] rtl:[clip-path:inset(0_0_0_calc(100%-var(--at)))]\">{before}</div>\n        {/* Un cadre de la largeur de la scène, décalé d'autant de pour cent : la poignée se déplace sans rien remettre en page. */}\n        <div className=\"pointer-events-none absolute inset-0 z-10 translate-x-(--at) rtl:-translate-x-(--at)\">\n          <div\n            ref={limit}\n            role=\"slider\"\n            aria-label={words.limit(...sides)}\n            aria-valuemin={0}\n            aria-valuemax={100}\n            aria-valuenow={Math.round(told)}\n            aria-valuetext={words.share(sides[0], Math.round(told))}\n            tabIndex={0}\n            onKeyDown={keys}\n            onPointerDown={(e: PointerEvent<HTMLDivElement>) => {\n              if (e.button !== 0 || !e.isPrimary) return;\n              stop.current();\n              grip.current = shareAt(e.clientX) - at.current;\n              e.currentTarget.setPointerCapture(e.pointerId);\n            }}\n            onPointerMove={(e) => grip.current !== null && put(shareAt(e.clientX) - grip.current)}\n            onPointerUp={free}\n            onPointerCancel={free}\n            className=\"group pointer-events-auto absolute inset-y-0 start-0 w-11 -translate-x-1/2 cursor-ew-resize touch-pan-y outline-none select-none rtl:translate-x-1/2\"\n          >\n            <span aria-hidden=\"true\" className=\"absolute inset-y-0 left-1/2 w-0.5 -translate-x-1/2 bg-(--sr-mark) forced-colors:bg-[ButtonText]\" />\n            <span className=\"absolute top-1/2 left-1/2 grid size-10 -translate-1/2 place-items-center rounded-full bg-(--sr-mark) text-(--sr-on-mark) group-focus-visible:outline-2 group-focus-visible:outline-offset-3 group-focus-visible:outline-(--sr-mark) forced-colors:border\">\n              <svg viewBox=\"0 0 16 16\" className=\"size-4\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.6\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\"><path d=\"M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5\" /></svg>\n            </span>\n          </div>\n        </div>\n      </div>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * Vrai si le système demande moins de mouvement, ou si l'élément vit sous un\n * conteneur `data-motion=\"reduce\"`. Se met à jour si l'un des deux change.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/spring.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/spring.ts",
+      "content": "/**\n * spring : un ressort calculé image par image, qui part avec l'élan du doigt.\n * Une courbe CSS repart toujours de l'arrêt ; ici, lâcher vite et lâcher lentement donnent deux mouvements.\n */\nexport interface SpringOptions {\n  from: number;\n  to: number;\n  /** Élan au départ, en unités par seconde. */\n  velocity?: number;\n  /** Plus il est raide, plus il est rapide. 320 par défaut. */\n  stiffness?: number;\n  /** 1 : aucun rebond. 0,8 : un léger dépassement. */\n  damping?: number;\n  onFrame: (value: number) => void;\n  onRest?: () => void;\n}\n\n/** Lance le ressort. La fonction rendue l'arrête là où il est. */\nexport function spring({ from, to, velocity = 0, stiffness = 320, damping = 0.86, onFrame, onRest }: SpringOptions): () => void {\n  let value = from;\n  let speed = velocity;\n  let last = 0;\n  let frame = 0;\n  const drag = 2 * damping * Math.sqrt(stiffness);\n  const tick = (now: number) => {\n    // Pas courts et fixes : le mouvement est le même à 60 et à 120 images par seconde.\n    let left = Math.min(last ? (now - last) / 1000 : 1 / 60, 0.05);\n    last = now;\n    for (; left > 0; left -= 1 / 240) {\n      speed += (stiffness * (to - value) - drag * speed) / 240;\n      value += speed / 240;\n    }\n    if (Math.abs(to - value) < 0.4 && Math.abs(speed) < 12) {\n      onFrame(to);\n      onRest?.();\n      return;\n    }\n    onFrame(value);\n    frame = requestAnimationFrame(tick);\n  };\n  frame = requestAnimationFrame(tick);\n  return () => cancelAnimationFrame(frame);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-mark": "#f5f5f7",
+        "--sr-on-mark": "#050505"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Montrer et convaincre",
+    "file": "packages/ui/interactions/before-after.tsx",
+    "export": "BeforeAfter",
+    "line": "La preuve se tire à la main",
+    "when": "Montrer un écart que l'on peut voir : une retouche, une refonte, une réponse avec et sans méthode.",
+    "avoid": "Deux contenus de formes différentes : ils se lisent mieux côte à côte.",
+    "weight": {
+      "first": 2.2
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "before",
+        "type": "ReactNode",
+        "required": true,
+        "description": "L'état d'avant."
+      },
+      {
+        "name": "after",
+        "type": "ReactNode",
+        "required": true,
+        "description": "L'état d'après, à la même taille."
+      },
+      {
+        "name": "sides",
+        "type": "readonly [string, string]",
+        "required": true,
+        "description": "Ce que montre chaque côté : « Sans skill », « Avec skill »."
+      },
+      {
+        "name": "start",
+        "type": "number",
+        "required": false,
+        "default": "50",
+        "description": "Position de départ de la limite, en pourcentage."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  shown: \"Version montrée\",\n  both: \"Les deux\",\n  limit: (before: string, after: string) => `Limite entre ${before} et ${after}`,\n  share: (before: string, percent: number) => `${before} sur ${percent} %`,\n};"
+      }
+    ],
+    "usage": "<BeforeAfter sides={[\"Sans skill\", \"Avec skill\"]} before={<Before />} after={<After />} />",
+    "prompt": "Ajoute BeforeAfter (Sillage Research) à ce projet React 19 et Tailwind v4. Deux versions superposées et une limite que l'on déplace, avec un bouton pour voir chacune en entier.\nFichier : packages/ui/interactions/before-after.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/before-after\nImport : import { BeforeAfter } from \"@/components/sillage/interactions/before-after\"\nProps : before: ReactNode; after: ReactNode; sides: readonly [string, string]; start?: number; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Montrer un écart que l'on peut voir : une retouche, une refonte, une réponse avec et sans méthode.\nÀ éviter : Deux contenus de formes différentes : ils se lisent mieux côte à côte.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- start : 50"
+  }
+}

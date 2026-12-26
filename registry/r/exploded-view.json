@@ -1,0 +1,135 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "exploded-view",
+  "type": "registry:component",
+  "title": "Exploded View",
+  "description": "Un objet qui se démonte au défilement : ses couches s'écartent, et chacune se nomme quand vient son tour.",
+  "categories": [
+    "sections",
+    "defilement",
+    "3d",
+    "css"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/sections/exploded-view.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/sections/exploded-view.tsx",
+      "content": "\"use client\";\n\nimport { useImperativeHandle, useRef, useState, type ComponentProps, type CSSProperties, type ReactNode } from \"react\";\nimport { between, usePassage } from \"@/hooks/sillage/use-passage\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\n\nexport interface ExplodedLayer {\n  id: string;\n  title: string;\n  /** Ce que cette couche apporte, en une phrase. */\n  text: string;\n  /** La couche elle-même, dessinée à plat dans un carré. Son fond transparent laisse voir celles du dessous. */\n  scene: ReactNode;\n}\n\nexport interface ExplodedViewProps extends Omit<ComponentProps<\"section\">, \"title\"> {\n  /** Titre de la section. */\n  title: string;\n  /** Trois à six couches, de la plus basse à la plus haute. */\n  layers: readonly ExplodedLayer[];\n  /**\n   * Écart entre deux couches une fois séparées, en part de leur largeur.\n   * @default 0.2\n   */\n  gap?: number;\n  /**\n   * Longueur de défilement par couche, en hauteurs de fenêtre.\n   * @default 0.5\n   */\n  length?: number;\n  className?: string;\n}\n\n/** Un objet qui se démonte au défilement : ses couches s'écartent, et chacune se nomme quand vient son tour. */\nexport function ExplodedView({ title, layers, gap = 0.2, length = 0.5, className = \"\", style, ref, ...rest }: ExplodedViewProps) {\n  const track = useRef<HTMLElement>(null);\n  useImperativeHandle(ref, () => track.current as HTMLElement, []);\n  const reduced = useReducedMotion(track);\n  const [step, setStep] = useState(-1);\n  const count = layers.length;\n  usePassage(track, ({ hold }, el) => {\n    // Démonté d'abord, nommé ensuite : à la fin, tout se referme et l'objet est de nouveau entier.\n    el.style.setProperty(\"--apart\", String(reduced ? 1 : between(hold, 0, 0.22) - between(hold, 0.9, 1)));\n    setStep(reduced ? -1 : hold < 0.16 || hold > 0.93 ? -1 : Math.min(count - 1, Math.floor(((hold - 0.16) / 0.77) * count)));\n  });\n  return (\n    <section\n      {...rest}\n      ref={track}\n      className={`[:where(&)]:relative [:where(&)]:w-full text-(--sr-ink) [--apart:0] ${className}`}\n      style={{ ...(reduced ? {} : { height: `calc(${count * length + 1.4} * var(--story-view, 100svh))` }), ...style }}\n    >\n      <div className={`grid items-center gap-x-10 overflow-hidden p-6 @container sm:p-10 ${reduced ? \"\" : \"sticky top-0 h-(--story-view,100dvh)\"} [grid-template:auto_minmax(0,1fr)_auto/minmax(0,1fr)] md:[grid-template:auto_minmax(0,1fr)/minmax(0,1.5fr)_minmax(14rem,1fr)]`}>\n        <h2 className=\"text-(length:--sr-text-2xl)/[1.08] font-medium tracking-tight text-balance md:col-span-2\">{title}</h2>\n        <div aria-hidden=\"true\" className=\"grid h-full min-h-48 place-items-center [--side:min(68cqw,60cqh)] [container-type:size] md:[--side:min(68cqw,74cqh)] [perspective:160cqmin]\">\n          <div className=\"relative aspect-square w-(--side) [transform-style:preserve-3d] [transform:rotateX(calc(18deg_+_40deg*var(--apart)))_rotateZ(calc(-38deg*var(--apart)))_scale(calc(1.1_-_0.28*var(--apart)))] rtl:[transform:rotateX(calc(18deg_+_40deg*var(--apart)))_rotateZ(calc(38deg*var(--apart)))_scale(calc(1.1_-_0.28*var(--apart)))]\">\n            {layers.map((layer, i) => (\n              <div\n                key={layer.id}\n                className={`absolute inset-0 [transform-style:preserve-3d] [transform:translateZ(calc((var(--i)_-_var(--mid))*var(--gap)*var(--side)*var(--apart)))]`}\n                style={{ \"--i\": i, \"--mid\": (count - 1) / 2, \"--gap\": gap } as CSSProperties}\n              >\n                <div className={`size-full transition-[opacity,filter,transform] duration-(--sr-dur-slow) ease-(--sr-ease-enter) ${step < 0 ? \"\" : i === step ? \"[transform:translateZ(18px)]\" : \"opacity-40 grayscale\"}`}>{layer.scene}</div>\n              </div>\n            ))}\n          </div>\n        </div>\n        {/* De haut en bas comme les couches : la plus haute est nommée en premier à l'œil, la plus basse vient en premier dans l'histoire. */}\n        <ol className=\"flex flex-col-reverse self-center\">\n          {layers.map((layer, i) => (\n            <li key={layer.id} aria-current={i === step ? \"step\" : undefined} className={`border-t border-(--sr-rule) py-3 transition-colors duration-(--sr-dur-base) ${step < 0 || i === step ? \"text-(--sr-ink)\" : \"text-(--sr-ink-3)\"}`}>\n              <h3 className=\"font-medium\">{layer.title}</h3>\n              <div className={`grid transition-[grid-template-rows,opacity] duration-(--sr-dur-slow) ease-(--sr-ease-enter) ${reduced || i === step ? \"grid-rows-[1fr]\" : \"grid-rows-[0fr] opacity-0 md:opacity-100 md:grid-rows-[1fr]\"}`}>\n                <p className={`overflow-hidden text-(length:--sr-text-sm)/[1.45] ${i === step || step < 0 ? \"text-(--sr-ink-2)\" : \"\"}`}>{layer.text}</p>\n              </div>\n            </li>\n          ))}\n        </ol>\n      </div>\n    </section>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/scroll-port.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/scroll-port.ts",
+      "content": "/**\n * Le cadre qui défile autour d'un élément. `null` : c'est la page.\n * Un `overflow` posé sur html ou body vaut pour la page entière, sauf si les deux en portent un.\n */\nexport function scrollPort(el: HTMLElement): HTMLElement | null {\n  const { body, documentElement: html } = document;\n  for (let port = el.parentElement; port && port !== html; port = port.parentElement) {\n    if (port === body && getComputedStyle(html).overflowY === \"visible\") return null;\n    if (/(auto|scroll)/.test(getComputedStyle(port).overflowY) && (port !== body || port.scrollHeight > port.clientHeight + 1)) return port;\n  }\n  return null;\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-passage.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-passage.ts",
+      "content": "import { useEffect, useRef, type RefObject } from \"react\";\nimport { scrollPort } from \"@/lib/sillage/scroll-port\";\n\n/** Où en est un élément dans le cadre qui défile autour de lui. */\nexport interface Passage {\n  /** Sa traversée : 0 quand il va entrer par le bas, 1 quand il vient de sortir par le haut. */\n  cross: number;\n  /** Sa tenue, s'il est plus haut que le cadre : 0 quand son haut arrive en haut, 1 quand son bas arrive en bas. */\n  hold: number;\n  /** Hauteur du cadre, en pixels. */\n  view: number;\n}\n\n/**\n * Appelle `paint` quand le défilement déplace l'élément, une fois par image au plus.\n * Rien ne repasse par React : `paint` pose une variable CSS, et le navigateur fait le reste.\n */\nexport function usePassage(ref: RefObject<HTMLElement | null>, paint: (at: Passage, el: HTMLElement) => void) {\n  const latest = useRef(paint);\n  useEffect(() => {\n    latest.current = paint;\n  });\n  useEffect(() => {\n    const el = ref.current;\n    if (!el) return;\n    const port = scrollPort(el);\n    let frame = 0;\n    const read = () => {\n      frame = 0;\n      const box = el.getBoundingClientRect();\n      const top = port ? port.getBoundingClientRect().top : 0;\n      const view = port ? port.clientHeight : window.innerHeight;\n      const share = (value: number) => Math.round(Math.max(0, Math.min(1, value)) * 10_000) / 10_000;\n      latest.current({ cross: share((top + view - box.top) / (view + box.height)), hold: share((top - box.top) / Math.max(1, box.height - view)), view }, el);\n    };\n    const ask = () => {\n      frame ||= requestAnimationFrame(read);\n    };\n    const observer = new ResizeObserver(ask);\n    observer.observe(el);\n    if (port) observer.observe(port);\n    // En capture, on entend la page comme n'importe quel cadre.\n    window.addEventListener(\"scroll\", ask, { capture: true, passive: true });\n    window.addEventListener(\"resize\", ask);\n    return () => {\n      window.removeEventListener(\"scroll\", ask, { capture: true });\n      window.removeEventListener(\"resize\", ask);\n      observer.disconnect();\n      cancelAnimationFrame(frame);\n    };\n  }, [ref]);\n}\n\n/** De 0 à 1 entre deux moments, avec un départ et une arrivée doux. */\nexport function between(at: number, from: number, to: number): number {\n  const t = Math.max(0, Math.min(1, (at - from) / (to - from)));\n  return t * t * (3 - 2 * t);\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * Vrai si le système demande moins de mouvement, ou si l'élément vit sous un\n * conteneur `data-motion=\"reduce\"`. Se met à jour si l'un des deux change.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-2xl": "2.25rem",
+        "--sr-dur-base": "230ms",
+        "--sr-dur-slow": "380ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule": "rgb(255 255 255 / 0.08)"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms",
+          "--sr-dur-slow": "120ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms",
+        "--sr-dur-slow": "120ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "sections",
+    "group": "Au défilement",
+    "file": "packages/ui/sections/exploded-view.tsx",
+    "export": "ExplodedView",
+    "line": "Un objet se démonte, couche par couche",
+    "when": "Expliquer de quoi une chose est faite : une carte, un écran, un appareil, une architecture logicielle.",
+    "avoid": "Des couches qui n'ont pas de dessous ni de dessus. Pour de simples étapes, Scroll-Scrubbing Story convient mieux.",
+    "weight": {
+      "first": 1.8
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "description": "Titre de la section."
+      },
+      {
+        "name": "layers",
+        "type": "readonly ExplodedLayer[]",
+        "required": true,
+        "description": "Trois à six couches, de la plus basse à la plus haute."
+      },
+      {
+        "name": "gap",
+        "type": "number",
+        "required": false,
+        "default": "0.2",
+        "description": "Écart entre deux couches une fois séparées, en part de leur largeur."
+      },
+      {
+        "name": "length",
+        "type": "number",
+        "required": false,
+        "default": "0.5",
+        "description": "Longueur de défilement par couche, en hauteurs de fenêtre."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "ExplodedLayer",
+        "code": "interface ExplodedLayer {\n  id: string;\n  title: string;\n  /** Ce que cette couche apporte, en une phrase. */\n  text: string;\n  /** La couche elle-même, dessinée à plat dans un carré. Son fond transparent laisse voir celles du dessous. */\n  scene: ReactNode;\n}"
+      }
+    ],
+    "usage": "<ExplodedView title=\"Une carte, couche par couche\" layers={layers} />",
+    "prompt": "Ajoute ExplodedView (Sillage Research) à ce projet React 19 et Tailwind v4. Un objet qui se démonte au défilement : ses couches s'écartent, et chacune se nomme quand vient son tour.\nFichier : packages/ui/sections/exploded-view.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/exploded-view\nImport : import { ExplodedView } from \"@/components/sillage/sections/exploded-view\"\nProps : title: string; layers: readonly ExplodedLayer[]; gap?: number; length?: number; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Expliquer de quoi une chose est faite : une carte, un écran, un appareil, une architecture logicielle.\nÀ éviter : Des couches qui n'ont pas de dessous ni de dessus. Pour de simples étapes, Scroll-Scrubbing Story convient mieux.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- gap : 0.2\n- length : 0.5"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "title": "Créneau",
+  "line": "Un rendez-vous, deux soleils",
+  "summary": "Page d’accueil d’un agenda de réservation. Un même rempart traverse deux ciels, le vôtre et celui de votre invité. Chaque créneau donne les deux heures, lendemain compris, et le soleil est à sa vraie place.",
+  "group": "sales",
+  "rank": 9,
+  "hero": "split",
+  "moods": [
+    "light",
+    "dark",
+    "minimal"
+  ],
+  "inspired": {
+    "name": "Cal.com",
+    "href": "https://cal.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Des objets vivants dans la phrase",
+      "text": "Cal.com glisse dans son titre une photo, une horloge et une réservation. Ici, les villes de la phrase se changent comme des mots, et les heures suivent."
+    },
+    {
+      "part": "demo",
+      "title": "Noir, blanc, gris",
+      "text": "Sa page se passe presque de couleur. Ici, c’est l’heure qui fait le contraste : plein jour d’un côté, nuit et lanterne de l’autre."
+    },
+    {
+      "part": "extra",
+      "title": "L’horloge dit son fuseau",
+      "text": "L’horloge de son titre porte le nom de son fuseau. Ici, le décalage devient un mur d’une année, avec ses deux brèches quand les pays ne changent pas d’heure ensemble."
+    }
+  ],
+  "mood": "De la pierre, une ombre franche, un ciel sans couleur. Sévère de loin, joueur de près.",
+  "motion": "On choisit une heure, le soleil y glisse et les ombres tournent au sol. Seul le fanion bouge tout le temps.",
+  "niche": "Prise de rendez-vous en ligne",
+  "uses": [
+    "Un agenda de réservation",
+    "Un cabinet ou un cours qui reçoit à distance",
+    "Une équipe répartie sur plusieurs fuseaux"
+  ]
+}

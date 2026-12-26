@@ -1,0 +1,17 @@
+{
+  "title": "Wave Transition",
+  "summary": "Une vue en recouvre une autre comme une marée, depuis l'endroit du clic.",
+  "tags": [
+    "canvas",
+    "navigation"
+  ],
+  "when": "Un changement d'état qui mérite un temps : envoi confirmé, dossier ouvert, passage en appel.",
+  "avoid": "La navigation courante, dix fois par minute : la vague devient une attente. Un simple onglet : Indicator Stretch.",
+  "detail": "Le front part du bouton pressé, même s'il est hors du cadre. L'ancienne vue garde son état jusqu'à la fin du passage, puis elle est retirée. Rien n'est photographié : les deux vues restent du vrai HTML.",
+  "a11y": "L'ancienne vue est rendue inerte dès le départ : ni le clavier ni un lecteur d'écran n'y restent coincés. Si le bouton pressé disparaît avec elle, le focus passe à la nouvelle. En mouvement réduit, le changement est immédiat.",
+  "usage": "<WaveTransition view={step}>{step === \"form\" ? <Form /> : <Receipt />}</WaveTransition>",
+  "line": "Un écran recouvre l'autre, depuis le clic",
+  "group": "passage",
+  "rank": 80,
+  "span": 2
+}

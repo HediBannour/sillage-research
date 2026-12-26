@@ -1,0 +1,54 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "engine-anime",
+  "type": "registry:item",
+  "title": "Anime.js",
+  "description": "Precise timelines on HTML and SVG, with no framework imposed.",
+  "categories": [
+    "engines",
+    "interface"
+  ],
+  "dependencies": [
+    "animejs"
+  ],
+  "files": [
+    {
+      "path": "packages/motion-hub/anime/blueprint-draw.ts",
+      "type": "registry:file",
+      "target": "sillage/recipes/anime/blueprint-draw.ts",
+      "content": "/** A plan draws itself line by line, then its dimensions appear. A single timeline, which can be replayed. */\nconst PLAN = [\"M20 20h200v120H20z\", \"M120 20v70\", \"M120 110v30\", \"M20 90h60\", \"M100 90h20\", \"M150 140a26 26 0 0 1 26-26v26\", \"M80 90a20 20 0 0 1 20-20v20\"];\nconst NOTES = [\n  { x: 70, y: 58, text: \"Workshop 24 m²\" },\n  { x: 62, y: 120, text: \"Storeroom\" },\n  { x: 172, y: 78, text: \"Reception 31 m²\" },\n  { x: 120, y: 160, text: \"10,40 m\" },\n];\n\nexport async function mount(host: HTMLElement, { still = false } = {}): Promise<() => void> {\n  const { createTimeline, stagger, svg } = await import(\"animejs\");\n  host.innerHTML = `\n    <button type=\"button\" aria-label=\"Redraw the plan\" style=\"display:grid;place-items:center;width:100%;height:100%;color:inherit\">\n      <svg viewBox=\"0 0 240 172\" style=\"width:min(30rem,100%);height:auto\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.4\" stroke-linecap=\"round\" role=\"img\" aria-label=\"Plan of a workshop: a storeroom, a reception, a workshop\">\n        ${PLAN.map((d) => `<path d=\"${d}\"/>`).join(\"\")}\n        <path data-dim d=\"M20 150h200M20 146v8M220 146v8\" stroke-width=\".8\" opacity=\".6\"/>\n        <g fill=\"currentColor\" stroke=\"none\" font-size=\"8\" text-anchor=\"middle\">${NOTES.map((n) => `<text x=\"${n.x}\" y=\"${n.y}\">${n.text}</text>`).join(\"\")}</g>\n      </svg>\n    </button>`;\n  const button = host.firstElementChild as HTMLButtonElement;\n  if (still) return () => host.replaceChildren();\n  // createDrawable normalizes each path: “0 0” is empty, “0 1” is whole, whatever its length.\n  const timeline = createTimeline({ defaults: { ease: \"inOutQuad\" } })\n    .add(svg.createDrawable(button.querySelectorAll(\"path\")), { draw: [\"0 0\", \"0 1\"], duration: 700 }, stagger(110))\n    // On SVG text, \"y\" would be its attribute: the dimension would lose its place.\n    .add(button.querySelectorAll(\"text\"), { opacity: [0, 1], translateY: [4, 0], duration: 320, ease: \"outQuad\" }, stagger(70, { start: \"-=260\" }));\n  button.onclick = () => timeline.restart();\n  return () => {\n    timeline.revert();\n    host.replaceChildren();\n  };\n}\n"
+    },
+    {
+      "path": "packages/motion-hub/anime/grid-ripple.ts",
+      "type": "registry:file",
+      "target": "sillage/recipes/anime/grid-ripple.ts",
+      "content": "/** A ripple starts from the touched point and crosses the grid. The delay of each point is its distance from the start. */\nconst [COLUMNS, ROWS] = [19, 11];\n\nexport async function mount(host: HTMLElement, { still = false } = {}): Promise<() => void> {\n  const { animate, stagger } = await import(\"animejs\");\n  host.innerHTML = `<div role=\"img\" aria-label=\"A grid of points, crossed by a ripple\" style=\"display:grid;grid-template-columns:repeat(${COLUMNS},1fr);place-items:center;width:min(34rem,100%);aspect-ratio:${COLUMNS}/${ROWS};margin:auto;cursor:pointer\">\n    ${\"<i style='display:grid;place-items:center;width:100%;height:100%'><b style='width:5px;height:5px;border-radius:9px;background:currentColor;opacity:.35'></b></i>\".repeat(COLUMNS * ROWS)}</div>`;\n  const grid = host.firstElementChild as HTMLElement;\n  const dots = [...grid.querySelectorAll(\"b\")];\n  const ripple = (from: number) =>\n    animate(dots, {\n      scale: [{ to: 3.2, duration: 160, ease: \"outQuad\" }, { to: 1, duration: 620, ease: \"outExpo\" }],\n      opacity: [{ to: 1, duration: 160 }, { to: 0.35, duration: 620 }],\n      delay: stagger(42, { grid: [COLUMNS, ROWS], from }),\n    });\n  grid.onpointerdown = (e) => {\n    const cell = (e.target as Element).closest(\"i\");\n    if (cell && !still) ripple([...grid.children].indexOf(cell));\n  };\n  const first = still ? null : ripple(Math.floor(dots.length / 2));\n  return () => {\n    first?.cancel();\n    host.replaceChildren();\n  };\n}\n"
+    },
+    {
+      "path": "packages/motion-hub/anime/word-rise.ts",
+      "type": "registry:file",
+      "target": "sillage/recipes/anime/word-rise.ts",
+      "content": "/** A title split into words, without touching the original HTML: `revert` gives it back as it was. */\nexport async function mount(host: HTMLElement, { still = false } = {}): Promise<() => void> {\n  const { animate, splitText, stagger } = await import(\"animejs\");\n  host.innerHTML = `<div style=\"display:grid;gap:1.75rem;justify-items:start;width:min(32rem,100%);margin:auto\">\n    <h3 style=\"font-size:clamp(1.8rem,6vw,2.9rem);line-height:1.1;font-weight:500;letter-spacing:-.035em;text-wrap:balance\">We kept the door, the oven and the baker’s name.</h3>\n    <button type=\"button\" style=\"min-height:2.5rem;padding-inline:1rem;border:1px solid color-mix(in oklab,currentColor 25%,transparent);border-radius:8px;font-size:.875rem;font-weight:500;color:inherit\">Replay</button></div>`;\n  const title = host.querySelector(\"h3\") as HTMLElement;\n  // `wrap: \"clip\"` puts each word behind an edge: it rises without showing where it comes from.\n  const split = splitText(title, { words: { wrap: \"clip\" } });\n  const play = () => animate(split.words, { y: still ? 0 : [\"110%\", \"0%\"], opacity: [0, 1], duration: still ? 120 : 680, ease: \"outExpo\", delay: still ? 0 : stagger(38) });\n  play();\n  (host.querySelector(\"button\") as HTMLButtonElement).onclick = play;\n  return () => {\n    split.revert();\n    host.replaceChildren();\n  };\n}\n"
+    }
+  ],
+  "meta": {
+    "family": "engines",
+    "group": "Interface and interpolation",
+    "file": "packages/motion-hub/anime/fiche.json",
+    "homepage": "https://github.com/juliangarnier/anime",
+    "license": "MIT",
+    "version": "5.1.0",
+    "line": "Timelines, SVG and staggering",
+    "limits": [
+      "Nothing is planned for React: create in an effect, then call `revert` on leaving.",
+      "A long timeline soon becomes a second codebase to maintain. Beyond ten steps, a film holds up better."
+    ],
+    "recipes": [
+      "A plan that draws itself",
+      "A ripple in a grid",
+      "A title that settles word by word"
+    ],
+    "prompt": "Use Anime.js (MIT, https://github.com/juliangarnier/anime) in this project. Precise timelines on HTML and SVG, with no framework imposed.\nInstall: npm install animejs@5.1.0. Load it on demand with import(), never in the first file of the page.\nGood to know:\n- Nothing is planned for React: create in an effect, then call `revert` on leaving.\n- A long timeline soon becomes a second codebase to maintain. Beyond ten steps, a film holds up better.\nStarting recipe: {{recette}}\nRespect prefers-reduced-motion and stop every loop when the element leaves the screen.",
+    "defaults": "A plan that draws itself (packages/motion-hub/anime/blueprint-draw.ts)"
+  }
+}

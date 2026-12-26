@@ -1,0 +1,28 @@
+{
+  "title": "Scroll-Scrubbed Product Teardown",
+  "line": "Un objectif de cinéma se démonte au défilement, puis se coupe en deux pour montrer ses rayons",
+  "summary": "La page d'un objectif de cinéma, sur le gris à 18 % des photographes. En défilant, neuf ensembles sortent sur l'axe, une scie passe au milieu, les rayons traversent les six verres, puis les lames se ferment.",
+  "group": "stories",
+  "rank": 1,
+  "niche": "Fabricant d'optique de cinéma",
+  "direction": "Le gris neutre d'une charte photographique, plein cadre. Le sommaire est la mire elle-même : six plages, du blanc au noir. Aucune couleur, sauf celles que le verre renvoie.",
+  "craft": [
+    "La formule optique a été calculée pour cette page : un double Gauss de 75 mm dont la tache image mesure moins d'un centième de millimètre.",
+    "Chaque rayon est plié surface par surface selon la loi de Descartes. Tourner la mise au point recalcule les vingt et un trajets.",
+    "La coupe est vraie : un plan tranche la matière, et chaque pièce montre son profil haché, comme sur un dessin d'atelier.",
+    "Neuf lames pivotent chacune sur son axe. La profondeur de champ affichée sort de la même focale."
+  ],
+  "change": [
+    "Le nom, les textes et la fiche, dans STEPS et SPECS.",
+    "Les pièces, dans PARTS : leur coupe en millimètres, leur matière et leur place une fois démontées.",
+    "La formule, dans SURFACES : les verres, les rayons et les nombres suivent."
+  ],
+  "palette": [
+    { "role": "Gris à 18 %", "value": "#737373" },
+    { "role": "Blanc", "value": "#ffffff" },
+    { "role": "Noir anodisé", "value": "#141516" },
+    { "role": "Jaune de mire", "value": "#e7c71f" }
+  ],
+  "fonts": [{ "family": "Barlow Semi Condensed", "role": "Titres, texte et gravures" }],
+  "sources": []
+}

@@ -1,0 +1,14 @@
+{
+  "title": "Smart Tag Token Input",
+  "group": "saisie",
+  "component": "tag-token-input",
+  "line": "Une liste collée devient des étiquettes",
+  "inspiration": "Slack et Gmail : le champ des destinataires.",
+  "why": [
+    "Une liste collée depuis un tableur ou un courriel crée une étiquette par valeur.",
+    "Une adresse mal écrite reste visible et se corrige, elle ne disparaît pas.",
+    "Retour arrière désigne d'abord, retire ensuite : pas de perte par réflexe."
+  ],
+  "use": "Des destinataires, des mots-clés, des membres : plusieurs valeurs courtes dans un champ.",
+  "avoid": "Une seule valeur attendue, ou des phrases."
+}

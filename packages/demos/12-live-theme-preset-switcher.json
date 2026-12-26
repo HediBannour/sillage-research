@@ -1,0 +1,14 @@
+{
+  "title": "Live Theme & Preset Switcher",
+  "group": "saisie",
+  "component": "theme-switcher",
+  "line": "On règle, toute l'interface suit",
+  "inspiration": "Libraries.dev et Raycast : des thèmes prêts, essayés sur place.",
+  "why": [
+    "Chaque pastille est peinte par ses propres variables : l'aperçu ne peut pas mentir.",
+    "Le réglage s'applique pendant qu'on le touche, sans enregistrer pour voir.",
+    "Partir d'un thème prêt évite la page blanche."
+  ],
+  "use": "Une page de préférences, ou un outil que chaque client habille à ses couleurs.",
+  "avoid": "Proposer une couleur libre sans vérifier les contrastes."
+}

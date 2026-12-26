@@ -1,0 +1,15 @@
+{
+  "title": "Zoom Through",
+  "summary": "Une petite fenêtre s'ouvre entre les deux moitiés d'un titre, jusqu'à prendre tout l'écran.",
+  "line": "Une fenêtre s'ouvre entre deux mots",
+  "group": "defilement",
+  "rank": 10,
+  "span": 2,
+  "tags": ["defilement", "image", "texte"],
+  "when": "Une image, un film ou un lieu mérite toute la place, et une phrase suffit pour l'annoncer.",
+  "avoid": "Une image moyenne : plein écran, elle se défend seule. Et une seule fois par page, sinon l'attente lasse.",
+  "detail": "L'image est dessinée à sa taille finale dès le départ, puis découpée. Agrandir une petite image la rendrait floue, et ferait recalculer la page à chaque pas.",
+  "a11y": "Le titre est une seule phrase pour un lecteur d'écran. En mouvement réduit, la fenêtre est déjà ouverte et rien n'est retenu.",
+  "usage": "<ZoomThrough title={[\"Sous la croûte,\", \"le feu\"]} media={<img src={photo} alt=\"…\" />}>…</ZoomThrough>",
+  "mini": {"fill": true, "zoom": 0.8}
+}

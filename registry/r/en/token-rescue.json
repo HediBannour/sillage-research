@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "token-rescue",
+  "type": "registry:item",
+  "title": "Rescue style variables",
+  "description": "Puts scattered colors, sizes and spacings back in order, by measuring real use, merging what the eye cannot tell apart and migrating in small batches checked by image. Use when a project has dozens of grays, before a dark theme, or when every screen has its own values. Do not use to choose a starting palette, or to change the identity of the brand.",
+  "categories": [
+    "skills",
+    "design"
+  ],
+  "files": [
+    {
+      "path": "en/skills/token-rescue/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/token-rescue/SKILL.md",
+      "content": "---\nname: token-rescue\ndescription: Puts scattered colors, sizes and spacings back in order, by measuring real use, merging what the eye cannot tell apart and migrating in small batches checked by image. Use when a project has dozens of grays, before a dark theme, or when every screen has its own values. Do not use to choose a starting palette, or to change the identity of the brand.\nmetadata:\n  domain: design\n  version: \"1.0\"\n  translated-from: \"fr-c1bad06c7191\"\n---\n\n# Rescue style variables\n\nA three-year-old project often contains forty grays. Nobody decided on them. Renaming them is pointless; some have to **go**, without the screen changing visibly.\n\n## When to use it\n\n- “We want a dark theme” when the colors are hard-coded.\n- Two identical buttons do not have the same height.\n\n## When not to use it\n\n- The project has no palette yet: `constrained-palette`.\n- The brand is changing: that is a redesign, not a rescue.\n\n## Procedure\n\n### 1. Measure before judging\n\n```bash\n# Hard-coded values\ngrep -rhoiE '#[0-9a-f]{3,8}\\b|(rgba?|hsla?|hwb|lab|lch|oklab|oklch)\\([^)]+\\)' src | tr 'A-Z' 'a-z' | sort | uniq -c | sort -rn\n# Tailwind classes that carry a color\ngrep -rhoE '\\b(bg|text|border|ring|outline|fill|stroke|divide|shadow|from|via|to|accent|caret|decoration|placeholder)-(slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-[0-9]{2,3}(/[0-9]+)?' src | sort | uniq -c | sort -rn\n```\n\nSet aside by hand the anchors (`#face`) and the ticket numbers. Same survey for text sizes, radii, shadows and spacing. Keep the **count**: a color used 412 times and one used once are not treated the same way.\n\n### 2. Group by role, not by hue\n\nAsk each value: text, secondary text, background, surface, border, action, state? One hue can have two roles; it will have two names.\n\n### 3. Merge what the eye does not see\n\nTwo colors with the same role less than 2 units apart (OKLab × 100) are one: keep the most used. Between 2 and 5: look at them side by side. Beyond that: an intention to recover, or a mistake to show.\n\n**Check the contrast** after merging: 4.5 to 1 for text, 3 to 1 for a useful outline.\n\n### 4. Name to decide\n\n`--ink-2`, `--surface`, `--rule` say when to use the value. `--gray-450` only says what it looks like, and becomes false in a dark theme. Two levels are enough: the values, then the roles.\n\n### 5. Migrate in verifiable batches\n\n1. Add the variables without connecting anything.\n2. Replace **one role** everywhere. One role per pull request.\n3. Compare screenshots before and after, on five representative screens.\n4. Move on to the next role.\n\nAutomation replaces the exact values; the ambiguous cases are read one by one.\n\n### 6. Close the door\n\nA lint rule refuses any hard-coded color outside the variables file. Without it, the forty grays are back within six months. The remaining exceptions are listed with their reason.\n\n### 7. Deliver\n\nThe survey before and after, the old-to-new table, the compared screenshots, the rule, the exceptions.\n\n## Examples\n\n### Good: 43 grays, 6 roles\n\n> 43 grays, 31 of them used fewer than five times. Nine are left: six roles and the three shades of a chart. 29 merges under the threshold of 2, five decided side by side. Four batches, no visible difference on five screens, one lint rule.\n\nThe number of uses said where to start.\n\n### Good: a merge refused\n\n> `#767676` and `#7c7c7c` are close, but the second drops to 4.2 to 1 on white. We keep the first and note that twelve texts were under the threshold.\n\nThe rescue fixes an accessibility defect along the way, and says so.\n\n### Counterexample: rename everything\n\n> `#888` becomes `--color-gray-1`, `#898989` becomes `--color-gray-2`, and so on up to 43.\n\nThe mess is intact; now it has names.\n\n## Limits and failure modes\n\n- Images, emails and charts often escape the survey. Look for them separately.\n- A color composited with transparency depends on the background: compare the result, not the value.\n- If two teams ship at the same time, freeze the styles during a batch, or accept conflicts.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Design and motion",
+    "domain": "design",
+    "file": "en/skills/token-rescue/SKILL.md",
+    "evals": "skills/design/token-rescue/eval.json",
+    "cases": 5,
+    "prompt": "Install the skill “token-rescue” (en/skills/token-rescue/SKILL.md) in this project's skills folder, then apply it to my request.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/token-rescue"
+  }
+}

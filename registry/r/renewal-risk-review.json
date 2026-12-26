@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "renewal-risk-review",
+  "type": "registry:item",
+  "title": "Voir venir un départ",
+  "description": "Repère quatre mois avant l'échéance les clients qui risquent de partir, à partir de signes observables plutôt que d'un score opaque, et prépare pour chacun la conversation utile. Utiliser quand des renouvellements approchent, quand un départ a surpris tout le monde, ou pour préparer un point trimestriel. Ne pas utiliser pour analyser la rétention en masse, ni pour retenir de force quelqu'un qui veut partir.",
+  "categories": [
+    "skills",
+    "ventes"
+  ],
+  "files": [
+    {
+      "path": "skills/ventes/renewal-risk-review/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/renewal-risk-review/SKILL.md",
+      "content": "---\nname: renewal-risk-review\ndescription: Repère quatre mois avant l'échéance les clients qui risquent de partir, à partir de signes observables plutôt que d'un score opaque, et prépare pour chacun la conversation utile. Utiliser quand des renouvellements approchent, quand un départ a surpris tout le monde, ou pour préparer un point trimestriel. Ne pas utiliser pour analyser la rétention en masse, ni pour retenir de force quelqu'un qui veut partir.\nmetadata:\n  domain: ventes\n  version: \"1.0\"\n---\n\n# Voir venir un départ\n\nUn client ne part pas le jour de l'échéance. Il est parti quand la personne qui vous avait choisi a changé de poste, il y a cinq mois. Ce skill cherche ces moments-là.\n\n## Quand l'activer\n\n- Liste des renouvellements du trimestre, départ inattendu, point avec un client important.\n\n## Quand ne pas l'activer\n\n- Des milliers de petits comptes : `cohort-retention-read`.\n- Le client a donné son préavis : respecter sa décision, faciliter la sortie, apprendre pourquoi.\n\n## Procédure\n\n### 1. Lister les échéances et les préavis\n\nLa date qui compte est la **fin du préavis**, pas l'échéance. Ranger par cette date, puis par montant. Une reconduction silencieuse que le client a oubliée n'est pas une victoire : la rappeler.\n\n### 2. Chercher les signes, avec leur source\n\n| Signe | Où le voir | Poids |\n|---|---|---|\n| La personne qui a choisi est partie | Réseau professionnel, courriel rejeté | Fort |\n| Le résultat promis n'a pas été atteint | Compte rendu de départ | Fort |\n| L'usage de la fonction **clé** baisse | Journal du produit | Fort |\n| Un seul utilisateur actif | Journal du produit | Moyen |\n| Export massif de données | Journal du produit | Moyen |\n| Plus aucun ticket après une période agitée | Support | Moyen, ambigu |\n| Factures payées en retard | Comptabilité | Faible seul |\n\nLe nombre de connexions seul trompe : un client peut se connecter tous les jours **pour partir**.\n\n### 3. Classer en trois groupes\n\n- **À parler cette semaine** : un signe fort, ou deux moyens.\n- **À vérifier** : un signe moyen, ou aucune nouvelle depuis 90 jours.\n- **Serein** : résultat atteint, dit par le client. Chercher à en apprendre.\n\nÉcrire la raison en une phrase. Un chiffre de 0 à 100 ne se discute pas ; une raison, oui.\n\n### 4. Préparer la conversation\n\nTrois faits sur leur usage, un aveu si nous avons manqué quelque chose, deux questions :\n\n- « Si vous deviez choisir aujourd'hui, que regarderiez-vous ? »\n- « Qu'attendiez-vous que vous n'avez pas ? »\n\nPas de renouvellement à signer dans ce premier échange.\n\n### 5. Proposer un acte, pas une remise\n\nReprendre l'installation, former la nouvelle personne, réduire à ce qui sert vraiment, corriger le défaut cité. Un client qui paie moins pour ce qu'il utilise reste plus longtemps qu'un client retenu par 20 % de remise.\n\n### 6. Accepter certains départs\n\nMauvais besoin de départ, activité arrêtée. Faciliter l'export, dire merci, demander la vraie raison une semaine après. C'est de là que viennent les retours.\n\n### 7. Rendre\n\nLa liste datée par préavis, le groupe et la raison de chacun, trois fiches de conversation, les actes promis avec un responsable, et les **surprises** du trimestre passé : quel signe avions-nous raté ?\n\n## Exemples\n\n### Réussi : le signe caché\n\n> Connexions en hausse de 40 %, tout le monde est content. En détail : 90 % sont des exports, par une seule personne, depuis trois semaines. Appel le jour même. Ils comparaient un concurrent sur un seul point, réglé en dix jours.\n\n### Réussi : réduire de soi-même\n\n> 25 licences, 9 personnes actives. Proposition : passer à 12. Le client signe pour deux ans.\n\nLa recette baisse de moitié ; l'alternative était zéro.\n\n### Contre-exemple : la remise de panique\n\n> Dix jours avant l'échéance : « Nous vous offrons 30 % pour rester ! » Aucun appel depuis onze mois.\n\nLe client apprend qu'il payait trop, et que l'on ne le regardait pas.\n\n## Limites et modes d'échec\n\n- Les signes sont des indices. Ne pas annoncer au client qu'il « est à risque ».\n- Suivre l'usage doit être prévu au contrat et dans l'information sur les données.\n- Avec peu de clients, l'instinct de la personne qui les connaît vaut un signe fort. L'écrire comme tel.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Ventes",
+    "domain": "ventes",
+    "file": "skills/ventes/renewal-risk-review/SKILL.md",
+    "evals": "skills/ventes/renewal-risk-review/eval.json",
+    "cases": 5,
+    "prompt": "Installe le skill « renewal-risk-review » (skills/ventes/renewal-risk-review/SKILL.md) dans le dossier de skills de ce projet, puis applique-le à ma demande.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/renewal-risk-review"
+  }
+}

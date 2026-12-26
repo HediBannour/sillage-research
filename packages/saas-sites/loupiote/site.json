@@ -1,0 +1,41 @@
+{
+  "title": "Loupiote",
+  "line": "On compte là où l’on éclaire",
+  "summary": "Page d’accueil d’un outil d’analyse d’évènements. Une lampe pend au-dessus de dix semaines de données : on la promène, elle éclaire quelques jours, et les nombres ne parlent que de ceux-là.",
+  "group": "data",
+  "rank": 2,
+  "hero": "product",
+  "moods": [
+    "dark",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Mixpanel",
+    "href": "https://mixpanel.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Le produit juste sous la première phrase",
+      "text": "Mixpanel pose son panneau et sa courbe directement sous le titre. Ici, les données occupent toute la largeur, et c’est une lampe qui les désigne."
+    },
+    {
+      "part": "demo",
+      "title": "Des colonnes de lumière",
+      "text": "Derrière son titre, Mixpanel fait flotter des bandes verticales, comme un histogramme flou. Ici, les colonnes sont les vraies : une par jour, chaque étage est une réponse."
+    },
+    {
+      "part": "proof",
+      "title": "Des voix qui racontent une découverte",
+      "text": "Mixpanel donne la parole à un client à la fois, sur fond sombre. Ici, quatre voix disent chacune ce qu’elles ont trouvé en déplaçant la lampe."
+    }
+  ],
+  "mood": "Un bureau, le soir : bleu pétrole, abat-jour vert, une seule flaque de jaune. On baisse la voix.",
+  "motion": "La lampe a un poids. Elle suit la main avec un temps de retard, se balance, puis se pose.",
+  "niche": "Analyse d’évènements pour produits numériques",
+  "uses": [
+    "Un outil d’analyse que l’on explore à la main",
+    "Un produit qui vit le soir",
+    "Une démonstration où l’on déplace un objet au lieu d’un curseur"
+  ]
+}

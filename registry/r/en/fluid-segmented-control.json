@@ -1,0 +1,135 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "fluid-segmented-control",
+  "type": "registry:component",
+  "title": "Fluid Segmented Control",
+  "description": "An exclusive choice whose selection stretches toward its target, by click, keyboard or finger.",
+  "categories": [
+    "interactions",
+    "clavier",
+    "pointeur",
+    "formulaire"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/fluid-segmented-control.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/fluid-segmented-control.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode } from \"react\";\n\nexport interface SegmentOption<T extends string = string> {\n  value: T;\n  label: string;\n  icon?: ReactNode;\n  disabled?: boolean;\n}\n\nexport interface FluidSegmentedControlProps<T extends string = string> extends Omit<ComponentProps<\"div\">, \"children\" | \"onChange\"> {\n  /** Options, of any width. Beyond five, prefer a list. */\n  options: readonly SegmentOption<T>[];\n  /** The chosen value. */\n  value: T;\n  /** Called with the chosen value, on release. */\n  onChange: (value: T) => void;\n  /** Name of the setting, read by screen readers. */\n  label: string;\n  /** Name of the field in a form: the chosen value leaves with it. */\n  name?: string;\n  /** Blocks every choice. */\n  disabled?: boolean;\n  /**\n   * Height: 40 px or 32 px.\n   * @default \"md\"\n   */\n  size?: \"md\" | \"sm\";\n  className?: string;\n}\n\n/** Registers the two edges as lengths: each can then have its own duration. */\nfunction registerEdges() {\n  for (const name of [\"--seg-start\", \"--seg-end\"]) {\n    try {\n      CSS.registerProperty({ name, syntax: \"<length>\", inherits: true, initialValue: \"0px\" });\n    } catch {\n      // Already registered, or not supported: the indicator takes its place without stretching.\n    }\n  }\n}\n\n/** The row and its scale: in a dialog that grows as it opens, a pixel of the screen is not a pixel of the row. */\nfunction frameOf(el: HTMLElement) {\n  const box = el.getBoundingClientRect();\n  return { box, scale: box.width / el.offsetWidth || 1, rtl: getComputedStyle(el).direction === \"rtl\" };\n}\n\ninterface Edges {\n  start: number;\n  end: number;\n}\n\n/** Exclusive choice: the selection stretches toward its target, and can be slid with a finger. */\nexport function FluidSegmentedControl<T extends string = string>({\n  options,\n  value,\n  onChange,\n  label,\n  name,\n  disabled = false,\n  size = \"md\",\n  className = \"\",\n  ref,\n  ...rest\n}: FluidSegmentedControlProps<T>) {\n  const track = useRef<HTMLDivElement>(null);\n  const [edges, setEdges] = useState<(Edges & { moved: boolean }) | null>(null);\n  /** Only a choice is animated. On loading, on a change of font or width, the selection is simply in its place. */\n  const put = (next: Edges | undefined, moved: boolean) =>\n    setEdges((old) => {\n      if (!next) return null;\n      return old && old.start === next.start && old.end === next.end ? old : { ...next, moved };\n    });\n  const [back, setBack] = useState(false);\n  const [dragging, setDragging] = useState(false);\n  const frame = useRef<HTMLDivElement>(null);\n  useImperativeHandle(ref, () => frame.current as HTMLDivElement, []);\n  const drag = useRef<{ x: number; moved: boolean } | null>(null);\n  const index = Math.max(0, options.findIndex((o) => o.value === value));\n\n  /** Edges of each segment, measured from the start of the line (the right in RTL). */\n  const measure = (): Edges[] => {\n    const el = track.current;\n    if (!el) return [];\n    const { box, scale, rtl } = frameOf(el);\n    return [...el.querySelectorAll<HTMLElement>('[role=\"radio\"]')].map((node) => {\n      const b = node.getBoundingClientRect();\n      const [left, right] = [(b.left - box.left) / scale, (box.right - b.right) / scale];\n      return rtl ? { start: right, end: left } : { start: left, end: right };\n    });\n  };\n\n  useEffect(registerEdges, []);\n  const shown = useRef(index);\n  useLayoutEffect(() => {\n    const place = (moved: boolean) => {\n      // Wider than its container, the row scrolls: the current choice stays visible.\n      const box = frame.current?.getBoundingClientRect();\n      const node = track.current?.querySelectorAll('[role=\"radio\"]')[index]?.getBoundingClientRect();\n      if (frame.current && box && node) frame.current.scrollLeft += Math.min(0, node.left - box.left - 2) + Math.max(0, node.right - box.right + 2);\n      put(measure()[index], moved);\n    };\n    place(shown.current !== index);\n    shown.current = index;\n    const observer = new ResizeObserver(() => place(false));\n    if (track.current) observer.observe(track.current);\n    return () => observer.disconnect();\n  }, [index, options]);\n\n  const pick = (next: number) => {\n    const option = options[next];\n    if (!option || disabled || option.disabled || next === index) return;\n    setBack(next < index);\n    onChange(option.value);\n  };\n\n  const onKeyDown = (event: KeyboardEvent) => {\n    const rtl = track.current ? getComputedStyle(track.current).direction === \"rtl\" : false;\n    const step = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1, ArrowDown: 1, ArrowUp: -1 }[event.key];\n    if (!step) return;\n    event.preventDefault();\n    for (let i = 1; i <= options.length; i++) {\n      const next = (index + step * i + options.length * i) % options.length;\n      if (options[next]?.disabled) continue;\n      pick(next);\n      track.current?.querySelectorAll<HTMLElement>('[role=\"radio\"]')[next]?.focus();\n      return;\n    }\n  };\n\n  /** During the slide, the indicator follows the finger and takes the width of the segment hovered. */\n  const follow = (clientX: number): number => {\n    const el = track.current;\n    const all = measure();\n    if (!el || all.length === 0) return index;\n    const { box, scale, rtl } = frameOf(el);\n    const full = box.width / scale;\n    const x = Math.min(full, Math.max(0, (rtl ? box.right - clientX : clientX - box.left) / scale));\n    const near = all.reduce((best, e, i) => {\n      const gap = (j: Edges | undefined) => (j ? Math.abs((j.start + full - j.end) / 2 - x) : Infinity);\n      return gap(e) < gap(all[best]) && !options[i]?.disabled ? i : best;\n    }, index);\n    const target = all[near];\n    if (target) {\n      const width = full - target.start - target.end;\n      const inset = all[0]?.start ?? 0;\n      const start = Math.min(full - width - inset, Math.max(inset, x - width / 2));\n      put({ start, end: full - start - width }, false);\n    }\n    return near;\n  };\n  const onPointerDown = (event: PointerEvent) => {\n    if (event.button === 0 && event.isPrimary && !disabled) drag.current = { x: event.clientX, moved: false };\n  };\n  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {\n    const d = drag.current;\n    // Released outside the row before sliding: nobody holds the selection any more.\n    if (d && event.buttons === 0) return leave();\n    if (!d || (!d.moved && Math.abs(event.clientX - d.x) < 5)) return;\n    if (!d.moved) {\n      d.moved = true;\n      setDragging(true);\n      event.currentTarget.setPointerCapture(event.pointerId);\n    }\n    follow(event.clientX);\n  };\n  /** Gesture abandoned, or taken back by the system: the selection returns to where it was. */\n  const leave = () => {\n    const moved = drag.current?.moved;\n    drag.current = null;\n    setDragging(false);\n    if (moved) put(measure()[index], true);\n  };\n  const onPointerUp = (event: PointerEvent) => {\n    const moved = drag.current?.moved;\n    drag.current = null;\n    setDragging(false);\n    if (!moved) return;\n    const near = follow(event.clientX);\n    if (near === index) put(measure()[index], true);\n    else pick(near);\n  };\n\n  const cell = `flex items-center justify-center gap-2 font-medium whitespace-nowrap pointer-coarse:min-h-10 ${size === \"md\" ? \"min-h-9 px-4 text-(length:--sr-text-sm)/[1.45]\" : \"min-h-7 px-3 text-(length:--sr-text-xs)/[1.4]\"}`;\n  const lead = \"calc(var(--sr-dur-base) * 0.75) var(--sr-ease-enter)\";\n  const trail = \"calc(var(--sr-dur-base) * 1.5) var(--sr-ease-enter)\";\n  return (\n    <div {...rest} ref={frame} className={`inline-flex [:where(&)]:max-w-full overflow-x-auto rounded-(--sr-radius-control) [scrollbar-width:none] ${className}`}>\n      <div\n        ref={track}\n        role=\"radiogroup\"\n        aria-label={label}\n        aria-disabled={disabled || undefined}\n        onKeyDown={onKeyDown}\n        onPointerDown={onPointerDown}\n        onPointerMove={onPointerMove}\n        onPointerUp={onPointerUp}\n        onPointerCancel={leave}\n        className=\"relative inline-flex shrink-0 touch-pan-y rounded-(--sr-radius-control) bg-(--sr-card) p-0.5 select-none\"\n        style={{\n          [\"--seg-start\" as string]: `${edges?.start ?? 0}px`,\n          [\"--seg-end\" as string]: `${edges?.end ?? 0}px`,\n          transition: dragging || !edges?.moved ? \"none\" : `--seg-start ${back ? lead : trail}, --seg-end ${back ? trail : lead}`,\n        }}\n      >\n        {options.map((option, i) => (\n          <button\n            key={option.value}\n            type=\"button\"\n            role=\"radio\"\n            aria-checked={i === index}\n            disabled={disabled || option.disabled}\n            tabIndex={i === index ? 0 : -1}\n            onClick={() => !dragging && pick(i)}\n            className={`${cell} rounded-[calc(var(--sr-radius-control)-2px)] text-(--sr-ink-2) outline-(--sr-mark) hover:text-(--sr-ink) focus-visible:outline-2 disabled:opacity-45`}\n          >\n            {option.icon}\n            {option.label}\n          </button>\n        ))}\n        {name && <input type=\"hidden\" name={name} value={value} disabled={disabled} />}\n        {/* Copy in the colors of the selection, cut out by the two edges */}\n        <div\n          aria-hidden=\"true\"\n          className=\"pointer-events-none absolute inset-0 flex bg-(--sr-mark) p-0.5 text-(--sr-on-mark) forced-colors:bg-[Highlight] forced-colors:text-[HighlightText] [clip-path:inset(2px_var(--seg-end)_2px_var(--seg-start)_round_calc(var(--sr-radius-control)-2px))] rtl:[clip-path:inset(2px_var(--seg-start)_2px_var(--seg-end)_round_calc(var(--sr-radius-control)-2px))]\"\n          style={{ visibility: edges ? \"visible\" : \"hidden\" }}\n        >\n          {options.map((option) => (\n            <span key={option.value} className={cell}>\n              {option.icon}\n              {option.label}\n            </span>\n          ))}\n        </div>\n      </div>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-control": "8px",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-card": "#f2f2f4",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-card": "#f2f2f4",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-card": "#111114",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-mark": "#f5f5f7",
+        "--sr-on-mark": "#050505"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Choosing and adjusting",
+    "file": "packages/ui/interactions/fluid-segmented-control.tsx",
+    "export": "FluidSegmentedControl",
+    "line": "The selection stretches toward its goal",
+    "when": "Two to five short, exclusive options whose effect is immediate.",
+    "avoid": "More than five options or long labels: a list. A simple yes or no: a switch.",
+    "weight": {
+      "first": 2
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "options",
+        "type": "readonly SegmentOption<T>[]",
+        "required": true,
+        "description": "Options, of any width. Beyond five, prefer a list."
+      },
+      {
+        "name": "value",
+        "type": "T",
+        "required": true,
+        "description": "The chosen value."
+      },
+      {
+        "name": "onChange",
+        "type": "(value: T) => void",
+        "required": true,
+        "description": "Called with the chosen value, on release."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Name of the setting, read by screen readers."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "Name of the field in a form: the chosen value leaves with it."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": "Blocks every choice."
+      },
+      {
+        "name": "size",
+        "type": "\"md\" | \"sm\"",
+        "required": false,
+        "default": "\"md\"",
+        "description": "Height: 40 px or 32 px."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "SegmentOption",
+        "code": "interface SegmentOption<T extends string = string> {\n  value: T;\n  label: string;\n  icon?: ReactNode;\n  disabled?: boolean;\n}"
+      }
+    ],
+    "usage": "<FluidSegmentedControl label=\"Period\" options={periods} value={period} onChange={setPeriod} />",
+    "prompt": "Add FluidSegmentedControl (Sillage Research) to this React 19 and Tailwind v4 project. An exclusive choice whose selection stretches toward its target, by click, keyboard or finger.\nFile: packages/ui/interactions/fluid-segmented-control.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/fluid-segmented-control\nImport: import { FluidSegmentedControl } from \"@/components/sillage/interactions/fluid-segmented-control\"\nProps: options: readonly SegmentOption<T>[]; value: T; onChange: (value: T) => void; label: string; name?: string; disabled?: boolean; size?: \"md\" | \"sm\"; className?: string\nChosen settings:\n{{reglages}}\nUse it when: Two to five short, exclusive options whose effect is immediate.\nAvoid it when: More than five options or long labels: a list. A simple yes or no: a switch.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- size: \"md\""
+  }
+}

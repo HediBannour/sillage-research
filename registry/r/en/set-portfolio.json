@@ -1,0 +1,35 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "set-portfolio",
+  "type": "registry:block",
+  "title": "A portfolio in motion",
+  "description": "A showreel in chapters, projects to browse, a whole wall.",
+  "categories": [
+    "sets"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/reel-player",
+    "HediBannour/sillage-research/en/project-index",
+    "HediBannour/sillage-research/en/reel-wall",
+    "HediBannour/sillage-research/en/project-deck",
+    "HediBannour/sillage-research/en/reading-light",
+    "HediBannour/sillage-research/en/grain-veil"
+  ],
+  "docs": "6 pieces installed in components/sillage. Each one has its example on its page.",
+  "meta": {
+    "family": "sets",
+    "file": "sillage.config.json",
+    "line": "A showreel in chapters, projects to browse, a whole wall.",
+    "pieces": [
+      "reel-player",
+      "project-index",
+      "reel-wall",
+      "project-deck",
+      "reading-light",
+      "grain-veil"
+    ],
+    "when": "A screen that brings together 6 pieces made to work side by side.",
+    "prompt": "Build this screen with 6 pieces from Sillage Research (MIT license), in this React 19 and Tailwind v4 project: a portfolio in motion. A showreel in chapters, projects to browse, a whole wall.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/set-portfolio\n- ReelPlayer, import { ReelPlayer } from \"@/components/sillage/sections/reel-player\". A showreel in chapters. You can see the time, jump from one piece of work to another, and one key stops everything.\n- ProjectIndex, import { ProjectIndex } from \"@/components/sillage/sections/project-index\". A list of names. The project image follows the hand, and slides to the next one like a film strip.\n- ReelWall, import { ReelWall } from \"@/components/sillage/sections/reel-wall\". A wall of work, seen at an angle, scrolling slowly. The piece you approach stands out, and everything stops for it.\n- ProjectDeck, import { ProjectDeck } from \"@/components/sillage/sections/project-deck\". A deck of cards. Push the first one aside with a gesture, it goes back underneath, and the next was waiting.\n- ReadingLight, import { ReadingLight } from \"@/components/sillage/sections/reading-light\". A sentence that lights up word by word at the pace of the scroll. Unlit, it can already be read.\n- GrainVeil, import { GrainVeil } from \"@/components/sillage/effects/grain-veil\". Film grain laid over whatever you want, in CSS alone. It breaks the bands of a gradient and gives texture to a flat color.\nFirst decide what the person comes to do on this screen, and put it first. Replace the sample data with the project's own, without inventing names or figures. Check the screen at 320 px, with the keyboard, in light and dark.",
+    "defaults": "- the original ones"
+  }
+}

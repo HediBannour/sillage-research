@@ -1,0 +1,16 @@
+{
+  "title": "Message Thread",
+  "summary": "Une conversation avec un agent. La question monte en haut, la réponse s'écrit dessous, et la lecture n'est jamais bousculée.",
+  "line": "La réponse s'écrit sans vous pousser",
+  "group": "dialogue",
+  "rank": 10,
+  "span": 2,
+  "tags": ["texte", "attente", "defilement", "clavier"],
+  "when": "Une personne et un agent échangent des messages, et les réponses arrivent au fil de l'eau.",
+  "avoid": "Un journal d'exécution : Log Stream. Des demandes venues de plusieurs agents : Agent Inbox.",
+  "detail": "Beaucoup de conversations collent à la dernière ligne et font fuir celle que l'on lit. Ici, rien ne défile sans être demandé. « Suivre la réponse » apparaît quand la suite passe sous le bord. Des messages plus anciens s'ajoutent au-dessus sans décaler la page.",
+  "a11y": "La réponse est annoncée une fois finie, pas mot à mot. Chaque message porte le nom de son auteur. Les boutons d'un ancien message apparaissent au survol, au focus et au doigt.",
+  "keyboard": [["Alt + ↑ ↓", "Message précédent, suivant"], ["Entrée", "Envoyer la correction"], ["Maj + Entrée", "Aller à la ligne"], ["Échap", "Renoncer à corriger"]],
+  "usage": "<MessageThread label=\"Conversation\" messages={messages} onRetry={retry} onEdit={edit} footer={<AgentComposer onSend={send} />}>\n  {(message) => <StreamingMarkdown text={message.text} streaming={message.state === \"streaming\"} />}\n</MessageThread>",
+  "mini": { "width": 690, "zoom": 1 }
+}

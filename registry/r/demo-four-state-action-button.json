@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-four-state-action-button",
+  "type": "registry:item",
+  "title": "4-State Action Button",
+  "description": "Un bouton qui raconte ce qu'il fait",
+  "categories": [
+    "demos",
+    "confiance"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/state-button"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Feedback, états et micro-confiance",
+    "file": "packages/demos/19-four-state-action-button.json",
+    "component": "state-button",
+    "inspiration": "Kobra et Stripe : du clic à la confirmation, sans quitter le bouton.",
+    "why": [
+      "Le retour arrive là où l'on a cliqué : pas de message à chercher ailleurs.",
+      "Le bouton reste un seul objet du début à la fin, l'œil n'a rien à rechercher.",
+      "Annuler arrive à côté, jamais sous le doigt : un double clic ne défait rien par erreur."
+    ],
+    "when": "Une action courte, qui peut se défaire : enregistrer, archiver, publier un brouillon.",
+    "avoid": "Une action irréversible : l'annulation promettrait trop.",
+    "prompt": "Reproduis le geste « 4-State Action Button » avec le composant state-button de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/state-button\nPourquoi il fonctionne :\n- Le retour arrive là où l'on a cliqué : pas de message à chercher ailleurs.\n- Le bouton reste un seul objet du début à la fin, l'œil n'a rien à rechercher.\n- Annuler arrive à côté, jamais sous le doigt : un double clic ne défait rien par erreur.\nÀ utiliser : Une action courte, qui peut se défaire : enregistrer, archiver, publier un brouillon.\nÀ éviter : Une action irréversible : l'annulation promettrait trop.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

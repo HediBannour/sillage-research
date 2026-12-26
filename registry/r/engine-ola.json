@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "engine-ola",
+  "type": "registry:item",
+  "title": "Ola",
+  "description": "Une valeur qui rejoint sa cible en douceur, même si la cible change en route.",
+  "categories": [
+    "engines",
+    "interface"
+  ],
+  "dependencies": [
+    "ola"
+  ],
+  "files": [
+    {
+      "path": "packages/motion-hub/ola/pointer-tail.ts",
+      "type": "registry:file",
+      "target": "sillage/recipes/ola/pointer-tail.ts",
+      "content": "/** Une traîne suit le pointeur. Chaque point a sa propre inertie : le suivant met plus de temps que le précédent. */\nexport async function mount(host: HTMLElement, { still = false } = {}): Promise<() => void> {\n  const { default: Ola } = await import(\"ola\");\n  host.innerHTML = `<canvas role=\"img\" aria-label=\"Une traîne de points qui suit le pointeur\" style=\"display:block;width:100%;height:100%;touch-action:pan-y\"></canvas>`;\n  const canvas = host.firstElementChild as HTMLCanvasElement;\n  const pen = canvas.getContext(\"2d\") as CanvasRenderingContext2D;\n  const ratio = Math.min(devicePixelRatio, 2);\n  const [w, h] = [host.clientWidth, host.clientHeight];\n  [canvas.width, canvas.height] = [w * ratio, h * ratio];\n  pen.scale(ratio, ratio);\n  const ink = getComputedStyle(host).color;\n  // Le second nombre est la durée de rattrapage. Il fait toute l'inertie, sans ressort à régler.\n  const tail = Array.from({ length: 14 }, (_, i) => Ola({ x: w / 2 + i * 14 - 90, y: h / 2 + Math.sin(i / 2) * 26 }, 90 + i * 55));\n  const paint = () => {\n    pen.clearRect(0, 0, w, h);\n    pen.fillStyle = pen.strokeStyle = ink;\n    tail.forEach((dot, i) => {\n      const next = tail[i + 1];\n      pen.globalAlpha = 1 - i / tail.length;\n      pen.beginPath();\n      pen.arc(dot.x, dot.y, 9 - i * 0.55, 0, 7);\n      pen.fill();\n      if (!next) return;\n      pen.globalAlpha *= 0.4;\n      pen.beginPath();\n      pen.moveTo(dot.x, dot.y);\n      pen.lineTo(next.x, next.y);\n      pen.stroke();\n    });\n  };\n  let frame = 0;\n  const loop = () => {\n    paint();\n    frame = requestAnimationFrame(loop);\n  };\n  if (still) paint();\n  else loop();\n  canvas.onpointermove = (e) => {\n    if (still) return;\n    const box = canvas.getBoundingClientRect();\n    // Ola lit les valeurs au moment où on les demande : il suffit de poser la cible.\n    for (const dot of tail) dot.set({ x: e.clientX - box.left, y: e.clientY - box.top });\n  };\n  return () => {\n    cancelAnimationFrame(frame);\n    host.replaceChildren();\n  };\n}\n"
+    },
+    {
+      "path": "packages/motion-hub/ola/sensor-gauge.ts",
+      "type": "registry:file",
+      "target": "sillage/recipes/ola/sensor-gauge.ts",
+      "content": "/** Un capteur envoie une mesure par seconde. En gris, ce qu'il envoie ; en trait plein, ce qu'on affiche. */\nexport async function mount(host: HTMLElement, { still = false } = {}): Promise<() => void> {\n  const { default: Ola } = await import(\"ola\");\n  host.innerHTML = `<div style=\"display:grid;gap:1rem;width:min(32rem,100%);margin:auto\">\n    <p style=\"display:flex;align-items:baseline;gap:.6rem\"><strong style=\"font-size:2.6rem;font-weight:500;letter-spacing:-.03em;font-variant-numeric:tabular-nums\">21,4 °C</strong><span style=\"opacity:.65\">serre nord</span></p>\n    <canvas role=\"img\" aria-label=\"Température : mesures brutes et valeur lissée\" style=\"display:block;width:100%;height:9rem\"></canvas></div>`;\n  const canvas = host.querySelector(\"canvas\") as HTMLCanvasElement;\n  const figure = host.querySelector(\"strong\") as HTMLElement;\n  const pen = canvas.getContext(\"2d\") as CanvasRenderingContext2D;\n  const ratio = Math.min(devicePixelRatio, 2);\n  const [w, h] = [canvas.clientWidth, canvas.clientHeight];\n  [canvas.width, canvas.height] = [w * ratio, h * ratio];\n  pen.scale(ratio, ratio);\n  const ink = getComputedStyle(host).color;\n  const shown = Ola({ heat: 21.4 }, 900);\n  let raw = 21.4;\n  const past = Array.from({ length: Math.ceil(w / 2) }, () => ({ raw, soft: raw }));\n  const at = (heat: number) => h - ((heat - 19) / 6) * h;\n  const line = (read: (p: { raw: number; soft: number }) => number, alpha: number, width: number) => {\n    pen.globalAlpha = alpha;\n    pen.lineWidth = width;\n    pen.beginPath();\n    past.forEach((p, i) => pen.lineTo(i * 2, at(read(p))));\n    pen.stroke();\n  };\n  const paint = () => {\n    past.push({ raw, soft: shown.heat });\n    past.shift();\n    pen.clearRect(0, 0, w, h);\n    pen.strokeStyle = ink;\n    line((p) => p.raw, 0.3, 1);\n    line((p) => p.soft, 1, 2);\n    figure.textContent = `${shown.heat.toFixed(1).replace(\".\", \",\")} °C`;\n  };\n  if (still) {\n    paint();\n    return () => host.replaceChildren();\n  }\n  const sensor = setInterval(() => {\n    raw = Math.min(24.4, Math.max(19.6, raw + (Math.random() - 0.5) * 2.6));\n    shown.heat = raw;\n  }, 1000);\n  let frame = requestAnimationFrame(function loop() {\n    paint();\n    frame = requestAnimationFrame(loop);\n  });\n  return () => {\n    clearInterval(sensor);\n    cancelAnimationFrame(frame);\n    host.replaceChildren();\n  };\n}\n"
+    }
+  ],
+  "meta": {
+    "family": "engines",
+    "group": "Interface et interpolation",
+    "file": "packages/motion-hub/ola/fiche.json",
+    "homepage": "https://github.com/franciscop/ola",
+    "license": "MIT",
+    "version": "1.2.2",
+    "line": "Une valeur qui rattrape sa cible",
+    "limits": [
+      "Ne dessine rien : c'est à vous de lire la valeur dans une boucle, et d'arrêter cette boucle.",
+      "Pas de choix de courbe, pas de chronologie."
+    ],
+    "recipes": [
+      "Une traîne derrière le pointeur",
+      "Un capteur qui tremble, une jauge qui se lit"
+    ],
+    "prompt": "Utilise Ola (MIT, https://github.com/franciscop/ola) dans ce projet. Une valeur qui rejoint sa cible en douceur, même si la cible change en route.\nInstallation : npm install ola@1.2.2. Charge-le à la demande avec import(), jamais dans le premier fichier de la page.\nÀ savoir :\n- Ne dessine rien : c'est à vous de lire la valeur dans une boucle, et d'arrêter cette boucle.\n- Pas de choix de courbe, pas de chronologie.\nRecette de départ : {{recette}}\nRespecte prefers-reduced-motion et arrête toute boucle quand l'élément quitte l'écran.",
+    "defaults": "Une traîne derrière le pointeur (packages/motion-hub/ola/pointer-tail.ts)"
+  }
+}

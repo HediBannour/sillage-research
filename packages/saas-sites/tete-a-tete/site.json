@@ -1,0 +1,41 @@
+{
+  "title": "Tête-à-tête",
+  "line": "Une question à la fois, les yeux dans les yeux",
+  "summary": "Page d’accueil d’un outil de formulaires conversationnels. Le haut de la page est la conversation : une question, une couleur pleine, deux profils qui se rapprochent ; à la fin, les réponses composent une affiche.",
+  "group": "automation",
+  "rank": 8,
+  "hero": "centered",
+  "moods": [
+    "light",
+    "editorial"
+  ],
+  "inspired": {
+    "name": "Typeform",
+    "href": "https://www.typeform.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Une question, et rien autour",
+      "text": "Typeform pose une seule question dans une carte de deux couleurs. Ici, la carte est devenue la page entière, et la question a deux visages."
+    },
+    {
+      "part": "demo",
+      "title": "Ce qui vient après la dernière réponse",
+      "text": "Sa page affirme que la suite commence quand le formulaire finit. Ici, on repart avec quelque chose : une affiche faite de ses réponses."
+    },
+    {
+      "part": "proof",
+      "title": "Le sombre et le clair, séparés d’un seul geste",
+      "text": "Un immense halo sépare chez elle la nuit du jour. Ici, une vague de couleur part du bouton touché et repeint toute la page, preuve comprise."
+    }
+  ],
+  "mood": "Des aplats de papier découpé, une géométrie des années vingt, une politesse amusée.",
+  "motion": "La nouvelle couleur s’étend depuis la réponse. Celui qui demande remue la mâchoire, celui qui écoute entrouvre la bouche.",
+  "niche": "Formulaires en forme de conversation",
+  "uses": [
+    "Un questionnaire que l’on doit finir",
+    "Un parcours d’accueil ou un test",
+    "Une campagne qui se raconte en quatre écrans"
+  ]
+}

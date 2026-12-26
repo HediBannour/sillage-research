@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "button-shimmer",
+  "type": "registry:item",
+  "title": "Button shimmer",
+  "description": "Which of these buttons is the right one?",
+  "categories": [
+    "transitions",
+    "css",
+    "pointeur"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/button-shimmer/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/button-shimmer.css",
+      "content": "/* button-shimmer — a glint crosses the button once, when the pointer arrives. */\n:root {\n  --button-shimmer-duration: 700ms;\n  --button-shimmer-angle: 105deg;\n  --button-shimmer-light: color-mix(in oklab, var(--sr-on-veil, white) 28%, transparent);\n}\n.button-shimmer {\n  position: relative;\n  overflow: clip;\n  isolation: isolate;\n}\n.button-shimmer::after {\n  content: \"\";\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  translate: -100% 0;\n  mix-blend-mode: plus-lighter; /* light is added: a light button brightens, it does not darken */\n  background: linear-gradient(var(--button-shimmer-angle), transparent 25%, var(--button-shimmer-light) 50%, transparent 75%);\n}\n/* At rest, the glint is outside the button. Leaving the button sends it back without replaying it. */\n.button-shimmer:is(:focus-visible, [data-on])::after {\n  animation: button-shimmer-pass var(--button-shimmer-duration) var(--sr-ease-move, ease-in-out);\n}\n@media (hover: hover) {\n  .button-shimmer:hover::after {\n    animation: button-shimmer-pass var(--button-shimmer-duration) var(--sr-ease-move, ease-in-out);\n  }\n}\n.button-shimmer:disabled::after {\n  display: none;\n}\n@keyframes button-shimmer-pass {\n  to {\n    translate: 100% 0;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .button-shimmer::after {\n    display: none;\n  }\n}\n[data-motion=\"reduce\"] .button-shimmer::after {\n  display: none;\n}\n\n/* Expected HTML:\n\n<button class=\"button-shimmer\" type=\"button\">Book my seat</button>\n*/\n"
+    }
+  ],
+  "docs": "One CSS file, to import once: sillage/transitions/button-shimmer.css. The expected HTML is at the end.",
+  "meta": {
+    "family": "transitions",
+    "group": "Hover",
+    "file": "craft/transitions/button-shimmer/transition.css",
+    "line": "A glint passes, only once",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--button-shimmer-duration",
+        "value": "700ms",
+        "description": ""
+      },
+      {
+        "name": "--button-shimmer-angle",
+        "value": "105deg",
+        "description": ""
+      },
+      {
+        "name": "--button-shimmer-light",
+        "value": "color-mix(in oklab, var(--sr-on-veil, white) 28%, transparent)",
+        "description": ""
+      }
+    ],
+    "usage": "<button class=\"button-shimmer\" type=\"button\">Book my seat</button>",
+    "prompt": "Apply the Sillage Research transition “Button shimmer” to the element concerned. It answers this question: Which of these buttons is the right one?\nFile: craft/transitions/button-shimmer/transition.css\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/button-shimmer\nVariables: --button-shimmer-duration, --button-shimmer-angle, --button-shimmer-light\nChosen settings:\n{{reglages}}\nKeep the prefers-reduced-motion block.",
+    "defaults": "- --button-shimmer-duration: 700ms\n- --button-shimmer-angle: 105deg\n- --button-shimmer-light: color-mix(in oklab, var(--sr-on-veil, white) 28%, transparent)"
+  }
+}

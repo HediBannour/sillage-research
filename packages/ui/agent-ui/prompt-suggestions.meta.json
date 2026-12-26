@@ -1,0 +1,15 @@
+{
+  "title": "Prompt Suggestions",
+  "summary": "Des questions prêtes, pour commencer ou continuer avec un agent. Une suggestion à trou ne part pas : elle se pose dans le champ, le trou déjà sélectionné.",
+  "line": "Une idée à trou attend votre mot",
+  "group": "dialogue",
+  "rank": 11,
+  "tags": ["texte", "liste", "attente"],
+  "when": "Devant un champ vide, pour montrer ce que l'agent sait faire. Après une réponse, pour la question qui vient d'elle-même.",
+  "avoid": "Remplir l'espace. Une suggestion que personne ne prend fait douter des autres : trois justes valent mieux que huit.",
+  "detail": "Une flèche dit que la question part au clic, un curseur qu'il reste un mot à écrire. On sait avant de cliquer si quelque chose sera envoyé.",
+  "a11y": "Une liste de boutons sous un titre. Une suggestion à trou s'annonce « à compléter ». « Autres idées » garde le focus, et dit combien il en est arrivé.",
+  "keyboard": [["Tab", "D'une suggestion à l'autre"], ["Entrée", "L'envoyer, ou la poser dans le champ"]],
+  "usage": "<PromptSuggestions label=\"Pour commencer\" items={IDEAS} onSend={send} onFill={fill} />",
+  "mini": { "width": 380, "zoom": 0.87 }
+}

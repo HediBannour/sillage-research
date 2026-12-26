@@ -1,0 +1,15 @@
+{
+  "title": "Particle Text",
+  "summary": "Un mot fait de points. Le pointeur les écarte, ils reviennent ; le mot change, ils vont dessiner le suivant.",
+  "line": "Un mot que l'on traverse de la main",
+  "group": "lettre",
+  "rank": 12,
+  "span": 2,
+  "tags": ["canvas", "pointeur", "texte"],
+  "when": "Un seul grand mot : le titre d'une annonce, un compte à rebours, une page d'erreur.",
+  "avoid": "Une phrase, ou un corps de moins de 40 pixels : les points n'y dessinent plus des lettres.",
+  "detail": "Un point à cheval sur le bord d'une lettre est plus petit que les autres : les courbes restent rondes sans resserrer la trame. Quand le mot change, aucun point n'est créé ni effacé d'un coup ; ils se partagent les places du suivant.",
+  "a11y": "Le vrai texte reste à sa place, sélectionnable et lu d'une pièce ; seul son dessin est remplacé. En mouvement réduit, les points sont fixes. En contraste forcé, le texte s'affiche normalement.",
+  "usage": "<h1 className=\"text-8xl font-semibold\">\n  <ParticleText text=\"Demain\" />\n</h1>",
+  "mini": { "width": 660 }
+}

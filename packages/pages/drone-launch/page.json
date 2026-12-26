@@ -1,0 +1,28 @@
+{
+  "title": "Titanium Drone Launch",
+  "line": "Un drone en titane au-dessus d'une mer de nuages, qui se penche contre le vent que l'on règle",
+  "summary": "La page de lancement d'un drone. Son nom est planté dans les nuages, et le châssis reflète le lever du jour qui l'entoure. On règle le vent, et le pilote automatique, simulé en direct, tient sa place au centimètre. Le châssis se met à nu, puis l'appareil part au ras des crêtes.",
+  "group": "hardware",
+  "rank": 2,
+  "niche": "Drones, robotique et matériel de prise de vue",
+  "direction": "Un lever de jour en altitude, bleu de brume et crème. Un châssis de titane sculpté comme un os, un nom orange planté dans les nuages, et une seule police, en italique étirée.",
+  "craft": [
+    "Un relief érodé et une mer de nuages calculés une fois sur la carte graphique, avec leurs ombres rasantes, puis lus comme une image.",
+    "Un châssis taillé dans un champ de distances, comme une pièce imprimée en métal. Ses reflets sont pris dans le paysage lui-même, à 360 degrés.",
+    "Une vraie tenue au vent : poussée de l'air, inertie et correction du pilote. L'inclinaison et l'écart affichés en sortent.",
+    "Un nom posé debout dans la brume, qui suit la forme des nuages et s'enfonce quand la lecture commence."
+  ],
+  "change": [
+    "Le nom : la constante `NAME`, dans l'en-tête et dans les nuages.",
+    "L'heure du jour : `SUN` donne la direction du soleil, donc les ombres, les reflets et la couleur du ciel.",
+    "Le châssis : les barres `upper`, `lower`, `webs` et `cradle`. La fonction `frame` les fond en une seule pièce.",
+    "Le paysage : les teintes de `LAND` et de `HAZE`, et le niveau des nuages, `uLevel`, section par section."
+  ],
+  "palette": [
+    { "role": "Fond, avant la scène", "value": "#e6eae8" },
+    { "role": "Texte et boutons", "value": "#142021" },
+    { "role": "Nom, pales et survol", "value": "#ff5420" }
+  ],
+  "fonts": [{ "family": "Anybody Variable", "role": "Tout, en italique : large pour les titres" }],
+  "sources": []
+}

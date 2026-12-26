@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-interactive-cohort-heatmap",
+  "type": "registry:item",
+  "title": "Interactive Cohort Heatmap",
+  "description": "How many come back, week after week",
+  "categories": [
+    "demos",
+    "narration"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/cohort-retention-chart"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Data, media and storytelling",
+    "file": "packages/demos/29-interactive-cohort-heatmap.json",
+    "component": "cohort-retention-chart",
+    "inspiration": "BoardUI and Amplitude: the colored retention table.",
+    "why": [
+      "The color reads diagonally: a bad week leaps to the eye.",
+      "The current month is hatched and left out of the average: the most common mistake in these tables is avoided.",
+      "You browse the cells with the arrows, and it remains a real table for a screen reader."
+    ],
+    "when": "Following whether groups of customers come back over time.",
+    "avoid": "Fewer than three groups: a line or two figures are enough.",
+    "prompt": "Recreate the “Interactive Cohort Heatmap” gesture with the cohort-retention-chart component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/cohort-retention-chart\nWhy it works:\n- The color reads diagonally: a bad week leaps to the eye.\n- The current month is hatched and left out of the average: the most common mistake in these tables is avoided.\n- You browse the cells with the arrows, and it remains a real table for a screen reader.\nUse it for: Following whether groups of customers come back over time.\nAvoid it for: Fewer than three groups: a line or two figures are enough.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

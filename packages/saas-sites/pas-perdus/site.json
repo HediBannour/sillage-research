@@ -1,0 +1,41 @@
+{
+  "title": "Pas perdus",
+  "line": "Une salle de gare pour une équipe dispersée",
+  "summary": "Page d’accueil d’un bureau en pixels. On marche dans une salle des pas perdus dessinée par le code ; s’approcher de quelqu’un rend ses mots lisibles, puis ouvre la conversation. La lumière suit l’heure choisie.",
+  "group": "collab",
+  "rank": 8,
+  "hero": "shader",
+  "moods": [
+    "dark",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Gather",
+    "href": "https://www.gather.town"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Le bureau, vu en pixels",
+      "text": "Gather montre son plan dès l’arrivée, avec les prénoms au-dessus des personnages. Ici, la salle prend tout l’écran, et l’on y est déjà, en manteau jaune."
+    },
+    {
+      "part": "demo",
+      "title": "S’approcher, c’est parler",
+      "text": "Chez lui, la distance décide de qui l’on entend. Ici, les mots apparaissent un par un à mesure que l’on avance."
+    },
+    {
+      "part": "extra",
+      "title": "Le même lieu, plusieurs fois",
+      "text": "Le plan revient à la fin de sa page, comme un rappel. Ici, la salle revient huit fois, à trois heures d’écart."
+    }
+  ],
+  "mood": "Un hall de pierre à l’heure où les lampes s’allument. Un piano, des pigeons, un train qui passe derrière les vitres.",
+  "motion": "La salle vit : des voyageurs traversent, les pigeons s’envolent quand on approche. Hors de la salle, seul le bandeau des équipes défile.",
+  "niche": "Bureau virtuel et présence à distance",
+  "uses": [
+    "Un bureau virtuel",
+    "Un lieu d’accueil pour une communauté ou un événement",
+    "Une page où l’on se promène"
+  ]
+}

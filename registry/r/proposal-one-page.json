@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "proposal-one-page",
+  "type": "registry:item",
+  "title": "La proposition d'une page",
+  "description": "Rédige une proposition commerciale d'une page à partir de ce que le client a réellement dit, avec sa situation, le résultat visé, deux options comparables, ce qui n'est pas compris et la prochaine étape datée. Utiliser quand on doit envoyer un devis ou une offre après un premier échange, ou quand les propositions restent sans réponse. Ne pas utiliser pour un appel d'offres au format imposé, ni avant d'avoir parlé au client.",
+  "categories": [
+    "skills",
+    "ventes"
+  ],
+  "files": [
+    {
+      "path": "skills/ventes/proposal-one-page/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/proposal-one-page/SKILL.md",
+      "content": "---\nname: proposal-one-page\ndescription: Rédige une proposition commerciale d'une page à partir de ce que le client a réellement dit, avec sa situation, le résultat visé, deux options comparables, ce qui n'est pas compris et la prochaine étape datée. Utiliser quand on doit envoyer un devis ou une offre après un premier échange, ou quand les propositions restent sans réponse. Ne pas utiliser pour un appel d'offres au format imposé, ni avant d'avoir parlé au client.\nmetadata:\n  domain: ventes\n  version: \"1.0\"\n---\n\n# La proposition d'une page\n\nUne proposition n'est pas lue par la personne que vous avez rencontrée. Elle est **transmise** à quelqu'un qui n'était pas là et qui demande : pourquoi maintenant, combien, et que risque-t-on ?\n\n## Quand l'activer\n\n- « Envoyez-nous une offre », un devis à préparer, des propositions sans réponse.\n\n## Quand ne pas l'activer\n\n- Le besoin, le budget ou la personne qui décide sont inconnus : `discovery-call-plan`.\n- Un dossier avec grille de notation : répondre à la grille, point par point.\n\n## Procédure\n\n### 1. Rassembler ses mots\n\nRelire les notes. Extraire trois phrases **du client** : le problème, ce qu'il coûte, ce qui se passe si rien ne change. Une phrase manque ? La demander avant d'écrire.\n\n### 2. Choisir un seul résultat\n\n« Clôturer le mois en 3 jours au lieu de 9. » Le résultat appartient au client, pas au fournisseur. S'il n'est pas chiffré, écrire comment on saura.\n\n### 3. Écrire six blocs\n\n1. **Votre situation** : trois lignes, avec leurs mots.\n2. **Le résultat visé**, et comment on le constate.\n3. **Ce que nous ferons** : trois à cinq livrables, chacun avec une date.\n4. **Deux options** : la recommandée et une plus petite. Même structure, différences visibles.\n5. **Ce qui n'est pas compris**, et ce dont nous avons besoin de vous.\n6. **La suite** : une date, un geste, une personne.\n\n### 4. Présenter le prix sans l'excuser\n\nTotal, périodicité, taxes, conditions de paiement, validité. À côté, ce que coûte la situation actuelle, **avec le calcul du client**. Pas de fausse remise barrée. Si une remise existe, elle s'échange contre quelque chose : durée, paiement d'avance, périmètre.\n\n### 5. Dire le risque en premier\n\nCe qui pourrait mal tourner et ce qui est prévu. « Si vos données de 2019 sont inutilisables, nous le saurons en semaine 1, et vous pourrez arrêter là. » La personne absente y pensera de toute façon.\n\n### 6. Retirer\n\nVotre histoire, vos valeurs, vos douze autres services. Chaque ligne qui irait aussi bien à un autre client sort. La page doit tenir sur un écran de téléphone en trois défilements.\n\n### 7. La présenter, puis l'envoyer\n\nProposer quinze minutes pour la parcourir ensemble. Corriger en direct, envoyer juste après. Une relance utile apporte un fait nouveau ; « je me permets de revenir vers vous » n'en est pas un.\n\n### 8. Rendre\n\nLa page, la liste des faits manquants, le courriel d'envoi de quatre lignes, et les deux questions que posera la personne absente, avec leur réponse.\n\n## Exemples\n\n### Réussi : deux options lisibles\n\n> **A. Clôture complète**, 6 semaines, 14 400 € HT. **B. Rapprochement bancaire seul**, 2 semaines, 4 800 € HT ; ne réduit pas les 9 jours, mais supprime les 11 h de pointage. Recommandation : A. Si le budget du trimestre est pris, B est un vrai début, déductible de A pendant 3 mois.\n\nL'option B n'est pas un épouvantail.\n\n### Réussi : refuser d'écrire trop tôt\n\n> Il manque le décideur et la date de la prochaine clôture. Courriel envoyé : deux questions, et un créneau jeudi. La proposition attend deux jours.\n\n### Contre-exemple : la plaquette\n\n> Dix-huit pages : « Leader reconnu », une carte des bureaux, la méthodologie en cinq piliers, et le prix en page 17.\n\nRien n'a été écrit pour ce client ; il le verra.\n\n## Limites et modes d'échec\n\n- Certaines ventes exigent des annexes : conditions générales, sécurité, références. Elles vont derrière la page, pas dedans.\n- Une promesse de résultat peut engager juridiquement. Distinguer ce qui est garanti de ce qui est visé.\n- Une page parfaite ne remplace pas un décideur jamais rencontré.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Ventes",
+    "domain": "ventes",
+    "file": "skills/ventes/proposal-one-page/SKILL.md",
+    "evals": "skills/ventes/proposal-one-page/eval.json",
+    "cases": 5,
+    "prompt": "Installe le skill « proposal-one-page » (skills/ventes/proposal-one-page/SKILL.md) dans le dossier de skills de ce projet, puis applique-le à ma demande.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/proposal-one-page"
+  }
+}

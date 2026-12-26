@@ -1,0 +1,14 @@
+{
+  "title": "Quote Ticker",
+  "summary": "Des témoignages, un à la fois, au rythme de la lecture. Ils s'arrêtent dès que l'on s'y intéresse.",
+  "line": "Un avis à la fois, le temps de le lire",
+  "group": "vitrine",
+  "rank": 62,
+  "tags": ["texte", "clavier"],
+  "when": "Trois à six témoignages réels, avec un nom et un rôle vérifiables.",
+  "avoid": "Des citations inventées ou anonymes. Un argument décisif : il doit rester affiché, pas passer.",
+  "detail": "Le temps d'affichage dépend du nombre de mots. Toutes les citations partagent la même case, donc la page ne change jamais de hauteur.",
+  "a11y": "Un bouton met en pause et relance. Le défilement s'arrête aussi au survol, au focus, hors de l'écran et en mouvement réduit. Dès que l'on navigue à la main, il ne repart plus et les changements sont annoncés.",
+  "usage": "<QuoteTicker label=\"Ce qu'en disent les ateliers\" quotes={quotes} />",
+  "mini": { "width": 440 }
+}

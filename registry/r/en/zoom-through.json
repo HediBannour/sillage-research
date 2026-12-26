@@ -1,0 +1,124 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "zoom-through",
+  "type": "registry:component",
+  "title": "Zoom Through",
+  "description": "A small window opens between the two halves of a title, until it takes the whole screen.",
+  "categories": [
+    "sections",
+    "defilement",
+    "image",
+    "texte"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/sections/zoom-through.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/sections/zoom-through.tsx",
+      "content": "\"use client\";\n\nimport { useImperativeHandle, useRef, type ComponentProps, type CSSProperties, type ReactNode } from \"react\";\nimport { between, usePassage } from \"@/hooks/sillage/use-passage\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\n\nexport interface ZoomThroughProps extends Omit<ComponentProps<\"section\">, \"title\"> {\n  /** The title, in two halves: they part to let the image through. */\n  title: readonly [before: string, after: string];\n  /** The image, the film or the scene. It is drawn at its final size, then clipped: it stays sharp. */\n  media: ReactNode;\n  /** What shows on the image once it is open. */\n  children?: ReactNode;\n  /**\n   * Share of the width taken by the window at the start, from 0.1 to 1.\n   * @default 0.3\n   */\n  opening?: number;\n  /**\n   * Length of the passage, in window heights.\n   * @default 1.4\n   */\n  length?: number;\n  className?: string;\n}\n\n/** A small window opens between the two halves of a title, until it takes the whole screen. */\nexport function ZoomThrough({ title, media, children, opening = 0.3, length = 1.4, className = \"\", style, ref, ...rest }: ZoomThroughProps) {\n  const track = useRef<HTMLElement>(null);\n  useImperativeHandle(ref, () => track.current as HTMLElement, []);\n  const reduced = useReducedMotion(track);\n  usePassage(track, ({ hold }, el) => {\n    el.style.setProperty(\"--open\", String(reduced ? 1 : between(hold, 0, 0.72)));\n    el.style.setProperty(\"--told\", String(reduced ? 1 : between(hold, 0.66, 0.9)));\n  });\n  const [before, after] = title;\n  if (reduced)\n    return (\n      <section {...rest} ref={track} className={`[:where(&)]:relative [:where(&)]:w-full text-(--sr-ink) ${className}`} style={style}>\n        <h2 className=\"px-6 py-16 text-center text-(length:--sr-text-3xl)/[var(--sr-display-leading)] font-medium tracking-tight text-balance\">{before} {after}</h2>\n        <div className=\"relative h-[min(44rem,80svh)] overflow-hidden *:first:absolute *:first:inset-0\">\n          <div>{media}</div>\n          <div className=\"relative grid h-full content-end\">{children}</div>\n        </div>\n      </section>\n    );\n  // The path is counted in `svh`: the browser bar folds without shifting the rest of the page.\n  return (\n    <section {...rest} ref={track} className={`[:where(&)]:relative [:where(&)]:w-full text-(--sr-ink) [--open:0] [--told:0] ${className}`} style={{ height: `calc(${length + 1} * var(--story-view, 100svh))`, \"--from\": opening, ...style } as CSSProperties}>\n      <div className=\"sticky top-0 grid place-items-center overflow-hidden [container-type:size]\" style={{ height: \"var(--story-view, 100dvh)\" }}>\n        {/* The window is a clip: the image does not change size, only its visible part grows. */}\n        <div className=\"absolute inset-0 overflow-hidden [clip-path:inset(calc((1_-_var(--open))_*_33%)_calc((1_-_var(--open))_*_(1_-_var(--from))_*_50%)_round_calc((1_-_var(--open))_*_var(--sr-radius-panel)))]\">\n          <div className=\"absolute inset-0 [scale:calc(1.3_-_0.3_*_var(--open))]\">{media}</div>\n        </div>\n        <h2 className=\"pointer-events-none relative grid w-full grid-cols-2 items-center text-[clamp(1.75rem,7.4cqw,7.5rem)] leading-none font-medium tracking-tighter [gap:calc(var(--from)*100cqw_+_3cqw)] max-sm:grid-cols-1 max-sm:gap-[42cqh] max-sm:text-center\">\n          <span className=\"text-end max-sm:text-center max-sm:[translate:0_calc(var(--open)*-70cqh)] sm:[translate:calc(var(--open)*-75cqw)_0] sm:rtl:[translate:calc(var(--open)*75cqw)_0]\">{before} </span>\n          <span className=\"max-sm:[translate:0_calc(var(--open)*70cqh)] sm:[translate:calc(var(--open)*75cqw)_0] sm:rtl:[translate:calc(var(--open)*-75cqw)_0]\">{after}</span>\n        </h2>\n        {children && <div className=\"absolute inset-x-0 bottom-0 [opacity:var(--told)] [translate:0_calc((1_-_var(--told))*var(--sr-shift-4))]\">{children}</div>}\n      </div>\n    </section>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/scroll-port.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/scroll-port.ts",
+      "content": "/**\n * The frame that scrolls around an element. `null`: it is the page.\n * An `overflow` set on html or body counts for the whole page, unless both carry one.\n */\nexport function scrollPort(el: HTMLElement): HTMLElement | null {\n  const { body, documentElement: html } = document;\n  for (let port = el.parentElement; port && port !== html; port = port.parentElement) {\n    if (port === body && getComputedStyle(html).overflowY === \"visible\") return null;\n    if (/(auto|scroll)/.test(getComputedStyle(port).overflowY) && (port !== body || port.scrollHeight > port.clientHeight + 1)) return port;\n  }\n  return null;\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-passage.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-passage.ts",
+      "content": "import { useEffect, useRef, type RefObject } from \"react\";\nimport { scrollPort } from \"@/lib/sillage/scroll-port\";\n\n/** Where an element stands in the frame that scrolls around it. */\nexport interface Passage {\n  /** Its crossing: 0 when it is about to enter from the bottom, 1 when it has just left through the top. */\n  cross: number;\n  /** Its hold, if it is taller than the frame: 0 when its top reaches the top, 1 when its bottom reaches the bottom. */\n  hold: number;\n  /** Height of the frame, in pixels. */\n  view: number;\n}\n\n/**\n * Calls `paint` when scrolling moves the element, once per frame at most.\n * Nothing goes back through React: `paint` sets a CSS variable, and the browser does the rest.\n */\nexport function usePassage(ref: RefObject<HTMLElement | null>, paint: (at: Passage, el: HTMLElement) => void) {\n  const latest = useRef(paint);\n  useEffect(() => {\n    latest.current = paint;\n  });\n  useEffect(() => {\n    const el = ref.current;\n    if (!el) return;\n    const port = scrollPort(el);\n    let frame = 0;\n    const read = () => {\n      frame = 0;\n      const box = el.getBoundingClientRect();\n      const top = port ? port.getBoundingClientRect().top : 0;\n      const view = port ? port.clientHeight : window.innerHeight;\n      const share = (value: number) => Math.round(Math.max(0, Math.min(1, value)) * 10_000) / 10_000;\n      latest.current({ cross: share((top + view - box.top) / (view + box.height)), hold: share((top - box.top) / Math.max(1, box.height - view)), view }, el);\n    };\n    const ask = () => {\n      frame ||= requestAnimationFrame(read);\n    };\n    const observer = new ResizeObserver(ask);\n    observer.observe(el);\n    if (port) observer.observe(port);\n    // In capture, the page is heard like any other frame.\n    window.addEventListener(\"scroll\", ask, { capture: true, passive: true });\n    window.addEventListener(\"resize\", ask);\n    return () => {\n      window.removeEventListener(\"scroll\", ask, { capture: true });\n      window.removeEventListener(\"resize\", ask);\n      observer.disconnect();\n      cancelAnimationFrame(frame);\n    };\n  }, [ref]);\n}\n\n/** From 0 to 1 between two moments, with a soft start and a soft landing. */\nexport function between(at: number, from: number, to: number): number {\n  const t = Math.max(0, Math.min(1, (at - from) / (to - from)));\n  return t * t * (3 - 2 * t);\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * True if the system asks for less motion, or if the element lives under a\n * `data-motion=\"reduce\"` container. Updates if either one changes.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-display-leading": "1",
+        "--sr-text-3xl": "clamp(2.75rem, 1.2rem + 5.4vw, 5.5rem)",
+        "--sr-radius-panel": "14px",
+        "--sr-shift-4": "40px",
+        "--sr-ink": "#0a0a0b"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-ink": "#0a0a0b"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-ink": "#f5f5f7"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-shift-4": "0px"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-shift-4": "0px"
+      }
+    }
+  },
+  "meta": {
+    "family": "sections",
+    "group": "On scroll",
+    "file": "packages/ui/sections/zoom-through.tsx",
+    "export": "ZoomThrough",
+    "line": "A window opens between two words",
+    "when": "An image, a film or a place deserves all the space, and one sentence is enough to announce it.",
+    "avoid": "A mediocre image: full screen, it has to stand on its own. And only once per page, otherwise the wait wears thin.",
+    "weight": {
+      "first": 1.6
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "title",
+        "type": "readonly [before: string, after: string]",
+        "required": true,
+        "description": "The title, in two halves: they part to let the image through."
+      },
+      {
+        "name": "media",
+        "type": "ReactNode",
+        "required": true,
+        "description": "The image, the film or the scene. It is drawn at its final size, then clipped: it stays sharp."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "What shows on the image once it is open."
+      },
+      {
+        "name": "opening",
+        "type": "number",
+        "required": false,
+        "default": "0.3",
+        "description": "Share of the width taken by the window at the start, from 0.1 to 1."
+      },
+      {
+        "name": "length",
+        "type": "number",
+        "required": false,
+        "default": "1.4",
+        "description": "Length of the passage, in window heights."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [],
+    "usage": "<ZoomThrough title={[\"Under the crust,\", \"the fire\"]} media={<img src={photo} alt=\"…\" />}>…</ZoomThrough>",
+    "prompt": "Add ZoomThrough (Sillage Research) to this React 19 and Tailwind v4 project. A small window opens between the two halves of a title, until it takes the whole screen.\nFile: packages/ui/sections/zoom-through.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/zoom-through\nImport: import { ZoomThrough } from \"@/components/sillage/sections/zoom-through\"\nProps: title: readonly [before: string, after: string]; media: ReactNode; children?: ReactNode; opening?: number; length?: number; className?: string\nChosen settings:\n{{reglages}}\nUse it when: An image, a film or a place deserves all the space, and one sentence is enough to announce it.\nAvoid it when: A mediocre image: full screen, it has to stand on its own. And only once per page, otherwise the wait wears thin.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- opening: 0.3\n- length: 1.4"
+  }
+}

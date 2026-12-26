@@ -1,0 +1,46 @@
+/* reorder-flip — l'ordre change, chaque ligne glisse vers sa nouvelle place. Aucune mesure : deux rangs suffisent. */
+:root {
+  --reorder-flip-duration: var(--sr-dur-slow, 380ms);
+  --reorder-flip-gap: 0px; /* espace entre deux lignes, s'il y en a un */
+}
+/* --from et --to : l'ancien rang et le nouveau. Les lignes ont toutes la même hauteur. */
+.reorder-flip > * {
+  --reorder-flip-way: calc(var(--from, 0) - var(--to, 0));
+  position: relative;
+  /* La ligne qui va le plus loin passe devant les autres. */
+  z-index: max(var(--from, 0) - var(--to, 0), var(--to, 0) - var(--from, 0));
+}
+/* data-turn alterne a et b à chaque tri : c'est ce qui relance l'animation. */
+.reorder-flip[data-turn="a"] > * {
+  animation: reorder-flip-a var(--reorder-flip-duration) var(--sr-ease-move, ease-in-out);
+}
+.reorder-flip[data-turn="b"] > * {
+  animation: reorder-flip-b var(--reorder-flip-duration) var(--sr-ease-move, ease-in-out);
+}
+@keyframes reorder-flip-a {
+  from {
+    translate: 0 calc(var(--reorder-flip-way) * (100% + var(--reorder-flip-gap)));
+  }
+}
+@keyframes reorder-flip-b {
+  from {
+    translate: 0 calc(var(--reorder-flip-way) * (100% + var(--reorder-flip-gap)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reorder-flip[data-turn] > * {
+    animation: none;
+  }
+}
+[data-motion="reduce"] .reorder-flip[data-turn] > * {
+  animation: none;
+}
+
+/* HTML attendu :
+
+<ol class="reorder-flip" data-turn="a">
+  <li style="--from: 2; --to: 0">Lyon</li>
+  <li style="--from: 0; --to: 1">Nantes</li>
+  <li style="--from: 1; --to: 2">Lille</li>
+</ol>
+*/

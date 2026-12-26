@@ -1,0 +1,111 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "depth-hero",
+  "type": "registry:component",
+  "title": "Depth Hero",
+  "description": "Un premier écran en plusieurs plans. Le titre passe derrière le premier, et tout s'écarte un peu quand on bouge.",
+  "categories": [
+    "sections",
+    "pointeur",
+    "defilement",
+    "image"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/sections/depth-hero.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/sections/depth-hero.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useImperativeHandle, useRef, type ComponentProps, type CSSProperties, type ReactNode } from \"react\";\nimport { usePassage } from \"@/hooks/sillage/use-passage\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\n\nexport interface DepthLayer {\n  id: string;\n  /** Éloignement : 0 est collé à l'écran, 1 à l'horizon. Le plus loin bouge le moins. */\n  far: number;\n  /** Le décor de ce plan. Il déborde de chaque côté, pour ne jamais montrer son bord. */\n  scene: ReactNode;\n}\n\nexport interface DepthHeroProps extends ComponentProps<\"section\"> {\n  /** Trois à six plans, du plus lointain au plus proche. */\n  layers: readonly DepthLayer[];\n  /**\n   * Le texte se glisse devant ce nombre de plans, et derrière les autres.\n   * @default 2\n   */\n  behind?: number;\n  /**\n   * Course du plan le plus proche, en pixels. Au-delà de 60, le décor donne le mal de mer.\n   * @default 40\n   */\n  travel?: number;\n  /** Le titre et son action. */\n  children: ReactNode;\n  className?: string;\n}\n\n/** Un premier écran en plusieurs plans. Le titre passe derrière le premier, et tout s'écarte un peu quand on bouge. */\nexport function DepthHero({ layers, behind = 2, travel = 40, children, className = \"\", style, ref, ...rest }: DepthHeroProps) {\n  const root = useRef<HTMLElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLElement, []);\n  const reduced = useReducedMotion(root);\n  // Le défilement écarte les plans à la verticale…\n  usePassage(root, ({ cross }, el) => el.style.setProperty(\"--sink\", reduced ? \"0\" : String(Math.max(0, cross - 0.5) * 2)));\n  // …et le pointeur, à peine, de côté.\n  useEffect(() => {\n    const el = root.current;\n    if (!el || reduced) return;\n    const at = { x: 0, y: 0, goalX: 0, goalY: 0 };\n    let frame = 0;\n    let last = 0;\n    const step = (now: number) => {\n      const ease = 1 - Math.exp(-(last ? Math.min(now - last, 50) : 16) / 180);\n      last = now;\n      at.x += (at.goalX - at.x) * ease;\n      at.y += (at.goalY - at.y) * ease;\n      el.style.setProperty(\"--lean-x\", at.x.toFixed(4));\n      el.style.setProperty(\"--lean-y\", at.y.toFixed(4));\n      frame = Math.abs(at.goalX - at.x) + Math.abs(at.goalY - at.y) > 0.002 ? requestAnimationFrame(step) : 0;\n    };\n    const go = (x: number, y: number) => {\n      [at.goalX, at.goalY] = [x, y];\n      if (frame) return;\n      last = 0;\n      frame = requestAnimationFrame(step);\n    };\n    const move = (event: globalThis.PointerEvent) => {\n      if (event.pointerType === \"touch\") return;\n      const box = el.getBoundingClientRect();\n      go(((event.clientX - box.left) / box.width) * 2 - 1, ((event.clientY - box.top) / box.height) * 2 - 1);\n    };\n    const leave = () => go(0, 0);\n    el.addEventListener(\"pointermove\", move);\n    el.addEventListener(\"pointerleave\", leave);\n    return () => {\n      cancelAnimationFrame(frame);\n      el.removeEventListener(\"pointermove\", move);\n      el.removeEventListener(\"pointerleave\", leave);\n    };\n  }, [reduced]);\n  const plane = (layer: DepthLayer) => (\n    <div\n      key={layer.id}\n      aria-hidden=\"true\"\n      className=\"pointer-events-none absolute -inset-[calc(var(--reach)*1px)] will-change-transform [transform:translate3d(calc(var(--lean-x,0)*var(--near)*var(--reach)*-0.6px),calc((var(--lean-y,0)*-0.25_-_var(--sink,0))*var(--near)*var(--reach)*1px),0)]\"\n      style={{ \"--near\": 1 - layer.far } as CSSProperties}\n    >\n      {layer.scene}\n    </div>\n  );\n  return (\n    <section {...rest} ref={root} className={`[:where(&)]:relative [:where(&)]:w-full isolate overflow-hidden text-(--sr-ink) [:where(&)]:min-h-[min(46rem,92svh)] ${className}`} style={{ \"--reach\": travel, ...style } as CSSProperties}>\n      {layers.slice(0, behind).map(plane)}\n      {/* Le texte recule moins vite que les plans qui l'entourent : il reste lisible jusqu'au bout. */}\n      <div className=\"relative [translate:0_calc(var(--sink,0)*var(--reach)*0.9px)]\">{children}</div>\n      {layers.slice(behind).map(plane)}\n    </section>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/scroll-port.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/scroll-port.ts",
+      "content": "/**\n * Le cadre qui défile autour d'un élément. `null` : c'est la page.\n * Un `overflow` posé sur html ou body vaut pour la page entière, sauf si les deux en portent un.\n */\nexport function scrollPort(el: HTMLElement): HTMLElement | null {\n  const { body, documentElement: html } = document;\n  for (let port = el.parentElement; port && port !== html; port = port.parentElement) {\n    if (port === body && getComputedStyle(html).overflowY === \"visible\") return null;\n    if (/(auto|scroll)/.test(getComputedStyle(port).overflowY) && (port !== body || port.scrollHeight > port.clientHeight + 1)) return port;\n  }\n  return null;\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-passage.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-passage.ts",
+      "content": "import { useEffect, useRef, type RefObject } from \"react\";\nimport { scrollPort } from \"@/lib/sillage/scroll-port\";\n\n/** Où en est un élément dans le cadre qui défile autour de lui. */\nexport interface Passage {\n  /** Sa traversée : 0 quand il va entrer par le bas, 1 quand il vient de sortir par le haut. */\n  cross: number;\n  /** Sa tenue, s'il est plus haut que le cadre : 0 quand son haut arrive en haut, 1 quand son bas arrive en bas. */\n  hold: number;\n  /** Hauteur du cadre, en pixels. */\n  view: number;\n}\n\n/**\n * Appelle `paint` quand le défilement déplace l'élément, une fois par image au plus.\n * Rien ne repasse par React : `paint` pose une variable CSS, et le navigateur fait le reste.\n */\nexport function usePassage(ref: RefObject<HTMLElement | null>, paint: (at: Passage, el: HTMLElement) => void) {\n  const latest = useRef(paint);\n  useEffect(() => {\n    latest.current = paint;\n  });\n  useEffect(() => {\n    const el = ref.current;\n    if (!el) return;\n    const port = scrollPort(el);\n    let frame = 0;\n    const read = () => {\n      frame = 0;\n      const box = el.getBoundingClientRect();\n      const top = port ? port.getBoundingClientRect().top : 0;\n      const view = port ? port.clientHeight : window.innerHeight;\n      const share = (value: number) => Math.round(Math.max(0, Math.min(1, value)) * 10_000) / 10_000;\n      latest.current({ cross: share((top + view - box.top) / (view + box.height)), hold: share((top - box.top) / Math.max(1, box.height - view)), view }, el);\n    };\n    const ask = () => {\n      frame ||= requestAnimationFrame(read);\n    };\n    const observer = new ResizeObserver(ask);\n    observer.observe(el);\n    if (port) observer.observe(port);\n    // En capture, on entend la page comme n'importe quel cadre.\n    window.addEventListener(\"scroll\", ask, { capture: true, passive: true });\n    window.addEventListener(\"resize\", ask);\n    return () => {\n      window.removeEventListener(\"scroll\", ask, { capture: true });\n      window.removeEventListener(\"resize\", ask);\n      observer.disconnect();\n      cancelAnimationFrame(frame);\n    };\n  }, [ref]);\n}\n\n/** De 0 à 1 entre deux moments, avec un départ et une arrivée doux. */\nexport function between(at: number, from: number, to: number): number {\n  const t = Math.max(0, Math.min(1, (at - from) / (to - from)));\n  return t * t * (3 - 2 * t);\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * Vrai si le système demande moins de mouvement, ou si l'élément vit sous un\n * conteneur `data-motion=\"reduce\"`. Se met à jour si l'un des deux change.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-ink": "#0a0a0b"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-ink": "#0a0a0b"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-ink": "#f5f5f7"
+      }
+    }
+  },
+  "meta": {
+    "family": "sections",
+    "group": "Au survol et au doigt",
+    "file": "packages/ui/sections/depth-hero.tsx",
+    "export": "DepthHero",
+    "line": "Un premier écran en plusieurs plans",
+    "when": "Une page d'accueil qui a un lieu, un paysage, un objet que l'on peut découper en trois ou quatre plans.",
+    "avoid": "Une photo d'un seul tenant : la découper fait un collage. Et un outil que l'on ouvre dix fois par jour.",
+    "weight": {
+      "first": 1.5
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "layers",
+        "type": "readonly DepthLayer[]",
+        "required": true,
+        "description": "Trois à six plans, du plus lointain au plus proche."
+      },
+      {
+        "name": "behind",
+        "type": "number",
+        "required": false,
+        "default": "2",
+        "description": "Le texte se glisse devant ce nombre de plans, et derrière les autres."
+      },
+      {
+        "name": "travel",
+        "type": "number",
+        "required": false,
+        "default": "40",
+        "description": "Course du plan le plus proche, en pixels. Au-delà de 60, le décor donne le mal de mer."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": true,
+        "description": "Le titre et son action."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "DepthLayer",
+        "code": "interface DepthLayer {\n  id: string;\n  /** Éloignement : 0 est collé à l'écran, 1 à l'horizon. Le plus loin bouge le moins. */\n  far: number;\n  /** Le décor de ce plan. Il déborde de chaque côté, pour ne jamais montrer son bord. */\n  scene: ReactNode;\n}"
+      }
+    ],
+    "usage": "<DepthHero layers={layers}><h1>Le refuge ouvre au premier soleil</h1></DepthHero>",
+    "prompt": "Ajoute DepthHero (Sillage Research) à ce projet React 19 et Tailwind v4. Un premier écran en plusieurs plans. Le titre passe derrière le premier, et tout s'écarte un peu quand on bouge.\nFichier : packages/ui/sections/depth-hero.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/depth-hero\nImport : import { DepthHero } from \"@/components/sillage/sections/depth-hero\"\nProps : layers: readonly DepthLayer[]; behind?: number; travel?: number; children: ReactNode; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Une page d'accueil qui a un lieu, un paysage, un objet que l'on peut découper en trois ou quatre plans.\nÀ éviter : Une photo d'un seul tenant : la découper fait un collage. Et un outil que l'on ouvre dix fois par jour.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- behind : 2\n- travel : 40"
+  }
+}

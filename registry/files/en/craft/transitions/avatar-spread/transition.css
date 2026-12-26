@@ -1,0 +1,57 @@
+/* avatar-spread — the stack opens like a fan of cards, and each person has a name. */
+:root {
+  --avatar-spread-duration: var(--sr-dur-base, 230ms);
+  --avatar-spread-overlap: 12px; /* overlap at rest */
+  --avatar-spread-open: 20px; /* gap gained between two people, stack open */
+  --avatar-spread-step: 18ms;
+}
+/* The space of the open fan is reserved: the stack pushes nothing, the pointer does not lose it. --n is the number of people. */
+.avatar-spread {
+  display: inline-flex;
+  padding-inline-end: calc((var(--n, 1) - 1) * var(--avatar-spread-open));
+}
+.avatar-spread > * {
+  position: relative;
+  transition: translate var(--avatar-spread-duration) var(--sr-ease-enter, ease-out) calc(var(--i, 0) * var(--avatar-spread-step));
+}
+.avatar-spread > * + * {
+  margin-inline-start: calc(var(--avatar-spread-overlap) * -1);
+}
+.avatar-spread:is(:hover, :focus-within, [data-on]) > * {
+  translate: calc(var(--i, 0) * var(--avatar-spread-open)) 0;
+}
+.avatar-spread:dir(rtl):is(:hover, :focus-within, [data-on]) > * {
+  translate: calc(var(--i, 0) * var(--avatar-spread-open) * -1) 0;
+}
+/* data-name: the name, written under the person once the stack is open. */
+.avatar-spread > [data-name]::after {
+  content: attr(data-name);
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity var(--sr-dur-quick, 150ms) linear;
+}
+.avatar-spread:is(:hover, :focus-within, [data-on]) > [data-name]::after {
+  opacity: 1;
+  transition-delay: calc(var(--avatar-spread-duration) * 0.6);
+}
+@media (prefers-reduced-motion: reduce) {
+  .avatar-spread > * {
+    transition: none;
+  }
+}
+[data-motion="reduce"] .avatar-spread > * {
+  transition: none;
+}
+
+/* Expected HTML:
+
+<div class="avatar-spread" style="--n: 3" tabindex="0" role="img" aria-label="With Nadia, Omar and Lise">
+  <span style="--i: 0" data-name="Nadia">N</span>
+  <span style="--i: 1" data-name="Omar">O</span>
+  <span style="--i: 2" data-name="Lise">L</span>
+</div>
+*/

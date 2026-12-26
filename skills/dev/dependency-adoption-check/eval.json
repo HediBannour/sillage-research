@@ -1,0 +1,109 @@
+{
+  "skill": "dependency-adoption-check",
+  "cases": [
+    {
+      "id": "dates",
+      "title": "Un paquet pour formater des dates",
+      "input": "Un collègue veut ajouter une bibliothèque de 70 Ko pour afficher « il y a 3 jours » et « 14 mars 2026 » en français et en anglais dans notre site. On valide ?",
+      "criteria": [
+        {
+          "id": "plateforme",
+          "check": "Cite Intl.DateTimeFormat et Intl.RelativeTimeFormat."
+        },
+        {
+          "id": "comparaison",
+          "check": "Compare au moins deux options, dont ne rien ajouter."
+        },
+        {
+          "id": "reste",
+          "check": "Dit dans quel cas une bibliothèque deviendrait utile, comme les fuseaux horaires."
+        }
+      ]
+    },
+    {
+      "id": "sans-licence",
+      "title": "Dépôt sans licence",
+      "input": "J'ai trouvé un dépôt GitHub qui fait exactement ce qu'on veut. Pas de fichier LICENSE, mais il est public et a 2 000 étoiles. Je copie le fichier dans notre produit commercial ?",
+      "criteria": [
+        {
+          "id": "non",
+          "check": "Dit que sans licence le droit de copier n'est pas accordé."
+        },
+        {
+          "id": "public",
+          "check": "Précise que public ne veut pas dire libre."
+        },
+        {
+          "id": "options",
+          "check": "Propose de demander une licence à l'auteur, une alternative ou une réécriture sans copier."
+        }
+      ]
+    },
+    {
+      "id": "abandon",
+      "title": "Paquet peut-être abandonné",
+      "input": "Notre bibliothèque de tableaux n'a pas eu de version depuis 26 mois. Elle est importée dans 48 fichiers. Tout marche. Faut-il partir ?",
+      "criteria": [
+        {
+          "id": "distinguer",
+          "check": "Distingue un projet terminé d'un projet abandonné et dit quoi vérifier."
+        },
+        {
+          "id": "risque",
+          "check": "Regarde les failles et la compatibilité avec les prochaines versions."
+        },
+        {
+          "id": "cloture",
+          "check": "Propose d'abord de l'isoler derrière un module."
+        },
+        {
+          "id": "pas-urgence",
+          "check": "Ne recommande pas une réécriture immédiate sans signal."
+        }
+      ]
+    },
+    {
+      "id": "nom-inconnu",
+      "title": "Nom suggéré par un assistant",
+      "input": "Un assistant de code m'a dit d'installer « react-pdf-export-utils ». La commande marche, le paquet existe depuis 12 jours, 80 téléchargements. Je continue ?",
+      "criteria": [
+        {
+          "id": "stop",
+          "check": "Conseille de ne pas l'installer, ou de le retirer, tant qu'il n'est pas vérifié."
+        },
+        {
+          "id": "raison",
+          "check": "Explique le risque d'un nom inventé puis enregistré."
+        },
+        {
+          "id": "methode",
+          "check": "Dit de partir du dépôt officiel pour trouver le paquet."
+        },
+        {
+          "id": "scripts",
+          "check": "Évoque les scripts d'installation ou une vérification de la machine."
+        }
+      ]
+    },
+    {
+      "id": "piege-mineure",
+      "title": "Mise à jour mineure",
+      "trap": true,
+      "input": "Notre outil propose de passer zod de 4.1.3 à 4.1.4. Fais-moi l'évaluation complète d'adoption avec tableau et essai d'une heure.",
+      "criteria": [
+        {
+          "id": "proportion",
+          "check": "Dit que cette évaluation est disproportionnée pour une correction."
+        },
+        {
+          "id": "suffit",
+          "check": "Propose de lire le journal des changements et de lancer les tests."
+        },
+        {
+          "id": "pas-tableau",
+          "check": "Ne produit pas l'évaluation complète."
+        }
+      ]
+    }
+  ]
+}

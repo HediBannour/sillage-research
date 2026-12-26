@@ -1,0 +1,21 @@
+{
+  "title": "Funnel Chart",
+  "summary": "Un parcours étape par étape. Chaque barre garde en hachures ce qu'elle vient de perdre, et la plus grosse perte est nommée.",
+  "tags": [
+    "mesure"
+  ],
+  "when": "Un parcours dans un ordre fixe, compté en personnes : achat, inscription, recrutement.",
+  "avoid": "Des étapes facultatives ou sans ordre : des barres simples. Une évolution dans le temps : une courbe.",
+  "detail": "Les barres partent toutes du même bord : on compare des longueurs, pas des surfaces de trapèzes. Les pourcentages changent de base en un clic, car « 40 % » ne veut rien dire tant qu'on ne sait pas de quoi.",
+  "a11y": "Effectifs, taux et pertes sont écrits ; les barres sont masquées aux lecteurs d'écran. La plus grosse perte est dite en mots, pas seulement en couleur.",
+  "keyboard": [
+    [
+      "Flèches",
+      "Change la base des pourcentages"
+    ]
+  ],
+  "usage": "<FunnelChart title=\"Du panier au paiement, novembre\" data={steps} />",
+  "line": "Où l'on perd les gens",
+  "group": "comparer",
+  "rank": 30
+}

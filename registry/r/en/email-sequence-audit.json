@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "email-sequence-audit",
+  "type": "registry:item",
+  "title": "Audit an email sequence",
+  "description": "Rereads a series of automated emails as the person who receives it, checks triggers, overlaps, consent and unsubscribing, removes the messages without a reason and rewrites the others. Use when a welcome, reminder or win-back sequence brings little, when unsubscribes rise, or before writing a new one. Do not use for an editorial newsletter, or for cold outreach (see first-contact-message).",
+  "categories": [
+    "skills",
+    "marketing"
+  ],
+  "files": [
+    {
+      "path": "en/skills/email-sequence-audit/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/email-sequence-audit/SKILL.md",
+      "content": "---\nname: email-sequence-audit\ndescription: Rereads a series of automated emails as the person who receives it, checks triggers, overlaps, consent and unsubscribing, removes the messages without a reason and rewrites the others. Use when a welcome, reminder or win-back sequence brings little, when unsubscribes rise, or before writing a new one. Do not use for an editorial newsletter, or for cold outreach (see first-contact-message).\nmetadata:\n  domain: marketing\n  version: \"1.0\"\n  translated-from: \"fr-d107f072192e\"\n---\n\n# Audit an email sequence\n\nMost sequences were written one message at a time, by three people. Nobody has ever received them in order. That is where we start.\n\n## When to use it\n\n- “Our welcome sequence does not convert”, unsubscribes on the rise, emails that cross each other.\n\n## When not to use it\n\n- The messages arrive in spam: first settle SPF, DKIM, DMARC and the reputation of the domain.\n- The product loses people at first use: `onboarding-first-value`.\n- Writing to people who asked for nothing: `first-contact-message`.\n\n## Procedure\n\n### 1. Receive it\n\nSign up with a brand-new address, or rebuild the real series received by one person over 30 days, **all** automations included. Note date, time, sender, subject.\n\n### 2. Draw the map\n\n| No. | Trigger | Waits | Stops if | Reason to exist for the person |\n|---|---|---|---|---|\n\nAn empty last column: the message is removed. “To stay present” is not a reason for the person.\n\n### 3. Look for the logic errors\n\n- **Crossing**: two sequences on the same day.\n- **Lag**: “Get started now” when it is already done.\n- **Loop**: a reminder that continues after the purchase, the cancellation or a reply.\n- **Gap**: nothing at the moment when the person is stuck.\n\nA missing stop condition is more serious than a bad sentence.\n\n### 4. Check the law\n\nConsent or legitimate interest depending on the case, a subject that tells the truth, an identifiable sender, a **one-click unsubscribe** that works. Distinguish a service message (invoice, password) from a commercial message: no advertising is slipped into the first. When in doubt, ask a lawyer.\n\n### 5. Judge each message\n\n- A single idea, a single gesture.\n- The subject announces the content; the first two lines are useful on their own, in the preview.\n- Readable without images, on a phone, in less than 30 seconds.\n- Written by a person who can read the reply. `noreply` closes the best source of information.\n\n### 6. Trigger on an act, not on a calendar\n\n“Three days after sign-up” says something about the calendar. “Imported a file, invited nobody” says something about the person.\n\n### 7. Measure what counts\n\nOpens are distorted by software that loads images in advance. Follow the **intended act** within seven days, and compare it with a small group that receives nothing. Without that group, you credit the email with what would have happened anyway.\n\n### 8. Deliver\n\nThe corrected map, the messages removed with their reason, the rewritten texts, the stop conditions to program, the measurement and the control group.\n\n## Examples\n\n### Good: eight messages turned into three\n\n> Eight messages in twelve days. Four without a reason, one duplicating billing. What remains: “Your first file” if nothing is imported after one day, “A column is missing” if the import failed, “Your trial ends on Thursday” with what will be kept. Each one stops as soon as the act is done.\n\n### Good: stating the end of the trial\n\n> Subject: “Your trial ends on Thursday 14”. Body: what stops, what remains (the data, 60 days), the price, how to leave. One button.\n\nNo threat, and the replies arrive at a real address.\n\n### Counterexample: the fake conversation\n\n> Subject: “Re: our call”. “Did you see my last message?” sent by a machine to someone who never called.\n\nThe subject lies. Opens go up, trust and deliverability go down.\n\n## Limits and failure modes\n\n- A control group requires volume. Below a few hundred people, reading the replies is worth more.\n- The rules differ from country to country and depending on whether the recipient is a business or a private individual.\n- Removing messages can lower a figure in the short term. Set the length of the trial in advance.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Marketing",
+    "domain": "marketing",
+    "file": "en/skills/email-sequence-audit/SKILL.md",
+    "evals": "skills/marketing/email-sequence-audit/eval.json",
+    "cases": 5,
+    "prompt": "Install the skill “email-sequence-audit” (en/skills/email-sequence-audit/SKILL.md) in this project's skills folder, then apply it to my request.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/email-sequence-audit"
+  }
+}

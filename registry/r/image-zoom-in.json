@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "image-zoom-in",
+  "type": "registry:item",
+  "title": "Image zoom in",
+  "description": "Cette image s'ouvre-t-elle ?",
+  "categories": [
+    "transitions",
+    "css",
+    "image",
+    "pointeur"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/image-zoom-in/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/image-zoom-in.css",
+      "content": "/* image-zoom-in — l'image avance vers son sujet, dans un cadre qui ne bouge pas. */\n:root {\n  --image-zoom-in-duration: 900ms; /* lent à l'aller */\n  --image-zoom-in-back: var(--sr-dur-slow, 380ms); /* plus vif au retour */\n  --image-zoom-in-scale: 1.06;\n}\n.image-zoom-in {\n  position: relative;\n  overflow: clip;\n}\n/* --at : le point important de l'image. C'est vers lui que l'on avance, pas vers le centre. */\n.image-zoom-in > img {\n  transform-origin: var(--at, 50% 50%);\n  transition: scale var(--image-zoom-in-back) var(--sr-ease-move, ease-in-out);\n}\n.image-zoom-in:is(:hover, :focus-visible, [data-on]) > img {\n  scale: var(--image-zoom-in-scale);\n  transition: scale var(--image-zoom-in-duration) var(--sr-ease-enter, ease-out);\n}\n/* data-hint : ce que fera le clic. Toujours présent pour la lecture d'écran et sur écran tactile. */\n@media (hover: hover) {\n  .image-zoom-in > [data-hint] {\n    opacity: 0;\n    translate: 0 6px;\n    transition:\n      opacity var(--sr-dur-quick, 150ms) linear,\n      translate var(--sr-dur-base, 230ms) var(--sr-ease-enter, ease-out);\n  }\n  .image-zoom-in:is(:hover, :focus-visible, [data-on]) > [data-hint] {\n    opacity: 1;\n    translate: 0 0;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .image-zoom-in > img {\n    scale: none !important;\n  }\n  .image-zoom-in > [data-hint] {\n    translate: none;\n  }\n}\n[data-motion=\"reduce\"] .image-zoom-in > img {\n  scale: none !important;\n}\n[data-motion=\"reduce\"] .image-zoom-in > [data-hint] {\n  translate: none;\n}\n\n/* HTML attendu :\n\n<a class=\"image-zoom-in\" href=\"/mountains\" style=\"--at: 30% 40%\">\n  <img src=\"mountains.jpg\" alt=\"Un massif montagneux en gris, éclairé de côté\">\n  <span data-hint>Voir la série</span>\n</a>\n*/\n"
+    }
+  ],
+  "docs": "Un fichier CSS, à importer une fois : sillage/transitions/image-zoom-in.css. Le HTML attendu est à la fin.",
+  "meta": {
+    "family": "transitions",
+    "group": "Survol",
+    "file": "craft/transitions/image-zoom-in/transition.css",
+    "line": "L'image avance vers son sujet",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--image-zoom-in-duration",
+        "value": "900ms",
+        "description": "lent à l'aller"
+      },
+      {
+        "name": "--image-zoom-in-back",
+        "value": "var(--sr-dur-slow, 380ms)",
+        "description": "plus vif au retour"
+      },
+      {
+        "name": "--image-zoom-in-scale",
+        "value": "1.06",
+        "description": ""
+      }
+    ],
+    "usage": "<a class=\"image-zoom-in\" href=\"/mountains\" style=\"--at: 30% 40%\">\n  <img src=\"mountains.jpg\" alt=\"Un massif montagneux en gris, éclairé de côté\">\n  <span data-hint>Voir la série</span>\n</a>",
+    "prompt": "Applique la transition « Image zoom in » de Sillage Research à l'élément concerné. Elle répond à cette question : Cette image s'ouvre-t-elle ?\nFichier : craft/transitions/image-zoom-in/transition.css\nInstallation : npx shadcn@latest add HediBannour/sillage-research/image-zoom-in\nVariables : --image-zoom-in-duration, --image-zoom-in-back, --image-zoom-in-scale\nRéglages choisis :\n{{reglages}}\nGarde le bloc prefers-reduced-motion.",
+    "defaults": "- --image-zoom-in-duration : 900ms\n- --image-zoom-in-back : var(--sr-dur-slow, 380ms)\n- --image-zoom-in-scale : 1.06"
+  }
+}

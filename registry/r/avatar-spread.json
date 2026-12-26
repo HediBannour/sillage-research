@@ -1,0 +1,53 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "avatar-spread",
+  "type": "registry:item",
+  "title": "Avatar spread",
+  "description": "Qui est là, au juste ?",
+  "categories": [
+    "transitions",
+    "css",
+    "pointeur"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/avatar-spread/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/avatar-spread.css",
+      "content": "/* avatar-spread — la pile s'ouvre comme un éventail de cartes, et chaque personne a un nom. */\n:root {\n  --avatar-spread-duration: var(--sr-dur-base, 230ms);\n  --avatar-spread-overlap: 12px; /* recouvrement au repos */\n  --avatar-spread-open: 20px; /* écart gagné entre deux personnes, pile ouverte */\n  --avatar-spread-step: 18ms;\n}\n/* La place de l'éventail ouvert est réservée : la pile ne pousse rien, le pointeur ne la perd pas. --n est le nombre de personnes. */\n.avatar-spread {\n  display: inline-flex;\n  padding-inline-end: calc((var(--n, 1) - 1) * var(--avatar-spread-open));\n}\n.avatar-spread > * {\n  position: relative;\n  transition: translate var(--avatar-spread-duration) var(--sr-ease-enter, ease-out) calc(var(--i, 0) * var(--avatar-spread-step));\n}\n.avatar-spread > * + * {\n  margin-inline-start: calc(var(--avatar-spread-overlap) * -1);\n}\n.avatar-spread:is(:hover, :focus-within, [data-on]) > * {\n  translate: calc(var(--i, 0) * var(--avatar-spread-open)) 0;\n}\n.avatar-spread:dir(rtl):is(:hover, :focus-within, [data-on]) > * {\n  translate: calc(var(--i, 0) * var(--avatar-spread-open) * -1) 0;\n}\n/* data-name : le nom, écrit sous la personne une fois la pile ouverte. */\n.avatar-spread > [data-name]::after {\n  content: attr(data-name);\n  position: absolute;\n  inset-block-start: calc(100% + 6px);\n  inset-inline-start: 50%;\n  translate: -50% 0;\n  white-space: nowrap;\n  opacity: 0;\n  transition: opacity var(--sr-dur-quick, 150ms) linear;\n}\n.avatar-spread:is(:hover, :focus-within, [data-on]) > [data-name]::after {\n  opacity: 1;\n  transition-delay: calc(var(--avatar-spread-duration) * 0.6);\n}\n@media (prefers-reduced-motion: reduce) {\n  .avatar-spread > * {\n    transition: none;\n  }\n}\n[data-motion=\"reduce\"] .avatar-spread > * {\n  transition: none;\n}\n\n/* HTML attendu :\n\n<div class=\"avatar-spread\" style=\"--n: 3\" tabindex=\"0\" role=\"img\" aria-label=\"Avec Nadia, Omar et Lise\">\n  <span style=\"--i: 0\" data-name=\"Nadia\">N</span>\n  <span style=\"--i: 1\" data-name=\"Omar\">O</span>\n  <span style=\"--i: 2\" data-name=\"Lise\">L</span>\n</div>\n*/\n"
+    }
+  ],
+  "docs": "Un fichier CSS, à importer une fois : sillage/transitions/avatar-spread.css. Le HTML attendu est à la fin.",
+  "meta": {
+    "family": "transitions",
+    "group": "Survol",
+    "file": "craft/transitions/avatar-spread/transition.css",
+    "line": "La pile s'ouvre et donne les noms",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--avatar-spread-duration",
+        "value": "var(--sr-dur-base, 230ms)",
+        "description": ""
+      },
+      {
+        "name": "--avatar-spread-overlap",
+        "value": "12px",
+        "description": "recouvrement au repos"
+      },
+      {
+        "name": "--avatar-spread-open",
+        "value": "20px",
+        "description": "écart gagné entre deux personnes, pile ouverte"
+      },
+      {
+        "name": "--avatar-spread-step",
+        "value": "18ms",
+        "description": ""
+      }
+    ],
+    "usage": "<div class=\"avatar-spread\" style=\"--n: 3\" tabindex=\"0\" role=\"img\" aria-label=\"Avec Nadia, Omar et Lise\">\n  <span style=\"--i: 0\" data-name=\"Nadia\">N</span>\n  <span style=\"--i: 1\" data-name=\"Omar\">O</span>\n  <span style=\"--i: 2\" data-name=\"Lise\">L</span>\n</div>",
+    "prompt": "Applique la transition « Avatar spread » de Sillage Research à l'élément concerné. Elle répond à cette question : Qui est là, au juste ?\nFichier : craft/transitions/avatar-spread/transition.css\nInstallation : npx shadcn@latest add HediBannour/sillage-research/avatar-spread\nVariables : --avatar-spread-duration, --avatar-spread-overlap, --avatar-spread-open, --avatar-spread-step\nRéglages choisis :\n{{reglages}}\nGarde le bloc prefers-reduced-motion.",
+    "defaults": "- --avatar-spread-duration : var(--sr-dur-base, 230ms)\n- --avatar-spread-overlap : 12px\n- --avatar-spread-open : 20px\n- --avatar-spread-step : 18ms"
+  }
+}

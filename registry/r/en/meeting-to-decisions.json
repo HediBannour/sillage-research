@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "meeting-to-decisions",
+  "type": "registry:item",
+  "title": "From the meeting to the decision",
+  "description": "Turns meeting notes or a transcript into decisions, tasks with an owner and a date, open questions and disagreements, quoting the source and without filling the gaps. Use when a meeting ends, when you receive a long transcript, or when nobody remembers what was decided. Do not use for official minutes, or to assess the people present.",
+  "categories": [
+    "skills",
+    "ops"
+  ],
+  "files": [
+    {
+      "path": "en/skills/meeting-to-decisions/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/meeting-to-decisions/SKILL.md",
+      "content": "---\nname: meeting-to-decisions\ndescription: Turns meeting notes or a transcript into decisions, tasks with an owner and a date, open questions and disagreements, quoting the source and without filling the gaps. Use when a meeting ends, when you receive a long transcript, or when nobody remembers what was decided. Do not use for official minutes, or to assess the people present.\nmetadata:\n  domain: ops\n  version: \"1.0\"\n  translated-from: \"fr-114019f4fbff\"\n---\n\n# From the meeting to the decision\n\nFaithful minutes of four pages are read by nobody. A decision invented by an over-smooth summary is worse. This skill separates what was **decided**, what was **said**, and what is missing.\n\n## When to use it\n\n- End of a meeting, automatic transcript, “what did we say again?”.\n\n## When not to use it\n\n- General meeting, works council, board: formal minutes have their own rules.\n- Someone asks who spoke most or who was negative: refuse, that is not its use.\n\n## Procedure\n\n### 1. Check the right to use the recording\n\nDid the people know they were being recorded? Where will the text go? Remove personal exchanges and what was said “off the record”.\n\n### 2. Spot decisions by their language\n\n| Said | Classification |\n|---|---|\n| “Let's go with that”, “that's approved”, with no objection | Decision |\n| “We ought to…”, “we could” | Idea |\n| “I'll take care of it by Tuesday” | Task |\n| “Someone needs to look at it” | Task **without a person responsible** |\n| “I don't agree”, then the meeting moves on | Open disagreement |\n\nSilence is not agreement. When in doubt: “to be confirmed”, with the quotation.\n\n### 3. Write each decision for someone who was absent\n\nWhat is decided, why, what was ruled out, who can go back on it. “We keep the old price until June, because two contracts refer to it. Ruled out: increase in March.”\n\n### 4. Complete the tasks, without guessing\n\nVerb, object, **one** person, date. If one of the four is missing, write “?” and ask the question. Never assign a task to someone because “it's their area”.\n\n### 5. Deal with doubtful passages\n\nThe transcript confuses names, figures and negations. Every important number and proper name is checked at the source, or marked “to check”. Cite the moment: `[24:10]`.\n\n### 6. Put it in the useful order\n\n1. Decisions.\n2. Tasks, sorted by date.\n3. Open questions, with the person who can answer.\n4. Disagreements, with both positions, without arbitrating.\n5. Three lines of context for those who were absent.\n\nOne page. The rest goes into an appendix.\n\n### 7. Have it confirmed\n\nSend within the hour, with a single request: “Correct it before noon tomorrow, after that it stands.” Address the “?” by name.\n\n### 8. Deliver\n\nThe page, the list of points to confirm, and what was deliberately removed.\n\n## Examples\n\n### Good: a gap shown\n\n> **Task**: chase the printer. Person responsible: **?** [31:05, “someone ought to call them”]. Date: before the 12th, last day for the insert.\n\nA visible gap gets filled; a hidden gap becomes an oversight.\n\n### Good: a disagreement kept\n\n> **Open**: release date. Karima: wait for the load tests. Yann: release for the trade show on the 20th. Nobody settled it. Proposal: decision on Thursday, by product management.\n\n### Counterexample: the over-smooth summary\n\n> “The team agreed on a release on the 20th and Karima will take care of the tests.”\n\nNobody agreed, and Karima accepted nothing.\n\n## Limits and failure modes\n\n- Irony and implied meaning do not come through in a transcript. Someone who was there must reread it.\n- Meetings without a decision exist. Say so: “No decision made” is a useful report.\n- Giving a confidential transcript to an online service requires the organization's consent.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Operations",
+    "domain": "ops",
+    "file": "en/skills/meeting-to-decisions/SKILL.md",
+    "evals": "skills/ops/meeting-to-decisions/eval.json",
+    "cases": 5,
+    "prompt": "Install the skill “meeting-to-decisions” (en/skills/meeting-to-decisions/SKILL.md) in this project's skills folder, then apply it to my request.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/meeting-to-decisions"
+  }
+}

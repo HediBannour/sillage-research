@@ -1,0 +1,37 @@
+/* parallax-depth — des plans qui défilent à des vitesses différentes. Le navigateur suit le défilement, sans script. */
+:root {
+  --parallax-depth-travel: 48px; /* course du plan le plus proche */
+}
+.parallax-depth {
+  position: relative;
+  overflow: clip;
+  view-timeline: --parallax-depth block;
+}
+/* --depth : 0 pour un plan lointain et fixe, 1 pour le plus proche. Chaque plan déborde du cadre de sa course. */
+.parallax-depth > [data-plane] {
+  position: absolute;
+  inset: calc(var(--parallax-depth-travel) * -1) 0;
+}
+/* Sans animation liée au défilement, les plans restent en place : l'image est complète. */
+@supports (animation-timeline: view()) {
+  .parallax-depth > [data-plane] {
+    animation: parallax-depth-drift linear both;
+    animation-timeline: --parallax-depth;
+  }
+}
+@keyframes parallax-depth-drift {
+  from {
+    translate: 0 calc(var(--depth, 0) * var(--parallax-depth-travel));
+  }
+  to {
+    translate: 0 calc(var(--depth, 0) * var(--parallax-depth-travel) * -1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .parallax-depth > [data-plane] {
+    animation: none;
+  }
+}
+[data-motion="reduce"] .parallax-depth > [data-plane] {
+  animation: none;
+}

@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-fluid-pill-nav",
+  "type": "registry:item",
+  "title": "Fluid Pill Nav",
+  "description": "Une seule pastille voyage d'un onglet à l'autre",
+  "categories": [
+    "demos",
+    "navigation"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/pill-nav"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Navigation et transitions ancrées",
+    "file": "packages/demos/01-fluid-pill-nav.json",
+    "component": "pill-nav",
+    "inspiration": "Linear et Vercel : le repère qui glisse sous le menu au lieu d'apparaître ailleurs.",
+    "why": [
+      "Ancrage visuel : la pastille part d'où l'on était, l'œil suit le trajet et sait ce qui a changé.",
+      "Le survol prévisualise la destination sans rien engager.",
+      "Les textes ne bougent jamais, seul le fond se déplace : la lecture n'est pas interrompue."
+    ],
+    "when": "Trois à sept destinations de même niveau, visibles en permanence.",
+    "avoid": "Un menu long ou à plusieurs étages : la pastille traverserait la page.",
+    "prompt": "Reproduis le geste « Fluid Pill Nav » avec le composant pill-nav de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/pill-nav\nPourquoi il fonctionne :\n- Ancrage visuel : la pastille part d'où l'on était, l'œil suit le trajet et sait ce qui a changé.\n- Le survol prévisualise la destination sans rien engager.\n- Les textes ne bougent jamais, seul le fond se déplace : la lecture n'est pas interrompue.\nÀ utiliser : Trois à sept destinations de même niveau, visibles en permanence.\nÀ éviter : Un menu long ou à plusieurs étages : la pastille traverserait la page.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

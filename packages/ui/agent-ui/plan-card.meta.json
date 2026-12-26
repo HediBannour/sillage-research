@@ -1,0 +1,35 @@
+{
+  "title": "Plan Card",
+  "summary": "Le plan d'un agent avant qu'il n'agisse : on le lit, on déplace, réécrit ou retire une étape, puis on le lance et on le suit.",
+  "tags": [
+    "accord",
+    "clavier",
+    "pointeur"
+  ],
+  "when": "Une tâche longue ou à plusieurs étapes, où une erreur de compréhension coûterait plus cher que dix secondes de relecture.",
+  "avoid": "Une tâche en une seule action : Approval Card. Le détail de ce qui s'exécute : Agent Tree ou Trace Waterfall.",
+  "detail": "Le plan se corrige sur place, au même endroit où il se suivra ensuite. Dès qu'il diffère de la proposition, la carte le dit et permet d'y revenir. Les étapes où l'agent s'arrêtera sont annoncées d'avance.",
+  "a11y": "Tout se fait au clavier : la poignée déplace l'étape avec les flèches et la nouvelle position est annoncée. Après un retrait, le focus passe à la ligne suivante. L'état d'une étape est écrit, pas seulement dessiné.",
+  "keyboard": [
+    [
+      "↑ ↓",
+      "Sur la poignée : déplace l'étape"
+    ],
+    [
+      "Début, Fin",
+      "Sur la poignée : première ou dernière place"
+    ],
+    [
+      "Entrée",
+      "Modifie l'étape, puis valide"
+    ],
+    [
+      "Échap",
+      "Abandonne la modification"
+    ]
+  ],
+  "usage": "<PlanCard goal=\"Migrer la facturation\" steps={steps} onChange={setSteps} onStart={run} />",
+  "line": "Le plan se lit, se corrige, puis avance",
+  "group": "controle",
+  "rank": 30
+}

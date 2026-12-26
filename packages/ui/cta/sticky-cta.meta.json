@@ -1,0 +1,16 @@
+{
+  "title": "Sticky CTA",
+  "summary": "Une barre qui rappelle l'action quand le bouton principal n'est plus à l'écran. Elle se retire dès qu'il revient.",
+  "line": "Le rappel arrive quand le bouton s'en va",
+  "group": "page",
+  "rank": 40,
+  "span": 2,
+  "tags": ["defilement", "navigation"],
+  "when": "Une page longue, avec une seule action : un lancement, une fiche produit, une inscription.",
+  "avoid": "Une page courte, ou une page qui a déjà une barre en bas. Un téléphone tenu couché, où chaque ligne compte.",
+  "detail": "La barre surveille le vrai bouton : elle n'arrive que s'il est sorti par le haut, jamais si l'on n'y est pas encore. Elle s'efface aussi devant la section où l'action est déjà présente.",
+  "a11y": "Cachée, elle n'est ni lue ni atteinte au clavier. Montrée, elle réserve sa hauteur en bas du cadre : un lien atteint au clavier ne se retrouve pas dessous. Elle se ferme, et ne revient pas.",
+  "ux": {"note": "Une barre fixe peut cacher ce que le clavier vient d'atteindre. Celle-ci réserve sa place, se ferme, et ne répète jamais une action déjà visible.", "source": {"label": "W3C, WCAG 2.2, critère 2.4.11 « Focus Not Obscured »", "href": "https://www.w3.org/WAI/WCAG22/Understanding/focus-not-obscured-minimum.html"}},
+  "usage": "<StickyCta watch={button} action={{ label: \"Réserver\", href: \"#reserver\" }}>Le stage de mars</StickyCta>",
+  "mini": {"fill": true, "zoom": 0.75}
+}

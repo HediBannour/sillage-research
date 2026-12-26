@@ -1,0 +1,41 @@
+{
+  "title": "Oriel",
+  "line": "Dites-le comme ça vient, à la fenêtre de votre journée",
+  "summary": "Page d’accueil d’un assistant de tous les jours. Le soleil traverse une fenêtre à trois pans et glisse sur le mur avec les heures ; la réponse prend la forme qui éclaire : une phrase, un tableau, un dessin.",
+  "group": "ai",
+  "rank": 2,
+  "hero": "shader",
+  "moods": [
+    "light",
+    "minimal"
+  ],
+  "inspired": {
+    "name": "OpenAI",
+    "href": "https://openai.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Une question, puis tout le reste",
+      "text": "La référence range sa page en nouvelles, en récits et en recherches. Ici, une seule invitation d’abord, et la page entière sert de mur au soleil."
+    },
+    {
+      "part": "features",
+      "title": "Une vitrine d’usages, pas de réglages",
+      "text": "Ses titres parlent d’histoires et de recherches plutôt que d’options. Ici, quatre vues de la même fenêtre, que l’on tire du doigt."
+    },
+    {
+      "part": "extra",
+      "title": "Un décor qui signifie",
+      "text": "Le soleil tourne avec le curseur : l’assistant garde le fil de la journée, et la lumière le montre mieux qu’une phrase."
+    }
+  ],
+  "mood": "Un matin pâle et frais, des ombres de feuillage, du noir pour le texte. On respire.",
+  "motion": "Le feuillage frémit, le soleil suit le pointeur d’un rien. Tourner l’heure déplace toute la lumière.",
+  "niche": "Assistant personnel grand public",
+  "uses": [
+    "Une application grand public qui veut rester calme",
+    "Un outil d’écriture ou d’organisation",
+    "Une page dont l’image ne pèse presque rien"
+  ]
+}

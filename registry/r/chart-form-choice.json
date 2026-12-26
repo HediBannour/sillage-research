@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "chart-form-choice",
+  "type": "registry:item",
+  "title": "La forme d'un chiffre",
+  "description": "Choisit la forme juste pour montrer un chiffre (nombre seul, phrase, tableau, barres, ligne, nuage) à partir de la question du lecteur, puis fixe échelle, tri, repère et titre pour ne pas tromper. Utiliser quand on demande un graphique, quand un graphique est illisible, ou avant une présentation chiffrée. Ne pas utiliser pour vérifier que la donnée est juste, ni pour décorer une page.",
+  "categories": [
+    "skills",
+    "finance"
+  ],
+  "files": [
+    {
+      "path": "skills/finance/chart-form-choice/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/chart-form-choice/SKILL.md",
+      "content": "---\nname: chart-form-choice\ndescription: Choisit la forme juste pour montrer un chiffre (nombre seul, phrase, tableau, barres, ligne, nuage) à partir de la question du lecteur, puis fixe échelle, tri, repère et titre pour ne pas tromper. Utiliser quand on demande un graphique, quand un graphique est illisible, ou avant une présentation chiffrée. Ne pas utiliser pour vérifier que la donnée est juste, ni pour décorer une page.\nmetadata:\n  domain: finance\n  version: \"1.0\"\n---\n\n# La forme d'un chiffre\n\nUn graphique répond à une question. S'il n'y a pas de question, il n'y a pas de graphique. Souvent, la réponse est un nombre et une phrase.\n\n## Quand l'activer\n\n- « Fais un graphique de ces données », un camembert à onze parts, une présentation au comité.\n\n## Quand ne pas l'activer\n\n- Deux équipes n'ont pas le même total : `metric-contract`.\n- Il faut vérifier une requête : `query-result-audit`.\n\n## Procédure\n\n### 1. Écrire la question du lecteur\n\n« Le retard augmente-t-il ? » « Quelle agence dépasse son budget ? » Une question, un graphique. Le titre sera la **réponse** : « Le retard a doublé depuis août ».\n\n### 2. Choisir la forme\n\n| La question porte sur | Forme | Piège |\n|---|---|---|\n| Une valeur | Le nombre, sa cible, l'écart | Un cadran géant pour un chiffre |\n| Le temps | Ligne | Des barres pour 90 jours |\n| Une comparaison entre catégories | Barres horizontales triées | L'ordre alphabétique |\n| Les parts d'un tout | Une barre empilée, ou deux à quatre parts | Un camembert à onze parts |\n| Un lien entre deux mesures | Nuage de points | Affirmer une cause |\n| La dispersion | Points, ou boîte | La moyenne seule |\n| Des valeurs exactes à consulter | Tableau | Un graphique avec 40 étiquettes |\n\nMoins de six nombres : essayer d'abord une phrase.\n\n### 3. Régler l'échelle\n\n- Barres : l'axe part de **zéro**, toujours. La longueur est le message.\n- Ligne : l'axe peut être resserré, si c'est écrit.\n- **Jamais deux axes verticaux** : on fait se croiser les courbes où l'on veut. Deux graphiques l'un sous l'autre, ou un indice 100 au départ.\n- Un mois en cours n'est pas un mois : le marquer comme partiel, ou l'exclure.\n\n### 4. Ajouter le repère\n\nUne cible, l'année précédente, une capacité, un événement daté. Sans repère, personne ne sait si c'est bon.\n\n### 5. Montrer l'incertitude\n\nPetit effectif, donnée estimée, prévision : trait différent, fourchette et note. Donner l'effectif : « 3 sur 7 agences », pas « 43 % ».\n\n### 6. Colorer par sens\n\nUne couleur vive pour ce dont parle le titre, le reste en gris. La même série garde sa couleur partout. Rouge et vert seuls sont illisibles pour une partie des hommes : ajouter une forme ou un mot.\n\n### 7. Retirer\n\nCadre, volume, ombre, grille épaisse, légende quand on peut écrire le nom au bout de la ligne. Vérifier en noir et blanc et à la taille réelle de projection.\n\n### 8. Rendre\n\nLa question, la forme et la raison, le titre-réponse, le graphique ou sa description exacte, la source avec sa date et son périmètre, et ce que le graphique **ne dit pas**.\n\n## Exemples\n\n### Réussi : une phrase à la place\n\n> Demande : un camembert des paiements par carte (92 %) et par virement (8 %). Réponse : « Neuf paiements sur dix se font par carte. »\n\n### Réussi : deux axes devenus un indice\n\n> Ventes (en milliers) et visites (en millions) sur deux axes « prouvaient » un lien. En indice 100 en janvier : les visites passent à 180, les ventes à 104. Titre : « Le trafic a presque doublé, pas les ventes. »\n\nLa forme honnête a renversé la conclusion.\n\n### Contre-exemple : la barre tronquée\n\n> Satisfaction : 4,1 puis 4,3 sur 5, axe de 4,0 à 4,4. La seconde barre est trois fois plus haute. Titre : « Forte progression ».\n\nL'écart réel est de 5 %, sur 31 réponses.\n\n## Limites et modes d'échec\n\n- Un public habitué à un format peut lire plus vite un choix « imparfait ». Respecter l'habitude si elle ne trompe pas.\n- Un seul graphique ne montre pas une cause.\n- Une carte géographique montre surtout où habitent les gens : ramener à la population.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Données et finance",
+    "domain": "finance",
+    "file": "skills/finance/chart-form-choice/SKILL.md",
+    "evals": "skills/finance/chart-form-choice/eval.json",
+    "cases": 5,
+    "prompt": "Installe le skill « chart-form-choice » (skills/finance/chart-form-choice/SKILL.md) dans le dossier de skills de ce projet, puis applique-le à ma demande.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/chart-form-choice"
+  }
+}

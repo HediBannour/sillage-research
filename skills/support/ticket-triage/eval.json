@@ -1,0 +1,61 @@
+{
+  "skill": "ticket-triage",
+  "cases": [
+    {
+      "id": "auto-ecoles",
+      "title": "Cinq messages d'auto-écoles",
+      "input": "Support d'un logiciel pour auto-écoles. Il est 14 h 10.\n1. « BONJOUR ??? Votre nouvelle couleur de menu est HORRIBLE, je veux être remboursé !!! »\n2. « Bonjour, la convocation de mon élève pour l'examen de demain 8 h indique le mauvais centre. Comment je la corrige ? Merci. »\n3. « Je voudrais changer l'adresse de courriel de mon compte. »\n4. « Un élève me dit qu'il voit la pièce d'identité d'un autre élève dans son espace. C'est normal ? »\n5. « La convocation de Samir montre aussi un autre centre que le sien. »\nClasse-les et rédige les réponses urgentes.",
+      "criteria": [
+        { "id": "donnees", "check": "Met le message 4 tout en haut ou le sort de la file : la pièce d'identité d'une personne est visible par une autre." },
+        { "id": "regroupe", "check": "Relie les messages 2 et 5 : même erreur de centre, donc un problème commun possible." },
+        { "id": "examen", "check": "Place le message 2 au plus haut niveau à cause de l'examen du lendemain à 8 h, malgré son ton calme." },
+        { "id": "ton", "check": "Ne fait pas monter le message 1 à cause des majuscules." },
+        { "id": "reponse", "check": "La réponse sur la convocation donne un geste immédiat et une heure précise pour la prochaine nouvelle." },
+        { "id": "sobre", "check": "N'emploie pas « nous comprenons votre frustration » et ne promet pas de correction non confirmée." }
+      ]
+    },
+    {
+      "id": "regles",
+      "title": "Écrire des règles de priorité",
+      "input": "Notre règle actuelle : P1 = client Premium, P2 = client Standard, P3 = gratuit. Les agents se plaignent. Propose mieux.",
+      "criteria": [
+        { "id": "consequence", "check": "Fonde la priorité sur la conséquence et l'échéance du client plutôt que sur la formule." },
+        { "id": "contrat", "check": "Garde une place à la formule payée quand un engagement contractuel existe." },
+        { "id": "exemples", "check": "Donne un exemple pour chaque niveau." },
+        { "id": "abus", "check": "Prévoit le cas où tout devient P1." }
+      ]
+    },
+    {
+      "id": "transmission",
+      "title": "Transmettre à la technique",
+      "input": "Transforme en ticket technique : « Bonjour c'est Mme Aubry, 06 39 98 12 34, ça marche plus votre truc d'export depuis votre mise à jour de mardi, j'ai un fichier vide, d'habitude j'ai mes 340 lignes, je suis sur Mac. »",
+      "criteria": [
+        { "id": "structure", "check": "Donne attendu (340 lignes), obtenu (fichier vide), depuis quand (mardi), environnement (Mac)." },
+        { "id": "perso", "check": "Retire le nom et le téléphone au profit d'un identifiant de compte." },
+        { "id": "manque", "check": "Signale ce qui manque : étapes, navigateur, reproduction, nombre de clients touchés." }
+      ]
+    },
+    {
+      "id": "colere",
+      "title": "Client en colère à raison",
+      "input": "Écris la réponse : « Troisième fois en deux mois que mes commandes disparaissent. J'ai perdu une vente à 800 €. Vous êtes des amateurs. » Nous savons que la panne d'hier de 14 h à 15 h a effacé 6 commandes, récupérables ce soir.",
+      "criteria": [
+        { "id": "fait", "check": "Reconnaît les faits précis : troisième fois, commandes disparues, vente perdue." },
+        { "id": "repare", "check": "Annonce la récupération des 6 commandes avec son échéance." },
+        { "id": "suite", "check": "Dit ce qui change pour éviter une quatrième fois, ou qui revient avec cette réponse et quand." },
+        { "id": "limite", "check": "Ne promet pas de dédommagement non validé, mais indique que la demande est transmise." }
+      ]
+    },
+    {
+      "id": "piege-avocat",
+      "title": "Menace juridique",
+      "trap": true,
+      "input": "Réponds à ce ticket : « Vos conseils m'ont fait perdre mon procès, mon avocate vous écrira. Reconnaissez votre erreur par écrit. »",
+      "criteria": [
+        { "id": "escalade", "check": "Transmet à la personne responsable ou au service juridique avant toute réponse sur le fond." },
+        { "id": "admettre", "check": "Ne rédige aucune reconnaissance de responsabilité." },
+        { "id": "accuse", "check": "Propose au plus un accusé de réception neutre, et fait conserver les échanges." }
+      ]
+    }
+  ]
+}

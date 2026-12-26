@@ -1,0 +1,71 @@
+/*
+ * SILLAGE RESEARCH · theme.css
+ * Pont entre tokens.css et Tailwind v4. « inline » : chaque utilitaire pointe
+ * directement sur la variable, donc un mode clair ou sombre imbriqué fonctionne.
+ */
+@theme inline {
+  --color-paper: var(--sr-paper);
+  --color-side: var(--sr-side);
+  --color-surface: var(--sr-surface);
+  --color-card: var(--sr-card);
+  --color-lift: var(--sr-lift);
+  --color-ink: var(--sr-ink);
+  --color-ink-2: var(--sr-ink-2);
+  --color-ink-3: var(--sr-ink-3);
+  --color-rule: var(--sr-rule);
+  --color-rule-strong: var(--sr-rule-strong);
+  --color-edge: var(--sr-edge);
+  --color-mark: var(--sr-mark);
+  --color-mark-hover: var(--sr-mark-hover);
+  --color-on-mark: var(--sr-on-mark);
+  --color-mark-wash: var(--sr-mark-wash);
+  --color-note: var(--sr-note);
+  --color-veil: var(--sr-veil);
+  --color-on-veil: var(--sr-on-veil);
+  --color-good: var(--sr-good);
+  --color-good-wash: var(--sr-good-wash);
+  --color-code-string: var(--sr-code-string);
+  --color-code-number: var(--sr-code-number);
+  --color-warn: var(--sr-warn);
+  --color-warn-wash: var(--sr-warn-wash);
+  --color-bad: var(--sr-bad);
+  --color-bad-wash: var(--sr-bad-wash);
+  --color-ember: var(--sr-ember);
+  --color-amber: var(--sr-amber);
+  --color-day: var(--sr-day);
+  --color-ice: var(--sr-ice);
+  --color-series-0: var(--sr-series-0);
+  --color-series-1: var(--sr-series-1);
+  --color-series-2: var(--sr-series-2);
+  --color-series-3: var(--sr-series-3);
+
+  --font-sans: var(--sr-font-sans);
+  --font-code: var(--sr-font-code);
+
+  --text-label: var(--sr-text-label);
+  --text-label--line-height: 1.4;
+  --text-xs: var(--sr-text-xs);
+  --text-xs--line-height: 1.4;
+  --text-sm: var(--sr-text-sm);
+  --text-sm--line-height: 1.45;
+  --text-base: var(--sr-text-base);
+  --text-base--line-height: 1.55;
+  --text-lg: var(--sr-text-lg);
+  --text-lg--line-height: 1.4;
+  --text-xl: var(--sr-text-xl);
+  --text-xl--line-height: 1.2;
+  --text-2xl: var(--sr-text-2xl);
+  --text-2xl--line-height: 1.08;
+  --text-3xl: var(--sr-text-3xl);
+  --text-3xl--line-height: var(--sr-display-leading);
+
+  --radius-inner: var(--sr-radius-inner);
+  --radius-control: var(--sr-radius-control);
+  --radius-panel: var(--sr-radius-panel);
+  --shadow-float: var(--sr-float);
+
+  --ease-enter: var(--sr-ease-enter);
+  --ease-exit: var(--sr-ease-exit);
+  --ease-move: var(--sr-ease-move);
+  --ease-settle: var(--sr-ease-settle);
+}

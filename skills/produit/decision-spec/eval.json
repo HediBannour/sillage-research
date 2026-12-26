@@ -1,0 +1,60 @@
+{
+  "skill": "decision-spec",
+  "cases": [
+    {
+      "id": "absences",
+      "title": "Prévenir d'une absence",
+      "input": "Écris la spec : dans notre application de clubs de sport, les parents veulent prévenir de l'absence de leur enfant sans téléphoner. 31 clubs sur 120 nous l'ont demandé ; le secrétariat de l'un d'eux a compté 26 appels d'absence en une semaine. Les entraîneurs cochent déjà les présents dans l'application. Deux pages maximum.",
+      "criteria": [
+        { "id": "probleme", "check": "Énonce le problème et sa preuve (31 clubs sur 120, 26 appels en une semaine) avant toute solution." },
+        { "id": "cas", "check": "Tranche au moins trois cas difficiles, par exemple : parents séparés, absence annulée, signalement après le début de la séance, enfant inscrit dans deux groupes, entraîneur qui a déjà coché présent." },
+        { "id": "rejete", "check": "Donne pour les décisions importantes l'option rejetée et la raison." },
+        { "id": "hors", "check": "Contient une section explicite de ce qui n'est pas fait dans cette version." },
+        { "id": "mesure", "check": "Fixe un indicateur du problème avec niveau actuel, cible et date, et une condition de retrait." },
+        { "id": "suppose", "check": "Signale les hypothèses qui ne viennent pas de la demande." }
+      ]
+    },
+    {
+      "id": "sans-preuve",
+      "title": "Fonction sans problème établi",
+      "input": "Rédige le PRD d'un tableau de bord personnalisable avec widgets. Le directeur l'a vu chez un concurrent.",
+      "criteria": [
+        { "id": "solution", "check": "Relève que la demande est une solution sans problème énoncé." },
+        { "id": "verif", "check": "Propose une vérification peu coûteuse avant d'écrire la spécification complète." },
+        { "id": "tact", "check": "Donne au directeur une question à trancher ou un échange simple, sans refuser sèchement." }
+      ]
+    },
+    {
+      "id": "cas-limites",
+      "title": "Et si… à trancher",
+      "input": "On ajoute la mise en pause d'un abonnement mensuel. L'équipe demande : « et si le client met en pause le 30 alors qu'il est facturé le 1er ? et s'il a une facture impayée ? et ses données ? » Tranche.",
+      "criteria": [
+        { "id": "tranche", "check": "Donne une réponse nette à chacune des trois questions." },
+        { "id": "raison", "check": "Justifie chaque réponse en une phrase." },
+        { "id": "reversible", "check": "Distingue ce qui est facile à changer de ce qui engage (facturation, conservation des données)." },
+        { "id": "oublie", "check": "Ajoute au moins un cas non demandé, par exemple la durée maximale ou la reprise au nouveau tarif." }
+      ]
+    },
+    {
+      "id": "exigences-vagues",
+      "title": "Exigences vagues",
+      "input": "Remplace ces exigences par quelque chose d'utilisable : « L'import CSV doit être rapide, robuste et gérer les erreurs. »",
+      "criteria": [
+        { "id": "exemples", "check": "Écrit des scénarios avec valeurs : nombre de lignes, durée, fichier fautif, résultat visible." },
+        { "id": "partiel", "check": "Tranche le cas d'un fichier en partie faux : tout refuser ou importer les bonnes lignes." },
+        { "id": "double", "check": "Traite l'import du même fichier deux fois." }
+      ]
+    },
+    {
+      "id": "piege-ticket",
+      "title": "Un ticket suffit",
+      "trap": true,
+      "input": "Écris un PRD complet : dans l'écran de connexion, le bouton dit « Valider », on veut « Se connecter ».",
+      "criteria": [
+        { "id": "court", "check": "Répond par un ticket de quelques lignes, pas par une spécification." },
+        { "id": "critere", "check": "Donne le critère d'acceptation, éventuellement les traductions et les tests à mettre à jour." },
+        { "id": "dit", "check": "Dit pourquoi une spécification serait inutile." }
+      ]
+    }
+  ]
+}

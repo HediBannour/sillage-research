@@ -1,0 +1,91 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pixel-noise-dissolve",
+  "type": "registry:component",
+  "title": "Pixel Noise Dissolve",
+  "description": "One content dissolves into the next, grain by grain: text, image or a whole interface.",
+  "categories": [
+    "effects",
+    "css",
+    "image"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/effects/pixel-noise-dissolve.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/effects/pixel-noise-dissolve.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useImperativeHandle, useRef, useState, type ComponentProps, type ReactNode } from \"react\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\n\nexport interface PixelNoiseDissolveProps extends Omit<ComponentProps<\"div\">, \"children\"> {\n  /** What identifies the state shown. When it changes, the old content dissolves into the new. */\n  state: string;\n  children: ReactNode;\n  /**\n   * Size of a grain, in pixels.\n   * @default 6\n   */\n  grain?: number;\n  /**\n   * Duration, in milliseconds.\n   * @default 620\n   */\n  duration?: number;\n  /**\n   * Grouping of the grains, from 0 (sand) to 1 (clouds).\n   * @default 0.5\n   */\n  cluster?: number;\n  /** Called when nothing is left of the old state. */\n  onDone?: () => void;\n  className?: string;\n}\n\n/** Steps of the dissolve: enough to be smooth, few enough to keep the grain sharp. */\nconst STEPS = 14;\nconst SIDE = 48;\n\n/** Smoothed noise that repeats without a seam every `SIDE` grains. */\nfunction smooth(x: number, y: number, cell: number, seed: Float32Array): number {\n  const count = SIDE / cell;\n  const at = (cx: number, cy: number) => seed[((cy + count) % count) * SIDE + ((cx + count) % count)] ?? 0;\n  const [ix, iy] = [Math.floor(x / cell), Math.floor(y / cell)];\n  const ease = (t: number) => t * t * (3 - 2 * t);\n  const [fx, fy] = [ease((x / cell) % 1), ease((y / cell) % 1)];\n  const top = at(ix, iy) * (1 - fx) + at(ix + 1, iy) * fx;\n  const low = at(ix, iy + 1) * (1 - fx) + at(ix + 1, iy + 1) * fx;\n  return top * (1 - fy) + low * fy;\n}\n\n/** A strip of stacked masks: at step n, the grains whose rank is above n remain. */\nfunction maskStrip(cols: number, rows: number, cluster: number): string {\n  const canvas = document.createElement(\"canvas\");\n  canvas.width = cols;\n  canvas.height = rows * STEPS;\n  const context = canvas.getContext(\"2d\");\n  if (!context) return \"\";\n  const seed = Float32Array.from({ length: SIDE * SIDE }, () => Math.random());\n  const value = Array.from({ length: SIDE * SIDE }, (_, i) => {\n    const [x, y] = [i % SIDE, Math.floor(i / SIDE)];\n    return (seed[i] ?? 0) * (1 - cluster * 0.86) + (smooth(x, y, 12, seed) * 0.7 + smooth(x, y, 6, seed) * 0.3) * cluster * 0.86;\n  });\n  // The rank, and not the value: each step removes the same number of grains.\n  const until = new Uint8Array(SIDE * SIDE);\n  value\n    .map((_, i) => i)\n    .sort((a, b) => (value[a] ?? 0) - (value[b] ?? 0))\n    .forEach((cell, rank) => (until[cell] = Math.ceil((rank / value.length) * STEPS)));\n  const image = context.createImageData(canvas.width, canvas.height);\n  for (let y = 0; y < rows; y++) {\n    for (let x = 0; x < cols; x++) {\n      const last = until[(y % SIDE) * SIDE + (x % SIDE)] ?? 0;\n      for (let step = 0; step < last; step++) image.data[((step * rows + y) * cols + x) * 4 + 3] = 255;\n    }\n  }\n  context.putImageData(image, 0, 0);\n  return canvas.toDataURL();\n}\n\n/** Replaces one content with another, grain by grain. Works with text, an image or a whole interface. */\nexport function PixelNoiseDissolve({ state, children, grain = 6, duration = 620, cluster = 0.5, onDone, className = \"\", ref, ...rest }: PixelNoiseDissolveProps) {\n  const host = useRef<HTMLDivElement>(null);\n  useImperativeHandle(ref, () => host.current as HTMLDivElement, []);\n  const ghost = useRef<HTMLDivElement>(null);\n  const reduced = useReducedMotion(host);\n  const [now, setNow] = useState<{ state: string; children: ReactNode }>({ state, children });\n  const [old, setOld] = useState<ReactNode>(null);\n  const done = useRef(onDone);\n\n  // State change during rendering: the old content is kept, the new one takes its place without an empty frame.\n  if (now.state !== state) {\n    setOld(now.children);\n    setNow({ state, children });\n  } else if (now.children !== children) {\n    setNow({ state, children });\n  }\n\n  useEffect(() => {\n    done.current = onDone;\n  });\n\n  useEffect(() => {\n    const el = ghost.current;\n    if (!el || old === null) return;\n    const finish = () => {\n      setOld(null);\n      done.current?.();\n    };\n    if (reduced) {\n      finish();\n      return;\n    }\n    let run: Animation | undefined;\n    let stopped = false;\n    // A large surface gets bigger grains: the sheet keeps a reasonable size.\n    // The size of the element, not the one it appears to have: the mask is measured before a parent scales it down.\n    const { offsetWidth: width, offsetHeight: height } = el;\n    const side = Math.max(grain, 1, Math.sqrt((width * height * STEPS) / 1.5e6));\n    const [cols, rows] = [Math.max(1, Math.ceil(width / side)), Math.max(1, Math.ceil(height / side))];\n    const strip = new Image();\n    strip.src = maskStrip(cols, rows, Math.max(0, Math.min(1, cluster)));\n    // The strip is decoded before being set: otherwise the old content would disappear all at once.\n    strip.decode().then(() => {\n      if (stopped) return;\n      Object.assign(el.style, { maskImage: `url(${strip.src})`, maskSize: `${cols * side}px ${rows * side * STEPS}px`, maskRepeat: \"no-repeat\", imageRendering: \"pixelated\" });\n      run = el.animate({ maskPosition: [\"0 0\", `0 ${-rows * side * (STEPS - 1)}px`] }, { duration, easing: `steps(${STEPS}, jump-none)`, fill: \"both\" });\n      run.finished.then(finish, () => undefined);\n    }, finish);\n    return () => {\n      stopped = true;\n      run?.cancel();\n    };\n  }, [old, state, reduced, grain, duration, cluster]);\n\n  return (\n    <div {...rest} ref={host} className={`[:where(&)]:relative grid ${className}`}>\n      <div className=\"col-start-1 row-start-1 min-w-0\">{children}</div>\n      {old !== null && (\n        <div ref={ghost} aria-hidden=\"true\" inert className=\"pointer-events-none col-start-1 row-start-1 min-w-0\">\n          {old}\n        </div>\n      )}\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * True if the system asks for less motion, or if the element lives under a\n * `data-motion=\"reduce\"` container. Updates if either one changes.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    }
+  ],
+  "meta": {
+    "family": "effects",
+    "group": "Images and reveals",
+    "file": "packages/ui/effects/pixel-noise-dissolve.tsx",
+    "export": "PixelNoiseDissolve",
+    "line": "One state comes apart into the next",
+    "when": "Two states of the same place: draft and final version, before and after, two settings of the same view.",
+    "avoid": "A change that happens ten times a minute. A text someone is reading.",
+    "weight": {
+      "first": 1.5
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "state",
+        "type": "string",
+        "required": true,
+        "description": "What identifies the state shown. When it changes, the old content dissolves into the new."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": true,
+        "description": "The content."
+      },
+      {
+        "name": "grain",
+        "type": "number",
+        "required": false,
+        "default": "6",
+        "description": "Size of a grain, in pixels."
+      },
+      {
+        "name": "duration",
+        "type": "number",
+        "required": false,
+        "default": "620",
+        "description": "Duration, in milliseconds."
+      },
+      {
+        "name": "cluster",
+        "type": "number",
+        "required": false,
+        "default": "0.5",
+        "description": "Grouping of the grains, from 0 (sand) to 1 (clouds)."
+      },
+      {
+        "name": "onDone",
+        "type": "() => void",
+        "required": false,
+        "description": "Called when nothing is left of the old state."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [],
+    "usage": "<PixelNoiseDissolve state={version}>\n  <Preview version={version} />\n</PixelNoiseDissolve>",
+    "prompt": "Add PixelNoiseDissolve (Sillage Research) to this React 19 and Tailwind v4 project. One content dissolves into the next, grain by grain: text, image or a whole interface.\nFile: packages/ui/effects/pixel-noise-dissolve.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/pixel-noise-dissolve\nImport: import { PixelNoiseDissolve } from \"@/components/sillage/effects/pixel-noise-dissolve\"\nProps: state: string; children: ReactNode; grain?: number; duration?: number; cluster?: number; onDone?: () => void; className?: string\nChosen settings:\n{{reglages}}\nUse it when: Two states of the same place: draft and final version, before and after, two settings of the same view.\nAvoid it when: A change that happens ten times a minute. A text someone is reading.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- grain: 6\n- duration: 620\n- cluster: 0.5"
+  }
+}

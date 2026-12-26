@@ -1,0 +1,41 @@
+{
+  "title": "Estran",
+  "line": "La mer monte jusqu’à la réponse",
+  "summary": "Page d’accueil d’un outil qui mesure l’usage d’un produit. Une plage vue du ciel sert de graphique : le bord de l’eau est la courbe de la semaine, la ligne d’algues garde celle d’il y a trois mois, et changer la question change la marée.",
+  "group": "data",
+  "rank": 1,
+  "hero": "split",
+  "moods": [
+    "light",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Amplitude",
+    "href": "https://amplitude.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Une phrase d’un côté, la preuve de l’autre",
+      "text": "Amplitude ouvre sur du blanc : un titre à gauche, deux boutons en face, puis l’écran du produit. Ici, l’écran remonte au niveau du titre, et c’est une plage."
+    },
+    {
+      "part": "demo",
+      "title": "Des questions en toutes lettres",
+      "text": "Amplitude affiche des constats entre guillemets ; on en touche un, l’analyse s’ouvre à côté. Ici, trois menus complètent une phrase, et la mer redessine sa courbe."
+    },
+    {
+      "part": "extra",
+      "title": "Une seule courbe, un seul bleu",
+      "text": "Leur graphique tient en une aire bleue et quatre nombres dessous. La plage n’a qu’un bord d’eau ; plus bas, ceux qui reviennent sont des coquilles que la mer laisse ou reprend."
+    }
+  ],
+  "mood": "Un matin de grande marée : sable mouillé, eau claire, et un bleu profond réservé à ce qui se touche.",
+  "motion": "La mer gagne sa ligne une fois, puis l’écume respire. Le reste ne bouge que si l’on change la question.",
+  "niche": "Mesure d’usage pour équipes produit",
+  "uses": [
+    "Un outil d’analyse ou de statistiques",
+    "Un produit qui répond à des questions posées en français",
+    "Un baromètre ou un observatoire"
+  ]
+}

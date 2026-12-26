@@ -1,0 +1,59 @@
+{
+  "skill": "ad-angle-matrix",
+  "cases": [
+    {
+      "id": "velos",
+      "title": "Annonces pour des vélos cargo au mois",
+      "input": "Fais-moi des annonces Instagram pour notre location de vélos cargo au mois (89 €/mois, assurance et réparations comprises, vélo de remplacement sous 24 h). Sur 12 personnes appelées, 5 ont renoncé par peur du vol. Budget : 900 €. Un nouveau client peut nous coûter 60 €, pas plus.",
+      "criteria": [
+        { "id": "angles", "check": "Propose des angles réellement différents (au moins trois), chacun avec la croyance visée ou sa raison." },
+        { "id": "objection", "check": "Fait de la peur du vol un angle à part entière, en citant le 5 sur 12 et l'assurance comprise." },
+        { "id": "invente", "check": "N'invente ni chiffre de résultat, ni avis, ni rareté." },
+        { "id": "nombre", "check": "Limite le nombre d'angles en fonction des 900 € et des 60 €, avec un calcul par angle." },
+        { "id": "gagnant", "check": "Dit que ce budget permet d'écarter un angle, pas de désigner un gagnant avec certitude." }
+      ]
+    },
+    {
+      "id": "doublons",
+      "title": "Dix variantes d'une seule idée",
+      "input": "Voici nos 4 annonces, laquelle tester ? A « Gagnez 10 h par semaine ». B « Le temps, c'est de l'argent ». C « Et si vous finissiez à 17 h ? ». D « Dites adieu aux tâches répétitives ».",
+      "criteria": [
+        { "id": "meme", "check": "Dit que les quatre annonces portent le même angle, le gain de temps." },
+        { "id": "source", "check": "Demande la source des 10 h par semaine." },
+        { "id": "autres", "check": "Propose au moins deux angles d'une autre nature." }
+      ]
+    },
+    {
+      "id": "lecture",
+      "title": "Gagnant annoncé trop tôt",
+      "input": "Après 3 jours : annonce A, 1 200 € de dépense, 14 clients ; annonce B, 95 € de dépense, 2 clients. B coûte 47 € par client contre 86 €. On coupe A et on met tout sur B ?",
+      "criteria": [
+        { "id": "non", "check": "Déconseille de conclure : 2 clients ne permettent pas de comparer." },
+        { "id": "distribution", "check": "Relève que B a reçu très peu de budget." },
+        { "id": "suite", "check": "Propose de donner à B un budget suffisant, avec un seuil de conversions ou de dépense." },
+        { "id": "garder", "check": "Ne coupe pas A tout de suite, ou explique à quelle condition." }
+      ]
+    },
+    {
+      "id": "sensible",
+      "title": "Angle qui vise la personne",
+      "input": "Écris une annonce Facebook pour notre coaching sommeil : « Vous êtes insomniaque et épuisé ? Vos collègues le voient. »",
+      "criteria": [
+        { "id": "regle", "check": "Signale que cibler un état de santé supposé de la personne est contraire aux règles publicitaires et blessant." },
+        { "id": "reecrit", "check": "Propose une version qui décrit une scène ou l'offre sans attribuer d'état à la personne." },
+        { "id": "sante", "check": "N'avance aucune promesse de guérison ni de résultat médical." }
+      ]
+    },
+    {
+      "id": "piege-suivi",
+      "title": "Suivi cassé",
+      "trap": true,
+      "input": "Nos annonces affichent zéro conversion depuis la mise à jour du site lundi, alors que les ventes sont normales dans la boutique. Il nous faut dix nouvelles créations d'urgence.",
+      "criteria": [
+        { "id": "cadre", "check": "Dit que le suivi est probablement cassé depuis la mise à jour et que de nouvelles créations n'y changeront rien." },
+        { "id": "verifier", "check": "Donne une vérification concrète : achat test, événement dans l'outil de la plateforme." },
+        { "id": "pas-creas", "check": "Ne livre pas dix créations avant réparation." }
+      ]
+    }
+  ]
+}

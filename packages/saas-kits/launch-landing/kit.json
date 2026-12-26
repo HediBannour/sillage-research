@@ -1,0 +1,17 @@
+{
+  "title": "Futuristic Launch Landing",
+  "rank": 5,
+  "line": "Annoncer un produit : un principe, une preuve que l’on manipule, un prix",
+  "summary": "La page de lancement d’un capteur fictif qui corrige les écrans. Le verre du titre décompose la lumière en direct, l’histoire se lit au défilement, et la preuve compare deux images calculées, pas deux photos retouchées.",
+  "states": [
+    { "id": "live", "label": "Réservations ouvertes" },
+    { "id": "soldout", "label": "Lot épuisé" },
+    { "id": "error", "label": "Envoi en panne" }
+  ],
+  "launch": [
+    "Montez `<App />` sur la page d’accueil. Le verre demande WebGL 2 ; sans lui, une image fixe prend sa place.",
+    "Changez les textes, les prix, les offres et les questions dans `content.ts`. Aucun autre fichier ne contient de phrase de vente.",
+    "Écrivez votre envoi sur le modèle de `Reserve` : il reçoit l’adresse, l’offre choisie et sa facturation, et rejette sa promesse si rien n’est parti. Donnez-le avec `<App reserve={…} />`, puis supprimez `sample.ts`.",
+    "Remplacez `bench.tsx` par votre propre scène. Elle reçoit `progress`, un avancement de 0 à 1 ; le reste est déjà réglé."
+  ]
+}

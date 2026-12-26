@@ -1,0 +1,41 @@
+{
+  "title": "Estafette",
+  "line": "Neuf lettres, trois touches, un chronomètre",
+  "summary": "Page d’accueil d’une messagerie rapide. L’écran est coupé en deux, neuf heures d’un côté, dix heures de l’autre ; on trie de vraies lettres au clavier, le cachet tombe, et le chronomètre dit ce qu’il reste de l’heure.",
+  "group": "work",
+  "rank": 5,
+  "hero": "compare",
+  "moods": [
+    "light",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Superhuman",
+    "href": "https://superhuman.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "La promesse est une durée",
+      "text": "Superhuman annonce des heures gagnées chaque semaine sur le courrier. Ici, aucune promesse : la page mesure votre propre rythme et en déduit ce qui reste de l’heure."
+    },
+    {
+      "part": "demo",
+      "title": "Une lettre à la fois",
+      "text": "Ses images font flotter une seule carte du produit devant un grand ciel. Ici, une seule enveloppe tient le milieu, à cheval entre l’avant et l’après."
+    },
+    {
+      "part": "extra",
+      "title": "Le calme entre deux passages",
+      "text": "Sa page vend du temps sans interruption. Ici, un curseur fixe le nombre de tournées du facteur, et l’attente moyenne d’une lettre se calcule sous les yeux."
+    }
+  ],
+  "mood": "Encre bleue et cachet orange, casiers de tri, lettres hautes et serrées. Une poste qui ouvre tôt.",
+  "motion": "Une lettre reste la même du tas au casier. Le cachet la frappe, puis elle part.",
+  "niche": "Messagerie professionnelle au clavier",
+  "uses": [
+    "Une messagerie ou une boîte partagée",
+    "Un outil de tri à la chaîne",
+    "Un produit qui se juge à la vitesse"
+  ]
+}

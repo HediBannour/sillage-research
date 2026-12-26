@@ -1,0 +1,31 @@
+{
+  "title": "Sparkline Metric",
+  "summary": "Un chiffre et d'où il vient : la valeur, l'écart avec la période d'avant, et une courbe que l'on peut relire point par point.",
+  "tags": [
+    "mesure",
+    "pointeur",
+    "clavier"
+  ],
+  "when": "En tête d'un tableau de bord, pour trois ou quatre mesures que l'on surveille vraiment.",
+  "avoid": "Comparer plusieurs séries entre elles, ou lire une valeur sur un axe : il faut un vrai graphique.",
+  "detail": "La période précédente est tracée en pointillé derrière la courbe : l'écart se voit autant qu'il se lit. Au survol, le chiffre, la date et l'écart deviennent ceux du point visé, sans bulle qui cache la courbe.",
+  "a11y": "La courbe est un curseur : flèches pour passer d'un point à l'autre, avec date et valeur annoncées. Une flèche et un signe doublent la couleur de l'écart.",
+  "keyboard": [
+    [
+      "← →",
+      "Point précédent ou suivant"
+    ],
+    [
+      "Début, Fin",
+      "Premier ou dernier point"
+    ],
+    [
+      "Échap",
+      "Revient au résumé"
+    ]
+  ],
+  "usage": "<SparklineMetric title=\"Inscriptions\" data={days} previous={before} summary=\"sum\" note=\"Sur les 30 jours d'avant\" />",
+  "line": "Un chiffre, et d'où il vient",
+  "group": "suivre",
+  "rank": 20
+}

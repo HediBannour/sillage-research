@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "engine-shifty",
+  "type": "registry:item",
+  "title": "Shifty",
+  "description": "The way from one number to another, with a duration and a curve. Nothing more.",
+  "categories": [
+    "engines",
+    "interface"
+  ],
+  "dependencies": [
+    "shifty"
+  ],
+  "files": [
+    {
+      "path": "packages/motion-hub/shifty/counter-tween.ts",
+      "type": "registry:file",
+      "target": "sillage/recipes/shifty/counter-tween.ts",
+      "content": "/** A total that changes. Shifty gives the number of the moment: you write it, with its unit. */\nconst TOTALS = [12840, 48210, 31975];\n\nexport async function mount(host: HTMLElement, { still = false } = {}): Promise<() => void> {\n  const { tween } = await import(\"shifty\");\n  const euros = new Intl.NumberFormat(\"en-US\", { style: \"currency\", currency: \"EUR\", maximumFractionDigits: 0 });\n  host.innerHTML = `<div style=\"display:grid;gap:1.25rem;justify-items:center;margin:auto\">\n    <output style=\"font-size:clamp(2.4rem,9vw,4.2rem);font-weight:500;letter-spacing:-.04em;font-variant-numeric:tabular-nums\">${euros.format(TOTALS[0] ?? 0)}</output>\n    <div style=\"display:flex;gap:.5rem\">${[\"October\", \"November\", \"December\"].map((m, i) => `<button type=\"button\" aria-pressed=\"${i === 0}\" style=\"min-height:2.5rem;padding-inline:1rem;border:1px solid color-mix(in oklab,currentColor 25%,transparent);border-radius:8px;font-size:.875rem;font-weight:500;color:inherit\">${m}</button>`).join(\"\")}</div></div>`;\n  const figure = host.querySelector(\"output\") as HTMLOutputElement;\n  const buttons = [...host.querySelectorAll(\"button\")];\n  let now = TOTALS[0] ?? 0;\n  let running: ReturnType<typeof tween> | null = null;\n  buttons.forEach((button, i) => {\n    button.onclick = () => {\n      buttons.forEach((b) => b.setAttribute(\"aria-pressed\", String(b === button)));\n      running?.stop();\n      // It starts again from the number shown, not from the previous total: a quick click causes no jump.\n      running = tween({\n        from: { total: now },\n        to: { total: TOTALS[i] ?? 0 },\n        duration: still ? 0 : 900,\n        easing: \"easeOutQuart\",\n        render: (state) => {\n          now = Number(state.total);\n          figure.textContent = euros.format(Math.round(now));\n        },\n      });\n    };\n  });\n  return () => {\n    running?.stop();\n    host.replaceChildren();\n  };\n}\n"
+    },
+    {
+      "path": "packages/motion-hub/shifty/scrub-tween.ts",
+      "type": "registry:file",
+      "target": "sillage/recipes/shifty/scrub-tween.ts",
+      "content": "/** An animation you hold in your hand. `seek` puts the tween at a moment: ideal to tune a curve. */\nconst EASINGS = [\"linear\", \"easeOutQuad\", \"easeInOutQuart\", \"easeOutBounce\"] as const;\n\nexport async function mount(host: HTMLElement): Promise<() => void> {\n  const { Tweenable } = await import(\"shifty\");\n  host.innerHTML = `<div style=\"display:grid;gap:1.4rem;width:min(32rem,100%);margin:auto\">\n    ${EASINGS.map((name) => `<div style=\"display:grid;grid-template-columns:8.5rem 1fr;align-items:center;gap:1rem;font-size:.875rem\"><span style=\"opacity:.7\">${name}</span><span style=\"position:relative;height:14px;border-bottom:1px solid color-mix(in oklab,currentColor 18%,transparent)\"><i style=\"position:absolute;top:0;left:0;width:14px;height:14px;border-radius:9px;background:currentColor\"></i></span></div>`).join(\"\")}\n    <label style=\"display:grid;gap:.6rem;font-size:.875rem\">Moment <input type=\"range\" min=\"0\" max=\"1000\" value=\"380\" style=\"width:100%;accent-color:currentColor\"></label></div>`;\n  const dots = [...host.querySelectorAll(\"i\")];\n  const knob = host.querySelector(\"input\") as HTMLInputElement;\n  const tweens = EASINGS.map((easing, i) =>\n    new Tweenable().setConfig({\n      from: { left: 0 },\n      to: { left: 100 },\n      duration: 1000,\n      easing,\n      render: ({ left }) => dots[i]?.style.setProperty(\"left\", `calc((100% - 14px) * ${Number(left) / 100})`),\n    }),\n  );\n  const show = () => tweens.forEach((t) => void t.seek(Number(knob.value)));\n  knob.oninput = show;\n  show();\n  return () => {\n    tweens.forEach((t) => t.stop());\n    host.replaceChildren();\n  };\n}\n"
+    }
+  ],
+  "meta": {
+    "family": "engines",
+    "group": "Interface and interpolation",
+    "file": "packages/motion-hub/shifty/fiche.json",
+    "homepage": "https://github.com/jeremyckahn/shifty",
+    "license": "MIT",
+    "version": "3.0.9",
+    "line": "A number, a duration, a curve",
+    "limits": [
+      "Interpolates numbers, units and hexadecimal colors, but writes nothing on screen: that is up to you.",
+      "Changing the target on the way starts again from zero speed: prefer Ola for a moving target."
+    ],
+    "recipes": [
+      "A total that changes",
+      "An animation held by hand"
+    ],
+    "prompt": "Use Shifty (MIT, https://github.com/jeremyckahn/shifty) in this project. The way from one number to another, with a duration and a curve. Nothing more.\nInstall: npm install shifty@3.0.9. Load it on demand with import(), never in the first file of the page.\nGood to know:\n- Interpolates numbers, units and hexadecimal colors, but writes nothing on screen: that is up to you.\n- Changing the target on the way starts again from zero speed: prefer Ola for a moving target.\nStarting recipe: {{recette}}\nRespect prefers-reduced-motion and stop every loop when the element leaves the screen.",
+    "defaults": "A total that changes (packages/motion-hub/shifty/counter-tween.ts)"
+  }
+}

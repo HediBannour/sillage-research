@@ -1,0 +1,41 @@
+{
+  "title": "Gazette",
+  "line": "Écrivez une fois, paraissez partout",
+  "summary": "Page d’accueil d’un outil de publication indépendante. On écrit un titre, la rotative le compose et l’imprime sur une bande de papier qui file entre ses cylindres ; le site, la lettre et le flux reçoivent le même article.",
+  "group": "commerce",
+  "rank": 5,
+  "hero": "editorial",
+  "moods": [
+    "light",
+    "editorial"
+  ],
+  "inspired": {
+    "name": "Ghost",
+    "href": "https://ghost.org"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "La promesse, puis la machine",
+      "text": "Ghost écrit sa phrase au milieu d’une page blanche et montre son écran juste dessous. Ici, la phrase a la largeur d’une une, et dessous tourne une vraie rotative."
+    },
+    {
+      "part": "demo",
+      "title": "Le réglage à côté du résultat",
+      "text": "Ghost place les réglages d’un site contre le site lui-même, qui change à vue. Ici, on tape un titre, et il se recompose ligne par ligne sur le papier qui passe."
+    },
+    {
+      "part": "features",
+      "title": "Le site et la lettre, un seul texte",
+      "text": "Publier sur le web et par courriel tient chez eux dans le même éditeur. Ici, un article sort en trois formes côte à côte : la page, le courriel, le flux."
+    }
+  ],
+  "mood": "Blanc de papier, vert d’imprimerie, un romain étroit qui prend toute la place. L’odeur de l’encre en moins.",
+  "motion": "La bande de papier avance au pas, s’emballe quand on publie, puis se calme. Le reste de la page se tient comme un journal plié.",
+  "niche": "Publication et abonnements pour journalistes",
+  "uses": [
+    "Un média indépendant",
+    "Un outil de blog et de lettre d’information",
+    "Un éditeur de textes"
+  ]
+}

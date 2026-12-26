@@ -1,0 +1,16 @@
+{
+  "title": "Scatter Chart",
+  "summary": "Deux mesures par point. Il isole ceux qu'aucun autre ne bat, et dit pour chacun des autres qui fait mieux que lui.",
+  "line": "Il montre ce que rien ne bat",
+  "group": "comparer",
+  "rank": 36,
+  "span": 2,
+  "tags": ["mesure", "pointeur", "clavier"],
+  "when": "Choisir entre dix et quelques centaines d'options sur deux critères qui s'opposent : prix et qualité, vitesse et précision.",
+  "avoid": "Une évolution dans le temps : Line Chart. Plus de deux critères pour deux ou trois options : Radar Chart.",
+  "detail": "La limite est un escalier, pas une courbe : entre deux points, rien ne prouve qu'un intermédiaire existe. Les noms se posent d'eux-mêmes là où ils ne touchent rien ; ceux qui n'ont pas de place se lisent en visant.",
+  "a11y": "Gauche et droite suivent l'axe du bas, haut et bas l'autre. Chaque point est lu avec ses deux valeurs, et celui qui le bat.",
+  "keyboard": [["← →", "Point voisin sur l'axe du bas"], ["↑ ↓", "Point voisin sur l'autre axe"], ["Début, Fin", "Premier, dernier"], ["Entrée", "Choisir, si les points mènent quelque part"], ["Échap", "Revenir au repos"]],
+  "usage": "<ScatterChart title=\"Prix et autonomie\" data={headsets} x={{ label: \"Prix\", betterWhen: \"lower\" }} y={{ label: \"Autonomie\", betterWhen: \"higher\" }} defaultFrontier />",
+  "mini": { "width": 780, "zoom": 0.86 }
+}

@@ -1,0 +1,35 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "set-portfolio",
+  "type": "registry:block",
+  "title": "Un portfolio en mouvement",
+  "description": "Un showreel par chapitres, des projets que l'on parcourt, un mur entier.",
+  "categories": [
+    "sets"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/reel-player",
+    "HediBannour/sillage-research/project-index",
+    "HediBannour/sillage-research/reel-wall",
+    "HediBannour/sillage-research/project-deck",
+    "HediBannour/sillage-research/reading-light",
+    "HediBannour/sillage-research/grain-veil"
+  ],
+  "docs": "6 pièces installées dans components/sillage. Chacune a son exemple sur sa fiche.",
+  "meta": {
+    "family": "sets",
+    "file": "sillage.config.json",
+    "line": "Un showreel par chapitres, des projets que l'on parcourt, un mur entier.",
+    "pieces": [
+      "reel-player",
+      "project-index",
+      "reel-wall",
+      "project-deck",
+      "reading-light",
+      "grain-veil"
+    ],
+    "when": "Un écran qui réunit 6 pièces faites pour aller ensemble.",
+    "prompt": "Construis cet écran avec 6 pièces de Sillage Research (licence MIT), dans ce projet React 19 et Tailwind v4 : un portfolio en mouvement. Un showreel par chapitres, des projets que l'on parcourt, un mur entier.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/set-portfolio\n- ReelPlayer, import { ReelPlayer } from \"@/components/sillage/sections/reel-player\". Un showreel en chapitres. Le temps se voit, on saute d'un travail à l'autre, et une touche arrête tout.\n- ProjectIndex, import { ProjectIndex } from \"@/components/sillage/sections/project-index\". Une liste de noms. L'image du projet suit la main, et glisse au suivant comme une pellicule.\n- ReelWall, import { ReelWall } from \"@/components/sillage/sections/reel-wall\". Un mur de travaux, vu de biais, qui défile lentement. Celui que l'on approche se détache, et tout s'arrête pour lui.\n- ProjectDeck, import { ProjectDeck } from \"@/components/sillage/sections/project-deck\". Un paquet de cartes. On écarte la première d'un geste, elle repasse dessous, et la suivante attendait.\n- ReadingLight, import { ReadingLight } from \"@/components/sillage/sections/reading-light\". Une phrase qui s'éclaire mot à mot au rythme du défilement. Éteinte, elle se lit déjà.\n- GrainVeil, import { GrainVeil } from \"@/components/sillage/effects/grain-veil\". Un grain de pellicule posé sur ce que vous voulez, en CSS seul. Il casse les bandes d'un dégradé et donne une matière à un aplat.\nDécide d'abord ce que la personne vient faire sur cet écran, et mets-le en premier. Remplace les données d'exemple par celles du projet, sans inventer ni nom ni chiffre. Vérifie l'écran à 320 px, au clavier, en clair et en sombre.",
+    "defaults": "- ceux d'origine"
+  }
+}

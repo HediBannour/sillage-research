@@ -1,0 +1,179 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "pricing-switcher",
+  "type": "registry:component",
+  "title": "Pricing Switcher",
+  "description": "Plans side by side, monthly or yearly. On switching, only the figures move, and the saving is written in full.",
+  "categories": [
+    "interactions",
+    "formulaire",
+    "texte",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/pricing-switcher.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/pricing-switcher.tsx",
+      "content": "\"use client\";\n\nimport { useId, type ComponentProps, type ReactNode } from \"react\";\n\nexport type BillingPeriod = \"month\" | \"year\";\n\nexport interface PricingPlan {\n  id: string;\n  name: string;\n  /** Who the plan is for, in one sentence. */\n  audience: string;\n  /** Price per month, paid every month. */\n  monthly: number;\n  /** Price per month, paid yearly. */\n  yearly: number;\n  features: readonly string[];\n  /** Text of the button. */\n  action: string;\n}\n\nexport interface PricingSwitcherProps extends Omit<ComponentProps<\"div\">, \"children\"> {\n  /** The plans, from the smallest to the largest. */\n  plans: readonly PricingPlan[];\n  /** Period shown: monthly or yearly. */\n  period: BillingPeriod;\n  /** Called when the person changes the period. */\n  onPeriodChange: (period: BillingPeriod) => void;\n  /** Called with the chosen plan. */\n  onChoose: (id: string) => void;\n  /** Plan put forward. Only one, or none. */\n  featured?: string;\n  /** What is true of the monthly plan, written under its price: “no commitment”. Nothing by default. */\n  monthlyTerms?: string;\n  /** @default \"EUR\" */\n  currency?: string;\n  /** @default \"en-US\" */\n  locale?: string;\n  /** Interface texts. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  billing: \"Billing\",\n  month: \"Monthly\",\n  year: \"Yearly\",\n  upTo: (percent: string) => `Save up to ${percent} with yearly billing`,\n  perMonth: \"per month\",\n  free: \"forever\",\n  yearly: (total: string, saved: string | null) => (saved ? `${total} a year, ${saved} less` : `${total} a year`),\n};\n\n/** Plans side by side, monthly or yearly. On switching, only the figures move, and the saving is written in full. */\nexport function PricingSwitcher({ plans, period, onPeriodChange, onChoose, featured, monthlyTerms, currency = \"EUR\", locale = \"en-US\", labels, className = \"\", ...rest }: PricingSwitcherProps) {\n  const words = { ...LABELS, ...labels };\n  const id = useId();\n  const money = (value: number) => new Intl.NumberFormat(locale, { style: \"currency\", currency, minimumFractionDigits: Number.isInteger(value) ? 0 : 2 }).format(value);\n  const best = Math.max(0, ...plans.map((p) => (p.monthly ? Math.round((1 - p.yearly / p.monthly) * 100) : 0)));\n  const percent = new Intl.NumberFormat(locale, { style: \"percent\" }).format(best / 100);\n  return (\n    <div {...rest} className={`@container text-(--sr-ink) ${className}`}>\n      <fieldset className=\"mb-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-(length:--sr-text-sm)/[1.45]\">\n        <legend className=\"sr-only\">{words.billing}</legend>\n        <span className=\"relative inline-grid grid-cols-2 rounded-(--sr-radius-control) border border-(--sr-rule-strong) p-1\">\n          <span aria-hidden=\"true\" className={`absolute inset-y-1 start-1 w-[calc(50%-4px)] rounded-(--sr-radius-inner) bg-(--sr-lift) forced-colors:bg-[Highlight] transition-[translate] duration-(--sr-dur-base) ease-(--sr-ease-enter) ${period === \"year\" ? \"translate-x-full rtl:-translate-x-full\" : \"\"}`} />\n          {([\"month\", \"year\"] as const).map((value) => (\n            <label key={value} className=\"relative grid min-h-9 cursor-pointer place-items-center rounded-(--sr-radius-inner) px-4 font-medium text-(--sr-ink-2) has-checked:text-(--sr-ink) forced-colors:has-checked:text-[HighlightText] has-focus-visible:outline-2 has-focus-visible:outline-(--sr-mark)\">\n              <input type=\"radio\" name={id} checked={period === value} onChange={() => onPeriodChange(value)} className=\"sr-only\" />\n              {words[value]}\n            </label>\n          ))}\n        </span>\n        {best > 0 && <span className=\"text-(--sr-ink-2)\">{words.upTo(percent)}</span>}\n      </fieldset>\n      <ul className=\"grid divide-(--sr-rule) border-y border-(--sr-rule) max-@2xl:divide-y @2xl:auto-cols-fr @2xl:grid-flow-col @2xl:divide-x\">\n        {plans.map((plan) => {\n          const price = period === \"year\" ? plan.yearly : plan.monthly;\n          const saved = (plan.monthly - plan.yearly) * 12;\n          return (\n            <li key={plan.id} className={`grid grid-rows-[auto_auto_auto_1fr] p-6 ${plan.id === featured ? \"bg-(--sr-surface)\" : \"\"}`}>\n              <h3 className=\"text-(length:--sr-text-lg)/[1.4] font-medium\">{plan.name}</h3>\n              <p className=\"mt-1 min-h-10 text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2)\">{plan.audience}</p>\n              <div className=\"mt-5\">\n                <p className=\"flex items-baseline gap-1.5\">\n                  <Price text={money(price)} />\n                  <span className=\"text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2)\">{price ? words.perMonth : words.free}</span>\n                </p>\n                {/* The line always exists: nothing moves down when the period changes. */}\n                <p className=\"mt-1 min-h-5 text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2)\">{price === 0 ? \"\" : period === \"year\" ? words.yearly(money(plan.yearly * 12), saved > 0 ? money(saved) : null) : monthlyTerms}</p>\n                <button\n                  type=\"button\"\n                  onClick={() => onChoose(plan.id)}\n                  className={`mt-5 min-h-11 w-full rounded-(--sr-radius-control) px-4 text-(length:--sr-text-sm)/[1.45] font-medium outline-(--sr-mark) outline-offset-2 focus-visible:outline-2 ${plan.id === featured ? \"bg-(--sr-mark) text-(--sr-on-mark) hover:bg-(--sr-mark-hover)\" : \"border border-(--sr-rule-strong) hover:border-(--sr-edge) hover:bg-(--sr-lift)\"}`}\n                >\n                  {plan.action}\n                </button>\n              </div>\n              <ul className=\"mt-6 grid content-start gap-2 text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2)\">\n                {plan.features.map((feature) => (\n                  <li key={feature} className=\"flex gap-2.5\">\n                    <svg viewBox=\"0 0 16 16\" className=\"mt-1 size-3 shrink-0 text-(--sr-ink-3)\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.8\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 8.5l3.5 3.5L13 4.5\" /></svg>\n                    {feature}\n                  </li>\n                ))}\n              </ul>\n            </li>\n          );\n        })}\n      </ul>\n    </div>\n  );\n}\n\n/** Each digit rolls to the new one, in its place. The rest of the price does not move. */\nfunction Price({ text }: { text: string }): ReactNode {\n  const signs = [...text];\n  return (\n    <span dir=\"ltr\" className=\"text-(length:--sr-text-2xl)/[1.08] font-medium tracking-tight tabular-nums\">\n      <span className=\"sr-only\">{text}</span>\n      <span aria-hidden=\"true\" className=\"inline-flex\">\n        {signs.map((sign, i) => {\n          // Counted from the right: units stay units when a digit is added.\n          const key = signs.length - i;\n          if (!/\\d/.test(sign)) return <span key={key} className=\"whitespace-pre\">{sign}</span>;\n          return (\n            <span key={key} className=\"relative h-[1.08em] overflow-hidden\">\n              <span className=\"invisible\">0</span>\n              <span className=\"absolute inset-x-0 top-0 grid transition-[translate] duration-(--sr-dur-slow) ease-(--sr-ease-enter)\" style={{ translate: `0 ${-10 * Number(sign)}%` }}>\n                {Array.from({ length: 10 }, (_, n) => <span key={n} className=\"h-[1.08em]\">{n}</span>)}\n              </span>\n            </span>\n          );\n        })}\n      </span>\n    </span>\n  );\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-lg": "1.1875rem",
+        "--sr-text-2xl": "2.25rem",
+        "--sr-radius-inner": "4px",
+        "--sr-radius-control": "8px",
+        "--sr-dur-base": "230ms",
+        "--sr-dur-slow": "380ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-surface": "#fafafb",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-surface": "#fafafb",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-surface": "#0b0b0d",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-mark-hover": "#d2d2d8",
+        "--sr-on-mark": "#050505"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms",
+          "--sr-dur-slow": "120ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms",
+        "--sr-dur-slow": "120ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Show and convince",
+    "file": "packages/ui/interactions/pricing-switcher.tsx",
+    "export": "PricingSwitcher",
+    "line": "Only the figures move",
+    "when": "A pricing page with two to four plans and two payment rhythms.",
+    "avoid": "A custom quote or usage-based price: a calculator tells the truth, a grid does not.",
+    "weight": {
+      "first": 1.7
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "plans",
+        "type": "readonly PricingPlan[]",
+        "required": true,
+        "description": "The plans, from the smallest to the largest."
+      },
+      {
+        "name": "period",
+        "type": "BillingPeriod",
+        "required": true,
+        "description": "Period shown: monthly or yearly."
+      },
+      {
+        "name": "onPeriodChange",
+        "type": "(period: BillingPeriod) => void",
+        "required": true,
+        "description": "Called when the person changes the period."
+      },
+      {
+        "name": "onChoose",
+        "type": "(id: string) => void",
+        "required": true,
+        "description": "Called with the chosen plan."
+      },
+      {
+        "name": "featured",
+        "type": "string",
+        "required": false,
+        "description": "Plan put forward. Only one, or none."
+      },
+      {
+        "name": "monthlyTerms",
+        "type": "string",
+        "required": false,
+        "description": "What is true of the monthly plan, written under its price: “no commitment”. Nothing by default."
+      },
+      {
+        "name": "currency",
+        "type": "string",
+        "required": false,
+        "default": "\"EUR\"",
+        "description": "Currency, as a three-letter code."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": "\"en-US\"",
+        "description": "Language of numbers and dates."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Interface texts."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "PricingPlan",
+        "code": "interface PricingPlan {\n  id: string;\n  name: string;\n  /** Who the plan is for, in one sentence. */\n  audience: string;\n  /** Price per month, paid every month. */\n  monthly: number;\n  /** Price per month, paid yearly. */\n  yearly: number;\n  features: readonly string[];\n  /** Text of the button. */\n  action: string;\n}"
+      },
+      {
+        "name": "BillingPeriod",
+        "code": "type BillingPeriod = \"month\" | \"year\";"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  billing: \"Billing\",\n  month: \"Monthly\",\n  year: \"Yearly\",\n  upTo: (percent: string) => `Save up to ${percent} with yearly billing`,\n  perMonth: \"per month\",\n  free: \"forever\",\n  yearly: (total: string, saved: string | null) => (saved ? `${total} a year, ${saved} less` : `${total} a year`),\n};"
+      }
+    ],
+    "usage": "<PricingSwitcher plans={plans} period={period} onPeriodChange={setPeriod} onChoose={subscribe} />",
+    "prompt": "Add PricingSwitcher (Sillage Research) to this React 19 and Tailwind v4 project. Plans side by side, monthly or yearly. On switching, only the figures move, and the saving is written in full.\nFile: packages/ui/interactions/pricing-switcher.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/pricing-switcher\nImport: import { PricingSwitcher } from \"@/components/sillage/interactions/pricing-switcher\"\nProps: plans: readonly PricingPlan[]; period: BillingPeriod; onPeriodChange: (period: BillingPeriod) => void; onChoose: (id: string) => void; featured?: string; monthlyTerms?: string; currency?: string; locale?: string; labels?: Partial<typeof LABELS>; className?: string\nChosen settings:\n{{reglages}}\nUse it when: A pricing page with two to four plans and two payment rhythms.\nAvoid it when: A custom quote or usage-based price: a calculator tells the truth, a grid does not.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- currency: \"EUR\"\n- locale: \"en-US\""
+  }
+}

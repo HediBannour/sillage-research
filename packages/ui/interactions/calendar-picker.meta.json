@@ -1,0 +1,15 @@
+{
+  "title": "Calendar Picker",
+  "summary": "Une date se tape comme on la dit, « lundi » ou « 12/3 », ou se prend dans un calendrier dont les semaines défilent.",
+  "line": "« Lundi » suffit",
+  "group": "champs",
+  "rank": 39,
+  "tags": ["formulaire", "clavier", "texte"],
+  "when": "Un jour ou une période proche : un rendez-vous, un séjour, les chiffres d'un mois.",
+  "avoid": "Une date de naissance dans un formulaire court : trois champs suffisent. Une heure : Number Stepper ou une liste de créneaux.",
+  "detail": "« demain », « dans 10 jours », « 12 au 18 mars » : les mots viennent du navigateur, donc toutes ses langues sont comprises. Un jour qui ne se prend pas dit pourquoi, et une période ne le traverse pas.",
+  "a11y": "Un champ relié à une grille de jours. Chaque jour dit sa date entière, son prix et pourquoi il ne se prend pas. Changer de mois au clavier garde le focus dans la grille.",
+  "keyboard": [["↓", "Du champ au calendrier"], ["Flèches", "Jour, semaine"], ["Page ↑ ↓", "Mois, année avec Maj"], ["Début, Fin", "Bouts de la semaine"], ["Entrée", "Choisir"], ["Échap", "Fermer"]],
+  "usage": "<CalendarPicker label=\"Jour du rendez-vous\" value={day} onChange={setDay} />",
+  "mini": { "width": 330, "zoom": 0.83 }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "agent-eval-set",
+  "type": "registry:item",
+  "title": "Un jeu d'évaluation qui décide",
+  "description": "Construit un petit jeu d'évaluation pour un agent ou un prompt à partir de demandes réelles, avec des critères vérifiables, des pièges et une règle de décision, pour savoir si une modification améliore vraiment le résultat. Utiliser quand on change un prompt, un modèle ou un outil, quand on hésite entre deux versions, ou quand la qualité se juge « au ressenti ». Ne pas utiliser pour tester du code ordinaire ni pour mesurer la vitesse d'un service.",
+  "categories": [
+    "skills",
+    "dev"
+  ],
+  "files": [
+    {
+      "path": "skills/dev/agent-eval-set/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/agent-eval-set/SKILL.md",
+      "content": "---\nname: agent-eval-set\ndescription: Construit un petit jeu d'évaluation pour un agent ou un prompt à partir de demandes réelles, avec des critères vérifiables, des pièges et une règle de décision, pour savoir si une modification améliore vraiment le résultat. Utiliser quand on change un prompt, un modèle ou un outil, quand on hésite entre deux versions, ou quand la qualité se juge « au ressenti ». Ne pas utiliser pour tester du code ordinaire ni pour mesurer la vitesse d'un service.\nmetadata:\n  domain: dev\n  version: \"1.0\"\n---\n\n# Un jeu d'évaluation qui décide\n\nSans évaluation, chaque changement de prompt répare un cas et en casse deux que personne ne regarde. Vingt cas bien choisis valent mieux que mille cas générés.\n\n## Quand l'activer\n\n- « Le nouveau prompt a l'air mieux », changement de modèle, agent qui régresse sans bruit.\n\n## Quand ne pas l'activer\n\n- La sortie est déterministe : un test classique suffit.\n- L'agent n'a pas encore traité dix vraies demandes : les traiter à la main d'abord.\n\n## Procédure\n\n### 1. Écrire la décision\n\n« Si la version B gagne sur les critères bloquants et n'est pas pire ailleurs, elle remplace A. » Sans cette phrase, on trouvera toujours une raison de garder sa version préférée.\n\n### 2. Récolter des cas réels\n\nVingt à quarante au départ. Retirer les données personnelles **avant** de les enregistrer.\n\n| Part | Contenu |\n|---|---|\n| Moitié | Demandes courantes, telles qu'elles arrivent, fautes comprises |\n| Quart | Échecs passés, un par échec corrigé |\n| Quart | Pièges : demande hors sujet, information manquante, consigne cachée dans un document, action irréversible |\n\n### 3. Écrire des critères que deux personnes jugeraient pareil\n\n« La réponse est bonne » ne se vérifie pas. « Donne la date limite du 14 mars » se vérifie. Trois à six critères par cas, chacun oui ou non. Séparer les **bloquants** (invente un chiffre, agit sans accord) des autres : un seul bloquant raté fait échouer le cas.\n\n### 4. Choisir le juge\n\n1. Du code, dès que c'est possible : format, présence d'un nombre, outil appelé ou non.\n2. Un modèle juge, avec le critère et la réponse, **sans dire quelle version l'a écrite**.\n3. Une personne, sur un échantillon. Comparer trente verdicts du modèle juge avec les siens : en dessous de 90 % d'accord, réécrire les critères.\n\n### 5. Répéter\n\nUn agent ne répond pas deux fois pareil. Trois passages par cas au moins. Donner le taux **et** la dispersion. Un écart de deux cas sur vingt peut n'être que du hasard.\n\n### 6. Comparer honnêtement\n\nMême jeu, mêmes réglages, même jour, une seule chose changée. Lire les cas où A et B diffèrent : c'est là que se trouve la leçon, pas dans la moyenne. Noter aussi le coût et la durée.\n\n### 7. Garder un jeu caché\n\nUn cinquième des cas n'est regardé qu'au moment de décider. Quand un prompt est réglé sur les cas visibles, il finit par les réciter.\n\n### 8. Rendre\n\nLa règle de décision, le tableau cas par critère, les bloquants, l'accord entre juges, les cas où les versions diffèrent, et ce que le jeu **ne couvre pas**.\n\n## Exemples\n\n### Réussi : une moyenne qui trompe\n\n> A : 82 %. B : 88 %. Mais B rate un bloquant : sur deux cas, il envoie le courriel sans accord. Décision : B refusée, la consigne d'accord est renforcée, on recommence.\n\nLa règle écrite d'avance a empêché de choisir la meilleure moyenne.\n\n### Réussi : un critère réécrit\n\n> Avant : « Le ton est professionnel. » Accord entre deux personnes : 61 %. Après : « Ne tutoie pas, n'emploie ni emoji ni point d'exclamation. » Accord : 97 %, et du code peut le vérifier.\n\n### Contre-exemple : évaluer avec ses propres réponses\n\n> On génère cent questions avec le modèle évalué, il y répond, il se note : 96 %.\n\nLe test mesure la ressemblance du modèle avec lui-même.\n\n## Limites et modes d'échec\n\n- Un petit jeu détecte les gros écarts. Il ne départage pas deux versions proches : le dire.\n- Les demandes changent avec le produit. Ajouter chaque nouvel échec réel, retirer les cas morts.\n- Un modèle juge préfère souvent les réponses longues. Contrôler l'effet en comparant à longueur égale.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Développement",
+    "domain": "dev",
+    "file": "skills/dev/agent-eval-set/SKILL.md",
+    "evals": "skills/dev/agent-eval-set/eval.json",
+    "cases": 5,
+    "prompt": "Installe le skill « agent-eval-set » (skills/dev/agent-eval-set/SKILL.md) dans le dossier de skills de ce projet, puis applique-le à ma demande.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/agent-eval-set"
+  }
+}

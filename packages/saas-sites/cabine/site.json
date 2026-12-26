@@ -1,0 +1,41 @@
+{
+  "title": "Cabine",
+  "line": "Le réseau lâche, la prise tient",
+  "summary": "Page d’accueil d’un studio d’enregistrement à distance. Deux cabines en bois sont vues en coupe, reliées par un fil où passent les paquets. On baisse le réseau : l’appel perd ses lettres, la piste gardée sur place n’en perd aucune.",
+  "group": "collab",
+  "rank": 4,
+  "hero": "split",
+  "moods": [
+    "dark",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Riverside",
+    "href": "https://riverside.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Deux personnes côte à côte",
+      "text": "Riverside montre son studio : deux visages dans une fenêtre sombre, chacun son cadre. Ici, chacun a sa cabine, et l’on voit ce qui les relie."
+    },
+    {
+      "part": "demo",
+      "title": "Entendre la différence",
+      "text": "Sa page fait comparer une onde avec et sans traitement. Ici, les deux ondes défilent l’une sous l’autre, et le texte perd ses lettres avec les paquets."
+    },
+    {
+      "part": "extra",
+      "title": "Le studio, sans le studio",
+      "text": "Riverside promet le son d’un studio à qui reste chez soi. Ici, on meuble une pièce ordinaire, et l’écho se calcule pour de vrai."
+    }
+  ],
+  "mood": "Noyer, laine de roche, lampe chaude. On ferme la porte, le dehors s’éloigne.",
+  "motion": "Les perles roulent sur le fil, celles que le réseau perd tombent. Les bobines tournent, toujours au même pas.",
+  "niche": "Enregistrement à distance pour émissions et entretiens",
+  "uses": [
+    "Un studio d’enregistrement en ligne",
+    "Un outil d’entretien ou de témoignage",
+    "Un service qui continue sans réseau"
+  ]
+}

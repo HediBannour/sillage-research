@@ -1,0 +1,43 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "reorder-flip",
+  "type": "registry:item",
+  "title": "Reorder flip",
+  "description": "Where did my row go?",
+  "categories": [
+    "transitions",
+    "css",
+    "liste"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/reorder-flip/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/reorder-flip.css",
+      "content": "/* reorder-flip — the order changes, each row slides to its new place. No measuring: two ranks are enough. */\n:root {\n  --reorder-flip-duration: var(--sr-dur-slow, 380ms);\n  --reorder-flip-gap: 0px; /* space between two rows, if there is any */\n}\n/* --from and --to: the old rank and the new one. The rows all have the same height. */\n.reorder-flip > * {\n  --reorder-flip-way: calc(var(--from, 0) - var(--to, 0));\n  position: relative;\n  /* The row that goes the furthest passes in front of the others. */\n  z-index: max(var(--from, 0) - var(--to, 0), var(--to, 0) - var(--from, 0));\n}\n/* data-turn alternates a and b on every sort: that is what restarts the animation. */\n.reorder-flip[data-turn=\"a\"] > * {\n  animation: reorder-flip-a var(--reorder-flip-duration) var(--sr-ease-move, ease-in-out);\n}\n.reorder-flip[data-turn=\"b\"] > * {\n  animation: reorder-flip-b var(--reorder-flip-duration) var(--sr-ease-move, ease-in-out);\n}\n@keyframes reorder-flip-a {\n  from {\n    translate: 0 calc(var(--reorder-flip-way) * (100% + var(--reorder-flip-gap)));\n  }\n}\n@keyframes reorder-flip-b {\n  from {\n    translate: 0 calc(var(--reorder-flip-way) * (100% + var(--reorder-flip-gap)));\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .reorder-flip[data-turn] > * {\n    animation: none;\n  }\n}\n[data-motion=\"reduce\"] .reorder-flip[data-turn] > * {\n  animation: none;\n}\n\n/* Expected HTML:\n\n<ol class=\"reorder-flip\" data-turn=\"a\">\n  <li style=\"--from: 2; --to: 0\">Lyon</li>\n  <li style=\"--from: 0; --to: 1\">Nantes</li>\n  <li style=\"--from: 1; --to: 2\">Lille</li>\n</ol>\n*/\n"
+    }
+  ],
+  "docs": "One CSS file, to import once: sillage/transitions/reorder-flip.css. The expected HTML is at the end.",
+  "meta": {
+    "family": "transitions",
+    "group": "State changes",
+    "file": "craft/transitions/reorder-flip/transition.css",
+    "line": "Each row slides to its new rank",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--reorder-flip-duration",
+        "value": "var(--sr-dur-slow, 380ms)",
+        "description": ""
+      },
+      {
+        "name": "--reorder-flip-gap",
+        "value": "0px",
+        "description": "space between two rows, if there is any"
+      }
+    ],
+    "usage": "<ol class=\"reorder-flip\" data-turn=\"a\">\n  <li style=\"--from: 2; --to: 0\">Lyon</li>\n  <li style=\"--from: 0; --to: 1\">Nantes</li>\n  <li style=\"--from: 1; --to: 2\">Lille</li>\n</ol>",
+    "prompt": "Apply the Sillage Research transition “Reorder flip” to the element concerned. It answers this question: Where did my row go?\nFile: craft/transitions/reorder-flip/transition.css\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/reorder-flip\nVariables: --reorder-flip-duration, --reorder-flip-gap\nChosen settings:\n{{reglages}}\nKeep the prefers-reduced-motion block.",
+    "defaults": "- --reorder-flip-duration: var(--sr-dur-slow, 380ms)\n- --reorder-flip-gap: 0px"
+  }
+}

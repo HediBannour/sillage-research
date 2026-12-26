@@ -1,0 +1,41 @@
+{
+  "title": "Sténo",
+  "line": "Trois mots griffonnés, la réunion entière",
+  "summary": "Page d’accueil d’un preneur de notes de réunion, écrite sur un bloc jaune à spirale. Chaque mot du titre se lit sous son signe ; dans la démonstration, un mot griffonné retrouve la phrase d’où il vient, et qui l’a dite.",
+  "group": "work",
+  "rank": 8,
+  "hero": "editorial",
+  "moods": [
+    "light",
+    "editorial"
+  ],
+  "inspired": {
+    "name": "Granola",
+    "href": "https://www.granola.ai"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Un bloc-notes, pas un robot",
+      "text": "Granola montre une fenêtre de notes avec trois lignes brutes et un bouton pour les compléter. Ici, la page est le bloc, et les notes brutes sont des signes tracés d’un seul trait."
+    },
+    {
+      "part": "demo",
+      "title": "Vos mots d’abord",
+      "text": "Son produit part de ce que la personne a noté, pas d’un résumé tout fait. Ici, chaque phrase garde en face d’elle le mot qui l’a appelée, et rien n’est inventé quand personne n’en a parlé."
+    },
+    {
+      "part": "features",
+      "title": "Avant, pendant, après",
+      "text": "Sa page suit la réunion dans l’ordre où elle se passe. Ici, les trois temps sont les trois étapes de la section, avec leurs mots en sténo."
+    }
+  ],
+  "mood": "Papier jaune, encre verte, une plume qui ne se lève pas. Un bureau de secrétaire très rapide.",
+  "motion": "Les signes du titre se tracent l’un après l’autre, comme sous la main. Ensuite, seul ce que l’on tape s’écrit.",
+  "niche": "Notes de réunion",
+  "uses": [
+    "Un preneur de notes ou un outil de transcription",
+    "Un produit qui part de quelques mots de la personne",
+    "Une école de langues ou d’écriture"
+  ]
+}

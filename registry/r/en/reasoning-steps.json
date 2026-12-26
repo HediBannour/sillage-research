@@ -1,0 +1,160 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "reasoning-steps",
+  "type": "registry:component",
+  "title": "Progressive Reasoning Steps",
+  "description": "What a model does before it answers, on a single line that keeps renewing itself. Once done, it becomes a summary you can open.",
+  "categories": [
+    "agent-ui",
+    "attente",
+    "statut",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/agent-ui/reasoning-steps.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/agent-ui/reasoning-steps.tsx",
+      "content": "\"use client\";\n\nimport { useId, useState, type ComponentProps } from \"react\";\nimport { formatDuration } from \"@/lib/sillage/duration\";\n\nexport interface ReasoningStep {\n  id: string;\n  /** What the model is doing at this moment, in a few words. */\n  title: string;\n  /** What it drew from it. */\n  detail?: string;\n  /** What it looked at: pages, files, tables. */\n  sources?: readonly string[];\n}\n\nexport interface ReasoningStepsProps extends Omit<ComponentProps<\"section\">, \"children\"> {\n  /** The steps that have already appeared. While it thinks, the last one is in progress. */\n  steps: readonly ReasoningStep[];\n  /**\n   * The model is still thinking.\n   * @default false\n   */\n  thinking?: boolean;\n  /** Time elapsed, in seconds. */\n  seconds: number;\n  /**\n   * Steps visible at the start. Folded, only the current step can be read.\n   * @default false\n   */\n  defaultOpen?: boolean;\n  /** @default \"en-US\" */\n  locale?: string;\n  /** Interface texts. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  waiting: \"Reading the request\",\n  done: (duration: string) => `Thought for ${duration}`,\n  count: (n: number) => (n > 1 ? `${n} steps` : `${n} step`),\n};\n\n/** What a model does before answering, on a line that does not change height. The detail opens on demand. */\nexport function ReasoningSteps({ steps, thinking = false, seconds, defaultOpen = false, locale = \"en-US\", labels, className = \"\", ...rest }: ReasoningStepsProps) {\n  const words = { ...LABELS, ...labels };\n  const lasted = formatDuration(Math.round(seconds) * 1000, locale);\n  const id = useId();\n  const [open, setOpen] = useState(defaultOpen);\n  const now = steps.at(-1);\n  const line = thinking ? (now?.title ?? words.waiting) : words.done(lasted);\n  return (\n    <section {...rest} className={`text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`}>\n      <button\n        type=\"button\"\n        aria-expanded={open}\n        aria-controls={id}\n        disabled={steps.length === 0}\n        onClick={() => setOpen(!open)}\n        className=\"group -mx-2 flex min-h-10 w-[calc(100%+1rem)] items-center gap-3 rounded-(--sr-radius-control) px-2 text-start outline-(--sr-mark) hover:bg-(--sr-lift) focus-visible:outline-2\"\n      >\n        <svg viewBox=\"0 0 16 16\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.6\" strokeLinecap=\"round\" strokeLinejoin=\"round\" className={`size-4 shrink-0 ${thinking ? \"animate-spin [animation-duration:1.1s] [animation-play-state:var(--sr-loop)]\" : \"text-(--sr-ink-2)\"}`}>\n          {thinking ? <><circle cx=\"8\" cy=\"8\" r=\"6\" opacity=\"0.25\" /><path d=\"M8 2a6 6 0 0 1 6 6\" /></> : <path d=\"M3 8.5l3.5 3.5L13 4.5\" />}\n        </svg>\n        {/* One step replaces another in the same place: the answer, below, does not move. */}\n        <span className=\"relative min-w-0 flex-1 overflow-hidden\">\n          <span key={thinking ? now?.id : \"done\"} className=\"block truncate font-medium transition-[opacity,translate] duration-(--sr-dur-slow) ease-(--sr-ease-enter) starting:translate-y-(--sr-shift-3) starting:opacity-0\">{line}</span>\n        </span>\n        <span className=\"shrink-0 text-(--sr-ink-2) tabular-nums\"><bdi>{thinking ? lasted : words.count(steps.length)}</bdi></span>\n        <svg viewBox=\"0 0 16 16\" aria-hidden=\"true\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\" className=\"size-4 shrink-0 text-(--sr-ink-3) transition-transform duration-(--sr-dur-base) ease-(--sr-ease-move) group-hover:text-(--sr-ink) group-aria-expanded:rotate-180\">\n          <path d=\"m4 6.2 4 4 4-4\" />\n        </svg>\n      </button>\n      <div id={id} inert={!open} className=\"grid transition-[grid-template-rows,opacity] duration-(--sr-dur-slow) ease-(--sr-ease-enter)\" style={{ gridTemplateRows: open ? \"1fr\" : \"0fr\", opacity: open ? 1 : 0 }}>\n        <ol className=\"min-h-0 overflow-hidden\">\n          {steps.map((step, i) => {\n            const live = thinking && i === steps.length - 1;\n            return (\n              <li key={step.id} className=\"relative ps-7 pb-4 transition-[opacity,translate] duration-(--sr-dur-slow) ease-(--sr-ease-enter) first:pt-3 last:pb-1 starting:translate-y-(--sr-shift-2) starting:opacity-0\">\n                {/* The thread ties one step to the next. It stops at the last one. */}\n                {i < steps.length - 1 && <span aria-hidden=\"true\" className={`absolute start-[7.5px] w-px bg-(--sr-rule-strong) ${i === 0 ? \"top-6 -bottom-1\" : \"top-3 -bottom-1\"}`} />}\n                <span aria-hidden=\"true\" className={`absolute start-[4.5px] size-[7px] rounded-full ${i === 0 ? \"top-[18px]\" : \"top-1.5\"} ${live ? \"bg-(--sr-ink)\" : \"bg-(--sr-ink-3)\"}`} />\n                <p className={live ? \"text-(--sr-ink)\" : \"text-(--sr-ink-2)\"}>{step.title}</p>\n                {step.detail && <p className=\"mt-1 max-w-prose text-(--sr-ink)\">{step.detail}</p>}\n                {step.sources && (\n                  <ul className=\"mt-2 flex flex-wrap gap-1.5\">\n                    {step.sources.map((s) => <li key={s} className=\"rounded-(--sr-radius-inner) bg-(--sr-lift) px-2 py-0.5 text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-2)\">{s}</li>)}\n                  </ul>\n                )}\n              </li>\n            );\n          })}\n        </ol>\n      </div>\n      <span role=\"status\" className=\"sr-only\">{line}</span>\n    </section>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/duration.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/duration.ts",
+      "content": "/**\n * A readable duration: “340 ms”, “4.2 s”, “2 min 05 s”, “1 h 04 min”.\n * It is rounded before being split: 119.7 s gives “2 min 00 s”, never “1 min 60 s”.\n */\nexport function formatDuration(ms: number, locale: string, digits = 1): string {\n  const whole = Math.max(0, ms);\n  if (whole > 0 && Math.round(whole) < 1000) return `${Math.round(whole)} ms`;\n  const seconds = Number((whole / 1000).toFixed(digits));\n  if (seconds < 60) return `${seconds.toLocaleString(locale, { maximumFractionDigits: digits })} s`;\n  const two = (n: number) => String(n).padStart(2, \"0\");\n  const all = Math.round(whole / 1000);\n  if (all < 3600) return `${Math.floor(all / 60)} min ${two(all % 60)} s`;\n  const minutes = Math.round(whole / 60_000);\n  return `${Math.floor(minutes / 60)} h ${two(minutes % 60)} min`;\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-inner": "4px",
+        "--sr-radius-control": "8px",
+        "--sr-dur-base": "230ms",
+        "--sr-dur-slow": "380ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-ease-move": "cubic-bezier(0.6, 0.04, 0.18, 1)",
+        "--sr-shift-2": "8px",
+        "--sr-shift-3": "16px",
+        "--sr-loop": "running",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-mark": "#0a0a0b"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-mark": "#0a0a0b"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-mark": "#f5f5f7"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms",
+          "--sr-dur-slow": "120ms",
+          "--sr-ease-move": "linear",
+          "--sr-shift-2": "0px",
+          "--sr-shift-3": "0px",
+          "--sr-loop": "paused"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms",
+        "--sr-dur-slow": "120ms",
+        "--sr-ease-move": "linear",
+        "--sr-shift-2": "0px",
+        "--sr-shift-3": "0px",
+        "--sr-loop": "paused"
+      }
+    }
+  },
+  "meta": {
+    "family": "agent-ui",
+    "group": "See what it does",
+    "file": "packages/ui/agent-ui/reasoning-steps.tsx",
+    "export": "ReasoningSteps",
+    "line": "One line that moves on, one detail that opens",
+    "when": "An answer that takes more than three seconds and goes through several searches.",
+    "avoid": "A short wait: the indicator would flicker. Work with tools and durations to compare: Trace Waterfall.",
+    "weight": {
+      "first": 1.5
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "steps",
+        "type": "readonly ReasoningStep[]",
+        "required": true,
+        "description": "The steps that have already appeared. While it thinks, the last one is in progress."
+      },
+      {
+        "name": "thinking",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "The model is still thinking."
+      },
+      {
+        "name": "seconds",
+        "type": "number",
+        "required": true,
+        "description": "Time elapsed, in seconds."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Steps visible at the start. Folded, only the current step can be read."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": "\"en-US\"",
+        "description": "Language of numbers and dates."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Interface texts."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "ReasoningStep",
+        "code": "interface ReasoningStep {\n  id: string;\n  /** What the model is doing at this moment, in a few words. */\n  title: string;\n  /** What it drew from it. */\n  detail?: string;\n  /** What it looked at: pages, files, tables. */\n  sources?: readonly string[];\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  waiting: \"Reading the request\",\n  done: (duration: string) => `Thought for ${duration}`,\n  count: (n: number) => (n > 1 ? `${n} steps` : `${n} step`),\n};"
+      }
+    ],
+    "usage": "<ReasoningSteps steps={steps} thinking={thinking} seconds={12} />",
+    "prompt": "Add ReasoningSteps (Sillage Research) to this React 19 and Tailwind v4 project. What a model does before it answers, on a single line that keeps renewing itself. Once done, it becomes a summary you can open.\nFile: packages/ui/agent-ui/reasoning-steps.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/reasoning-steps\nImport: import { ReasoningSteps } from \"@/components/sillage/agent-ui/reasoning-steps\"\nProps: steps: readonly ReasoningStep[]; thinking?: boolean; seconds: number; defaultOpen?: boolean; locale?: string; labels?: Partial<typeof LABELS>; className?: string\nChosen settings:\n{{reglages}}\nUse it when: An answer that takes more than three seconds and goes through several searches.\nAvoid it when: A short wait: the indicator would flicker. Work with tools and durations to compare: Trace Waterfall.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- thinking: false\n- defaultOpen: false\n- locale: \"en-US\""
+  }
+}

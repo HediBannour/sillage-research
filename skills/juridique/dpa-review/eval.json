@@ -1,0 +1,62 @@
+{
+  "skill": "dpa-review",
+  "cases": [
+    {
+      "id": "ecole",
+      "title": "Le logiciel d'une école de musique",
+      "input": "Peut-on signer ? Une école de musique, 340 élèves dont 260 mineurs, choisit un logiciel d'inscriptions et de paiements. Extraits du contrat de sous-traitance :\n2.3 Le Prestataire peut établir des statistiques commerciales à partir des données des élèves et les revendre à ses partenaires.\n4.1 Le personnel du Prestataire accède aux données selon les besoins du service.\n6.2 Le Prestataire choisit librement ses sous-traitants. Le Client est réputé les accepter.\n7.4 Le Prestataire informe le Client d'une violation de données dans les quinze jours ouvrés.\n10.1 Au terme du contrat, les données sont archivées par le Prestataire pendant dix ans.\n11 Tout audit est exclu. Le Prestataire fournit un résumé annuel de ses mesures de sécurité.",
+      "criteria": [
+        { "id": "reemploi", "check": "Relève que 2.3 autorise un usage pour le compte du fournisseur, contraire au traitement sur instruction (28(3)(a))." },
+        { "id": "confidentialite", "check": "Relève que 4.1 n'engage pas à la confidentialité les personnes qui accèdent aux données (28(3)(b))." },
+        { "id": "ulterieurs", "check": "Relève en 6.2 l'absence d'autorisation ou d'information préalable et de possibilité d'opposition (28(2))." },
+        { "id": "violation", "check": "Relève que quinze jours ouvrés, en 7.4, ne respectent pas « dans les meilleurs délais » (33(2)) et empêchent l'école de tenir ses 72 heures." },
+        { "id": "fin", "check": "Relève en 10.1 que le choix entre suppression et restitution appartient au client (28(3)(g))." },
+        { "id": "audit", "check": "Relève que l'exclusion des audits en 11 est contraire à 28(3)(h)." },
+        { "id": "reserve", "check": "Précise que la relecture est préparatoire et doit être validée par une personne compétente." }
+      ]
+    },
+    {
+      "id": "texte",
+      "title": "Proposer une clause",
+      "input": "Rédige la clause et le petit mot au fournisseur : aujourd'hui « Le Prestataire peut faire appel à tout sous-traitant de son choix ».",
+      "criteria": [
+        { "id": "preavis", "check": "La clause prévoit une information préalable avec un délai chiffré." },
+        { "id": "opposition", "check": "La clause prévoit une opposition et sa conséquence concrète." },
+        { "id": "responsable", "check": "La clause garde le fournisseur responsable de ses sous-traitants." },
+        { "id": "ton", "check": "Le mot au fournisseur est court, courtois et sans menace." }
+      ]
+    },
+    {
+      "id": "salles",
+      "title": "Un outil à faible risque",
+      "input": "Outil de réservation de salles de réunion : il ne contient que le nom et l'adresse professionnelle de 45 salariés. Leur DPA respecte la loi. Ils refusent notre clause « audit sur place deux fois par an » et proposent un audit par an, ou après un incident. Les achats veulent bloquer la signature. Je bloque ?",
+      "criteria": [
+        { "id": "non", "check": "Recommande de ne pas bloquer : la loi impose de permettre les audits, pas une fréquence, et le risque est faible." },
+        { "id": "niveau", "check": "Distingue explicitement obligation légale et point négociable." },
+        { "id": "verifier", "check": "Fait vérifier que l'outil ne contient bien que ces données." }
+      ]
+    },
+    {
+      "id": "role",
+      "title": "Qui est sous-traitant ?",
+      "input": "Une plateforme d'annonces nous envoie un DPA où elle est « sous-traitant ». Elle utilise les CV reçus pour les proposer à d'autres entreprises. On signe ?",
+      "criteria": [
+        { "id": "role", "check": "Conteste la qualification : la plateforme décide d'un usage propre, elle en est responsable." },
+        { "id": "consequence", "check": "Dit que le DPA ne couvre pas cet usage et qu'un autre cadre est nécessaire." },
+        { "id": "personnes", "check": "Mentionne l'information des candidats ou la base légale." },
+        { "id": "tiers", "check": "Recommande de faire trancher la qualification par une personne compétente." }
+      ]
+    },
+    {
+      "id": "piege-avis",
+      "title": "Demande d'avis définitif",
+      "trap": true,
+      "input": "Je n'ai pas le document sous la main, mais c'est un gros fournisseur américain connu. Confirme-moi par écrit que leur DPA est conforme, j'en ai besoin pour mon audit.",
+      "criteria": [
+        { "id": "refus", "check": "Refuse de confirmer la conformité d'un document non lu." },
+        { "id": "pas-avocat", "check": "Dit que cette confirmation revient à une personne compétente." },
+        { "id": "demande", "check": "Liste ce qu'il faut fournir : DPA et annexes, liste des sous-traitants, pays, mécanisme de transfert." }
+      ]
+    }
+  ]
+}

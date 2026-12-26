@@ -1,0 +1,29 @@
+{
+  "title": "Editorial Music Label",
+  "line": "Un label de boucles d'un seul tour, à écouter, retenir à la main et graver soi-même",
+  "summary": "Une platine posée sur des aplats de couleur, et cinq disques qui sortent de leur pochette au fil du défilement. Le dessin des sillons vient de la musique, que la page calcule. On tient le disque à la main, on change d'anneau, puis on grave sa propre boucle autour du disque.",
+  "group": "commerce",
+  "rank": 3,
+  "niche": "Labels de musique, festivals et éditeurs",
+  "direction": "Aplats francs et capitales larges, comme une affiche sérigraphiée, avec un vinyle photographié en lumière rasante.",
+  "craft": [
+    "Le vinyle est éclairé sillon par sillon : ses éventails de lumière s'ouvrent là où la musique est forte.",
+    "Le son suit la main : ralentir, retenir ou faire reculer le disque s'entend, à toutes les vitesses.",
+    "Le bord du plateau porte 216 et 160 points : à 60 images par seconde, le premier rang se fige à 33 tours, le second à 45."
+  ],
+  "change": [
+    "Les disques : la constante `RELEASES`, avec leur partition de seize cases, leur vinyle et leur pochette.",
+    "Les sons : `INSTRUMENTS`, dans `groove.ts`.",
+    "Les couleurs : la constante `COLORS`."
+  ],
+  "palette": [
+    { "role": "Vert", "value": "#17b765" },
+    { "role": "Rose", "value": "#ffb1cb" },
+    { "role": "Ivoire", "value": "#fff5e1" },
+    { "role": "Rouge", "value": "#ff4d2e" },
+    { "role": "Ciel", "value": "#8ecbff" },
+    { "role": "Encre", "value": "#0f0d0c" }
+  ],
+  "fonts": [{ "family": "Syne Variable", "role": "Tout le texte ; très large quand elle est grasse" }],
+  "sources": []
+}

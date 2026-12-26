@@ -1,0 +1,46 @@
+/* parallax-depth — layers that scroll at different speeds. The browser follows the scroll, without a script. */
+:root {
+  --parallax-depth-travel: 48px; /* travel of the nearest layer */
+}
+.parallax-depth {
+  position: relative;
+  overflow: clip;
+  view-timeline: --parallax-depth block;
+}
+/* --depth: 0 for a distant, fixed layer, 1 for the nearest. Each layer sticks out of the frame by its travel. */
+.parallax-depth > [data-plane] {
+  position: absolute;
+  inset: calc(var(--parallax-depth-travel) * -1) 0;
+}
+/* Without scroll-driven animation, the layers stay in place: the image is complete. */
+@supports (animation-timeline: view()) {
+  .parallax-depth > [data-plane] {
+    animation: parallax-depth-drift linear both;
+    animation-timeline: --parallax-depth;
+  }
+}
+@keyframes parallax-depth-drift {
+  from {
+    translate: 0 calc(var(--depth, 0) * var(--parallax-depth-travel));
+  }
+  to {
+    translate: 0 calc(var(--depth, 0) * var(--parallax-depth-travel) * -1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .parallax-depth > [data-plane] {
+    animation: none;
+  }
+}
+[data-motion="reduce"] .parallax-depth > [data-plane] {
+  animation: none;
+}
+
+/* Expected HTML:
+
+<figure class="parallax-depth">
+  <img data-plane style="--depth: 0" src="sky.svg" alt="">
+  <img data-plane style="--depth: 0.4" src="ridge.svg" alt="">
+  <img data-plane style="--depth: 1" src="firs.svg" alt="">
+</figure>
+*/

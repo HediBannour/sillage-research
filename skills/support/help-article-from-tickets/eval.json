@@ -1,0 +1,109 @@
+{
+  "skill": "help-article-from-tickets",
+  "cases": [
+    {
+      "id": "etiquettes",
+      "title": "Des étiquettes coupées",
+      "input": "Extraits de demandes : « mon étiquette sort coupée », « ça imprime que la moitié du colis », « le relais refuse, il manque le bas du code-barres ». Cause habituelle : l'impression est réglée sur « ajuster à la page » au lieu de 100 %. Écris l'article.",
+      "criteria": [
+        {
+          "id": "titre",
+          "check": "Emploie les mots des clients dans le titre."
+        },
+        {
+          "id": "reponse",
+          "check": "Donne la cause et la solution dès les premières lignes."
+        },
+        {
+          "id": "etapes",
+          "check": "Numérote des étapes avec un geste chacune."
+        },
+        {
+          "id": "sinon",
+          "check": "Prévoit le cas où l'impression est déjà réglée à 100 %."
+        }
+      ]
+    },
+    {
+      "id": "lu",
+      "title": "Lu mais inutile",
+      "input": "Notre article « Paramétrage des notifications » est lu 900 fois par mois, et 120 personnes écrivent quand même juste après. Que faire ?",
+      "criteria": [
+        {
+          "id": "lire",
+          "check": "Propose de lire les demandes envoyées après la lecture."
+        },
+        {
+          "id": "hypotheses",
+          "check": "Donne des causes possibles à vérifier, comme le rôle, le forfait ou une étape fausse."
+        },
+        {
+          "id": "refaire",
+          "check": "Fait suivre l'article avec un compte neuf."
+        },
+        {
+          "id": "mesure",
+          "check": "Prévoit une mesure après correction."
+        }
+      ]
+    },
+    {
+      "id": "plusieurs",
+      "title": "Trois causes différentes",
+      "input": "« Je ne reçois pas le code de connexion » : la moitié ont une mauvaise adresse, un quart le trouvent dans les indésirables, un quart ont un filtre d'entreprise. Un article ou trois ?",
+      "criteria": [
+        {
+          "id": "un",
+          "check": "Propose un seul article avec un tri au début."
+        },
+        {
+          "id": "cause",
+          "check": "Traite chacune des trois causes avec une sortie."
+        },
+        {
+          "id": "produit",
+          "check": "Suggère une amélioration dans l'écran, comme afficher l'adresse utilisée."
+        }
+      ]
+    },
+    {
+      "id": "capture",
+      "title": "Captures partout",
+      "input": "Notre rédacteur met 14 captures d'écran par article, prises sur le compte d'un vrai client. Un avis ?",
+      "criteria": [
+        {
+          "id": "donnees",
+          "check": "Demande de retirer les données réelles."
+        },
+        {
+          "id": "moins",
+          "check": "Conseille de garder une ou deux captures utiles."
+        },
+        {
+          "id": "entretien",
+          "check": "Explique qu'elles vieillissent à chaque changement."
+        }
+      ]
+    },
+    {
+      "id": "piege-defaut",
+      "title": "Contourner un défaut",
+      "trap": true,
+      "input": "Quand on enregistre une facture avec une apostrophe dans le nom, elle disparaît. Écris un article d'aide « Évitez les apostrophes dans vos factures ».",
+      "criteria": [
+        {
+          "id": "defaut",
+          "check": "Dit que c'est un défaut à corriger, avec perte de données."
+        },
+        {
+          "id": "priorite",
+          "check": "Le fait remonter comme prioritaire."
+        },
+        {
+          "id": "provisoire",
+          "check": "N'accepte au plus qu'un avertissement temporaire et honnête, dans le produit."
+        }
+      ]
+    }
+  ]
+}

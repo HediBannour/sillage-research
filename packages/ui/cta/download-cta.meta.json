@@ -1,0 +1,17 @@
+{
+  "title": "Download CTA",
+  "summary": "Un bouton de téléchargement qui propose la bonne version, et laisse toutes les autres à un geste.",
+  "line": "La bonne version d'abord, les autres à côté",
+  "group": "page",
+  "rank": 30,
+  "span": 1,
+  "tags": ["pointeur", "clavier"],
+  "when": "Une application à installer, en deux à cinq versions.",
+  "avoid": "Une seule version : un lien suffit. Une application web : invitez à l'ouvrir, pas à la télécharger.",
+  "detail": "La version demandée et le poids du fichier sont dans le bouton, avant le clic. Au départ, la flèche se pose dans son bac, et un lien permet de relancer si rien ne vient.",
+  "a11y": "Le nom du système est dans le texte du lien. Les autres versions sont des boutons qui disent lequel est choisi. Le départ du téléchargement est annoncé.",
+  "keyboard": [["Tab", "Va du téléchargement aux autres versions"], ["Entrée", "Télécharge, ou choisit une version"]],
+  "ux": {"note": "La reconnaissance se trompe parfois : tous les navigateurs ne disent pas sur quel système ils tournent. Les autres versions restent donc sous les yeux, jamais rangées derrière un lien.", "source": {"label": "MDN, « Navigator.userAgentData »", "href": "https://developer.mozilla.org/en-US/docs/Web/API/Navigator/userAgentData"}},
+  "usage": "<DownloadCta builds={builds} />",
+  "mini": {"width": 400}
+}

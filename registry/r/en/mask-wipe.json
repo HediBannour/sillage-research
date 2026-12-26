@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "mask-wipe",
+  "type": "registry:item",
+  "title": "Mask wipe",
+  "description": "What changed between these two versions?",
+  "categories": [
+    "transitions",
+    "css",
+    "image"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/mask-wipe/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/mask-wipe.css",
+      "content": "/* mask-wipe — the new version passes in front of the old one, from one edge to the other, with a softened front. */\n@property --mask-wipe-at {\n  syntax: \"<percentage>\";\n  inherits: false;\n  initial-value: 130%;\n}\n:root {\n  --mask-wipe-duration: var(--sr-dur-scene, 760ms);\n  --mask-wipe-angle: 100deg;\n  --mask-wipe-soft: 30%; /* width of the front, from 0 (sharp) to 30% */\n}\n.mask-wipe {\n  display: grid;\n  overflow: clip;\n}\n.mask-wipe > * {\n  grid-area: 1 / 1;\n}\n/* data-was: the version being left. It stays whole underneath, nothing shows through. */\n.mask-wipe > [data-was] {\n  z-index: 1;\n}\n.mask-wipe > [data-on] {\n  z-index: 2;\n}\n.mask-wipe:has(> [data-was]) > [data-on] {\n  mask-image: linear-gradient(var(--mask-wipe-angle), #000 calc(var(--mask-wipe-at) - var(--mask-wipe-soft)), transparent var(--mask-wipe-at));\n  animation: mask-wipe-in var(--mask-wipe-duration) var(--sr-ease-move, ease-in-out);\n}\n@keyframes mask-wipe-in {\n  from {\n    --mask-wipe-at: 0%;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .mask-wipe:has(> [data-was]) > [data-on] {\n    mask-image: none;\n    animation: mask-wipe-fade 120ms linear;\n  }\n}\n[data-motion=\"reduce\"] .mask-wipe:has(> [data-was]) > [data-on] {\n  mask-image: none;\n  animation: mask-wipe-fade 120ms linear;\n}\n@keyframes mask-wipe-fade {\n  from {\n    opacity: 0;\n  }\n}\n\n/* Expected HTML:\n\n<div class=\"mask-wipe\">\n  <img data-was src=\"before.jpg\" alt=\"\">\n  <img data-on src=\"after.jpg\" alt=\"The same landscape, in black and white\">\n</div>\n*/\n"
+    }
+  ],
+  "docs": "One CSS file, to import once: sillage/transitions/mask-wipe.css. The expected HTML is at the end.",
+  "meta": {
+    "family": "transitions",
+    "group": "State changes",
+    "file": "craft/transitions/mask-wipe/transition.css",
+    "line": "The new version covers the old one",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--mask-wipe-duration",
+        "value": "var(--sr-dur-scene, 760ms)",
+        "description": ""
+      },
+      {
+        "name": "--mask-wipe-angle",
+        "value": "100deg",
+        "description": ""
+      },
+      {
+        "name": "--mask-wipe-soft",
+        "value": "30%",
+        "description": "width of the front, from 0 (sharp) to 30%"
+      }
+    ],
+    "usage": "<div class=\"mask-wipe\">\n  <img data-was src=\"before.jpg\" alt=\"\">\n  <img data-on src=\"after.jpg\" alt=\"The same landscape, in black and white\">\n</div>",
+    "prompt": "Apply the Sillage Research transition “Mask wipe” to the element concerned. It answers this question: What changed between these two versions?\nFile: craft/transitions/mask-wipe/transition.css\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/mask-wipe\nVariables: --mask-wipe-duration, --mask-wipe-angle, --mask-wipe-soft\nChosen settings:\n{{reglages}}\nKeep the prefers-reduced-motion block.",
+    "defaults": "- --mask-wipe-duration: var(--sr-dur-scene, 760ms)\n- --mask-wipe-angle: 100deg\n- --mask-wipe-soft: 30%"
+  }
+}

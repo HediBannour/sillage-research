@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-streaming-citations-drawer",
+  "type": "registry:item",
+  "title": "Streaming Citations Drawer",
+  "description": "The source, right where the claim is",
+  "categories": [
+    "demos",
+    "agents"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/streaming-citation"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "AI and agent interfaces",
+    "file": "packages/demos/13-streaming-citations-drawer.json",
+    "component": "streaming-citation",
+    "inspiration": "Perplexity and Claude: the answer that shows where it comes from.",
+    "why": [
+      "You check a sentence without leaving the sentence: the source opens beside it.",
+      "The exact passage is quoted, not only the address of the site.",
+      "What has no source shows too: absence is information."
+    ],
+    "when": "An answer written by a model from documents that can be opened.",
+    "avoid": "An answer with no document behind it: numbers would pass for proof.",
+    "prompt": "Recreate the “Streaming Citations Drawer” gesture with the streaming-citation component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/streaming-citation\nWhy it works:\n- You check a sentence without leaving the sentence: the source opens beside it.\n- The exact passage is quoted, not only the address of the site.\n- What has no source shows too: absence is information.\nUse it for: An answer written by a model from documents that can be opened.\nAvoid it for: An answer with no document behind it: numbers would pass for proof.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

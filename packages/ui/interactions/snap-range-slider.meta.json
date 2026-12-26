@@ -1,0 +1,16 @@
+{
+  "title": "Snap Range Slider",
+  "summary": "Un ou deux curseurs sur une règle graduée : elle se soulève sous la main et retient aux valeurs rondes.",
+  "line": "La règle se soulève, la valeur accroche",
+  "group": "choix",
+  "rank": 25,
+  "span": 2,
+  "tags": ["formulaire", "geste", "clavier", "mesure"],
+  "when": "Une quantité où l'ordre de grandeur compte plus que l'unité : un budget, une durée, une fourchette de prix.",
+  "avoid": "Une valeur exacte à saisir, comme un numéro ou un montant de facture : un champ est plus sûr.",
+  "detail": "Un appui n'importe où sur la règle amène le curseur le plus proche. L'accroche n'existe que sous la main. Au clavier, chaque appui avance d'un pas exact : une personne qui compte ses frappes ne doit jamais être déplacée.",
+  "a11y": "Deux curseurs natifs, chacun avec son nom et sa valeur en toutes lettres. Les flèches, Début, Fin et Page fonctionnent comme partout.",
+  "keyboard": [["← →", "Un pas"], ["Page ↑ ↓", "Dix pas"], ["Début, Fin", "Les limites"]],
+  "usage": "<SnapRangeSlider label=\"Prix par nuit\" min={20} max={400} value={price} onChange={setPrice} snaps={[100, 200, 300]} />",
+  "mini": { "width": 420, "zoom": 1.45 }
+}

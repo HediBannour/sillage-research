@@ -1,0 +1,42 @@
+{
+  "title": "Moraine",
+  "line": "Une grande base, partagée en morceaux",
+  "summary": "Page d’accueil d’une base de données pour très grosses tables, écrite comme une note technique. Un curseur change le nombre de morceaux, et deux cent trente pierres roulent d’un tas à l’autre.",
+  "group": "dev",
+  "rank": 5,
+  "hero": "editorial",
+  "moods": [
+    "light",
+    "editorial",
+    "technical"
+  ],
+  "inspired": {
+    "name": "PlanetScale",
+    "href": "https://planetscale.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Une page qui se lit",
+      "text": "PlanetScale ouvre sur des paragraphes, presque sans image. Ici, deux colonnes de texte exposent le problème avant de montrer quoi que ce soit."
+    },
+    {
+      "part": "features",
+      "title": "Une machine à écrire pour tout ranger",
+      "text": "Ni gras, ni couleur, ni cadre : la hiérarchie vient des blancs et des filets. Les précisions vivent dans la marge, à côté de la phrase."
+    },
+    {
+      "part": "demo",
+      "title": "Un seul schéma, celui qui compte",
+      "text": "Il n’y a qu’un dessin sur la page, celui du découpage. Ici, il se règle : les pierres sont les lignes, un tas par morceau, et l’une d’elles se suit des yeux."
+    }
+  ],
+  "mood": "Papier blanc, encre noire, une pierre orange. L’autorité d’un rapport bien écrit.",
+  "motion": "Les pierres roulent seules trois fois, puis attendent le geste. Elles vont en arc, chacune à son allure.",
+  "niche": "Base de données à très grande échelle",
+  "uses": [
+    "Une infrastructure vendue à des ingénieurs",
+    "Un produit dont l’argument est technique",
+    "Un service qui préfère expliquer que séduire"
+  ]
+}

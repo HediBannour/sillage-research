@@ -1,0 +1,57 @@
+/* mask-wipe — la nouvelle version passe devant l'ancienne, d'un bord à l'autre, avec un front adouci. */
+@property --mask-wipe-at {
+  syntax: "<percentage>";
+  inherits: false;
+  initial-value: 130%;
+}
+:root {
+  --mask-wipe-duration: var(--sr-dur-scene, 760ms);
+  --mask-wipe-angle: 100deg;
+  --mask-wipe-soft: 30%; /* largeur du front, de 0 (net) à 30 % */
+}
+.mask-wipe {
+  display: grid;
+  overflow: clip;
+}
+.mask-wipe > * {
+  grid-area: 1 / 1;
+}
+/* data-was : la version que l'on quitte. Elle reste entière dessous, rien ne se devine au travers. */
+.mask-wipe > [data-was] {
+  z-index: 1;
+}
+.mask-wipe > [data-on] {
+  z-index: 2;
+}
+.mask-wipe:has(> [data-was]) > [data-on] {
+  mask-image: linear-gradient(var(--mask-wipe-angle), #000 calc(var(--mask-wipe-at) - var(--mask-wipe-soft)), transparent var(--mask-wipe-at));
+  animation: mask-wipe-in var(--mask-wipe-duration) var(--sr-ease-move, ease-in-out);
+}
+@keyframes mask-wipe-in {
+  from {
+    --mask-wipe-at: 0%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mask-wipe:has(> [data-was]) > [data-on] {
+    mask-image: none;
+    animation: mask-wipe-fade 120ms linear;
+  }
+}
+[data-motion="reduce"] .mask-wipe:has(> [data-was]) > [data-on] {
+  mask-image: none;
+  animation: mask-wipe-fade 120ms linear;
+}
+@keyframes mask-wipe-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+/* HTML attendu :
+
+<div class="mask-wipe">
+  <img data-was src="before.jpg" alt="">
+  <img data-on src="after.jpg" alt="Le même paysage, en noir et blanc">
+</div>
+*/

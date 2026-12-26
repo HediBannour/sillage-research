@@ -1,0 +1,16 @@
+{
+  "title": "Liquid Gooey",
+  "summary": "Une masse de liquide dont les gouttes se fondent et se déchirent. Le pointeur en emporte une, un appui repousse les autres.",
+  "tags": [
+    "shader",
+    "pointeur"
+  ],
+  "when": "Une scène d'accueil, un écran d'attente long, le fond d'une page de lancement : un seul par page.",
+  "avoid": "Derrière un texte long ou un formulaire. Pour dire l'état d'un agent : Thinking Orb, dont la forme a un sens.",
+  "detail": "Chaque goutte est une calotte de sphère, et leur union a une pente exacte : les reflets glissent d'une goutte à l'autre sans cassure. La couleur suit l'épaisseur, comme un métal en fusion. Sans dérive (flow à 0), plus aucune image n'est calculée quand la matière est au repos.",
+  "a11y": "Décoratif : le canvas est masqué aux lecteurs d'écran et ne retient pas le défilement au doigt. En mouvement réduit, une image fixe.",
+  "usage": "<LiquidGooey finish=\"obsidian\" tone=\"ice\" className=\"h-96 w-full\" />",
+  "line": "Des formes qui se touchent se fondent",
+  "group": "matiere",
+  "rank": 20
+}

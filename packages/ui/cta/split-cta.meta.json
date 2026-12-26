@@ -1,0 +1,17 @@
+{
+  "title": "Split CTA",
+  "summary": "Deux publics, deux chemins. La couture penche, et recule devant le côté que l'on approche.",
+  "line": "Deux publics, et une couture qui penche",
+  "group": "page",
+  "rank": 20,
+  "span": 2,
+  "tags": ["pointeur", "clavier", "navigation"],
+  "when": "Un service qui a vraiment deux côtés : qui loue et qui cherche, qui enseigne et qui apprend.",
+  "avoid": "Deux offres pour la même personne : c'est une grille de prix. Ou trois publics : une liste de liens est plus claire.",
+  "detail": "Chaque moitié entière est un lien. La couture bouge de dix pour cent, assez pour répondre à la main, trop peu pour déplacer le texte que l'on est en train de lire.",
+  "a11y": "Deux liens, dans l'ordre de lecture. Le focus fait la même chose que le survol. Sur un écran étroit, les deux côtés s'empilent et la couture devient droite.",
+  "keyboard": [["Tab", "Passe d'un côté à l'autre"], ["Entrée", "Suit le lien"]],
+  "ux": {"note": "On ne demande à quelqu'un de se ranger dans un groupe que si les deux chemins sont vraiment différents. Beaucoup de gens hésitent entre les deux, ou ne se reconnaissent dans aucun : la sortie, dessous, est pour eux.", "source": {"label": "Nielsen Norman Group, « Audience-Based Navigation: 5 Reasons to Avoid It »", "href": "https://www.nngroup.com/articles/audience-based-navigation/"}},
+  "usage": "<SplitCta label=\"Vous êtes ici pour\" sides={[rent, search]} />",
+  "mini": {"fill": true, "zoom": 0.7}
+}

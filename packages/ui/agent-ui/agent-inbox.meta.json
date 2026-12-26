@@ -1,0 +1,15 @@
+{
+  "title": "Agent Inbox",
+  "summary": "Les messages de plusieurs agents, ceux qui les bloquent d'abord. On répond sans ouvrir la conversation.",
+  "line": "Les agents bloqués d'abord",
+  "group": "controle",
+  "rank": 40,
+  "tags": ["accord", "liste", "clavier", "statut"],
+  "when": "Deux agents ou plus travaillent pendant que l'on fait autre chose.",
+  "avoid": "Un seul agent, dans la même fenêtre : Approval Card, au fil de la conversation.",
+  "detail": "Le titre compte les agents qui attendent, pas les messages non lus. C'est le seul chiffre qui coûte du temps. Répondre ouvre aussitôt le suivant.",
+  "a11y": "Une liste de boutons dépliables. Les flèches passent d'un message à l'autre, le focus suit la file après une réponse. Le genre de chaque message est écrit.",
+  "keyboard": [["↑ ↓", "Message précédent, suivant"], ["Entrée", "Ouvrir"], ["Suppr", "Ranger un message lu"]],
+  "usage": "<AgentInbox items={messages} onAnswer={reply} onArchive={archive} />",
+  "mini": { "width": 390, "zoom": 0.85 }
+}

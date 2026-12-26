@@ -1,0 +1,18 @@
+{
+  "title": "Word Morph",
+  "summary": "Un mot devient un autre. Les lettres qu'ils partagent glissent à leur nouvelle place, les autres s'effacent ou apparaissent.",
+  "line": "Les lettres communes glissent",
+  "group": "lettre",
+  "rank": 24,
+  "tags": [
+    "css",
+    "texte",
+    "statut"
+  ],
+  "when": "Un titre qui décline la même promesse, ou un libellé qui change d'état : Envoyer, Envoi, Envoyé.",
+  "avoid": "Un paragraphe entier : on ne lit pas des lettres qui bougent. Plus de quatre mots en boucle : personne n'attend le cinquième.",
+  "detail": "Le vrai texte reste en place pendant tout le passage ; seules des copies bougent. Il garde donc son crénage, sa sélection et ses retours à la ligne, et rien ne tressaute à l'arrivée. Une écriture liée, comme l'arabe, passe mot par mot.",
+  "a11y": "Un lecteur d'écran lit le mot d'une pièce, jamais des lettres. En mouvement réduit, le mot est remplacé sans passage. Une boucle doit pouvoir s'arrêter.",
+  "usage": "<h1>Un site qui <WordMorph text={word} /></h1>",
+  "mini": { "width": 330 }
+}

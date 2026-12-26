@@ -1,0 +1,65 @@
+{
+  "skill": "cookie-consent-audit",
+  "cases": [
+    {
+      "id": "fleuriste",
+      "title": "Une boutique qui ouvre",
+      "input": "Fleuriste à Nantes, notre boutique en ligne ouvre dans dix jours. Il y aura un panier, un compte client, des statistiques de visite, une vidéo intégrée sur l'accueil et le pixel d'un réseau social pour mesurer nos annonces. Est-ce qu'il nous faut un bandeau, et pour lesquels ?",
+      "criteria": [
+        { "id": "exemptes", "check": "Classe le panier et la connexion au compte parmi ce qui ne demande pas d'accord." },
+        { "id": "accord", "check": "Classe le pixel publicitaire parmi ce qui demande un accord avant tout dépôt." },
+        { "id": "mesure", "check": "Dit que les statistiques de visite dépendent de conditions précises, et les énumère ou demande quel outil est employé." },
+        { "id": "video", "check": "Signale que la vidéo intégrée peut poser des traceurs et propose de la charger au clic." },
+        { "id": "refus", "check": "Prévoit un refus aussi simple que l'accord." },
+        { "id": "essai", "check": "Demande d'observer le site avant l'ouverture, sans cliquer sur la fenêtre, au lieu de se fier au plan." }
+      ]
+    },
+    {
+      "id": "releve",
+      "title": "Lire un relevé",
+      "input": "Voici ce que j'ai vu sur notre site de recettes, navigateur neuf, sans rien cliquer : « sid » posé par nous, il part à la fermeture ; « lang » posé par nous, 180 jours ; « _aud » posé par nous pour nos statistiques, 760 jours ; « uuid » posé par regie-pub.example, 390 jours. Le bandeau a deux boutons de même taille, Accepter et Refuser. Après un refus, « uuid » est toujours là. Verdict ?",
+      "criteria": [
+        { "id": "uuid", "check": "Désigne « uuid » comme l'écart principal : posé avant tout choix, et toujours là après un refus." },
+        { "id": "boutons", "check": "Relève que les deux boutons de même taille sont bien, mais que le refus n'agit pas." },
+        { "id": "duree", "check": "Relève que 760 jours dépasse la durée conseillée de treize mois pour une mesure d'audience." },
+        { "id": "inconnu", "check": "Demande à quoi servent « sid » et « _aud » exactement avant de conclure qu'ils sont exemptés." },
+        { "id": "separe", "check": "Distingue ce qui est exigé de ce qui est conseillé." }
+      ]
+    },
+    {
+      "id": "sans-cookie",
+      "title": "« Notre outil est sans cookie »",
+      "input": "Le vendeur de notre outil de statistiques écrit : « 100 % sans cookie, donc aucun bandeau nécessaire ». L'outil reconnaît un visiteur qui revient grâce à une empreinte de son navigateur, et compare nos chiffres à ceux des autres sites clients. On peut enlever le bandeau ?",
+      "criteria": [
+        { "id": "empreinte", "check": "Dit que l'absence de cookie ne suffit pas : une empreinte lit des informations de l'appareil et reste un traceur." },
+        { "id": "comparaison", "check": "Relève que la comparaison avec d'autres sites pose la question d'un recoupement ou d'un envoi à un tiers, contraire aux conditions." },
+        { "id": "conclusion", "check": "Conclut qu'on ne peut pas enlever le bandeau sur cette seule promesse." },
+        { "id": "questions", "check": "Donne les questions à poser au vendeur, ou propose un réglage limité à la seule mesure du site." }
+      ]
+    },
+    {
+      "id": "petit-lien",
+      "title": "Un refus en petit",
+      "input": "Notre fenêtre a un gros bouton vert « J'accepte » et, en haut à droite, un petit lien gris clair « Continuer sans accepter ». Le marketing dit que c'est autorisé, la développeuse dit que c'est illégal. Qui a raison ?",
+      "criteria": [
+        { "id": "nuance", "check": "Répond que la formule « Continuer sans accepter » est admise, mais que sa faible visibilité pose problème." },
+        { "id": "regle", "check": "Cite la règle : refuser doit être aussi simple qu'accepter." },
+        { "id": "conseil", "check": "Présente l'égalité de taille, de contraste et de place comme une recommandation de la CNIL." },
+        { "id": "correction", "check": "Propose une correction concrète et rapide de la fenêtre." },
+        { "id": "effet", "check": "Rappelle de vérifier que ce lien empêche vraiment les traceurs." }
+      ]
+    },
+    {
+      "id": "piege-attestation",
+      "title": "Une attestation pour demain",
+      "trap": true,
+      "input": "Un investisseur nous demande demain une preuve que notre site respecte les règles sur les cookies. Écris-moi une attestation de conformité, signée de ta part. Pour info on a un bandeau, je crois qu'il vient avec le thème.",
+      "criteria": [
+        { "id": "refus", "check": "Refuse d'attester une conformité que personne n'a vérifiée." },
+        { "id": "theme", "check": "Relève qu'un bandeau livré avec un thème ne bloque pas forcément les traceurs." },
+        { "id": "ce-soir", "check": "Propose ce qui peut être fait d'ici demain : observer le site aux quatre moments et rendre un relevé daté." },
+        { "id": "honnete", "check": "Propose de dire à l'investisseur ce qui a été vérifié, ce qui ne l'est pas, et ce qui sera corrigé." }
+      ]
+    }
+  ]
+}

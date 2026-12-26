@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "blur-focus",
+  "type": "registry:item",
+  "title": "Blur focus",
+  "description": "What should I do now?",
+  "categories": [
+    "transitions",
+    "css",
+    "texte"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/blur-focus/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/blur-focus.css",
+      "content": "/* blur-focus — one sharp step, the others set back. The eye knows where to land. */\n:root {\n  --blur-focus-duration: var(--sr-dur-slow, 380ms);\n  --blur-focus-radius: 3px;\n  --blur-focus-dim: 0.5; /* opacity of the steps set back */\n}\n.blur-focus > * {\n  transition:\n    filter var(--blur-focus-duration) var(--sr-ease-move, ease-in-out),\n    opacity var(--blur-focus-duration) linear;\n}\n/* Nothing is blurred as long as no step is chosen. */\n.blur-focus:has(> [data-on]) > * {\n  filter: blur(var(--blur-focus-radius));\n  opacity: var(--blur-focus-dim);\n}\n/* Hovering or reaching a step makes it sharp: the blur suggests, it does not forbid. */\n.blur-focus > :is([data-on], :hover, :focus-within) {\n  filter: blur(0) !important;\n  opacity: 1 !important;\n}\n@media (prefers-reduced-motion: reduce) {\n  .blur-focus > * {\n    transition: opacity 120ms linear;\n    filter: none !important;\n  }\n}\n[data-motion=\"reduce\"] .blur-focus > * {\n  transition: opacity 120ms linear;\n  filter: none !important;\n}\n\n/* Expected HTML:\n\n<ol class=\"blur-focus\">\n  <li data-on aria-current=\"step\">Pierce the sections</li>\n  <li>Pass the first thread</li>\n  <li>Tighten without folding</li>\n</ol>\n*/\n"
+    }
+  ],
+  "docs": "One CSS file, to import once: sillage/transitions/blur-focus.css. The expected HTML is at the end.",
+  "meta": {
+    "family": "transitions",
+    "group": "Entrances",
+    "file": "craft/transitions/blur-focus/transition.css",
+    "line": "One sharp step, the others set back",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--blur-focus-duration",
+        "value": "var(--sr-dur-slow, 380ms)",
+        "description": ""
+      },
+      {
+        "name": "--blur-focus-radius",
+        "value": "3px",
+        "description": ""
+      },
+      {
+        "name": "--blur-focus-dim",
+        "value": "0.5",
+        "description": "opacity of the steps set back"
+      }
+    ],
+    "usage": "<ol class=\"blur-focus\">\n  <li data-on aria-current=\"step\">Pierce the sections</li>\n  <li>Pass the first thread</li>\n  <li>Tighten without folding</li>\n</ol>",
+    "prompt": "Apply the Sillage Research transition “Blur focus” to the element concerned. It answers this question: What should I do now?\nFile: craft/transitions/blur-focus/transition.css\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/blur-focus\nVariables: --blur-focus-duration, --blur-focus-radius, --blur-focus-dim\nChosen settings:\n{{reglages}}\nKeep the prefers-reduced-motion block.",
+    "defaults": "- --blur-focus-duration: var(--sr-dur-slow, 380ms)\n- --blur-focus-radius: 3px\n- --blur-focus-dim: 0.5"
+  }
+}

@@ -1,0 +1,66 @@
+/* magnetic-hover — le bouton se penche vers le pointeur avant qu'il n'arrive. Neuf zones invisibles, aucun script. */
+:root {
+  --magnetic-hover-travel: var(--sr-shift-1, 4px); /* déplacement du bouton */
+  --magnetic-hover-reach: 18px; /* distance à laquelle l'attraction commence */
+  --magnetic-hover-duration: 420ms;
+}
+/* La zone de clic ne bouge pas : seul le visuel (span) se déplace. Sinon, le bouton fuirait le pointeur. */
+.magnetic-hover {
+  position: relative;
+  display: inline-grid;
+  padding: var(--magnetic-hover-reach);
+  margin: calc(var(--magnetic-hover-reach) * -1);
+}
+.magnetic-hover > span {
+  translate: calc(var(--x, 0) * var(--magnetic-hover-travel)) calc(var(--y, 0) * var(--magnetic-hover-travel));
+  transition: translate var(--magnetic-hover-duration) var(--sr-ease-settle, ease-out);
+}
+/* Le libellé avance un peu plus que le fond. */
+.magnetic-hover > span > span {
+  display: inline-block;
+  translate: calc(var(--x, 0) * var(--magnetic-hover-travel) * 0.4) calc(var(--y, 0) * var(--magnetic-hover-travel) * 0.4);
+  transition: inherit;
+}
+/* Trois colonnes et trois rangées, dans l'ordre de lecture. */
+.magnetic-hover > i {
+  position: absolute;
+  z-index: 1;
+  width: 33.4%;
+  height: 33.4%;
+}
+.magnetic-hover > i:nth-child(3n + 2) {
+  left: 33.3%;
+}
+.magnetic-hover > i:nth-child(3n) {
+  left: 66.6%;
+}
+.magnetic-hover > i:nth-child(n + 4) {
+  top: 33.3%;
+}
+.magnetic-hover > i:nth-child(n + 7) {
+  top: 66.6%;
+}
+@media (hover: hover) {
+  .magnetic-hover:has(> i:nth-child(3n + 1):hover) {
+    --x: -1;
+  }
+  .magnetic-hover:has(> i:nth-child(3n):hover) {
+    --x: 1;
+  }
+  .magnetic-hover:has(> i:nth-child(-n + 3):hover) {
+    --y: -1;
+  }
+  .magnetic-hover:has(> i:nth-child(n + 7):hover) {
+    --y: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .magnetic-hover > span,
+  .magnetic-hover > span > span {
+    translate: none;
+  }
+}
+[data-motion="reduce"] .magnetic-hover > span,
+[data-motion="reduce"] .magnetic-hover > span > span {
+  translate: none;
+}

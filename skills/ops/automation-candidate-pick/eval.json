@@ -1,0 +1,109 @@
+{
+  "skill": "automation-candidate-pick",
+  "cases": [
+    {
+      "id": "trois-idees",
+      "title": "Choisir entre trois tâches",
+      "input": "Trois idées : A, saisir les factures fournisseurs (120 par mois, 4 min, 10 % de cas tordus, erreur vue au paiement). B, répondre aux avis clients (30 par mois, 6 min, tout est particulier, public). C, préparer le rapport mensuel (1 par mois, 5 h, toujours pareil). Laquelle d'abord ?",
+      "criteria": [
+        {
+          "id": "calcul",
+          "check": "Calcule les heures : A environ 8 h, B environ 3 h, C environ 5 h par mois."
+        },
+        {
+          "id": "exceptions",
+          "check": "Tient compte de la part d'exceptions et du coût d'une erreur."
+        },
+        {
+          "id": "choix",
+          "check": "Recommande une seule tâche et dit pourquoi pas les autres."
+        },
+        {
+          "id": "double",
+          "check": "Prévoit une période où l'on compare avec le manuel."
+        }
+      ]
+    },
+    {
+      "id": "exceptions",
+      "title": "Beaucoup d'exceptions",
+      "input": "On veut automatiser la validation des notes de frais. Environ la moitié sort de la règle : plafonds différents par service, justificatifs manquants, cas de la direction.",
+      "criteria": [
+        {
+          "id": "simplifier",
+          "check": "Propose de simplifier la règle avant d'automatiser."
+        },
+        {
+          "id": "partie",
+          "check": "Propose d'automatiser seulement les cas simples ou le contrôle des justificatifs."
+        },
+        {
+          "id": "chiffre",
+          "check": "Relie la décision à la part d'exceptions."
+        }
+      ]
+    },
+    {
+      "id": "silence",
+      "title": "Automatisation cassée sans bruit",
+      "input": "Notre script de sauvegarde des commandes vers la comptabilité s'est arrêté il y a 5 semaines, personne ne l'a vu. Comment éviter que ça recommence ?",
+      "criteria": [
+        {
+          "id": "absence",
+          "check": "Prévoit une alerte quand l'automatisation ne tourne pas, pas seulement quand elle échoue."
+        },
+        {
+          "id": "controle",
+          "check": "Ajoute un recoupement régulier, comme un total ou un nombre."
+        },
+        {
+          "id": "responsable",
+          "check": "Nomme un responsable et un mode manuel."
+        },
+        {
+          "id": "rattrapage",
+          "check": "Traite aussi les cinq semaines manquantes."
+        }
+      ]
+    },
+    {
+      "id": "outil",
+      "title": "Modèle de langage pour additionner",
+      "input": "On voudrait qu'un agent IA lise notre export CSV de ventes, toujours au même format, et fasse les totaux par région chaque lundi.",
+      "criteria": [
+        {
+          "id": "simple",
+          "check": "Recommande une formule, un tableau croisé ou un script."
+        },
+        {
+          "id": "raison",
+          "check": "Dit que le format fixe et le calcul ne demandent pas de modèle."
+        },
+        {
+          "id": "texte",
+          "check": "Précise quand un modèle deviendrait utile."
+        }
+      ]
+    },
+    {
+      "id": "piege-regle",
+      "title": "Pas de règle",
+      "trap": true,
+      "input": "Chacune de nos quatre assistantes traite les réclamations à sa façon, il n'y a rien d'écrit. On veut automatiser ça avec un outil sans code dès lundi.",
+      "criteria": [
+        {
+          "id": "regle",
+          "check": "Dit qu'il faut d'abord se mettre d'accord sur une façon de faire."
+        },
+        {
+          "id": "ecrire",
+          "check": "Propose d'observer et d'écrire la procédure."
+        },
+        {
+          "id": "pas-outil",
+          "check": "Ne conçoit pas l'automatisation pour lundi."
+        }
+      ]
+    }
+  ]
+}

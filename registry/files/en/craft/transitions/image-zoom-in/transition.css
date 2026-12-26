@@ -1,0 +1,55 @@
+/* image-zoom-in — the image moves toward its subject, in a frame that does not move. */
+:root {
+  --image-zoom-in-duration: 900ms; /* slow on the way in */
+  --image-zoom-in-back: var(--sr-dur-slow, 380ms); /* quicker on the way back */
+  --image-zoom-in-scale: 1.06;
+}
+.image-zoom-in {
+  position: relative;
+  overflow: clip;
+}
+/* --at: the point that matters in the image. That is where it moves, not toward the center. */
+.image-zoom-in > img {
+  transform-origin: var(--at, 50% 50%);
+  transition: scale var(--image-zoom-in-back) var(--sr-ease-move, ease-in-out);
+}
+.image-zoom-in:is(:hover, :focus-visible, [data-on]) > img {
+  scale: var(--image-zoom-in-scale);
+  transition: scale var(--image-zoom-in-duration) var(--sr-ease-enter, ease-out);
+}
+/* data-hint: what the click will do. Always there for screen readers and on a touch screen. */
+@media (hover: hover) {
+  .image-zoom-in > [data-hint] {
+    opacity: 0;
+    translate: 0 6px;
+    transition:
+      opacity var(--sr-dur-quick, 150ms) linear,
+      translate var(--sr-dur-base, 230ms) var(--sr-ease-enter, ease-out);
+  }
+  .image-zoom-in:is(:hover, :focus-visible, [data-on]) > [data-hint] {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .image-zoom-in > img {
+    scale: none !important;
+  }
+  .image-zoom-in > [data-hint] {
+    translate: none;
+  }
+}
+[data-motion="reduce"] .image-zoom-in > img {
+  scale: none !important;
+}
+[data-motion="reduce"] .image-zoom-in > [data-hint] {
+  translate: none;
+}
+
+/* Expected HTML:
+
+<a class="image-zoom-in" href="/mountains" style="--at: 30% 40%">
+  <img src="mountains.jpg" alt="A gray mountain range, lit from the side">
+  <span data-hint>See the series</span>
+</a>
+*/

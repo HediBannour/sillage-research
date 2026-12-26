@@ -1,0 +1,30 @@
+{
+  "name": "@sillage/motion-hub",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Fiches et recettes pour quatorze moteurs d'animation et de rendu open source. Les moteurs viennent de npm, aucun n'est copié ici.",
+  "dependencies": {
+    "animejs": "5.1.0",
+    "gifenc": "1.0.3",
+    "konva": "10.14.0",
+    "lottie-web": "5.13.0",
+    "lume": "0.3.0-alpha.46",
+    "motion": "15.0.3",
+    "ola": "1.2.2",
+    "shifty": "3.0.9",
+    "tweenjs": "1.0.2",
+    "two.js": "0.8.26"
+  },
+  "peerDependencies": {
+    "react": ">=19",
+    "react-dom": ">=19"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

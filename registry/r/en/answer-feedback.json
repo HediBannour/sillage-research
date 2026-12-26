@@ -1,0 +1,160 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "answer-feedback",
+  "type": "registry:component",
+  "title": "Answer Feedback",
+  "description": "Feedback on an agent's answer. It is sent on the first click; the question “why?” comes after, and leaving it unanswered erases nothing.",
+  "categories": [
+    "agent-ui",
+    "statut",
+    "formulaire",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/agent-ui/answer-feedback.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/agent-ui/answer-feedback.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useImperativeHandle, useRef, useState, type ComponentProps, type FormEvent } from \"react\";\nimport { composing } from \"@/lib/sillage/keys\";\n\nexport interface Feedback {\n  verdict: \"up\" | \"down\";\n  /** Ids of the checked reasons. */\n  reasons: string[];\n  /** What the person wrote, if anything. */\n  comment: string;\n}\n\nexport interface AnswerFeedbackProps extends Omit<ComponentProps<\"div\">, \"aria-label\" | \"children\" | \"onChange\" | \"role\"> {\n  /** The saved feedback, or `null`. */\n  value: Feedback | null;\n  /** Called on the first click, then a second time if a reason is added. `null` takes the feedback back. A rejected promise restores the previous feedback and keeps what was written. */\n  onChange: (value: Feedback | null) => unknown;\n  /** What may have been missing: three to five reasons, the most common first. */\n  reasons: readonly { id: string; label: string }[];\n  /** Interface texts. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  label: \"Your feedback on this answer\",\n  up: \"Helpful\",\n  down: \"Needs work\",\n  why: \"What was missing? (optional)\",\n  more: \"Say why\",\n  detail: \"Anything else to add\",\n  send: \"Send\",\n  close: \"Close\",\n  thanks: \"Thanks, noted.\",\n  removed: \"Feedback removed.\",\n  failed: \"Your feedback was not sent. You can try again.\",\n};\n\nconst FOCUS = \"outline-(--sr-mark) outline-offset-2 focus-visible:outline-2\";\n\n/** The feedback is sent on the first click. “Why?” comes after, and leaving it unanswered erases nothing. */\nexport function AnswerFeedback({ value, onChange, reasons, labels, className = \"\", ref, ...rest }: AnswerFeedbackProps) {\n  const words = { ...LABELS, ...labels };\n  const id = useId();\n  const root = useRef<HTMLDivElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLDivElement, []);\n  const down = useRef<HTMLButtonElement>(null);\n  const alive = useRef(true);\n  /** The last feedback given, and the queue of sends. */\n  const turn = useRef(0);\n  const line = useRef<Promise<unknown>>(Promise.resolve());\n  /** The feedback shown while the server answers. */\n  const [wanted, setWanted] = useState<{ value: Feedback | null } | null>(null);\n  const [open, setOpen] = useState(false);\n  const [picked, setPicked] = useState<string[]>([]);\n  const [comment, setComment] = useState(\"\");\n  const [note, setNote] = useState<\"thanks\" | \"removed\" | \"failed\" | null>(null);\n  const shown = wanted ? wanted.value : value;\n  useEffect(() => {\n    alive.current = true;\n    return () => void (alive.current = false);\n  }, []);\n\n  /** True if the feedback was saved and nothing replaced it in the meantime. */\n  const give = async (next: Feedback | null) => {\n    const mine = ++turn.current;\n    setWanted({ value: next });\n    setNote(null);\n    // One after the other: feedback given twice in a row cannot cross paths on the server. The one in the middle is not sent.\n    const sending = line.current.then(() => (mine === turn.current ? onChange(next) : undefined));\n    line.current = sending.catch(() => undefined);\n    let sent = true;\n    try {\n      await sending;\n    } catch {\n      sent = false;\n    }\n    if (!alive.current || mine !== turn.current) return false;\n    setWanted(null);\n    setNote(!sent ? \"failed\" : next ? \"thanks\" : \"removed\");\n    return sent;\n  };\n  const judge = (verdict: Feedback[\"verdict\"]) => {\n    const again = shown?.verdict === verdict;\n    setOpen(!again && verdict === \"down\");\n    void give(again ? null : { verdict, reasons: [], comment: \"\" });\n  };\n  const reopen = () => {\n    // Nothing started: we pick up from what was already said.\n    if (!picked.length && !comment) {\n      setPicked(value?.reasons ?? []);\n      setComment(value?.comment ?? \"\");\n    }\n    setOpen(true);\n  };\n  const close = () => {\n    setOpen(false);\n    down.current?.focus();\n  };\n  const send = async (event: FormEvent) => {\n    event.preventDefault();\n    // The panel leaves with its answer. Refused, it stays, with what was written.\n    if (await give({ verdict: \"down\", reasons: picked, comment: comment.trim() })) close();\n  };\n\n  return (\n    <div {...rest} ref={root} role=\"group\" aria-label={words.label} className={`[:where(&)]:w-full text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`}>\n      <div className=\"flex flex-wrap items-center gap-1\">\n        {([\"up\", \"down\"] as const).map((verdict) => (\n          <button\n            key={verdict}\n            ref={verdict === \"down\" ? down : undefined}\n            type=\"button\"\n            aria-pressed={shown?.verdict === verdict}\n            onClick={() => judge(verdict)}\n            className={`group/vote inline-flex min-h-9 items-center gap-2 rounded-(--sr-radius-control) px-2.5 text-(--sr-ink-2) transition-colors duration-(--sr-dur-quick) hover:bg-(--sr-lift) hover:text-(--sr-ink) aria-pressed:bg-(--sr-mark-wash) aria-pressed:text-(--sr-ink) pointer-coarse:min-h-11 ${FOCUS}`}\n          >\n            <svg viewBox=\"0 0 16 16\" className={`size-4 group-aria-pressed/vote:fill-current ${verdict === \"down\" ? \"rotate-180\" : \"\"}`} fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.4\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n              <path d=\"M2.4 7.2h2.3v6H2.4zM6.4 7.1 8.7 2.3c1 .1 1.7.9 1.6 1.9l-.3 2.4h2.6c.9 0 1.5.8 1.3 1.6l-1 3.8c-.2.7-.8 1.2-1.5 1.2h-5z\" />\n            </svg>\n            {words[verdict]}\n          </button>\n        ))}\n        {shown?.verdict === \"down\" && !open && (\n          <button type=\"button\" onClick={reopen} className={`min-h-9 rounded-(--sr-radius-control) px-2.5 text-(--sr-ink) underline decoration-(--sr-edge) underline-offset-4 hover:decoration-current pointer-coarse:min-h-11 ${FOCUS}`}>\n            {words.more}\n          </button>\n        )}\n        <p role=\"status\" className={`px-2.5 empty:sr-only ${note === \"failed\" ? \"text-(--sr-bad)\" : \"text-(--sr-ink-2)\"}`}>{note && words[note]}</p>\n      </div>\n      {open && (\n        <form\n          onSubmit={(e) => void send(e)}\n          onKeyDown={(e) => {\n            if (e.key !== \"Escape\" || composing(e)) return;\n            e.preventDefault();\n            e.stopPropagation();\n            close();\n          }}\n          className=\"mt-2 grid gap-3 rounded-(--sr-radius-panel) border border-(--sr-rule-strong) bg-(--sr-surface) p-4 [transition:opacity_var(--sr-dur-base),translate_var(--sr-dur-base)_var(--sr-ease-enter)] starting:-translate-y-(--sr-shift-2) starting:opacity-0\"\n        >\n          <fieldset className=\"min-w-0\">\n            <legend className=\"mb-2.5 text-(--sr-ink-2)\">{words.why}</legend>\n            <div className=\"flex flex-wrap gap-2\">\n              {reasons.map((reason) => (\n                <label key={reason.id} className=\"inline-flex min-h-9 cursor-pointer items-center rounded-(--sr-radius-control) border border-(--sr-edge) px-3 transition-colors duration-(--sr-dur-quick) hover:bg-(--sr-lift) has-checked:border-(--sr-mark) has-checked:bg-(--sr-mark) has-checked:text-(--sr-on-mark) has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--sr-mark) pointer-coarse:min-h-11\">\n                  <input\n                    type=\"checkbox\"\n                    checked={picked.includes(reason.id)}\n                    onChange={(e) => setPicked(e.target.checked ? [...picked, reason.id] : picked.filter((one) => one !== reason.id))}\n                    className=\"sr-only\"\n                  />\n                  {reason.label}\n                </label>\n              ))}\n            </div>\n          </fieldset>\n          <div>\n            <label htmlFor={`${id}-detail`} className=\"text-(--sr-ink-2)\">{words.detail}</label>\n            <textarea\n              id={`${id}-detail`}\n              dir=\"auto\"\n              rows={2}\n              value={comment}\n              onChange={(e) => setComment(e.target.value)}\n              className={`mt-1.5 block field-sizing-content max-h-40 min-h-16 w-full resize-none rounded-(--sr-radius-control) border border-(--sr-edge) bg-(--sr-card) px-3 py-2 leading-5 pointer-coarse:text-(length:--sr-text-base)/[1.55] ${FOCUS}`}\n            />\n          </div>\n          <div className=\"flex flex-wrap gap-2\">\n            <button type=\"submit\" disabled={wanted !== null || (!picked.length && !comment.trim())} className={`min-h-10 rounded-(--sr-radius-control) bg-(--sr-mark) px-4 font-medium text-(--sr-on-mark) hover:bg-(--sr-mark-hover) disabled:opacity-45 ${FOCUS}`}>\n              {words.send}\n            </button>\n            <button type=\"button\" onClick={close} className={`min-h-10 rounded-(--sr-radius-control) px-4 font-medium text-(--sr-ink-2) hover:bg-(--sr-lift) hover:text-(--sr-ink) ${FOCUS}`}>\n              {words.close}\n            </button>\n          </div>\n        </form>\n      )}\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/keys.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/keys.ts",
+      "content": "/**\n * True during a composition (Japanese, Chinese, dead accent): Enter chooses a character there, it submits nothing.\n * Safari only reports it with code 229.\n */\nexport const composing = (event: { nativeEvent: { isComposing: boolean; keyCode: number } }) => event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229;\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-quick": "150ms",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-shift-2": "8px",
+        "--sr-surface": "#fafafb",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-mark-wash": "#e6e6ea",
+        "--sr-bad": "#b32d16"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-surface": "#fafafb",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-mark-wash": "#e6e6ea",
+        "--sr-bad": "#b32d16"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-surface": "#0b0b0d",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-mark-hover": "#d2d2d8",
+        "--sr-on-mark": "#050505",
+        "--sr-mark-wash": "#222227",
+        "--sr-bad": "#ff8a70"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms",
+          "--sr-dur-base": "100ms",
+          "--sr-shift-2": "0px"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms",
+        "--sr-dur-base": "100ms",
+        "--sr-shift-2": "0px"
+      }
+    }
+  },
+  "meta": {
+    "family": "agent-ui",
+    "group": "Talk with the agent",
+    "file": "packages/ui/agent-ui/answer-feedback.tsx",
+    "export": "AnswerFeedback",
+    "line": "The feedback first, the reason after",
+    "when": "Under each answer from an assistant, when someone actually reads the feedback to improve what comes next.",
+    "avoid": "A satisfaction score after a purchase: here, one answer is being judged, not a service. No one will read the feedback: do not ask for it.",
+    "weight": {
+      "first": 2.1
+    },
+    "needs": [
+      {
+        "what": "Field that grows with the text",
+        "since": "Chrome and Edge 123, Firefox 152, Safari 26.2",
+        "without": "It keeps its height and scrolls."
+      }
+    ],
+    "props": [
+      {
+        "name": "value",
+        "type": "Feedback | null",
+        "required": true,
+        "description": "The saved feedback, or `null`."
+      },
+      {
+        "name": "onChange",
+        "type": "(value: Feedback | null) => unknown",
+        "required": true,
+        "description": "Called on the first click, then a second time if a reason is added. `null` takes the feedback back. A rejected promise restores the previous feedback and keeps what was written."
+      },
+      {
+        "name": "reasons",
+        "type": "readonly { id: string; label: string }[]",
+        "required": true,
+        "description": "What may have been missing: three to five reasons, the most common first."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Interface texts."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "Feedback",
+        "code": "interface Feedback {\n  verdict: \"up\" | \"down\";\n  /** Ids of the checked reasons. */\n  reasons: string[];\n  /** What the person wrote, if anything. */\n  comment: string;\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  label: \"Your feedback on this answer\",\n  up: \"Helpful\",\n  down: \"Needs work\",\n  why: \"What was missing? (optional)\",\n  more: \"Say why\",\n  detail: \"Anything else to add\",\n  send: \"Send\",\n  close: \"Close\",\n  thanks: \"Thanks, noted.\",\n  removed: \"Feedback removed.\",\n  failed: \"Your feedback was not sent. You can try again.\",\n};"
+      }
+    ],
+    "usage": "<AnswerFeedback value={feedback} onChange={save} reasons={REASONS} />",
+    "prompt": "Add AnswerFeedback (Sillage Research) to this React 19 and Tailwind v4 project. Feedback on an agent's answer. It is sent on the first click; the question “why?” comes after, and leaving it unanswered erases nothing.\nFile: packages/ui/agent-ui/answer-feedback.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/answer-feedback\nImport: import { AnswerFeedback } from \"@/components/sillage/agent-ui/answer-feedback\"\nProps: value: Feedback | null; onChange: (value: Feedback | null) => unknown; reasons: readonly { id: string; label: string }[]; labels?: Partial<typeof LABELS>; className?: string\nChosen settings:\n{{reglages}}\nUse it when: Under each answer from an assistant, when someone actually reads the feedback to improve what comes next.\nAvoid it when: A satisfaction score after a purchase: here, one answer is being judged, not a service. No one will read the feedback: do not ask for it.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- the original ones"
+  }
+}

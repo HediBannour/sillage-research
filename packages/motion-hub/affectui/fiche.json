@@ -1,0 +1,49 @@
+{
+  "title": "affectui",
+  "group": "agents",
+  "rank": 14,
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 Florian Höller (adfects)",
+  "repo": "https://github.com/flohoeller/affectui",
+  "links": [
+    {
+      "label": "Voir la collection",
+      "href": "https://www.affectui.com"
+    }
+  ],
+  "setup": "npx shadcn@latest add https://www.affectui.com/r/<composant>.json",
+  "summary": "Une collection de composants React pour montrer ce que fait un agent. Sa partie libre se copie dans votre projet.",
+  "line": "Montrer ce que fait un agent",
+  "runs": "Navigateur, avec React",
+  "strengths": [
+    "Couvre les états que l'on oublie : l'attente, le doute, la demande d'accord.",
+    "Chaque pièce se copie dans le projet : pas de dépendance à suivre."
+  ],
+  "limits": [
+    "Seules les pièces publiées sur GitHub sont sous licence MIT. L'offre payante du site ne l'est pas, et rien ici n'en vient.",
+    "Les deux recettes montrent la même idée avec nos composants, écrits à neuf. Pour les originaux, passez par le site."
+  ],
+  "fits": [
+    {
+      "need": "agent",
+      "best": true,
+      "why": "Étapes, outils, budget et demandes d'accord, déjà pensés pour cela."
+    }
+  ],
+  "recipes": [
+    {
+      "id": "approval-in-run",
+      "title": "S'arrêter avant l'irréversible",
+      "note": "La demande dit quoi, où et combien. Le budget reste en vue.",
+      "file": "approval-in-run.tsx",
+      "live": true
+    },
+    {
+      "id": "team-at-work",
+      "title": "Qui fait quoi",
+      "note": "Choisissez un agent pour voir ce qu'il a en tête.",
+      "file": "team-at-work.tsx",
+      "live": true
+    }
+  ]
+}

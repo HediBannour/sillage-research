@@ -1,0 +1,42 @@
+{
+  "title": "Rature",
+  "line": "Il propose, vous décidez",
+  "summary": "Page d’accueil d’un éditeur de code assisté. Chaque proposition se garde ou se barre d’un trait de plume, et le fichier obtenu est exécuté pour de vrai : le total du panier change avec vos décisions.",
+  "group": "ai",
+  "rank": 4,
+  "hero": "split",
+  "moods": [
+    "light",
+    "technical",
+    "editorial"
+  ],
+  "inspired": {
+    "name": "Cursor",
+    "href": "https://cursor.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Trois lignes, puis la fenêtre",
+      "text": "Cursor dit son métier en quelques mots centrés et laisse ses captures parler, posées sur des paysages. Ici, la fenêtre est vivante et occupe la moitié de l’écran."
+    },
+    {
+      "part": "features",
+      "title": "L’image change de côté",
+      "text": "Ses rangées alternent texte et fenêtre, à gauche puis à droite. Ici aussi, avec des morceaux de code que l’on peut lire."
+    },
+    {
+      "part": "extra",
+      "title": "Le journal fait partie de la vitrine",
+      "text": "La référence publie ses nouveautés dans la page d’accueil. Rature y montre ce qu’elle a barré elle-même."
+    }
+  ],
+  "mood": "Un gris de papier recyclé, le rouge et le vert d’une relecture. L’encre domine.",
+  "motion": "Une plume barre un mot du titre et en écrit un autre à côté. Ensuite, seul votre trait bouge.",
+  "niche": "Éditeur de code et relecture assistée",
+  "uses": [
+    "Un outil pour développeurs",
+    "Un logiciel de relecture ou de correction",
+    "Un produit où la personne garde la main"
+  ]
+}

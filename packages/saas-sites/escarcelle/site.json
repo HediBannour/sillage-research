@@ -1,0 +1,41 @@
+{
+  "title": "Escarcelle",
+  "line": "Des cartes d’équipe qui ont une règle chacune",
+  "summary": "Page d’accueil de cartes d’entreprise. Une bourse de satin s’ouvre et laisse monter la carte choisie ; on règle le plafond, les commerces et les jours, et chaque achat est accepté ou refusé avec sa raison.",
+  "group": "finance",
+  "rank": 4,
+  "hero": "split",
+  "moods": [
+    "dark",
+    "futuristic"
+  ],
+  "inspired": {
+    "name": "Brex",
+    "href": "https://www.brex.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "La carte, tenue en main",
+      "text": "Brex met sa carte noire à droite, posée sur un téléphone, et garde le texte à gauche. Ici, la carte sort d’une bourse à coulisse dont on tire vraiment les cordons."
+    },
+    {
+      "part": "demo",
+      "title": "Régler avant, plutôt que vérifier après",
+      "text": "Un de ses titres promet de tenir la dépense avant qu’elle arrive, avec une jauge. Ici, la règle est écrite à côté de l’achat, et le refus cite la ligne qui l’a causé."
+    },
+    {
+      "part": "extra",
+      "title": "Montrer la règle au travail",
+      "text": "Ses rangées montrent l’écran de chaque usage. Ici, un mois entier d’achats d’exemple se rejoue avec vos réglages, jour par jour, et le total de ce qui aurait été retenu s’affiche."
+    }
+  ],
+  "mood": "Bordeaux profond, rose de satin, cordons dorés. Un objet que l’on a envie de prendre.",
+  "motion": "Le satin ondule et la bourse respire. Un achat refusé tire le cordon, un achat accepté laisse passer la carte.",
+  "niche": "Cartes de paiement pour les équipes",
+  "uses": [
+    "Une offre de cartes ou de budgets",
+    "Un produit qui applique des règles visibles",
+    "Une page construite autour d’un seul objet"
+  ]
+}

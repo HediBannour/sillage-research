@@ -1,0 +1,122 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "fluid-accordion",
+  "type": "registry:component",
+  "title": "Fluid Accordion",
+  "description": "Des lignes qui s'ouvrent à la hauteur exacte de leur contenu, sans une ligne de JavaScript.",
+  "categories": [
+    "interactions",
+    "css",
+    "texte",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/fluid-accordion.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/fluid-accordion.tsx",
+      "content": "\"use client\";\n\nimport type { ComponentProps, ReactNode } from \"react\";\n\nexport interface AccordionItem {\n  id: string;\n  title: string;\n  /** Précision courte, à droite du titre. */\n  aside?: string;\n  content: ReactNode;\n}\n\nexport interface FluidAccordionProps extends Omit<ComponentProps<\"div\">, \"children\"> {\n  /** Les questions et leurs réponses, dans l'ordre. */\n  items: readonly AccordionItem[];\n  /**\n   * Nom du groupe : ouvrir une ligne ferme les autres. Sans nom, plusieurs lignes restent ouvertes.\n   */\n  name?: string;\n  /** Ligne ouverte au départ. */\n  defaultOpen?: string;\n  /** Niveau de titre des lignes, pour une foire aux questions. Sans lui, un texte simple. */\n  level?: 2 | 3 | 4 | 5 | 6;\n  className?: string;\n}\n\n/** Des lignes qui s'ouvrent à la hauteur exacte de leur contenu. Aucun JavaScript : c'est l'élément details du navigateur. */\nexport function FluidAccordion({ items, name, defaultOpen, level, className = \"\", ...rest }: FluidAccordionProps) {\n  const Title = level ? (`h${level}` as const) : \"span\";\n  return (\n    <div {...rest} className={`border-t border-(--sr-rule) text-(--sr-ink) [interpolate-size:allow-keywords] ${className}`}>\n      {items.map((item) => (\n        <details\n          key={item.id}\n          name={name}\n          open={item.id === defaultOpen}\n          className=\"group/line border-b border-(--sr-rule) details-content:h-0 details-content:overflow-clip details-content:opacity-0 details-content:transition-[height,opacity,content-visibility] details-content:transition-discrete details-content:duration-(--sr-dur-slow) details-content:ease-(--sr-ease-enter) open:details-content:h-auto open:details-content:opacity-100\"\n        >\n          <summary className=\"group/head flex min-h-14 cursor-pointer list-none items-center gap-4 rounded-(--sr-radius-control) py-3 outline-(--sr-mark) -outline-offset-2 focus-visible:outline-2 [&::-webkit-details-marker]:hidden\">\n            <Title className=\"min-w-0 flex-1 text-(length:--sr-text-base)/[1.55] font-medium text-balance decoration-(--sr-edge) underline-offset-4 group-hover/head:underline\">{item.title}</Title>\n            {item.aside && <span className=\"text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2)\">{item.aside}</span>}\n            {/* Un plus qui devient un moins : la barre verticale se couche. */}\n            <svg viewBox=\"0 0 16 16\" className=\"size-4 shrink-0 text-(--sr-ink-2)\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" aria-hidden=\"true\">\n              <path d=\"M3 8h10\" />\n              <path d=\"M8 3v10\" className=\"origin-center transition-[rotate] duration-(--sr-dur-slow) ease-(--sr-ease-enter) group-open/line:rotate-90\" />\n            </svg>\n          </summary>\n          <div className=\"max-w-prose pe-8 pb-5 text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2)\">{item.content}</div>\n        </details>\n      ))}\n    </div>\n  );\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-radius-control": "8px",
+        "--sr-dur-slow": "380ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-slow": "120ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-slow": "120ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Ouvrir et refermer",
+    "file": "packages/ui/interactions/fluid-accordion.tsx",
+    "export": "FluidAccordion",
+    "line": "S'ouvre à la bonne hauteur, sans script",
+    "when": "Des questions fréquentes, des conditions, des détails que peu de gens liront tous.",
+    "avoid": "Un contenu que tout le monde doit lire : le montrer. Deux lignes seulement : le replier ne fait rien gagner.",
+    "weight": {
+      "first": 0.7
+    },
+    "needs": [
+      {
+        "what": "Hauteur animée jusqu'à la taille du contenu",
+        "since": "Chrome et Edge 129",
+        "without": "La ligne s'ouvre d'un coup, à la bonne hauteur."
+      }
+    ],
+    "props": [
+      {
+        "name": "items",
+        "type": "readonly AccordionItem[]",
+        "required": true,
+        "description": "Les questions et leurs réponses, dans l'ordre."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "Nom du groupe : ouvrir une ligne ferme les autres. Sans nom, plusieurs lignes restent ouvertes."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "string",
+        "required": false,
+        "description": "Ligne ouverte au départ."
+      },
+      {
+        "name": "level",
+        "type": "2 | 3 | 4 | 5 | 6",
+        "required": false,
+        "description": "Niveau de titre des lignes, pour une foire aux questions. Sans lui, un texte simple."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "AccordionItem",
+        "code": "interface AccordionItem {\n  id: string;\n  title: string;\n  /** Précision courte, à droite du titre. */\n  aside?: string;\n  content: ReactNode;\n}"
+      }
+    ],
+    "usage": "<FluidAccordion name=\"faq\" items={questions} defaultOpen=\"lead-time\" />",
+    "prompt": "Ajoute FluidAccordion (Sillage Research) à ce projet React 19 et Tailwind v4. Des lignes qui s'ouvrent à la hauteur exacte de leur contenu, sans une ligne de JavaScript.\nFichier : packages/ui/interactions/fluid-accordion.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/fluid-accordion\nImport : import { FluidAccordion } from \"@/components/sillage/interactions/fluid-accordion\"\nProps : items: readonly AccordionItem[]; name?: string; defaultOpen?: string; level?: 2 | 3 | 4 | 5 | 6; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Des questions fréquentes, des conditions, des détails que peu de gens liront tous.\nÀ éviter : Un contenu que tout le monde doit lire : le montrer. Deux lignes seulement : le replier ne fait rien gagner.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- ceux d'origine"
+  }
+}

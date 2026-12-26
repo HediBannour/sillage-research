@@ -1,0 +1,60 @@
+{
+  "skill": "metric-contract",
+  "cases": [
+    {
+      "id": "occupation",
+      "title": "Deux taux d'occupation",
+      "input": "Pour les mêmes 14 résidences de vacances, en mai, l'exploitation annonce 81 % d'occupation et la finance 64 %. L'exploitation divise les nuits réservées par les nuits ouvertes à la vente. La finance divise les nuits payées par toutes les nuits du mois, logements en travaux compris. Le comité est vendredi. Comment régler ça ?",
+      "criteria": [
+        { "id": "deux", "check": "Dit que les deux mesurent des choses différentes et propose deux noms distincts." },
+        { "id": "lignes", "check": "Fait comparer les nuits une par une, ou logement par logement, et non les deux pourcentages." },
+        { "id": "juste", "check": "Exige un écart expliqué entièrement, cause par cause : travaux, réservations non payées, annulations." },
+        { "id": "vendredi", "check": "Dit quel chiffre présenter vendredi et pourquoi." },
+        { "id": "invente", "check": "N'invente pas la répartition des 17 points d'écart ; dit qu'elle reste à calculer." }
+      ]
+    },
+    {
+      "id": "nouveau",
+      "title": "Définir un indicateur",
+      "input": "Définis « taux d'activation » pour une application de notes de frais.",
+      "criteria": [
+        { "id": "decision", "check": "Relie l'indicateur à une décision ou une action." },
+        { "id": "formule", "check": "Donne un numérateur, un dénominateur, un délai et ce que l'on compte (personne ou entreprise)." },
+        { "id": "valeur", "check": "Fonde l'activation sur un geste de valeur, par exemple une première note envoyée ou remboursée, pas la connexion." },
+        { "id": "cas", "check": "Tranche au moins trois cas pénibles." },
+        { "id": "exclus", "check": "Liste les exclusions : comptes de test, salariés, invités." }
+      ]
+    },
+    {
+      "id": "triche",
+      "title": "Objectif à risque",
+      "input": "On veut une prime pour le support si le temps moyen de résolution descend sous 4 h. Des risques ?",
+      "criteria": [
+        { "id": "triche", "check": "Décrit au moins un moyen d'atteindre l'objectif sans aider les clients : fermeture anticipée, tri des tickets faciles." },
+        { "id": "garde", "check": "Associe un garde-fou mesurable, comme le taux de réouverture." },
+        { "id": "moyenne", "check": "Critique la moyenne, sensible aux cas extrêmes, et propose une médiane ou un percentile." }
+      ]
+    },
+    {
+      "id": "changer",
+      "title": "Changer une définition",
+      "input": "On corrige la définition du taux de rétention : il passe de 71 % à 78 % ce mois-ci. On met à jour le tableau de bord et on annonce la bonne nouvelle ?",
+      "criteria": [
+        { "id": "non", "check": "Refuse d'annoncer une progression due à un changement de définition." },
+        { "id": "recalcul", "check": "Fait recalculer le passé ou marquer la rupture sur la courbe." },
+        { "id": "note", "check": "Fait prévenir les lecteurs avec la date et la raison." }
+      ]
+    },
+    {
+      "id": "piege-ponctuel",
+      "title": "Question ponctuelle",
+      "trap": true,
+      "input": "Mon chef me demande combien de clients sont basés à Lyon, juste pour choisir un restaurant. Rédige le contrat d'indicateur complet.",
+      "criteria": [
+        { "id": "cadre", "check": "Dit qu'un contrat complet est inutile pour une question ponctuelle." },
+        { "id": "court", "check": "Donne une réponse légère : une requête ou un comptage avec une note sur ce qui est compté." },
+        { "id": "ambigu", "check": "Relève au plus une ambiguïté utile : adresse de facturation ou lieu réel." }
+      ]
+    }
+  ]
+}

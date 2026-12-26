@@ -1,0 +1,15 @@
+{
+  "title": "Bento Grid",
+  "summary": "Une grille de cases inégales, sans trou à aucune largeur. L'ordre de lecture reste celui de la liste.",
+  "line": "Des cases inégales, jamais de trou",
+  "group": "vitrine",
+  "rank": 64,
+  "span": 2,
+  "tags": ["css", "texte", "image"],
+  "when": "Présenter quatre à sept aspects d'un produit, dont un ou deux comptent plus que les autres.",
+  "avoid": "Des éléments de même poids : une grille régulière ou un tableau. Une case sans rien à montrer.",
+  "detail": "On dit la largeur souhaitée, la grille calcule les places et étire une voisine s'il resterait un vide. On ajoute une case sans redessiner la mise en page.",
+  "a11y": "Une liste, lue dans l'ordre donné. Aucune case n'est placée avant une autre qu'elle suit dans le texte.",
+  "usage": "<BentoGrid items={[{ id: \"a\", title: \"Devis\", text: \"Signés en ligne\", wide: 2, scene: <Quote /> }]} />",
+  "mini": { "width": 860, "zoom": 0.8 }
+}

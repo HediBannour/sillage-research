@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-interactive-cohort-heatmap",
+  "type": "registry:item",
+  "title": "Interactive Cohort Heatmap",
+  "description": "Combien reviennent, semaine après semaine",
+  "categories": [
+    "demos",
+    "narration"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/cohort-retention-chart"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Data, média et narration",
+    "file": "packages/demos/29-interactive-cohort-heatmap.json",
+    "component": "cohort-retention-chart",
+    "inspiration": "BoardUI et Amplitude : le tableau de rétention coloré.",
+    "why": [
+      "La couleur se lit en diagonale : une semaine ratée saute aux yeux.",
+      "Le mois en cours est hachuré et sort de la moyenne : l'erreur la plus fréquente de ces tableaux est évitée.",
+      "On parcourt les cases aux flèches, et cela reste un vrai tableau pour un lecteur d'écran."
+    ],
+    "when": "Suivre si des groupes de clients reviennent dans la durée.",
+    "avoid": "Moins de trois groupes : une courbe ou deux chiffres suffisent.",
+    "prompt": "Reproduis le geste « Interactive Cohort Heatmap » avec le composant cohort-retention-chart de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/cohort-retention-chart\nPourquoi il fonctionne :\n- La couleur se lit en diagonale : une semaine ratée saute aux yeux.\n- Le mois en cours est hachuré et sort de la moyenne : l'erreur la plus fréquente de ces tableaux est évitée.\n- On parcourt les cases aux flèches, et cela reste un vrai tableau pour un lecteur d'écran.\nÀ utiliser : Suivre si des groupes de clients reviennent dans la durée.\nÀ éviter : Moins de trois groupes : une courbe ou deux chiffres suffisent.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

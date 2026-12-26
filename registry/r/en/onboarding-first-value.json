@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "onboarding-first-value",
+  "type": "registry:item",
+  "title": "The first useful result",
+  "description": "Shortens the path between signup and the first useful result, by measuring where people stop, postponing what can be postponed and starting from their real data. Use when many accounts are created and few come back, when setup is long, or before redoing the onboarding of a product. Do not use to attract more visits, or to train a new recruit.",
+  "categories": [
+    "skills",
+    "produit"
+  ],
+  "files": [
+    {
+      "path": "en/skills/onboarding-first-value/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/onboarding-first-value/SKILL.md",
+      "content": "---\nname: onboarding-first-value\ndescription: Shortens the path between signup and the first useful result, by measuring where people stop, postponing what can be postponed and starting from their real data. Use when many accounts are created and few come back, when setup is long, or before redoing the onboarding of a product. Do not use to attract more visits, or to train a new recruit.\nmetadata:\n  domain: product\n  version: \"1.0\"\n  translated-from: \"fr-f11cb7e64a77\"\n---\n\n# The first useful result\n\nNobody signs up to discover a product. People sign up to obtain something before closing the tab. A guided tour in seven bubbles is almost always the sign that this something arrives too late.\n\n## When to use it\n\n- “1,000 sign-ups, 80 active”, a setup that people put off until the next day.\n\n## When not to use it\n\n- Too few sign-ups to see a pattern: watch ten people, with `usability-test-script`.\n- People stay for a month then leave: `cohort-retention-read`.\n- They stop in one specific form: `form-completion-audit`.\n\n## Procedure\n\n### 1. Define the first result\n\nAn observable fact that proves the product was useful: “saw a reminder ready for their own invoice”. Not “finished the tour”. Check in the data: do the people who reached it come back more? It is a clue, not proof of a cause.\n\n### 2. Time reality\n\nWith a brand-new account, a phone and a real file. Count steps, fields, emails to open, decisions to make. Note the time until the first result.\n\n### 3. Find the drop\n\n| Step | Arrived | Passed | Median time |\n|---|---|---|---|\n\nTake the **largest loss in people**, not as a percentage. Read five real journeys at that point.\n\n### 4. Classify each step\n\n- **Needed before**: without it, no result.\n- **Needed after**: password, team, logo, billing. It moves down.\n- **Can be inferred**: time zone, language, sector from the file. We offer it filled in.\n- **For us**: “How did you hear about us?” It goes out, or becomes optional at the end.\n\n### 5. Show with their data\n\nA ready-made example helps people understand, but it is not the result. The short path: the example is already there, with a button “With my file”. When that is impossible, an entry of a single line.\n\n### 6. Help at the moment of blockage\n\nNo tour. Help in the right place, triggered by a real hesitation. For difficult cases, a person: at the beginning, setting it up for the customer teaches more than anything.\n\n### 7. Measure the right time frame\n\nShare of sign-ups who reach the first result **in one session**, and return at seven days. Change one thing at a time. With few people, compare weeks and say so.\n\n### 8. Deliver\n\nThe definition, the current path timed, the main drop with real cases, the proposed path, what is moved or removed, the measurement.\n\n## Examples\n\n### Good: eleven steps turned into four\n\n> First result: seeing the week's schedule. Before: 11 steps, 14 minutes. Team, logo and opening hours asked for **beforehand**. After: import or paste five names, choose a template, see the schedule. The rest comes at the moment of sharing. 3 minutes.\n\n### Good: the blockage was elsewhere\n\n> The drop is at the confirmation email: 38% never click on it. Confirmation moves after the first result, required only for sending.\n\n### Counterexample: the tour in seven bubbles\n\n> “Here is the menu!” “Here are your settings!” `Next` `Next` `Skip`. Then an empty page.\n\nThe screen was shown, not the result.\n\n## Limits and failure modes\n\n- In a team product, the first result depends on other people: also measure the arrival of the second one.\n- Delaying the verification of an address can open the door to abuse: keep a limit before sending.\n- A fast first result does not guarantee a second.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Product",
+    "domain": "produit",
+    "file": "en/skills/onboarding-first-value/SKILL.md",
+    "evals": "skills/produit/onboarding-first-value/eval.json",
+    "cases": 5,
+    "prompt": "Install the skill “onboarding-first-value” (en/skills/onboarding-first-value/SKILL.md) in this project's skills folder, then apply it to my request.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/onboarding-first-value"
+  }
+}

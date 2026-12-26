@@ -1,0 +1,41 @@
+{
+  "title": "Névé",
+  "line": "La neige se garde, le soleil se loue",
+  "summary": "Page d’accueil d’un entrepôt de données. La neige est ce que l’on stocke, le soleil est la machine que l’on réveille ; une journée de requêtes passe sur la montagne et la facture se calcule dessous.",
+  "group": "data",
+  "rank": 6,
+  "hero": "shader",
+  "moods": [
+    "light",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Snowflake",
+    "href": "https://www.snowflake.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Une page que nous n’avons pas vue",
+      "text": "Le site de Snowflake ne nous a montré qu’une vérification de sécurité. Rien n’est donc repris de son dessin. Le paysage, la glace et le soleil sont des choix de cette page."
+    },
+    {
+      "part": "demo",
+      "title": "Garder et calculer, deux notes",
+      "text": "Nous n’avons retenu qu’une idée connue du produit : le stockage et le calcul se paient à part. Ici, la neige coûte peu et dort ; le soleil coûte cher et doit savoir se coucher."
+    },
+    {
+      "part": "extra",
+      "title": "Montrer la compression au lieu de la promettre",
+      "text": "Sans modèle à suivre, la page fait la mesure elle-même : dix mille ventes sont vraiment tassées, colonne après colonne, et dessinées en carottes de glace."
+    }
+  ],
+  "mood": "Un matin blanc, sec, très haut. Le bleu vient de la glace, le seul jaune vient du soleil.",
+  "motion": "Le soleil se lève quand une requête arrive et se couche quand la machine dort. La lumière suit la facture.",
+  "niche": "Entrepôt de données",
+  "uses": [
+    "Un entrepôt ou une base d’analyse",
+    "Un service facturé à l’usage",
+    "Une offre où l’on veut montrer ce qui coûte"
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "weight-wave",
+  "type": "registry:component",
+  "title": "Weight Wave",
+  "description": "La graisse des lettres suit le pointeur. Chacune garde sa largeur exacte : la ligne ne bouge pas d'un pixel.",
+  "categories": [
+    "effects",
+    "css",
+    "texte",
+    "pointeur"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/effects/weight-wave.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/effects/weight-wave.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useImperativeHandle, useRef, type ComponentProps } from \"react\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\nimport { measureLetters } from \"@/lib/sillage/letters\";\n\nexport interface WeightWaveProps extends Omit<ComponentProps<\"span\">, \"children\"> {\n  /** Le texte. Une ligne courte : un titre, un nom. */\n  text: string;\n  /**\n   * Graisse au repos, de 1 à 1000.\n   * @default 300\n   */\n  light?: number;\n  /**\n   * Graisse sous le pointeur.\n   * @default 900\n   */\n  heavy?: number;\n  /**\n   * Portée, en hauteurs de lettre.\n   * @default 1.4\n   */\n  reach?: number;\n  /**\n   * Une vague traverse le texte, une seule fois, quand il apparaît à l'écran.\n   * @default true\n   */\n  sweep?: boolean;\n  className?: string;\n}\n\n/** Place restante et vitesse d'approche : l'encre suit le pointeur avec un léger retard, comme une matière. */\nconst FOLLOW = 0.2;\nconst SWEEP = 1100;\n\n/** La graisse suit le pointeur. Chaque lettre garde sa largeur exacte : elle s'épaissit sur place, la ligne ne bouge pas d'un pixel. */\nexport function WeightWave({ text, light = 300, heavy = 900, reach = 1.4, sweep = true, className = \"\", style, ref, ...rest }: WeightWaveProps) {\n  const root = useRef<HTMLSpanElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLSpanElement, []);\n  const real = useRef<HTMLSpanElement>(null);\n  const stage = useRef<HTMLSpanElement>(null);\n  const reduced = useReducedMotion(root);\n\n  useEffect(() => {\n    const [host, words, over] = [root.current, real.current, stage.current];\n    if (!host || !words || !over || reduced) return;\n    let cells: { el: HTMLElement; x: number; y: number; grow: number; weight: number }[] = [];\n    let size = 16;\n    let frame = 0;\n    let started = 0;\n    const aim = { x: 0, y: 0, on: false };\n    const ink = { x: 0, y: 0, force: 0 };\n\n    /** Des copies des lettres, posées exactement sur les vraies, et combien chacune s'élargirait en gras. */\n    const build = () => {\n      size = Number.parseFloat(getComputedStyle(host).fontSize) || 16;\n      const letters = measureLetters(words, host);\n      const ruler = document.createElement(\"span\");\n      ruler.style.cssText = \"position:absolute;visibility:hidden;white-space:pre\";\n      const kinds = [...new Set(letters.map((l) => l.text))];\n      const probes = kinds.map((kind) => [light, heavy].map((weight) => {\n        const probe = document.createElement(\"span\");\n        probe.textContent = kind;\n        probe.style.cssText = `display:inline-block;font-weight:${weight}`;\n        ruler.append(probe);\n        return probe;\n      }));\n      over.replaceChildren(ruler);\n      const grow = new Map(kinds.map((kind, i) => [kind, (probes[i]?.[1]?.getBoundingClientRect().width ?? 1) / (probes[i]?.[0]?.getBoundingClientRect().width || 1)]));\n      cells = letters.map((l) => {\n        const el = document.createElement(\"span\");\n        el.textContent = l.text;\n        el.style.cssText = `position:absolute;white-space:pre;left:${l.left}px;top:${l.top}px;line-height:${l.height}px;transform-origin:0 50%`;\n        return { el, x: l.left + l.width / 2, y: l.top + l.height / 2, grow: grow.get(l.text) ?? 1, weight: light };\n      });\n      over.replaceChildren(...cells.map((c) => c.el));\n      words.style.color = \"transparent\";\n    };\n    const rest = () => {\n      cells = [];\n      over.replaceChildren();\n      words.style.removeProperty(\"color\");\n    };\n    const paint = (forceOf: (cell: (typeof cells)[number], rank: number) => number) => {\n      cells.forEach((cell, i) => {\n        const force = forceOf(cell, i);\n        const weight = Math.round(light + (heavy - light) * force);\n        if (Math.abs(weight - cell.weight) < 3 && weight !== light) return;\n        cell.weight = weight;\n        cell.el.style.fontWeight = String(weight);\n        // Plus grasse, la lettre serait plus large : on la resserre d'autant.\n        cell.el.style.transform = `scaleX(${(1 / (1 + (cell.grow - 1) * force)).toFixed(4)})`;\n      });\n    };\n    const near = (cell: { x: number; y: number }) => ink.force * Math.exp(-((Math.hypot(cell.x - ink.x, (cell.y - ink.y) * 1.3) / (reach * size)) ** 2));\n    const run = (now: number) => {\n      if (started) {\n        const t = (now - started) / SWEEP;\n        const wide = Math.max(3, cells.length * 0.12);\n        if (t >= 1) started = 0;\n        else {\n          const head = -2 * wide + (cells.length + 4 * wide) * t;\n          paint((_, i) => Math.exp(-(((i - head) / wide) ** 2)));\n        }\n      } else {\n        ink.x += (aim.x - ink.x) * FOLLOW;\n        ink.y += (aim.y - ink.y) * FOLLOW;\n        ink.force += ((aim.on ? 1 : 0) - ink.force) * (aim.on ? 0.16 : 0.1);\n        paint(near);\n        if (!aim.on && ink.force < 0.01) {\n          frame = 0;\n          ink.force = 0;\n          return rest();\n        }\n      }\n      frame = requestAnimationFrame(run);\n    };\n    const start = () => {\n      if (frame) return;\n      build();\n      frame = requestAnimationFrame(run);\n    };\n\n    const move = (e: PointerEvent) => {\n      const box = host.getBoundingClientRect();\n      const scale = box.width / (host.offsetWidth || 1) || 1;\n      aim.x = (e.clientX - box.left) / scale;\n      aim.y = (e.clientY - box.top) / scale;\n      // L'encre naît sous le pointeur, elle n'arrive pas de l'autre bout de la ligne.\n      if (ink.force < 0.05) Object.assign(ink, { x: aim.x, y: aim.y });\n      aim.on = true;\n      start();\n    };\n    const leave = () => void (aim.on = false);\n    const gone = new AbortController();\n    const { signal } = gone;\n    host.addEventListener(\"pointermove\", move, { signal });\n    host.addEventListener(\"pointerdown\", move, { signal });\n    host.addEventListener(\"pointerleave\", leave, { signal });\n    host.addEventListener(\"pointercancel\", leave, { signal });\n    // Une souris qui relâche survole encore ; un doigt levé n'est plus là.\n    host.addEventListener(\"pointerup\", (e) => e.pointerType !== \"mouse\" && leave(), { signal });\n    // Un texte qui change de largeur change de lignes : les copies ne seraient plus au bon endroit.\n    let wide = host.offsetWidth;\n    const resize = new ResizeObserver(() => {\n      if (host.offsetWidth === wide) return;\n      wide = host.offsetWidth;\n      if (cells.length) build();\n    });\n    resize.observe(host);\n    const seen = new IntersectionObserver(\n      ([entry]) => {\n        if (!entry?.isIntersecting) return;\n        seen.disconnect();\n        void document.fonts.ready.then(() => {\n          if (!host.isConnected || aim.on) return;\n          started = performance.now();\n          start();\n        });\n      },\n      { threshold: 0.6 },\n    );\n    if (sweep) seen.observe(host);\n    return () => {\n      cancelAnimationFrame(frame);\n      resize.disconnect();\n      seen.disconnect();\n      gone.abort();\n      rest();\n    };\n  }, [text, light, heavy, reach, sweep, reduced]);\n\n  return (\n    <span {...rest} ref={root} className={`[:where(&)]:relative inline-block ${className}`} style={{ fontWeight: light, ...style }}>\n      <span ref={real}>{text}</span>\n      <span ref={stage} aria-hidden=\"true\" className=\"pointer-events-none absolute inset-0 select-none\" />\n    </span>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * Vrai si le système demande moins de mouvement, ou si l'élément vit sous un\n * conteneur `data-motion=\"reduce\"`. Se met à jour si l'un des deux change.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/letters.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/letters.ts",
+      "content": "/** letters : où chaque lettre d'un texte est réellement dessinée. Le navigateur le sait, crénage et retours à la ligne compris. */\n\nexport interface Letter {\n  text: string;\n  /** Position dans l'élément, en pixels. */\n  left: number;\n  top: number;\n  width: number;\n  height: number;\n}\n\n/** Écritures dont les lettres s'attachent ou se recomposent entre elles : les séparer casserait le mot. */\nconst JOINED = /[\\u0600-\\u08ff\\u0900-\\u0dff\\u0f00-\\u109f\\u1780-\\u18af\\ufb50-\\ufdff\\ufe70-\\ufeff]/;\n\n/** Un texte en lettres entières : un accent, un drapeau ou un emoji composé reste d'un seul tenant. Une écriture liée se coupe aux mots. */\nexport function lettersIn(text: string): string[] {\n  if (typeof Intl.Segmenter === \"undefined\") return JOINED.test(text) ? text.split(/(\\s+)/).filter(Boolean) : [...text];\n  return Array.from(new Intl.Segmenter(undefined, { granularity: JOINED.test(text) ? \"word\" : \"grapheme\" }).segment(text), (part) => part.segment);\n}\n\n/** Mesure les lettres visibles d'un élément qui ne contient que du texte. `box` : cadre de référence, l'élément lui-même par défaut. */\nexport function measureLetters(el: HTMLElement, box: Element = el): Letter[] {\n  const node = el.firstChild;\n  if (!(node instanceof Text)) return [];\n  const from = box.getBoundingClientRect();\n  // Un ancêtre agrandi ou réduit fausserait tout : on revient aux pixels de l'élément.\n  const scale = from.width / ((box as HTMLElement).offsetWidth || from.width) || 1;\n  const range = document.createRange();\n  let at = 0;\n  return lettersIn(node.data).flatMap((text) => {\n    range.setStart(node, at);\n    range.setEnd(node, (at += text.length));\n    if (!text.trim()) return [];\n    const rect = range.getClientRects()[0];\n    return rect ? [{ text, left: (rect.left - from.left) / scale, top: (rect.top - from.top) / scale, width: rect.width / scale, height: rect.height / scale }] : [];\n  });\n}\n"
+    }
+  ],
+  "meta": {
+    "family": "effects",
+    "group": "Texte et chiffres",
+    "file": "packages/ui/effects/weight-wave.tsx",
+    "export": "WeightWave",
+    "line": "L'encre se masse sous le pointeur",
+    "when": "Un titre très grand, sur une page d'accueil ou une affiche, avec une police variable.",
+    "avoid": "Un texte à lire. Une police sans graisse variable : les lettres sauteraient d'une graisse à l'autre.",
+    "weight": {
+      "first": 2.1
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "text",
+        "type": "string",
+        "required": true,
+        "description": "Le texte. Une ligne courte : un titre, un nom."
+      },
+      {
+        "name": "light",
+        "type": "number",
+        "required": false,
+        "default": "300",
+        "description": "Graisse au repos, de 1 à 1000."
+      },
+      {
+        "name": "heavy",
+        "type": "number",
+        "required": false,
+        "default": "900",
+        "description": "Graisse sous le pointeur."
+      },
+      {
+        "name": "reach",
+        "type": "number",
+        "required": false,
+        "default": "1.4",
+        "description": "Portée, en hauteurs de lettre."
+      },
+      {
+        "name": "sweep",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Une vague traverse le texte, une seule fois, quand il apparaît à l'écran."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [],
+    "usage": "<h1 className=\"text-7xl\"><WeightWave text=\"Le poids des mots\" /></h1>",
+    "prompt": "Ajoute WeightWave (Sillage Research) à ce projet React 19 et Tailwind v4. La graisse des lettres suit le pointeur. Chacune garde sa largeur exacte : la ligne ne bouge pas d'un pixel.\nFichier : packages/ui/effects/weight-wave.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/weight-wave\nImport : import { WeightWave } from \"@/components/sillage/effects/weight-wave\"\nProps : text: string; light?: number; heavy?: number; reach?: number; sweep?: boolean; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Un titre très grand, sur une page d'accueil ou une affiche, avec une police variable.\nÀ éviter : Un texte à lire. Une police sans graisse variable : les lettres sauteraient d'une graisse à l'autre.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- light : 300\n- heavy : 900\n- reach : 1.4\n- sweep : true"
+  }
+}

@@ -1,0 +1,51 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Chaque action est désignée par l'empreinte de sa version : une étiquette déplacée ne change rien ici.
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1, version de pnpm lue dans package.json
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: L'adresse du dépôt est inscrite
+        run: |
+          if grep -q 'VOTRE-COMPTE' sillage.config.json; then
+            echo "::error file=sillage.config.json::Lancez « pnpm catalog --repo compte/nom », puis enregistrez les fichiers changés. Sans cela, aucune commande d'installation ne mène quelque part."
+            exit 1
+          fi
+      - name: Fichiers générés à jour
+        run: pnpm run catalog --check
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      - name: Contrastes, variables, format des skills, typographie
+        run: pnpm check:tokens && pnpm check:skills && pnpm check:typo
+      - name: La version anglaise suit le français
+        run: pnpm check:english
+      - name: Poids annoncés
+        run: node scripts/measure-pieces.mjs
+      - name: Chaque copie compile seule
+        run: pnpm check:copies --sans-navigateur
+      - run: pnpm --filter @sillage/showcase build
+      - name: Chaque page écrite d'avance
+        run: pnpm check:pages

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "usability-test-script",
+  "type": "registry:item",
+  "title": "Watch five people try",
+  "description": "Prepares and runs a usability test with five people, from tasks written without giving the answer away, an observation noted as facts and a sorting by severity, to decide what to fix this week. Use when a screen or a prototype is ready and you hesitate, before a release, or when people give up without saying why. Do not use to know whether the need exists, or to compare two versions with figures.",
+  "categories": [
+    "skills",
+    "produit"
+  ],
+  "files": [
+    {
+      "path": "en/skills/usability-test-script/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/usability-test-script/SKILL.md",
+      "content": "---\nname: usability-test-script\ndescription: Prepares and runs a usability test with five people, from tasks written without giving the answer away, an observation noted as facts and a sorting by severity, to decide what to fix this week. Use when a screen or a prototype is ready and you hesitate, before a release, or when people give up without saying why. Do not use to know whether the need exists, or to compare two versions with figures.\nmetadata:\n  domain: product\n  version: \"1.0\"\n  translated-from: \"fr-23f4f8a93e0b\"\n---\n\n# Watch five people try\n\nAsking “is it clear?” always gets a yes. Giving a task and staying silent gets the truth, often in three minutes.\n\n## When to use it\n\n- A clickable prototype or a delivered screen, an unexplained drop-off.\n\n## When not to use it\n\n- Finding out whether anyone wants it: `switch-interview`.\n- Choosing between two versions in production with a lot of traffic: `experiment-readout`.\n\n## Procedure\n\n### 1. Write the question\n\n“Can a shop manager invite a salesperson without help?” One to three questions. They are what chooses the tasks.\n\n### 2. Recruit five people who already do this job\n\nNot colleagues, not friends. Five are enough to find the essentials of a journey; they allow **no percentage**. Two very different audiences: five of each. Plan for compensation and consent to record.\n\n### 3. Write the tasks\n\nA situation and a goal, without the words on the screen.\n\n| To avoid | To write |\n|---|---|\n| “Click on Invite a member” | “Samira starts on Monday. Make sure she can see the schedule.” |\n| “Do you find the button easily?” | Nothing. We watch. |\n\nThree to five tasks, the most important one second. Write in advance what counts as a success.\n\n### 4. Open the session\n\n“We are testing the screen, not you. Say out loud what you are looking for. I may answer with a question.” Start with an easy question about their work.\n\n### 5. Stay silent\n\nCount to ten before speaking. If the person asks “is it there?”, answer “What would you do if I weren't here?”. Help only if the rest is blocked, and **record the task as failed**.\n\n### 6. Note facts\n\n“Searches for 40 s in Settings, says *member, is that for customers?*” and not “didn't understand”. Exact word, place, duration, success alone, with help or not at all.\n\n### 7. Sort on the same day\n\n| Severity | Criterion |\n|---|---|\n| 1. Blocks | An important task fails |\n| 2. Slows down | Succeeded with a detour or a recovered error |\n| 3. Annoys | Noticed, without effect |\n\nFix the 1s, even if seen only once when the cause is obvious. For the 2s, choose two or three. Keep the 3s as notes.\n\n### 8. Deliver\n\nThe script, then the table: task, successes out of five, facts, severity, proposed fix. Test the fix again with two or three new people.\n\n## Examples\n\n### Good: one word too many\n\n> Task: let Samira see the schedule. Four out of five look for “Team”, the screen says “Members”, a word they reserve for subscribers. One failure, three detours. Fix: one word. New test with three people: three successes.\n\n### Good: accepting failure\n\n> The import journey fails five times out of five at the same place. The delivery is pushed back by four days.\n\nThe test cost a day; the delivery would have cost weeks of support.\n\n### Counterexample: the guided tour\n\n> “So there, you see, you click here… It's intuitive, isn't it?” Five colleagues say yes. Report: “100% satisfaction”.\n\nNobody tried anything, and five people do not make a percentage.\n\n## Limits and failure modes\n\n- A person being watched tries harder than in real life. A journey that barely succeeds in a test will often fail in everyday use.\n- A prototype without real data hides volume problems.\n- The test says **where** it blocks, rarely whether the feature is useful.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Product",
+    "domain": "produit",
+    "file": "en/skills/usability-test-script/SKILL.md",
+    "evals": "skills/produit/usability-test-script/eval.json",
+    "cases": 5,
+    "prompt": "Install the skill “usability-test-script” (en/skills/usability-test-script/SKILL.md) in this project's skills folder, then apply it to my request.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/usability-test-script"
+  }
+}

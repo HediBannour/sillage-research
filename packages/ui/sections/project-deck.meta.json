@@ -1,0 +1,16 @@
+{
+  "title": "Project Deck",
+  "summary": "Un paquet de cartes. On écarte la première d'un geste, elle repasse dessous, et la suivante attendait.",
+  "line": "On écarte une carte, la suivante attendait",
+  "group": "pointeur",
+  "rank": 40,
+  "span": 1,
+  "tags": ["geste", "clavier", "image"],
+  "when": "Trois à huit projets à regarder un par un, dans une petite place : un téléphone, une colonne, la fin d'un article.",
+  "avoid": "Comparer des projets entre eux, ou en trouver un précis : le paquet n'en montre qu'un.",
+  "detail": "Un petit geste vif vaut un grand geste lent : la vitesse du doigt compte autant que la distance. La carte écartée sort par le côté où on la pousse, puis repasse sous le paquet.",
+  "a11y": "Deux boutons et les flèches font la même chose que le geste. Seule la carte du dessus est lue. La position est annoncée.",
+  "keyboard": [["Flèches", "Carte précédente ou suivante"]],
+  "usage": "<ProjectDeck label=\"Projets récents\" projects={projects} />",
+  "mini": {"fill": true, "zoom": 0.66}
+}

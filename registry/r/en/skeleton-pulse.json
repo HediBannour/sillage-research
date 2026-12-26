@@ -1,0 +1,53 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "skeleton-pulse",
+  "type": "registry:item",
+  "title": "Skeleton pulse",
+  "description": "Is it stuck?",
+  "categories": [
+    "transitions",
+    "css",
+    "attente"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/skeleton-pulse/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/skeleton-pulse.css",
+      "content": "/* skeleton-pulse — a wait that breathes, and that speaks when it lasts. */\n:root {\n  --skeleton-pulse-wait: 300ms; /* a faster answer shows nothing at all */\n  --skeleton-pulse-period: 1.1s;\n  --skeleton-pulse-low: 0.45;\n  --skeleton-pulse-late: 6s; /* delay before the data-late message */\n}\n/* All the blocks share the same clock: a single breath, not a wave. */\n.skeleton-pulse > :not([data-late]) {\n  animation:\n    skeleton-pulse-appear 200ms linear var(--skeleton-pulse-wait) backwards,\n    skeleton-pulse-breathe var(--skeleton-pulse-period) ease-in-out calc(var(--skeleton-pulse-wait) + 200ms) infinite alternate;\n  animation-play-state: running, var(--sr-loop, running);\n}\n.skeleton-pulse > [data-late] {\n  animation: skeleton-pulse-appear 400ms linear var(--skeleton-pulse-late) backwards;\n}\n@keyframes skeleton-pulse-appear {\n  from {\n    opacity: 0;\n  }\n}\n@keyframes skeleton-pulse-breathe {\n  to {\n    opacity: var(--skeleton-pulse-low);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .skeleton-pulse > :not([data-late]) {\n    animation: skeleton-pulse-appear 200ms linear var(--skeleton-pulse-wait) backwards;\n  }\n}\n[data-motion=\"reduce\"] .skeleton-pulse > :not([data-late]) {\n  animation: skeleton-pulse-appear 200ms linear var(--skeleton-pulse-wait) backwards;\n}\n\n/* Expected HTML:\n\n<div class=\"skeleton-pulse\" aria-busy=\"true\">\n  <div class=\"block\"></div>\n  <div class=\"block\"></div>\n  <p data-late>Still going. The statement has 214 pages.</p>\n</div>\n*/\n"
+    }
+  ],
+  "docs": "One CSS file, to import once: sillage/transitions/skeleton-pulse.css. The expected HTML is at the end.",
+  "meta": {
+    "family": "transitions",
+    "group": "Entrances",
+    "file": "craft/transitions/skeleton-pulse/transition.css",
+    "line": "The wait breathes, then explains itself",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--skeleton-pulse-wait",
+        "value": "300ms",
+        "description": "a faster answer shows nothing at all"
+      },
+      {
+        "name": "--skeleton-pulse-period",
+        "value": "1.1s",
+        "description": ""
+      },
+      {
+        "name": "--skeleton-pulse-low",
+        "value": "0.45",
+        "description": ""
+      },
+      {
+        "name": "--skeleton-pulse-late",
+        "value": "6s",
+        "description": "delay before the data-late message"
+      }
+    ],
+    "usage": "<div class=\"skeleton-pulse\" aria-busy=\"true\">\n  <div class=\"block\"></div>\n  <div class=\"block\"></div>\n  <p data-late>Still going. The statement has 214 pages.</p>\n</div>",
+    "prompt": "Apply the Sillage Research transition “Skeleton pulse” to the element concerned. It answers this question: Is it stuck?\nFile: craft/transitions/skeleton-pulse/transition.css\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/skeleton-pulse\nVariables: --skeleton-pulse-wait, --skeleton-pulse-period, --skeleton-pulse-low, --skeleton-pulse-late\nChosen settings:\n{{reglages}}\nKeep the prefers-reduced-motion block.",
+    "defaults": "- --skeleton-pulse-wait: 300ms\n- --skeleton-pulse-period: 1.1s\n- --skeleton-pulse-low: 0.45\n- --skeleton-pulse-late: 6s"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Gauge Meter",
+  "summary": "Une valeur face à ses seuils. Deux repères restent là où elle est allée, comme sur un thermomètre à minima et maxima.",
+  "line": "Elle se souvient des extrêmes",
+  "group": "point",
+  "rank": 32,
+  "tags": ["mesure", "statut"],
+  "when": "Surveiller une seule valeur qui bouge : la charge d'un serveur, une température, le remplissage d'une file.",
+  "avoid": "Un objectif à atteindre, ou plusieurs valeurs à comparer : Bullet Chart. Une valeur dont l'histoire compte : Sparkline Metric.",
+  "detail": "Une jauge ne montre que l'instant : on rate la pointe de 3 h du matin. Ici la valeur pousse les repères sans jamais les ramener. Le bouton les remet sur elle, comme l'aimant du thermomètre.",
+  "a11y": "Rôle mesure, avec la valeur, l'état et les extrêmes en une phrase. Seul un changement d'état est annoncé, pas chaque mesure. L'état a toujours une icône et un mot.",
+  "keyboard": [["Entrée", "Ramener les repères"]],
+  "usage": "<GaugeMeter label=\"Processeur\" value={load} warn={75} bad={90} format={(v) => `${v} %`} />",
+  "mini": { "width": 260 }
+}

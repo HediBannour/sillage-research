@@ -1,0 +1,14 @@
+{
+  "title": "Inline Undo Confirmation",
+  "group": "confiance",
+  "component": "undo-bar",
+  "line": "La ligne part, sa place reste, on peut revenir",
+  "inspiration": "Gmail et Superhuman : annuler, plutôt que confirmer.",
+  "why": [
+    "Aucune question avant d'agir : on va à la vitesse de son geste.",
+    "L'annulation est à la place de l'élément, pas dans un coin de l'écran.",
+    "Le temps restant se voit, et s'arrête si l'on approche."
+  ],
+  "use": "Archiver, retirer, marquer comme fait : des gestes fréquents.",
+  "avoid": "Un effacement définitif côté serveur : il faut alors un vrai accord."
+}

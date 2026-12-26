@@ -1,0 +1,14 @@
+{
+  "title": "Silk Folds",
+  "summary": "Une étoffe drapée où passe un souffle. La main y appuie, les plis s'écartent.",
+  "line": "Une étoffe où passe un souffle",
+  "group": "texture",
+  "rank": 23,
+  "tags": ["shader", "pointeur"],
+  "when": "Un produit que l'on touche, une maison de mode, une annonce : un fond noir et blanc qui a du corps.",
+  "avoid": "Un outil de travail ouvert toute la journée. Le mouvement est lent, mais il ne s'arrête pas.",
+  "detail": "Deux lueurs, pas une : l'une au milieu du pli, l'autre rasante sur son bord. C'est la seconde qui fait lire « soie » au lieu de « plastique ». Le fil n'apparaît que là où la lumière le frôle.",
+  "a11y": "Décor masqué aux lecteurs d'écran, sans information. En mouvement réduit, l'image est fixe et ignore le pointeur.",
+  "usage": "<SilkFolds className=\"h-96 w-full\" />",
+  "mini": {"fill": true}
+}

@@ -1,0 +1,198 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "terminal-session",
+  "type": "registry:component",
+  "title": "Terminal Session",
+  "description": "The commands an agent runs, with their output in color, their duration and their verdict.",
+  "categories": [
+    "agent-ui",
+    "texte",
+    "attente",
+    "statut",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/agent-ui/terminal-session.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/agent-ui/terminal-session.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type FormEvent, type KeyboardEvent } from \"react\";\nimport { useCopy } from \"@/hooks/sillage/use-copy\";\nimport { ansiLines, ansiText, type AnsiPart, type AnsiTone } from \"@/lib/sillage/ansi\";\nimport { formatDuration } from \"@/lib/sillage/duration\";\nimport { composing } from \"@/lib/sillage/keys\";\n\nexport interface TerminalRun {\n  id: string;\n  command: string;\n  /** The output received so far, colors and rewritten lines included. */\n  output?: string;\n  /** Exit code. Missing as long as the command is running. */\n  code?: number;\n  /** Duration, in milliseconds. */\n  ms?: number;\n  /** Folder it was started from. */\n  folder?: string;\n}\n\nexport interface TerminalSessionProps extends Omit<ComponentProps<\"section\">, \"aria-label\" | \"children\"> {\n  /** From the first command to the last. */\n  runs: readonly TerminalRun[];\n  /** Name of the session. */\n  label: string;\n  /**\n   * Lines kept from a successful command. A failure keeps four times as many.\n   * @default 6\n   */\n  keep?: number;\n  /** Adds an input line. */\n  onRun?: (command: string) => void;\n  /** Stops the command in progress. */\n  onStop?: (id: string) => void;\n  /** @default \"en-US\" */\n  locale?: string;\n  /** Interface texts. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  earlier: (count: number) => (count > 1 ? `${count} lines above` : \"1 line above\"),\n  fold: \"Collapse\",\n  running: \"Running\",\n  succeeded: \"Succeeded\",\n  failed: (code: number) => `Exit code ${code}`,\n  silent: \"No output.\",\n  copy: \"Copy the command and its output\",\n  copied: \"Copied\",\n  refused: \"Copy blocked\",\n  stop: \"Stop\",\n  prompt: \"Command to run\",\n  empty: \"No command yet.\",\n  end: \"Go to the end\",\n  ended: (command: string, code: number) => `${command}: ${code === 0 ? \"succeeded\" : `failed, exit code ${code}`}`,\n};\n\nconst TONES: Record<AnsiTone, string> = { bad: \"text-(--sr-bad)\", good: \"text-(--sr-good)\", warn: \"text-(--sr-warn)\", info: \"text-(--sr-code-number)\", note: \"text-(--sr-code-string)\", soft: \"text-(--sr-ink-3)\" };\nconst styleOf = ({ tone, bold, dim, underline }: AnsiPart) => [tone ? TONES[tone] : dim ? \"text-(--sr-ink-2)\" : \"\", bold ? \"font-semibold\" : \"\", underline ? \"underline underline-offset-2\" : \"\"].filter(Boolean).join(\" \");\n\n/** An agent's commands, each with its output and its verdict. A success folds, a failure stays open. */\nexport function TerminalSession({ runs, label, keep = 6, onRun, onStop, locale = \"en-US\", labels, className = \"\", ...rest }: TerminalSessionProps) {\n  const words = { ...LABELS, ...labels };\n  const box = useRef<HTMLDivElement>(null);\n  const field = useRef<HTMLInputElement>(null);\n  const [follow, setFollow] = useState(true);\n  const [typed, setTyped] = useState(\"\");\n  /** Rank in the history, counted from the end. 0: the line being written. */\n  const [back, setBack] = useState(0);\n  const last = runs.at(-1);\n  const busy = last !== undefined && last.code === undefined;\n\n  useLayoutEffect(() => {\n    const el = box.current;\n    if (el && follow) el.scrollTop = el.scrollHeight;\n  }, [runs, follow]);\n  useEffect(() => {\n    const el = box.current;\n    if (!el) return;\n    const read = () => setFollow(el.scrollHeight - el.scrollTop - el.clientHeight < 24);\n    el.addEventListener(\"scroll\", read, { passive: true });\n    return () => el.removeEventListener(\"scroll\", read);\n  }, []);\n  // The input disappears for the time of a command: focus waits for it, it does not fall back to the top of the page.\n  const typing = useRef(false);\n  useEffect(() => {\n    if (busy || !typing.current) return;\n    typing.current = false;\n    if (box.current?.contains(document.activeElement)) field.current?.focus({ preventScroll: true });\n  }, [busy]);\n\n  const send = (event: FormEvent) => {\n    event.preventDefault();\n    const command = typed.trim();\n    if (!command) return;\n    typing.current = true;\n    setTyped(\"\");\n    setBack(0);\n    setFollow(true);\n    onRun?.(command);\n    box.current?.focus({ preventScroll: true });\n  };\n  const recall = (event: KeyboardEvent) => {\n    const step = { ArrowUp: 1, ArrowDown: -1 }[event.key];\n    if (!step || composing(event)) return;\n    event.preventDefault();\n    const past = runs.map((r) => r.command).filter((c, i, all) => c !== all[i - 1]);\n    const next = Math.max(0, Math.min(past.length, back + step));\n    setBack(next);\n    setTyped(next === 0 ? \"\" : (past.at(-next) ?? \"\"));\n  };\n  const interrupt = (event: KeyboardEvent) => {\n    // Ctrl + C keeps its copy meaning when text is selected.\n    if (!busy || !onStop || event.key !== \"c\" || !event.ctrlKey || getSelection()?.toString()) return;\n    event.preventDefault();\n    onStop(last.id);\n  };\n\n  const [heard, setHeard] = useState({ id: last?.id, code: last?.code, said: \"\" });\n  if (heard.id !== last?.id || heard.code !== last?.code) setHeard({ id: last?.id, code: last?.code, said: last?.code === undefined ? \"\" : words.ended(last.command, last.code) });\n\n  return (\n    <section {...rest} aria-label={label} className={`@container [:where(&)]:relative [:where(&)]:min-w-0 flex flex-col overflow-hidden rounded-(--sr-radius-panel) border border-(--sr-rule) bg-(--sr-surface) font-(family-name:--sr-font-code) text-(length:--sr-text-xs)/[1.4] leading-5 text-(--sr-ink) ${className}`}>\n      {/* A terminal is written from left to right in every language. */}\n      <div ref={box} dir=\"ltr\" role=\"log\" aria-live=\"off\" aria-label={label} tabIndex={0} onKeyDown={interrupt} className=\"min-h-0 flex-1 overflow-auto overscroll-contain outline-(--sr-mark) -outline-offset-2 focus-visible:outline-2\">\n        {runs.map((run) => <Run key={run.id} run={run} keep={keep} locale={locale} words={words} onStop={onStop} />)}\n        {runs.length === 0 && <p className=\"px-4 py-6 font-(family-name:--sr-font-sans) text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2)\">{words.empty}</p>}\n        {onRun && !busy && (\n          <form onSubmit={send} className=\"flex items-center gap-2 px-4 pb-1\">\n            <span aria-hidden=\"true\" className=\"text-(--sr-ink-3) select-none\">$</span>\n            <input\n              ref={field}\n              value={typed}\n              aria-label={words.prompt}\n              autoCapitalize=\"off\"\n              autoComplete=\"off\"\n              autoCorrect=\"off\"\n              spellCheck={false}\n              onChange={(e) => {\n                setTyped(e.target.value);\n                setBack(0);\n              }}\n              onKeyDown={recall}\n              className=\"min-h-10 min-w-0 flex-1 bg-transparent outline-none pointer-coarse:min-h-11 pointer-coarse:text-(length:--sr-text-base)/[1.55]\"\n            />\n          </form>\n        )}\n      </div>\n      {!follow && (\n        <button\n          type=\"button\"\n          onClick={() => {\n            setFollow(true);\n            box.current?.focus({ preventScroll: true });\n          }}\n          className=\"absolute end-3 bottom-3 min-h-9 rounded-full border border-(--sr-rule-strong) bg-(--sr-surface) px-4 font-(family-name:--sr-font-sans) text-(length:--sr-text-sm)/[1.45] font-medium shadow-(--sr-float) outline-(--sr-mark) outline-offset-2 transition-opacity duration-(--sr-dur-base) hover:bg-(--sr-lift) focus-visible:outline-2 pointer-coarse:min-h-11 starting:opacity-0\"\n        >\n          {words.end}\n        </button>\n      )}\n      <span role=\"status\" className=\"sr-only\">{heard.said}</span>\n    </section>\n  );\n}\n\nfunction Run({ run, keep, locale, words, onStop }: { run: TerminalRun; keep: number; locale: string; words: typeof LABELS; onStop?: (id: string) => void }) {\n  const { id, command, output = \"\", code, ms, folder } = run;\n  const [open, setOpen] = useState(false);\n  const { state, copy } = useCopy();\n  const busy = code === undefined;\n  const failed = !busy && code !== 0;\n  const lines = output === \"\" ? [] : ansiLines(output);\n  // While it runs, and after a failure, the end is what matters: more of it is shown.\n  const room = failed || busy ? keep * 4 : keep;\n  const from = open || lines.length <= room + 1 ? 0 : lines.length - room;\n  const verdict = busy ? words.running : failed ? words.failed(code) : words.succeeded;\n  return (\n    <div className=\"group/run border-b border-(--sr-rule) pb-2.5 last-of-type:border-b-0\">\n      {/* The command stays at the top while you go through its output: you always know what you are reading. */}\n      <div className=\"sticky top-0 z-10 flex min-h-10 items-start gap-2 bg-(--sr-surface) px-4 pt-2.5 pb-1\">\n        <span aria-hidden=\"true\" className=\"text-(--sr-ink-3) select-none\">$</span>\n        <p className=\"min-w-0 flex-1\">\n          <span className=\"font-medium wrap-anywhere whitespace-pre-wrap\">{command}</span>\n          {folder && <span className=\"ps-3 text-(--sr-ink-3) @max-md:hidden\">{folder}</span>}\n        </p>\n        <button\n          type=\"button\"\n          aria-label={state === \"copied\" ? words.copied : state === \"failed\" ? words.refused : words.copy}\n          title={words.copy}\n          onClick={() => void copy(`$ ${command}\\n${ansiText(output)}`)}\n          className={`-my-1 grid size-7 shrink-0 place-items-center rounded-(--sr-radius-control) opacity-0 outline-(--sr-mark) group-focus-within/run:opacity-100 group-hover/run:opacity-100 hover:bg-(--sr-lift) focus-visible:outline-2 pointer-coarse:size-10 pointer-coarse:opacity-100 ${state === \"failed\" ? \"text-(--sr-bad)\" : \"text-(--sr-ink-2) hover:text-(--sr-ink)\"}`}\n        >\n          <svg viewBox=\"0 0 16 16\" className=\"size-3.5\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n            <path d={state === \"copied\" ? \"M3 8.5l3.5 3.5L13 4.5\" : \"M5.5 5.5V3.2c0-.7.5-1.2 1.2-1.2h6.1c.7 0 1.2.5 1.2 1.2v6.1c0 .7-.5 1.2-1.2 1.2h-2.3M3.2 5.5h6.1c.7 0 1.2.5 1.2 1.2v6.1c0 .7-.5 1.2-1.2 1.2H3.2c-.7 0-1.2-.5-1.2-1.2V6.7c0-.7.5-1.2 1.2-1.2Z\"} />\n          </svg>\n        </button>\n        {busy && onStop && (\n          <button type=\"button\" onClick={() => onStop(id)} className=\"-my-1 min-h-7 shrink-0 rounded-(--sr-radius-control) border border-(--sr-edge) px-2.5 font-(family-name:--sr-font-sans) font-medium outline-(--sr-mark) hover:bg-(--sr-lift) focus-visible:outline-2 pointer-coarse:min-h-10\">\n            {words.stop}\n          </button>\n        )}\n        <span className={`flex shrink-0 items-center gap-1.5 tabular-nums ${failed ? \"text-(--sr-bad)\" : \"text-(--sr-ink-2)\"}`}>\n          {busy ? (\n            <span aria-hidden=\"true\" className=\"size-2 rounded-full bg-(--sr-ink-2) motion-safe:animate-pulse\" />\n          ) : (\n            <svg viewBox=\"0 0 12 12\" className=\"size-3\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.6\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n              <path d={failed ? \"M3 3l6 6M9 3l-6 6\" : \"M2.2 6.4l2.6 2.6 5-5.6\"} />\n            </svg>\n          )}\n          <bdi className={failed ? \"me-1.5 font-medium\" : \"sr-only\"}>{verdict}</bdi>\n          {ms !== undefined && <bdi>{formatDuration(ms, locale)}</bdi>}\n        </span>\n      </div>\n      {(from > 0 || open) && (\n        <button type=\"button\" aria-expanded={open} onClick={() => setOpen(!open)} className=\"mx-2 min-h-7 rounded-(--sr-radius-control) px-2 text-(--sr-ink-2) outline-(--sr-mark) hover:bg-(--sr-lift) hover:text-(--sr-ink) focus-visible:outline-2 pointer-coarse:min-h-10\">\n          <bdi>{open ? words.fold : words.earlier(from)}</bdi>\n        </button>\n      )}\n      {lines.length > 0 && (\n        <pre dir=\"ltr\" translate=\"no\" className=\"px-4 text-(--sr-ink) wrap-anywhere whitespace-pre-wrap\">\n          {lines.slice(from).map((parts, i) => (\n            <span key={from + i} className=\"block min-h-5\">\n              {parts.map((part, at) => {\n                const look = styleOf(part);\n                return look ? <span key={at} className={look}>{part.text}</span> : part.text;\n              })}\n              {\"\\n\"}\n            </span>\n          ))}\n        </pre>\n      )}\n      {lines.length === 0 && !busy && <p className=\"px-4 text-(--sr-ink-3)\">{words.silent}</p>}\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-copy.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-copy.ts",
+      "content": "import { useEffect, useRef, useState } from \"react\";\n\nexport type CopyState = \"idle\" | \"copied\" | \"failed\";\n\n/** Copies a text and keeps the result on screen for two seconds. A second copy restarts the delay: its confirmation stays whole. */\nexport function useCopy(stay = 2000) {\n  const [state, setState] = useState<CopyState>(\"idle\");\n  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);\n  useEffect(() => () => clearTimeout(timer.current), []);\n  const copy = async (text: string): Promise<boolean> => {\n    // A page without HTTPS, or permission denied: the clipboard is missing, and that is said.\n    const done = await Promise.resolve()\n      .then(() => navigator.clipboard.writeText(text))\n      .then(() => true, () => false);\n    clearTimeout(timer.current);\n    setState(done ? \"copied\" : \"failed\");\n    timer.current = setTimeout(() => setState(\"idle\"), stay);\n    return done;\n  };\n  return { state, copy };\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/ansi.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/ansi.ts",
+      "content": "/**\n * ansi: reads the raw output of a command, colors and rewritten lines included.\n * The colors of the command become those of the page: they stay readable in light and in dark.\n */\nexport type AnsiTone = \"bad\" | \"good\" | \"warn\" | \"info\" | \"note\" | \"soft\";\nexport interface AnsiPart {\n  text: string;\n  tone?: AnsiTone;\n  bold?: boolean;\n  dim?: boolean;\n  underline?: boolean;\n}\ntype Style = Omit<AnsiPart, \"text\">;\n\nconst BASE: readonly (AnsiTone | undefined)[] = [\"soft\", \"bad\", \"good\", \"warn\", \"info\", \"note\", \"info\", undefined];\n\n/** The hue closest to any color. A dark gray fades, a light gray is text. */\nfunction toneOf(r: number, g: number, b: number): AnsiTone | undefined {\n  const [high, low] = [Math.max(r, g, b), Math.min(r, g, b)];\n  if (high - low < 32) return high < 150 ? \"soft\" : undefined;\n  const turn = high === r ? (g - b) / (high - low) : high === g ? 2 + (b - r) / (high - low) : 4 + (r - g) / (high - low);\n  const hue = (turn * 60 + 360) % 360;\n  return hue < 20 || hue >= 335 ? \"bad\" : hue < 72 ? \"warn\" : hue < 170 ? \"good\" : hue < 265 ? \"info\" : \"note\";\n}\nfunction indexed(n: number): AnsiTone | undefined {\n  if (n < 16) return n === 8 ? \"soft\" : BASE[n % 8];\n  if (n > 231) return n < 246 ? \"soft\" : undefined;\n  const step = (v: number) => (v ? 55 + v * 40 : 0);\n  const at = n - 16;\n  return toneOf(step(Math.floor(at / 36)), step(Math.floor(at / 6) % 6), step(at % 6));\n}\n\n/** Applies a series of codes, “1;31”, to the current style. */\nfunction restyle(style: Style, codes: string): Style {\n  const list = codes.split(/[;:]/).map(Number);\n  let next = { ...style };\n  for (let i = 0; i < list.length; i++) {\n    const code = list[i] ?? 0;\n    if (code === 0) next = {};\n    else if (code === 1) next.bold = true;\n    else if (code === 2) next.dim = true;\n    else if (code === 4) next.underline = true;\n    else if (code === 22) next = { ...next, bold: undefined, dim: undefined };\n    else if (code === 24) next.underline = undefined;\n    else if (code >= 30 && code <= 37) next.tone = BASE[code - 30];\n    else if (code >= 90 && code <= 97) next.tone = code === 90 ? \"soft\" : BASE[code - 90];\n    else if (code === 39) next.tone = undefined;\n    else if (code === 38 || code === 48) {\n      const [kind, a = 0, b = 0, c = 0] = list.slice(i + 1);\n      if (code === 38) next.tone = kind === 5 ? indexed(a) : toneOf(a, b, c);\n      i += kind === 5 ? 2 : 4;\n    }\n  }\n  return next;\n}\n\n/** Escape and bell, replaced by their drawing: a control code is not something you search for in a text. */\nconst visible = (text: string) => text.replaceAll(String.fromCharCode(27), \"␛\").replaceAll(String.fromCharCode(7), \"␇\").replaceAll(String.fromCharCode(8), \"\");\nconst ORDERS = /␛(?:\\[([\\d;:?]*)[ -/]*([@-~])|\\](?:(?!␇|␛\\\\)[\\s\\S])*(?:␇|␛\\\\|$)|[()][\\dA-Z]|[=>\\dA-Z]|\\[[\\d;:?]*$|$)/g;\n\n/** The lines you would see at the end in a terminal: a progress bar leaves only its last state there. */\nexport function ansiLines(output: string): AnsiPart[][] {\n  const text = visible(output).replaceAll(\"\\r\\n\", \"\\n\");\n  const lines: AnsiPart[][] = [[]];\n  let style: Style = {};\n  let row = 0;\n  /** The cursor went back to the start of a line already written: what follows replaces it. */\n  let over = false;\n  const put = (part: string) => {\n    if (!part) return;\n    if (over) lines[row] = [];\n    over = false;\n    (lines[row] ??= []).push({ text: part, ...style });\n  };\n  const write = (part: string) =>\n    part.split(/([\\n\\r])/).forEach((piece) => {\n      if (piece === \"\\n\") {\n        row++;\n        over = row < lines.length;\n        lines[row] ??= [];\n      } else if (piece === \"\\r\") over = true;\n      else put(piece);\n    });\n  let last = 0;\n  for (const match of text.matchAll(ORDERS)) {\n    write(text.slice(last, match.index));\n    last = match.index + match[0].length;\n    const [, codes = \"\", order] = match;\n    const times = Math.max(1, Number.parseInt(codes, 10) || 1);\n    if (order === \"m\") style = restyle(style, codes);\n    else if (order === \"A\" || order === \"F\") {\n      row = Math.max(0, row - times);\n      over = true;\n    } else if (order === \"B\" || order === \"E\") {\n      for (let i = 0; i < Math.min(times, 200); i++) lines[++row] ??= [];\n      over = true;\n    } else if (order === \"K\" && (over || codes === \"2\" || codes === \"1\")) lines[row] = [];\n    else if (order === \"J\" && codes !== \"1\") {\n      if (codes === \"2\" || codes === \"3\") row = 0;\n      lines.length = row + 1;\n      if (over || row === 0) lines[row] = [];\n    }\n  }\n  write(text.slice(last));\n  while (lines.length > 1 && !lines.at(-1)?.length) lines.pop();\n  return lines;\n}\n\n/** The same output, without any color: what gets copied. */\nexport const ansiText = (output: string) => ansiLines(output).map((line) => line.map((p) => p.text).join(\"\")).join(\"\\n\");\n"
+    },
+    {
+      "path": "packages/ui/lib/duration.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/duration.ts",
+      "content": "/**\n * A readable duration: “340 ms”, “4.2 s”, “2 min 05 s”, “1 h 04 min”.\n * It is rounded before being split: 119.7 s gives “2 min 00 s”, never “1 min 60 s”.\n */\nexport function formatDuration(ms: number, locale: string, digits = 1): string {\n  const whole = Math.max(0, ms);\n  if (whole > 0 && Math.round(whole) < 1000) return `${Math.round(whole)} ms`;\n  const seconds = Number((whole / 1000).toFixed(digits));\n  if (seconds < 60) return `${seconds.toLocaleString(locale, { maximumFractionDigits: digits })} s`;\n  const two = (n: number) => String(n).padStart(2, \"0\");\n  const all = Math.round(whole / 1000);\n  if (all < 3600) return `${Math.floor(all / 60)} min ${two(all % 60)} s`;\n  const minutes = Math.round(whole / 60_000);\n  return `${Math.floor(minutes / 60)} h ${two(minutes % 60)} min`;\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/keys.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/keys.ts",
+      "content": "/**\n * True during a composition (Japanese, Chinese, dead accent): Enter chooses a character there, it submits nothing.\n * Safari only reports it with code 229.\n */\nexport const composing = (event: { nativeEvent: { isComposing: boolean; keyCode: number } }) => event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229;\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-font-sans": "var(--font-sans, system-ui, sans-serif)",
+        "--sr-font-code": "var(--font-mono, ui-monospace, monospace)",
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-base": "230ms",
+        "--sr-surface": "#fafafb",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-good": "#176b41",
+        "--sr-warn": "#7d5200",
+        "--sr-bad": "#b32d16",
+        "--sr-code-string": "#8a5200",
+        "--sr-code-number": "#126aa5",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-surface": "#fafafb",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-good": "#176b41",
+        "--sr-warn": "#7d5200",
+        "--sr-bad": "#b32d16",
+        "--sr-code-string": "#8a5200",
+        "--sr-code-number": "#126aa5",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-surface": "#0b0b0d",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-good": "#63cf97",
+        "--sr-warn": "#f0b64f",
+        "--sr-bad": "#ff8a70",
+        "--sr-code-string": "#ffb14a",
+        "--sr-code-number": "#8accff",
+        "--sr-float": "0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -16px rgb(0 0 0 / 0.9)"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "agent-ui",
+    "group": "See what it does",
+    "file": "packages/ui/agent-ui/terminal-session.tsx",
+    "export": "TerminalSession",
+    "line": "Success folds away, failure stays open",
+    "when": "An agent works in a terminal and a person has to follow, understand a failure or run it again.",
+    "avoid": "A real terminal, with vim or top inside: you need a full emulator. A service log: Log Stream.",
+    "weight": {
+      "first": 4
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "runs",
+        "type": "readonly TerminalRun[]",
+        "required": true,
+        "description": "From the first command to the last."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Name of the session."
+      },
+      {
+        "name": "keep",
+        "type": "number",
+        "required": false,
+        "default": "6",
+        "description": "Lines kept from a successful command. A failure keeps four times as many."
+      },
+      {
+        "name": "onRun",
+        "type": "(command: string) => void",
+        "required": false,
+        "description": "Adds an input line."
+      },
+      {
+        "name": "onStop",
+        "type": "(id: string) => void",
+        "required": false,
+        "description": "Stops the command in progress."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": "\"en-US\"",
+        "description": "Language of numbers and dates."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Interface texts."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "TerminalRun",
+        "code": "interface TerminalRun {\n  id: string;\n  command: string;\n  /** The output received so far, colors and rewritten lines included. */\n  output?: string;\n  /** Exit code. Missing as long as the command is running. */\n  code?: number;\n  /** Duration, in milliseconds. */\n  ms?: number;\n  /** Folder it was started from. */\n  folder?: string;\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  earlier: (count: number) => (count > 1 ? `${count} lines above` : \"1 line above\"),\n  fold: \"Collapse\",\n  running: \"Running\",\n  succeeded: \"Succeeded\",\n  failed: (code: number) => `Exit code ${code}`,\n  silent: \"No output.\",\n  copy: \"Copy the command and its output\",\n  copied: \"Copied\",\n  refused: \"Copy blocked\",\n  stop: \"Stop\",\n  prompt: \"Command to run\",\n  empty: \"No command yet.\",\n  end: \"Go to the end\",\n  ended: (command: string, code: number) => `${command}: ${code === 0 ? \"succeeded\" : `failed, exit code ${code}`}`,\n};"
+      }
+    ],
+    "usage": "<TerminalSession label=\"Agent terminal\" runs={runs} onRun={run} onStop={stop} className=\"h-96\" />",
+    "prompt": "Add TerminalSession (Sillage Research) to this React 19 and Tailwind v4 project. The commands an agent runs, with their output in color, their duration and their verdict.\nFile: packages/ui/agent-ui/terminal-session.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/terminal-session\nImport: import { TerminalSession } from \"@/components/sillage/agent-ui/terminal-session\"\nProps: runs: readonly TerminalRun[]; label: string; keep?: number; onRun?: (command: string) => void; onStop?: (id: string) => void; locale?: string; labels?: Partial<typeof LABELS>; className?: string\nChosen settings:\n{{reglages}}\nUse it when: An agent works in a terminal and a person has to follow, understand a failure or run it again.\nAvoid it when: A real terminal, with vim or top inside: you need a full emulator. A service log: Log Stream.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- keep: 6\n- locale: \"en-US\""
+  }
+}

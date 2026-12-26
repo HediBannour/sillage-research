@@ -1,0 +1,77 @@
+/* scroll-progress — the share already read, as a line and as a number. The percentage is counted by CSS. */
+@property --scroll-progress-read {
+  syntax: "<integer>";
+  inherits: false;
+  initial-value: 0;
+}
+:root {
+  --scroll-progress-height: 2px;
+  --scroll-progress-color: var(--sr-ink, currentColor);
+  --scroll-progress-track: var(--sr-rule, transparent);
+}
+/* To place in the area that scrolls. Hidden as long as the browser cannot follow the scroll. */
+.scroll-progress {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 1;
+  display: none;
+  height: var(--scroll-progress-height);
+  background: var(--scroll-progress-track);
+}
+@supports (animation-timeline: scroll()) {
+  .scroll-progress {
+    display: block;
+  }
+  .scroll-progress::before {
+    content: "";
+    display: block;
+    height: 100%;
+    background: var(--scroll-progress-color);
+    transform-origin: 0 50%;
+    animation: scroll-progress-draw linear both;
+    animation-timeline: scroll(nearest block);
+  }
+  .scroll-progress:dir(rtl)::before {
+    transform-origin: 100% 50%;
+  }
+  /* Optional: data-count writes the percentage at the end of the bar. */
+  .scroll-progress[data-count]::after {
+    counter-reset: read var(--scroll-progress-read);
+    content: counter(read) "\202f%";
+    content: counter(read) "\202f%" / "";
+    position: absolute;
+    inset-block-start: calc(100% + 8px);
+    inset-inline-end: 12px;
+    font-variant-numeric: tabular-nums;
+    animation: scroll-progress-count linear both;
+    animation-timeline: scroll(nearest block);
+  }
+}
+@keyframes scroll-progress-draw {
+  from {
+    scale: 0 1;
+  }
+}
+@keyframes scroll-progress-count {
+  to {
+    --scroll-progress-read: 100;
+  }
+}
+/* The bar follows the finger: it plays nothing by itself. So it stays useful, and identical, in reduced motion. */
+@media (prefers-reduced-motion: reduce) {
+  .scroll-progress {
+    transition: none;
+  }
+}
+[data-motion="reduce"] .scroll-progress {
+  transition: none;
+}
+
+/* Expected HTML:
+
+<article>
+  <div class="scroll-progress" data-count aria-hidden="true"></div>
+  <h1>Bind a book without glue</h1>
+  <p>…</p>
+</article>
+*/

@@ -1,0 +1,15 @@
+{
+  "title": "Choice Cards",
+  "summary": "Un choix parmi quelques-uns. Celui que l'on prend s'ouvre sur ce qu'il demande : une adresse, un créneau.",
+  "line": "Le choix pris s'ouvre sur sa suite",
+  "group": "choix",
+  "rank": 38,
+  "tags": ["formulaire", "clavier", "css"],
+  "when": "Deux à cinq possibilités qui méritent une phrase : une livraison, une formule, un moyen de payer.",
+  "avoid": "Des options d'un mot : Fluid Segmented Control. Plus de six : Combo Box. Plusieurs choix à la fois : Choice List.",
+  "detail": "Changer d'avis ne coûte rien : ce que l'on a écrit dans une carte y est encore quand on y revient. Il ne part avec le formulaire que si la carte est choisie.",
+  "a11y": "De vrais boutons radio dans un groupe nommé : une seule étape au clavier, les flèches passent de l'un à l'autre. Une carte fermée est hors d'atteinte du clavier.",
+  "keyboard": [["↑ ↓", "Changer de choix"], ["Tab", "Entrer dans la carte ouverte"]],
+  "usage": "<ChoiceCards label=\"Livraison\" options={WAYS} value={way} onChange={setWay} />",
+  "mini": { "width": 340, "zoom": 0.92 }
+}

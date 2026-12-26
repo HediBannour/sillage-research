@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-thinking-orb-state-indicator",
+  "type": "registry:item",
+  "title": "Thinking Orb State Indicator",
+  "description": "Cinq états, une seule forme",
+  "categories": [
+    "demos",
+    "agents"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/thinking-orb"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Interfaces IA et agents",
+    "file": "packages/demos/18-thinking-orb-state-indicator.json",
+    "component": "thinking-orb",
+    "inspiration": "Libraries.dev et Siri : une présence qui change de comportement.",
+    "why": [
+      "Au repos, à l'écoute, en réflexion, fini, en erreur : chaque état a son mouvement, pas seulement sa couleur.",
+      "L'état est aussi écrit, donc lu par un lecteur d'écran.",
+      "Toujours au même endroit : on apprend à le regarder du coin de l'œil."
+    ],
+    "when": "Un assistant présent à l'écran pendant toute la conversation.",
+    "avoid": "Une attente dont on connaît la durée : une barre de progression informe mieux.",
+    "prompt": "Reproduis le geste « Thinking Orb State Indicator » avec le composant thinking-orb de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/thinking-orb\nPourquoi il fonctionne :\n- Au repos, à l'écoute, en réflexion, fini, en erreur : chaque état a son mouvement, pas seulement sa couleur.\n- L'état est aussi écrit, donc lu par un lecteur d'écran.\n- Toujours au même endroit : on apprend à le regarder du coin de l'œil.\nÀ utiliser : Un assistant présent à l'écran pendant toute la conversation.\nÀ éviter : Une attente dont on connaît la durée : une barre de progression informe mieux.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

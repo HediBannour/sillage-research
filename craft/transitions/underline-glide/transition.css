@@ -1,0 +1,31 @@
+/* underline-glide — le trait entre par la gauche et ressort par la droite. Il ne recule jamais. */
+:root {
+  --underline-glide-duration: var(--sr-dur-slow, 380ms);
+  --underline-glide-thickness: 1.5px;
+  --underline-glide-rest: color-mix(in oklab, currentColor 35%, transparent); /* trait au repos : un lien se voit sans survol */
+}
+.underline-glide {
+  text-decoration: none;
+  padding-block-end: 2px;
+  background:
+    linear-gradient(currentColor, currentColor) no-repeat 100% 100% / 0% var(--underline-glide-thickness),
+    linear-gradient(var(--underline-glide-rest), var(--underline-glide-rest)) no-repeat 0 100% / 100% 1px;
+  transition: background-size var(--underline-glide-duration) var(--sr-ease-move, ease-in-out);
+}
+/* Changer le côté d'accroche pendant que la taille varie : c'est ce qui donne un seul sens au trait. */
+.underline-glide:is(:hover, :focus-visible, [data-on]) {
+  background-position:
+    0 100%,
+    0 100%;
+  background-size:
+    100% var(--underline-glide-thickness),
+    100% 1px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .underline-glide {
+    transition: none;
+  }
+}
+[data-motion="reduce"] .underline-glide {
+  transition: none;
+}

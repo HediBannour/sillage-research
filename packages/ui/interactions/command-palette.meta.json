@@ -1,0 +1,35 @@
+{
+  "title": "Command Palette",
+  "summary": "Chercher une page ou lancer une action sans quitter le clavier, accents et fautes d'ordre compris.",
+  "tags": [
+    "clavier",
+    "navigation"
+  ],
+  "when": "Une application avec plus d'une dizaine de destinations ou d'actions, utilisée tous les jours.",
+  "avoid": "Comme seul moyen de navigation : ce qui n'est accessible que là n'existe pas pour la plupart des gens.",
+  "detail": "L'ouverture n'est pas animée : on tape avant la fin d'une animation. La recherche favorise les débuts de mots, donc « cp » trouve « Command Palette » avant « copie ». Les synonymes déclarés comptent aussi.",
+  "a11y": "Motif combobox : le focus reste dans le champ, l'option active est annoncée. Le nombre de résultats est lu à chaque frappe.",
+  "keyboard": [
+    [
+      "Ctrl ou Cmd + K",
+      "Ouvrir ou fermer"
+    ],
+    [
+      "↑ ↓",
+      "Parcourir, en boucle"
+    ],
+    [
+      "Entrée",
+      "Lancer"
+    ],
+    [
+      "Échap",
+      "Fermer"
+    ]
+  ],
+  "usage": "<CommandPalette open={open} onOpenChange={setOpen} commands={commands} suggestedIds={[\"recent-1\", \"recent-2\"]} />",
+  "line": "Trois lettres suffisent",
+  "group": "orientation",
+  "rank": 10,
+  "span": 2
+}

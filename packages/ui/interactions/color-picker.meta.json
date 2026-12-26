@@ -1,0 +1,15 @@
+{
+  "title": "Color Picker",
+  "summary": "Une couleur qui se tape, se colle, se prend à l'écran ou dans un nuancier. Une ligne y montre jusqu'où elle reste lisible.",
+  "line": "Jusqu'où ça se lit encore",
+  "group": "champs",
+  "rank": 58,
+  "tags": ["formulaire", "geste", "clavier"],
+  "when": "Quelqu'un choisit la couleur d'une marque, d'une étiquette ou d'un thème, et un texte sera posé dessus.",
+  "avoid": "Choisir parmi huit couleurs prévues : Choice Cards. Régler tout un thème : Theme Switcher.",
+  "detail": "La limite de lecture est tracée dans le nuancier lui-même. On la voit avant de la franchir, et « Corriger » propose la nuance la plus proche qui passe.",
+  "a11y": "Le champ se remplit sans jamais ouvrir le nuancier. La zone et la teinte sont deux curseurs, qui disent leur position et la couleur obtenue. Le contraste est écrit, pas seulement coloré.",
+  "keyboard": [["Flèches", "Saturation et éclat, ou teinte"], ["Maj + flèches", "Avancer de dix"], ["Échap", "Refermer le nuancier"]],
+  "usage": "<ColorPicker label=\"Couleur des liens\" value={color} onChange={setColor} against={[{ label: \"la page\", color: \"#ffffff\" }]} />",
+  "mini": { "width": 322, "zoom": 0.72 }
+}

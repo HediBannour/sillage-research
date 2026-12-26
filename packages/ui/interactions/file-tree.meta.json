@@ -1,0 +1,15 @@
+{
+  "title": "File Tree",
+  "summary": "Une arborescence de fichiers. Replier un dossier ne perd pas le fichier ouvert : le dossier le signale à sa place.",
+  "line": "Repliée, elle dit encore où l'on est",
+  "group": "orientation",
+  "rank": 58,
+  "tags": ["liste", "navigation", "clavier"],
+  "when": "Montrer ou parcourir des fichiers, des rubriques, des dossiers imbriqués.",
+  "avoid": "Une hiérarchie de deux niveaux : une liste avec des titres se lit mieux.",
+  "detail": "Quand le fichier ouvert disparaît dans un dossier replié, c'est le dossier visible le plus proche qui prend la marque. Une fonction range aussi une simple liste de chemins en arborescence.",
+  "a11y": "Rôle arbre, avec niveau, rang et état de chaque ligne. Une seule étape au clavier, puis les flèches.",
+  "keyboard": [["↑ ↓", "Ligne précédente, suivante"], ["← →", "Refermer ou remonter, ouvrir"], ["Lettres", "Aller au nom qui commence ainsi"]],
+  "usage": "<FileTree label=\"Fichiers\" nodes={treeOf(paths)} value={file} onChange={setFile} />",
+  "mini": { "width": 288, "zoom": 0.85 }
+}

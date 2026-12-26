@@ -1,0 +1,109 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "reading-light",
+  "type": "registry:component",
+  "title": "Reading Light",
+  "description": "Une phrase qui s'éclaire mot à mot au rythme du défilement. Éteinte, elle se lit déjà.",
+  "categories": [
+    "sections",
+    "defilement",
+    "texte"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/sections/reading-light.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/sections/reading-light.tsx",
+      "content": "\"use client\";\n\nimport { Fragment, isValidElement, useImperativeHandle, useMemo, useRef, type ComponentProps, type CSSProperties, type ReactNode } from \"react\";\nimport { usePassage } from \"@/hooks/sillage/use-passage\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\n\nexport interface ReadingLightProps extends Omit<ComponentProps<\"section\">, \"children\"> {\n  /** Une ou deux phrases. Entre deux morceaux de texte, un élément est une petite scène qui s'ouvre dans la ligne quand la lecture l'atteint : une image, un SVG ou un `span`, jamais un bloc. */\n  text: readonly (string | ReactNode)[];\n  /**\n   * Mots éclairés à la fois, au bord de la lumière. 1 : l'un après l'autre.\n   * @default 5\n   */\n  edge?: number;\n  /**\n   * Garde le texte au milieu de l'écran pendant la lecture. Sinon il s'éclaire en montant.\n   * @default true\n   */\n  pinned?: boolean;\n  /**\n   * Longueur de défilement quand le texte est retenu, en hauteurs de fenêtre.\n   * @default 1.2\n   */\n  length?: number;\n  className?: string;\n}\n\n/** Une phrase qui s'éclaire mot à mot au rythme du défilement. Éteinte, elle se lit déjà. */\nexport function ReadingLight({ text, edge = 5, pinned = true, length = 1.2, className = \"\", style, ref, ...rest }: ReadingLightProps) {\n  const track = useRef<HTMLElement>(null);\n  useImperativeHandle(ref, () => track.current as HTMLElement, []);\n  const reduced = useReducedMotion(track);\n  // Chaque mot et chaque scène ont un rang. L'espace reste hors des mots : la ligne se coupe comme une ligne ordinaire.\n  const { parts, count } = useMemo(() => {\n    let rank = 0;\n    const list = text.flatMap((piece, i) => {\n      // Une seule espace avant une scène, aucune après : fermée, elle ne laisse ni trou ni mots collés.\n      if (typeof piece !== \"string\") return [{ word: \" \" as ReactNode, rank: -1 }, { word: piece, rank: rank++ }];\n      const own = `${typeof text[i - 1] === \"string\" ? \" \" : \"\"}${piece.trim()}`;\n      return own.split(/(\\s+)/).filter(Boolean).map((word) => ({ word: word as ReactNode, rank: /\\S/.test(word) ? rank++ : -1 }));\n    });\n    return { parts: list, count: rank };\n  }, [text]);\n  usePassage(track, ({ hold, cross }, el) => el.style.setProperty(\"--read\", String((reduced ? 1 : pinned ? hold * 1.12 : (cross - 0.2) / 0.45) * (count + edge))));\n  const lines = (\n    <p className=\"mx-auto max-w-4xl px-6 text-[clamp(1.6rem,4.6cqw,3.6rem)] leading-[1.18] font-medium tracking-tight\">\n      {parts.map(({ word, rank }, i) =>\n        rank < 0 ? (\n          <Fragment key={i}>{word}</Fragment>\n        ) : (\n          <span\n            key={i}\n            style={{ \"--k\": `clamp(0, (var(--read, 0) - ${rank}) / ${Math.max(1, edge)}, 1)` } as CSSProperties}\n            // Éteint, un mot prend l'encre la plus pâle qui reste lisible. Jamais une transparence.\n            className={typeof word === \"string\" ? \"text-[color-mix(in_oklab,var(--sr-ink)_calc(var(--k)*100%),var(--sr-ink-3))]\" : isValidElement(word) ? \"inline-block h-[0.82em] w-[calc(var(--k)*1.9em)] overflow-hidden rounded-[0.2em] align-[-0.08em] [margin-inline-end:calc(var(--k)*0.24em)]\" : undefined}\n          >\n            {typeof word === \"string\" ? word : <span className=\"block h-full w-[1.9em]\">{word}</span>}\n          </span>\n        ),\n      )}\n    </p>\n  );\n  return (\n    <section {...rest} ref={track} className={`[:where(&)]:relative [:where(&)]:w-full text-(--sr-ink) [container-type:inline-size] ${className}`} style={{ ...(pinned && !reduced && { height: `calc(${length + 1} * var(--story-view, 100svh))` }), ...style }}>\n      {pinned && !reduced ? <div className=\"sticky top-0 grid content-center\" style={{ height: \"var(--story-view, 100svh)\" }}>{lines}</div> : <div className=\"py-24\">{lines}</div>}\n    </section>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/scroll-port.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/scroll-port.ts",
+      "content": "/**\n * Le cadre qui défile autour d'un élément. `null` : c'est la page.\n * Un `overflow` posé sur html ou body vaut pour la page entière, sauf si les deux en portent un.\n */\nexport function scrollPort(el: HTMLElement): HTMLElement | null {\n  const { body, documentElement: html } = document;\n  for (let port = el.parentElement; port && port !== html; port = port.parentElement) {\n    if (port === body && getComputedStyle(html).overflowY === \"visible\") return null;\n    if (/(auto|scroll)/.test(getComputedStyle(port).overflowY) && (port !== body || port.scrollHeight > port.clientHeight + 1)) return port;\n  }\n  return null;\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-passage.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-passage.ts",
+      "content": "import { useEffect, useRef, type RefObject } from \"react\";\nimport { scrollPort } from \"@/lib/sillage/scroll-port\";\n\n/** Où en est un élément dans le cadre qui défile autour de lui. */\nexport interface Passage {\n  /** Sa traversée : 0 quand il va entrer par le bas, 1 quand il vient de sortir par le haut. */\n  cross: number;\n  /** Sa tenue, s'il est plus haut que le cadre : 0 quand son haut arrive en haut, 1 quand son bas arrive en bas. */\n  hold: number;\n  /** Hauteur du cadre, en pixels. */\n  view: number;\n}\n\n/**\n * Appelle `paint` quand le défilement déplace l'élément, une fois par image au plus.\n * Rien ne repasse par React : `paint` pose une variable CSS, et le navigateur fait le reste.\n */\nexport function usePassage(ref: RefObject<HTMLElement | null>, paint: (at: Passage, el: HTMLElement) => void) {\n  const latest = useRef(paint);\n  useEffect(() => {\n    latest.current = paint;\n  });\n  useEffect(() => {\n    const el = ref.current;\n    if (!el) return;\n    const port = scrollPort(el);\n    let frame = 0;\n    const read = () => {\n      frame = 0;\n      const box = el.getBoundingClientRect();\n      const top = port ? port.getBoundingClientRect().top : 0;\n      const view = port ? port.clientHeight : window.innerHeight;\n      const share = (value: number) => Math.round(Math.max(0, Math.min(1, value)) * 10_000) / 10_000;\n      latest.current({ cross: share((top + view - box.top) / (view + box.height)), hold: share((top - box.top) / Math.max(1, box.height - view)), view }, el);\n    };\n    const ask = () => {\n      frame ||= requestAnimationFrame(read);\n    };\n    const observer = new ResizeObserver(ask);\n    observer.observe(el);\n    if (port) observer.observe(port);\n    // En capture, on entend la page comme n'importe quel cadre.\n    window.addEventListener(\"scroll\", ask, { capture: true, passive: true });\n    window.addEventListener(\"resize\", ask);\n    return () => {\n      window.removeEventListener(\"scroll\", ask, { capture: true });\n      window.removeEventListener(\"resize\", ask);\n      observer.disconnect();\n      cancelAnimationFrame(frame);\n    };\n  }, [ref]);\n}\n\n/** De 0 à 1 entre deux moments, avec un départ et une arrivée doux. */\nexport function between(at: number, from: number, to: number): number {\n  const t = Math.max(0, Math.min(1, (at - from) / (to - from)));\n  return t * t * (3 - 2 * t);\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * Vrai si le système demande moins de mouvement, ou si l'élément vit sous un\n * conteneur `data-motion=\"reduce\"`. Se met à jour si l'un des deux change.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-3": "#696970"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-3": "#696970"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-3": "#7e7e85"
+      }
+    }
+  },
+  "meta": {
+    "family": "sections",
+    "group": "Au défilement",
+    "file": "packages/ui/sections/reading-light.tsx",
+    "export": "ReadingLight",
+    "line": "Une phrase s'éclaire à mesure qu'on lit",
+    "when": "Un manifeste, une promesse, une phrase que l'on veut faire lire lentement. Une ou deux par page.",
+    "avoid": "Un paragraphe d'information : retenir le défilement pour cela agace. Au-delà de quarante mots, coupez.",
+    "weight": {
+      "first": 1.6
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "text",
+        "type": "readonly (string | ReactNode)[]",
+        "required": true,
+        "description": "Une ou deux phrases. Entre deux morceaux de texte, un élément est une petite scène qui s'ouvre dans la ligne quand la lecture l'atteint : une image, un SVG ou un `span`, jamais un bloc."
+      },
+      {
+        "name": "edge",
+        "type": "number",
+        "required": false,
+        "default": "5",
+        "description": "Mots éclairés à la fois, au bord de la lumière. 1 : l'un après l'autre."
+      },
+      {
+        "name": "pinned",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Garde le texte au milieu de l'écran pendant la lecture. Sinon il s'éclaire en montant."
+      },
+      {
+        "name": "length",
+        "type": "number",
+        "required": false,
+        "default": "1.2",
+        "description": "Longueur de défilement quand le texte est retenu, en hauteurs de fenêtre."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [],
+    "usage": "<ReadingLight text={[\"Une page se lit\", <Scene key=\"s\" />, \"d’une traite.\"]} />",
+    "prompt": "Ajoute ReadingLight (Sillage Research) à ce projet React 19 et Tailwind v4. Une phrase qui s'éclaire mot à mot au rythme du défilement. Éteinte, elle se lit déjà.\nFichier : packages/ui/sections/reading-light.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/reading-light\nImport : import { ReadingLight } from \"@/components/sillage/sections/reading-light\"\nProps : text: readonly (string | ReactNode)[]; edge?: number; pinned?: boolean; length?: number; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Un manifeste, une promesse, une phrase que l'on veut faire lire lentement. Une ou deux par page.\nÀ éviter : Un paragraphe d'information : retenir le défilement pour cela agace. Au-delà de quarante mots, coupez.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- edge : 5\n- pinned : true\n- length : 1.2"
+  }
+}

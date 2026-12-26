@@ -1,0 +1,231 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "color-picker",
+  "type": "registry:component",
+  "title": "Color Picker",
+  "description": "A color you type, paste, pick from the screen or from a palette. A line shows how far it stays readable.",
+  "categories": [
+    "interactions",
+    "formulaire",
+    "geste",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/color-picker.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/color-picker.tsx",
+      "content": "\"use client\";\n\nimport { useId, useImperativeHandle, useRef, useState, useSyncExternalStore, type ComponentProps, type KeyboardEvent, type PointerEvent } from \"react\";\nimport { useDismiss } from \"@/hooks/sillage/use-dismiss\";\nimport { useFloat } from \"@/hooks/sillage/use-float\";\nimport { contrastOf, edgesOf, fromHsv, nearestLegible, readHex, toHsv, type Hsv } from \"@/lib/sillage/color\";\nimport { INKED } from \"@/lib/sillage/plot\";\n\nexport interface NamedColor {\n  label: string;\n  /** Six hexadecimal digits, preceded by a hash sign. */\n  color: string;\n}\n\nexport interface ColorPickerProps extends Omit<ComponentProps<\"div\">, \"children\" | \"id\" | \"onChange\"> {\n  /** What is being colored. */\n  label: string;\n  /** The chosen color, in hexadecimal. */\n  value: string;\n  /** Called on every change, during the gesture too. */\n  onChange: (color: string) => void;\n  /** The backgrounds the color will be read on. The piece draws the limit, measures, and suggests the closest shade that passes. */\n  against?: readonly NamedColor[];\n  /**\n   * Contrast asked for: 4.5 for text, 3 for an icon or a large title.\n   * @default 4.5\n   */\n  ratio?: number;\n  /** Colors suggested under the palette. */\n  swatches?: readonly NamedColor[];\n  /**\n   * The color picker stays open under the field, instead of floating.\n   * @default false\n   */\n  inline?: boolean;\n  /**\n   * The color picker stays inside its parent, for a demo or a scrolling window.\n   * @default false\n   */\n  contained?: boolean;\n  /** Identifier of the field. */\n  id?: string;\n  /** Name of the field in a form. */\n  name?: string;\n  disabled?: boolean;\n  /** Interface texts. */\n  labels?: Partial<typeof LABELS>;\n  /** @default \"en-US\" */\n  locale?: string;\n  className?: string;\n}\n\nconst LABELS = {\n  open: \"Open the color picker\",\n  close: \"Close the color picker\",\n  drop: \"Pick a color from the screen\",\n  field: \"Saturation and brightness\",\n  place: (saturation: string, bright: string) => `Saturation ${saturation}, brightness ${bright}`,\n  hue: \"Hue\",\n  wrong: \"Write a six-digit color, from 0 to f.\",\n  swatches: \"Suggested colors\",\n  legible: (ground: string) => `Readable on ${ground}`,\n  faint: (ground: string) => `Hard to read on ${ground}`,\n  fix: \"Fix\",\n};\n\ninterface EyeDropper {\n  open: () => Promise<{ sRGBHex: string }>;\n}\nconst never = () => () => undefined;\nconst FOCUS = \"outline-(--sr-mark) outline-offset-2 focus-visible:outline-2\";\nconst TOOL = \"grid w-11 shrink-0 place-items-center text-(--sr-ink-2) outline-(--sr-mark) -outline-offset-2 hover:text-(--sr-ink) focus-visible:outline-2 disabled:opacity-50\";\n\n/** A color can be typed, pasted, picked from the screen or from the palette, where a line shows how far it stays readable. */\nexport function ColorPicker({ label, value, onChange, against = [], ratio = 4.5, swatches = [], inline = false, contained = false, id, name, disabled = false, labels, locale = \"en-US\", className = \"\", ref, ...rest }: ColorPickerProps) {\n  const words = { ...LABELS, ...labels };\n  const own = useId();\n  const root = useRef<HTMLDivElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLDivElement, []);\n  const frame = useRef<HTMLDivElement>(null);\n  const panel = useRef<HTMLDivElement>(null);\n  const opener = useRef<HTMLButtonElement>(null);\n  const [open, setOpen] = useState(false);\n  const [draft, setDraft] = useState<string | null>(null);\n  const color = readHex(value) ?? readHex(\"000\") as string;\n  // The hue is kept here: a gray or a black no longer has one, and the slider would jump to red.\n  const [hsv, setHsv] = useState<Hsv>(() => toHsv(color));\n  if (fromHsv(hsv) !== color) setHsv(toHsv(color, hsv[0]));\n  const [hue, saturation, bright] = hsv;\n  const picks = useSyncExternalStore(never, () => \"EyeDropper\" in window, () => false);\n  const percent = new Intl.NumberFormat(locale, { style: \"percent\" });\n  const tenth = new Intl.NumberFormat(locale, { maximumFractionDigits: 1, minimumFractionDigits: 1, roundingMode: \"floor\" } as Intl.NumberFormatOptions);\n\n  const choose = (next: Hsv) => {\n    setHsv(next);\n    setDraft(null);\n    const hex = fromHsv(next);\n    if (hex !== color) onChange(hex);\n  };\n  const take = (hex: string) => choose(toHsv(hex, hue));\n  const close = (reason?: \"outside\" | \"escape\") => {\n    const inside = panel.current?.contains(document.activeElement);\n    setOpen(false);\n    if (inside && reason !== \"outside\") opener.current?.focus();\n  };\n  useFloat(frame, panel, open && !inline);\n  useDismiss(root, open && !inline, close);\n\n  const aim = (event: PointerEvent<HTMLElement>) => {\n    const box = event.currentTarget.getBoundingClientRect();\n    const part = (at: number, size: number) => Math.max(0, Math.min(1, at / (size || 1)));\n    choose([hue, part(event.clientX - box.left, box.width), 1 - part(event.clientY - box.top, box.height)]);\n  };\n  const steer = (event: KeyboardEvent) => {\n    const by = event.shiftKey ? 0.1 : 0.01;\n    const move = { ArrowLeft: [-by, 0], ArrowRight: [by, 0], ArrowUp: [0, by], ArrowDown: [0, -by] }[event.key];\n    if (!move) return;\n    event.preventDefault();\n    const held = (v: number) => Math.max(0, Math.min(1, v));\n    choose([hue, held(saturation + (move[0] ?? 0)), held(bright + (move[1] ?? 0))]);\n  };\n  const eyeDrop = async () => {\n    try {\n      const picked = await new (window as unknown as { EyeDropper: new () => EyeDropper }).EyeDropper().open();\n      const hex = readHex(picked.sRGBHex);\n      if (hex) take(hex);\n    } catch {\n      // Esc while aiming: keep the previous color.\n    }\n  };\n\n  const wrong = draft !== null && draft.trim() !== \"\" && readHex(draft) === null && draft.replace(\"#\", \"\").trim().length >= 6;\n  const shown = inline || open;\n  const body = shown && (\n    <div className=\"grid gap-3 p-3\">\n      <div\n        role=\"slider\"\n        tabIndex={disabled ? -1 : 0}\n        aria-label={`${words.field}: ${label}`}\n        aria-valuemin={0}\n        aria-valuemax={100}\n        aria-valuenow={Math.round(saturation * 100)}\n        aria-valuetext={`${words.place(percent.format(saturation), percent.format(bright))}. ${color}`}\n        aria-disabled={disabled || undefined}\n        dir=\"ltr\"\n        onPointerDown={(e) => {\n          if (e.button !== 0 || !e.isPrimary || disabled) return;\n          e.currentTarget.setPointerCapture(e.pointerId);\n          aim(e);\n        }}\n        onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && aim(e)}\n        onKeyDown={steer}\n        className={`relative h-44 cursor-crosshair touch-none rounded-(--sr-radius-control) ${INKED} ${FOCUS}`}\n        style={{ background: `linear-gradient(transparent, black), linear-gradient(to right, white, hsl(${hue.toFixed(1)} 100% 50%))` }}\n      >\n        <svg viewBox=\"0 0 100 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\" className=\"pointer-events-none absolute inset-0 size-full overflow-hidden rounded-(--sr-radius-control)\" fill=\"none\">\n          {against.map((ground) =>\n            edgesOf(hue, readHex(ground.color) ?? color, ratio).map(({ above, points }) => {\n              const line = points.map(([s, b], i) => `${i ? \"L\" : \"M\"}${(s * 100).toFixed(1)} ${((1 - b) * 100).toFixed(1)}`).join(\"\");\n              return (\n                <g key={`${ground.label}${above}`} strokeLinejoin=\"round\">\n                  <path d={line} vectorEffect=\"non-scaling-stroke\" className=\"stroke-(--sr-veil)\" strokeWidth=\"3\" />\n                  <path d={line} vectorEffect=\"non-scaling-stroke\" className=\"stroke-(--sr-on-veil)\" strokeWidth=\"1.2\" strokeDasharray={above ? undefined : \"4 3\"} />\n                </g>\n              );\n            }),\n          )}\n        </svg>\n        <span aria-hidden=\"true\" className=\"pointer-events-none absolute size-5 -translate-1/2 rounded-full border-2 border-(--sr-on-veil) outline outline-(--sr-veil)\" style={{ left: `${saturation * 100}%`, top: `${(1 - bright) * 100}%`, background: color }} />\n      </div>\n      <input\n        type=\"range\"\n        min={0}\n        max={360}\n        step={1}\n        value={Math.round(hue)}\n        disabled={disabled}\n        aria-label={`${words.hue}: ${label}`}\n        aria-valuetext={`${Math.round(hue)}°`}\n        dir=\"ltr\"\n        onChange={(e) => choose([Number(e.target.value), saturation, bright])}\n        className={`h-6 w-full cursor-pointer appearance-none rounded-full bg-transparent ${INKED} ${FOCUS} [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-(--sr-on-veil) [&::-moz-range-thumb]:bg-(--hue) [&::-moz-range-thumb]:outline [&::-moz-range-thumb]:outline-(--sr-veil) [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-(--sr-on-veil) [&::-webkit-slider-thumb]:bg-(--hue) [&::-webkit-slider-thumb]:outline [&::-webkit-slider-thumb]:outline-(--sr-veil)`}\n        style={{ \"--hue\": `hsl(${hue.toFixed(1)} 100% 50%)`, backgroundImage: `linear-gradient(to right, ${[0, 60, 120, 180, 240, 300, 360].map((h) => `hsl(${h} 100% 50%)`).join(\", \")})`, backgroundSize: \"100% 10px\", backgroundPosition: \"center\", backgroundRepeat: \"no-repeat\" } as React.CSSProperties}\n      />\n      {swatches.length > 0 && (\n        <div role=\"group\" aria-label={words.swatches} className=\"flex flex-wrap gap-1.5\">\n          {swatches.map((one) => (\n            <button key={one.color} type=\"button\" disabled={disabled} aria-label={one.label} aria-pressed={readHex(one.color) === color} title={one.label} onClick={() => take(readHex(one.color) ?? color)} className={`size-7 rounded-(--sr-radius-inner) border border-(--sr-rule-strong) hover:border-(--sr-ink) pointer-coarse:size-11 aria-pressed:outline-2 aria-pressed:outline-(--sr-mark) ${INKED} ${FOCUS}`} style={{ background: one.color }} />\n          ))}\n        </div>\n      )}\n    </div>\n  );\n\n  return (\n    <div {...rest} ref={root} className={`[:where(&)]:relative [:where(&)]:w-full text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`}>\n      <label htmlFor={id ?? `${own}-field`} className=\"mb-2 block font-medium\">{label}</label>\n      <div ref={frame} dir=\"ltr\" className={`flex h-11 items-stretch rounded-(--sr-radius-control) border bg-(--sr-card) has-[input:focus-visible]:outline-2 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-(--sr-mark) ${wrong ? \"border-(--sr-bad)\" : \"border-(--sr-edge)\"} ${disabled ? \"opacity-50\" : \"\"}`}>\n        {inline ? (\n          <span aria-hidden=\"true\" className={`m-1.5 w-8 rounded-(--sr-radius-inner) border border-(--sr-rule-strong) ${INKED}`} style={{ background: color }} />\n        ) : (\n          <button ref={opener} type=\"button\" disabled={disabled} aria-expanded={open} aria-label={`${open ? words.close : words.open}: ${label}`} onClick={() => (open ? close() : setOpen(true))} className={`m-1.5 w-8 rounded-(--sr-radius-inner) border border-(--sr-rule-strong) hover:border-(--sr-ink) ${INKED} ${FOCUS}`} style={{ background: color }} />\n        )}\n        <input\n          id={id ?? `${own}-field`}\n          name={name}\n          value={draft ?? color}\n          disabled={disabled}\n          spellCheck={false}\n          autoCapitalize=\"none\"\n          autoComplete=\"off\"\n          aria-invalid={wrong || undefined}\n          aria-describedby={`${own}-help`}\n          onChange={(e) => {\n            setDraft(e.target.value);\n            // Six digits: the color follows the typing. Three may be the start of six, so wait for the field to be left.\n            const hex = e.target.value.replace(\"#\", \"\").trim().length > 5 ? readHex(e.target.value) : null;\n            if (hex && hex !== color) {\n              setHsv(toHsv(hex, hue));\n              onChange(hex);\n            }\n          }}\n          onBlur={() => {\n            const hex = draft === null ? null : readHex(draft);\n            if (hex) take(hex);\n            else if (!wrong) setDraft(null);\n          }}\n          onKeyDown={(e) => {\n            const hex = draft === null ? null : readHex(draft);\n            if (e.key === \"Enter\" && hex) take(hex);\n          }}\n          className=\"w-0 min-w-0 flex-1 bg-transparent font-(family-name:--sr-font-code) outline-none pointer-coarse:text-(length:--sr-text-base)/[1.55]\"\n        />\n        {picks && (\n          <button type=\"button\" disabled={disabled} aria-label={words.drop} title={words.drop} onClick={() => void eyeDrop()} className={`${TOOL} rounded-e-(--sr-radius-control)`}>\n            <svg viewBox=\"0 0 16 16\" className=\"size-4\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.3\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n              <path d=\"m9 4 3 3M10.2 5.2l1.6-1.7a1.4 1.4 0 0 1 2 0 1.4 1.4 0 0 1 0 2l-1.7 1.6M9.6 5.8 4 11.4 3.2 13l-.9.7.7-.9 1.6-.8 5.6-5.6Z\" />\n            </svg>\n          </button>\n        )}\n      </div>\n      {!inline && open && (\n        <div ref={panel} role=\"dialog\" aria-label={label} popover={contained ? undefined : \"manual\"} className={`${contained ? \"absolute start-0 top-[calc(100%+6px)] z-30\" : \"fixed inset-auto m-0\"} w-72 max-w-[calc(100vw-1rem)] rounded-(--sr-radius-panel) border border-(--sr-rule-strong) bg-(--sr-card) text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) shadow-(--sr-float)`}>\n          {body}\n        </div>\n      )}\n      {inline && <div className=\"mt-2 rounded-(--sr-radius-panel) border border-(--sr-rule) bg-(--sr-surface)\">{body}</div>}\n      <div id={`${own}-help`} className=\"mt-1.5 grid gap-0.5 text-(--sr-ink-2)\">\n        <p aria-live=\"polite\" className=\"text-(--sr-bad) empty:sr-only\">{wrong ? words.wrong : \"\"}</p>\n        {against.map((ground) => {\n          const back = readHex(ground.color) ?? color;\n          const score = contrastOf(color, back);\n          const passes = score >= ratio;\n          const fixed = passes ? null : nearestLegible(hsv, back, ratio);\n          return (\n            <div key={ground.label} className=\"flex min-h-8 items-center gap-2\">\n              <span aria-hidden=\"true\" className={`grid h-5 w-7 shrink-0 place-items-center rounded-(--sr-radius-inner) border border-(--sr-rule-strong) text-(length:--sr-text-xs)/[1.4] font-medium ${INKED}`} style={{ background: back, color }}>Aa</span>\n              <span className={passes ? \"\" : \"text-(--sr-warn)\"}>{passes ? words.legible(ground.label) : words.faint(ground.label)}</span>\n              <bdi className=\"tabular-nums\">{tenth.format(score)}</bdi>\n              {fixed && !disabled && (\n                <button type=\"button\" onClick={() => choose(fixed)} className={`ms-auto inline-flex min-h-8 items-center gap-2 rounded-(--sr-radius-control) px-2 font-medium text-(--sr-ink) hover:bg-(--sr-lift) pointer-coarse:min-h-11 ${FOCUS}`}>\n                  <span aria-hidden=\"true\" className={`size-4 rounded-(--sr-radius-inner) border border-(--sr-rule-strong) ${INKED}`} style={{ background: fromHsv(fixed) }} />\n                  {words.fix}\n                </button>\n              )}\n            </div>\n          );\n        })}\n      </div>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/inert-zone.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/inert-zone.ts",
+      "content": "/** The inert zone an element sits in, or `null`. Nobody can touch it, but a page may have a piece play there by itself. */\nexport const inertZone = (node: EventTarget | null): Element | null => (node instanceof Element ? node.closest(\"[inert]\") : null);\n\n/** True if this event concerns this element. Nothing passes from an inert zone to the page, nor from the page to it. */\nexport const concerns = (event: Event, el: Element | null) => inertZone(event.target) === inertZone(el);\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-dismiss.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-dismiss.ts",
+      "content": "import { useEffect, useRef, type RefObject } from \"react\";\nimport { concerns } from \"@/lib/sillage/inert-zone\";\n\n/** Closes a menu or a panel: click outside, Escape key, or focus gone elsewhere. */\nexport function useDismiss(ref: RefObject<HTMLElement | null>, active: boolean, onDismiss: (reason: \"outside\" | \"escape\") => void) {\n  const latest = useRef(onDismiss);\n  useEffect(() => {\n    latest.current = onDismiss;\n  });\n  useEffect(() => {\n    if (!active) return;\n    const outside = (event: Event) => {\n      if (event.target instanceof Element && !ref.current?.contains(event.target) && concerns(event, ref.current)) latest.current(\"outside\");\n    };\n    const key = (event: globalThis.KeyboardEvent) => {\n      if (event.key !== \"Escape\" || event.isComposing || !concerns(event, ref.current)) return;\n      // One press closes one thing. Without this, the window that contains the list would close with it.\n      event.preventDefault();\n      event.stopPropagation();\n      latest.current(\"escape\");\n    };\n    document.addEventListener(\"pointerdown\", outside, true);\n    document.addEventListener(\"focusin\", outside);\n    document.addEventListener(\"keydown\", key, true);\n    return () => {\n      document.removeEventListener(\"pointerdown\", outside, true);\n      document.removeEventListener(\"focusin\", outside);\n      document.removeEventListener(\"keydown\", key, true);\n    };\n  }, [ref, active]);\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-float.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-float.ts",
+      "content": "import { useLayoutEffect, type RefObject } from \"react\";\n\ninterface FloatOptions {\n  /** Edge of the anchor the panel aligns with, in reading direction. */\n  align?: \"start\" | \"end\";\n  /** The panel takes the width of the anchor. */\n  fit?: boolean;\n  /** Preferred side. The other one is used when there is no room. */\n  side?: \"bottom\" | \"top\";\n  /** Gap with the anchor, in pixels. */\n  gap?: number;\n}\n\n/**\n * Sets a panel next to its anchor, in the browser's top layer: neither a parent that clips its overflow\n * nor an open dialog hides it. It changes sides when room is short (`data-side`).\n * The panel carries `popover=\"manual\"`. Without that attribute, it stays in its parent and nothing is calculated.\n */\nexport function useFloat(anchorRef: RefObject<HTMLElement | null>, panelRef: RefObject<HTMLElement | null>, open: boolean, { align = \"start\", fit = false, side = \"bottom\", gap = 6 }: FloatOptions = {}) {\n  useLayoutEffect(() => {\n    const el = panelRef.current;\n    const from = anchorRef.current;\n    if (!open || !el || !from || !el.popover) return;\n    el.showPopover();\n    const place = () => {\n      const a = from.getBoundingClientRect();\n      const wide = document.documentElement.clientWidth;\n      if (fit) el.style.width = `${a.width}px`;\n      const below = window.innerHeight - a.bottom - gap - 8;\n      const above = a.top - gap - 8;\n      const tall = el.offsetHeight;\n      const up = side === \"top\" ? tall <= above || above > below : tall > below && above > below;\n      const atRight = (align === \"end\") !== (getComputedStyle(from).direction === \"rtl\");\n      el.dataset.side = up ? \"top\" : \"bottom\";\n      el.style.left = `${Math.max(8, Math.min(wide - el.offsetWidth - 8, atRight ? a.right - el.offsetWidth : a.left))}px`;\n      el.style.top = `${up ? a.top - gap - tall : a.bottom + gap}px`;\n    };\n    place();\n    // The page can scroll under an open panel, and a filtered list changes height.\n    const observer = new ResizeObserver(place);\n    observer.observe(el);\n    observer.observe(from);\n    window.addEventListener(\"scroll\", place, { capture: true, passive: true });\n    window.addEventListener(\"resize\", place);\n    return () => {\n      observer.disconnect();\n      window.removeEventListener(\"scroll\", place, { capture: true });\n      window.removeEventListener(\"resize\", place);\n      if (el.matches(\":popover-open\")) el.hidePopover();\n    };\n  }, [anchorRef, panelRef, open, align, fit, side, gap]);\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/color.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/color.ts",
+      "content": "/** color: what it takes to choose a color and know whether it will be readable. Hue from 0 to 360, saturation and brightness from 0 to 1. */\nexport type Hsv = readonly [hue: number, saturation: number, bright: number];\n\nconst clamp = (value: number) => Math.max(0, Math.min(1, value));\nconst write = (parts: readonly number[]) => `#${parts.map((p) => Math.round(clamp(p) * 255).toString(16).padStart(2, \"0\")).join(\"\")}`;\nconst partsOf = (hex: string): [number, number, number] => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];\n\n/** Reads “abc”, “#AABBCC” or “rgb(10 20 30)”, the way people paste them. Always returns the same writing, or `null`. */\nexport function readHex(text: string): string | null {\n  const plain = text.trim().toLowerCase();\n  const rgb = plain.match(/^rgba?\\(\\s*(\\d{1,3})[\\s,]+(\\d{1,3})[\\s,]+(\\d{1,3})/);\n  if (rgb) return write(rgb.slice(1, 4).map((n) => Number(n) / 255));\n  const hex = plain.replace(/^#/, \"\");\n  if (/^[0-9a-f]{3}$/.test(hex)) return `#${[...hex].map((c) => c + c).join(\"\")}`;\n  return /^[0-9a-f]{6}$/.test(hex) ? `#${hex}` : null;\n}\n\n/** A gray has no hue: it keeps the one it is given, so that the slider does not jump to red. */\nexport function toHsv(hex: string, hue = 0): Hsv {\n  const [r, g, b] = partsOf(hex);\n  const [high, low] = [Math.max(r, g, b), Math.min(r, g, b)];\n  const span = high - low;\n  if (!span) return [hue, 0, high];\n  const turn = high === r ? ((g - b) / span + 6) % 6 : high === g ? (b - r) / span + 2 : (r - g) / span + 4;\n  return [turn * 60, span / high, high];\n}\n\nexport function fromHsv([hue, saturation, bright]: Hsv): string {\n  const part = (n: number) => {\n    const k = (n + hue / 60) % 6;\n    return bright * (1 - saturation * Math.max(0, Math.min(k, 4 - k, 1)));\n  };\n  return write([part(5), part(3), part(1)]);\n}\n\n/** The light a color gives, from 0 to 1, as the accessibility rules count it. */\nexport function lightOf(hex: string): number {\n  const [r, g, b] = partsOf(hex).map((p) => (p <= 0.04045 ? p / 12.92 : ((p + 0.055) / 1.055) ** 2.4)) as [number, number, number];\n  return 0.2126 * r + 0.7152 * g + 0.0722 * b;\n}\n\n/** The contrast between two colors, from 1 to 21. It takes 4.5 for text, 3 for a large title or an icon. */\nexport function contrastOf(a: string, b: string): number {\n  const [x, y] = [lightOf(a) + 0.05, lightOf(b) + 0.05];\n  return Math.max(x, y) / Math.min(x, y);\n}\n\nexport interface Edge {\n  /** True: you must be lighter than the line. False: darker. */\n  above: boolean;\n  /** Saturation and brightness, from left to right. */\n  points: [saturation: number, bright: number][];\n}\n\n/** Within a hue, the line where the contrast with `ground` is exactly `ratio`. None, one, or two on a medium background. */\nexport function edgesOf(hue: number, ground: string, ratio: number, steps = 32): Edge[] {\n  const base = lightOf(ground) + 0.05;\n  return [\n    { above: true, light: base * ratio - 0.05 },\n    { above: false, light: base / ratio - 0.05 },\n  ].flatMap(({ above, light }) => {\n    if (light < 0 || light > 1) return [];\n    const points: [number, number][] = [];\n    for (let i = 0; i <= steps; i++) {\n      const saturation = i / steps;\n      if (lightOf(fromHsv([hue, saturation, 1])) < light) break;\n      // At equal saturation, more brightness always gives more light: narrow it down.\n      let [low, high] = [0, 1];\n      for (let turn = 0; turn < 18; turn++) {\n        const half = (low + high) / 2;\n        if (lightOf(fromHsv([hue, saturation, half])) < light) low = half;\n        else high = half;\n      }\n      points.push([saturation, high]);\n    }\n    return points.length ? [{ above, points }] : [];\n  });\n}\n\n/** The closest readable color, in the same hue. `null` if the hue has none. */\nexport function nearestLegible(from: Hsv, ground: string, ratio: number): Hsv | null {\n  if (contrastOf(fromHsv(from), ground) >= ratio) return from;\n  const [hue, saturation, bright] = from;\n  let best: Hsv | null = null;\n  let least = Infinity;\n  for (const { above, points } of edgesOf(hue, ground, ratio, 100)) {\n    for (const [s, v] of points) {\n      // The line is exact, a color is not: it rounds to the nearest 255th. Move on until it really passes.\n      let b = v;\n      for (let turn = 0; turn < 12 && contrastOf(fromHsv([hue, s, b]), ground) < ratio; turn++) b = clamp(b + (above ? 1 : -1) / 255);\n      const away = (s - saturation) ** 2 + (b - bright) ** 2;\n      if (away < least && contrastOf(fromHsv([hue, s, b]), ground) >= ratio) [best, least] = [[hue, s, b], away];\n    }\n  }\n  return best;\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/plot.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/plot.ts",
+      "content": "/** plot: the little calculation a chart needs. Everything is expressed as a percentage of the plotted area, so nothing has to be measured. */\n\n/**\n * To be set on what the chart's ink draws with a background: bar, point, cell.\n * Without it, the browser erases it in print, and Windows in high contrast.\n */\nexport const INKED = \"forced-color-adjust-none [print-color-adjust:exact]\";\n\n/**\n * Round ticks that cover the interval: 1, 2 or 5 times a power of ten, and 25, 250…\n * Never 2.5: rounded, 2.5 and 7.5 would be written 3 and 8, wrong ticks.\n * `least` is the smallest step allowed: 1 for things you count.\n */\nexport function ticksOf(low: number, high: number, least = 0): number[] {\n  const span = high - low || Math.abs(high) || 1;\n  const raw = Math.max(span / 4, least);\n  const power = 10 ** Math.floor(Math.log10(raw));\n  const step = ([1, 2, power === 1 ? 5 : 2.5, 5, 10].find((m) => m * power >= raw * 0.999) ?? 10) * power;\n  const first = Math.floor(low / step + 1e-9);\n  const last = Math.ceil(high / step - 1e-9);\n  return Array.from({ length: last - first + 1 }, (_, i) => Number(((first + i) * step).toPrecision(12)));\n}\n\n/** The smallest step that makes sense: the unit if every value is whole. */\nexport const leastOf = (values: readonly number[]) => (values.every(Number.isInteger) ? 1 : 0);\n\n/** A number in full, as this language writes it: that is what you want to read when aiming at a point. */\nexport function writerIn(locale: string, digits = 2): (value: number) => string {\n  const full = new Intl.NumberFormat(locale, { maximumFractionDigits: digits });\n  return (value) => full.format(value);\n}\n\n/** A share from 0 to 1: “12 %” in French, “12%” in English. */\nexport function percentIn(locale: string, digits = 0): (share: number) => string {\n  const full = new Intl.NumberFormat(locale, { style: \"percent\", maximumFractionDigits: digits });\n  return (share) => full.format(share);\n}\n\nexport interface PlotScale {\n  low: number;\n  high: number;\n  marks: { at: number; text: string }[];\n  /** Margin on the left, for the longest tick. */\n  gutter: string;\n}\n\n/**\n * Ticks and how they are written. Without `format`, they are written short as long as that is exact: “12.5K”, but “12,025”.\n * With a `format` that rounds, the step grows until no two ticks are written the same.\n */\nexport function scaleOf(values: readonly number[], locale: string, format?: (value: number) => string): PlotScale {\n  const known = values.filter(Number.isFinite);\n  const [min, max] = known.length ? [Math.min(...known), Math.max(...known)] : [0, 1];\n  const full = writerIn(locale, 6);\n  const short = new Intl.NumberFormat(locale, { notation: \"compact\", maximumFractionDigits: 1 });\n  let least = leastOf(known);\n  for (let turn = 0; ; turn++) {\n    const at = ticksOf(min, max, least);\n    // The largest gives the unit: thousand, million. Short only if no tick loses a digit.\n    const unit = 10 ** (3 * Math.floor(Math.log10(Math.max(1, ...at.map(Math.abs))) / 3));\n    const exact = unit > 1 && at.every((v) => Number.isInteger(Number(((v / unit) * 10).toPrecision(9))) && (v === 0 || Math.abs(v) >= unit));\n    const texts = at.map(format ?? (exact ? (v) => short.format(v) : full));\n    if (turn > 4 || new Set(texts).size === texts.length) {\n      return { low: at[0] ?? 0, high: at.at(-1) ?? 1, marks: at.map((v, i) => ({ at: v, text: texts[i] ?? \"\" })), gutter: gutterOf(texts) };\n    }\n    least = ((at[1] ?? 1) - (at[0] ?? 0)) * 1.5;\n  }\n}\n\n/**\n * Scale where each step multiplies: 100, 1,000, 10,000. For prices or durations that vary a hundredfold.\n * Everything in it is a power of ten: `heightOf(Math.log10(value), low, high)`.\n */\nexport function logScaleOf(values: readonly number[], locale: string, format?: (value: number) => string): PlotScale {\n  const known = values.filter((v) => Number.isFinite(v) && v > 0);\n  const [min, max] = known.length ? [Math.min(...known), Math.max(...known)] : [1, 10];\n  const [from, to] = [Math.floor(Math.log10(min) + 1e-9), Math.ceil(Math.log10(max) - 1e-9)];\n  // About five ticks: the fewer powers there are, the more of their parts are shown.\n  const span = Math.log10(max) - Math.log10(min);\n  const steps = span <= 1.2 ? [1, 2, 5] : span <= 2.4 ? [1, 3] : [1];\n  const all = Array.from({ length: Math.max(1, to - from) + 1 }, (_, i) => steps.map((m) => Number((m * 10 ** (from + i)).toPrecision(12)))).flat();\n  const at = all.slice(all.findLastIndex((v) => v <= min * 1.0001), all.findIndex((v) => v >= max * 0.9999) + 1 || undefined);\n  const shown = at.length > 1 ? at : all.slice(0, 2);\n  const texts = shown.map(format ?? writerIn(locale, 6));\n  return { low: Math.log10(shown[0] ?? 1), high: Math.log10(shown.at(-1) ?? 10), marks: shown.map((v, i) => ({ at: Math.log10(v), text: texts[i] ?? \"\" })), gutter: gutterOf(texts) };\n}\n\n/** Margin the ticks need, from the longest one: “€15,000” does not leave the frame. */\nexport const gutterOf = (labels: readonly string[]) => `${Math.max(2.75, Math.max(0, ...labels.map((l) => l.length)) * 0.45 + 0.75)}rem`;\n\n/** Place of a value between two bounds, as a percentage from the top. */\nexport const heightOf = (value: number, low: number, high: number) => 100 - ((value - low) / (high - low || 1)) * 100;\n\n/** Place of a value between two bounds, as a percentage from the left. */\nexport const acrossOf = (value: number, low: number, high: number) => ((value - low) / (high - low || 1)) * 100;\n\nexport type PlotPoint = readonly [x: number, y: number];\n\n/**\n * Path of a broken line. A missing point cuts the line instead of inventing a value.\n * A single point between two gaps stays visible: a stroke of zero length, which rounded ends draw as a dot.\n */\nexport function lineOf(points: readonly (PlotPoint | null)[]): string {\n  return points\n    .map((p, i) => {\n      if (!p) return \"\";\n      const place = `${p[0].toFixed(2)} ${p[1].toFixed(2)}`;\n      return points[i - 1] ? `L${place}` : points[i + 1] ? `M${place}` : `M${place}h0`;\n    })\n    .join(\"\");\n}\n\n/** Moves labels that are too close apart, without taking them out of the frame: each one keeps its rank, at least `gap` percent from its neighbor. */\nexport function spreadOf(places: readonly number[], gap: number): number[] {\n  const order = places.map((_, i) => i).sort((a, b) => (places[a] ?? 0) - (places[b] ?? 0));\n  const put = [...places];\n  order.forEach((i, rank) => {\n    const above = order[rank - 1];\n    if (above !== undefined) put[i] = Math.max(put[i] ?? 0, (put[above] ?? 0) + gap);\n  });\n  [...order].reverse().forEach((i, rank, back) => {\n    const below = back[rank - 1];\n    put[i] = Math.min(put[i] ?? 0, below === undefined ? 100 : (put[below] ?? 0) - gap);\n  });\n  return put;\n}\n\n/** Ranks written under the axis: the first, the last, and the middle one. Without duplicates when there are few points. */\nexport const feetOf = (last: number, middle = Math.round(last / 2)) => [...new Set([0, middle, last])].filter((i) => i >= 0 && i <= last);\n\n/** Area between two lines of the same length. */\nexport const bandOf = (top: readonly PlotPoint[], bottom: readonly PlotPoint[]) => `${lineOf(top)}${lineOf([...bottom].reverse()).replace(\"M\", \"L\")}Z`;\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-veil": "rgb(5 5 6 / 0.72)",
+        "--sr-on-veil": "#f5f5f7",
+        "--sr-font-code": "var(--font-mono, ui-monospace, monospace)",
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-radius-inner": "4px",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-surface": "#fafafb",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-warn": "#7d5200",
+        "--sr-bad": "#b32d16",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-surface": "#fafafb",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-warn": "#7d5200",
+        "--sr-bad": "#b32d16",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-surface": "#0b0b0d",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-warn": "#f0b64f",
+        "--sr-bad": "#ff8a70",
+        "--sr-float": "0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -16px rgb(0 0 0 / 0.9)"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Filling in a field",
+    "file": "packages/ui/interactions/color-picker.tsx",
+    "export": "ColorPicker",
+    "line": "How far it can still be read",
+    "when": "Someone picks the color of a brand, a label or a theme, and text will be placed on it.",
+    "avoid": "Choosing among eight planned colors: Choice Cards. Setting a whole theme: Theme Switcher.",
+    "weight": {
+      "first": 4.8
+    },
+    "needs": [
+      {
+        "what": "An eyedropper that picks a color from the screen",
+        "since": "Chrome and Edge 95, on desktop",
+        "without": "Its button is not shown. The color is typed, pasted or picked in the palette."
+      }
+    ],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "What is being colored."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "description": "The chosen color, in hexadecimal."
+      },
+      {
+        "name": "onChange",
+        "type": "(color: string) => void",
+        "required": true,
+        "description": "Called on every change, during the gesture too."
+      },
+      {
+        "name": "against",
+        "type": "readonly NamedColor[]",
+        "required": false,
+        "description": "The backgrounds the color will be read on. The piece draws the limit, measures, and suggests the closest shade that passes."
+      },
+      {
+        "name": "ratio",
+        "type": "number",
+        "required": false,
+        "default": "4.5",
+        "description": "Contrast asked for: 4.5 for text, 3 for an icon or a large title."
+      },
+      {
+        "name": "swatches",
+        "type": "readonly NamedColor[]",
+        "required": false,
+        "description": "Colors suggested under the palette."
+      },
+      {
+        "name": "inline",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "The color picker stays open under the field, instead of floating."
+      },
+      {
+        "name": "contained",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "The color picker stays inside its parent, for a demo or a scrolling window."
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "description": "Identifier of the field."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "Name of the field in a form."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": "Visible, but does nothing."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Interface texts."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": "\"en-US\"",
+        "description": "Language of numbers and dates."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "NamedColor",
+        "code": "interface NamedColor {\n  label: string;\n  /** Six hexadecimal digits, preceded by a hash sign. */\n  color: string;\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  open: \"Open the color picker\",\n  close: \"Close the color picker\",\n  drop: \"Pick a color from the screen\",\n  field: \"Saturation and brightness\",\n  place: (saturation: string, bright: string) => `Saturation ${saturation}, brightness ${bright}`,\n  hue: \"Hue\",\n  wrong: \"Write a six-digit color, from 0 to f.\",\n  swatches: \"Suggested colors\",\n  legible: (ground: string) => `Readable on ${ground}`,\n  faint: (ground: string) => `Hard to read on ${ground}`,\n  fix: \"Fix\",\n};"
+      }
+    ],
+    "usage": "<ColorPicker label=\"Link color\" value={color} onChange={setColor} against={[{ label: \"the page\", color: \"#ffffff\" }]} />",
+    "prompt": "Add ColorPicker (Sillage Research) to this React 19 and Tailwind v4 project. A color you type, paste, pick from the screen or from a palette. A line shows how far it stays readable.\nFile: packages/ui/interactions/color-picker.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/color-picker\nImport: import { ColorPicker } from \"@/components/sillage/interactions/color-picker\"\nProps: label: string; value: string; onChange: (color: string) => void; against?: readonly NamedColor[]; ratio?: number; swatches?: readonly NamedColor[]; inline?: boolean; contained?: boolean; id?: string; name?: string; disabled?: boolean; labels?: Partial<typeof LABELS>; locale?: string; className?: string\nChosen settings:\n{{reglages}}\nUse it when: Someone picks the color of a brand, a label or a theme, and text will be placed on it.\nAvoid it when: Choosing among eight planned colors: Choice Cards. Setting a whole theme: Theme Switcher.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- ratio: 4.5\n- inline: false\n- contained: false\n- locale: \"en-US\""
+  }
+}

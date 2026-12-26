@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "underline-glide",
+  "type": "registry:item",
+  "title": "Underline glide",
+  "description": "Est-ce que ces mots mènent quelque part ?",
+  "categories": [
+    "transitions",
+    "css",
+    "texte",
+    "pointeur"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/underline-glide/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/underline-glide.css",
+      "content": "/* underline-glide — le trait entre par la gauche et ressort par la droite. Il ne recule jamais. */\n:root {\n  --underline-glide-duration: var(--sr-dur-slow, 380ms);\n  --underline-glide-thickness: 1.5px;\n  --underline-glide-rest: color-mix(in oklab, currentColor 35%, transparent); /* trait au repos : un lien se voit sans survol */\n}\n.underline-glide {\n  text-decoration: none;\n  padding-block-end: 2px;\n  background:\n    linear-gradient(currentColor, currentColor) no-repeat 100% 100% / 0% var(--underline-glide-thickness),\n    linear-gradient(var(--underline-glide-rest), var(--underline-glide-rest)) no-repeat 0 100% / 100% 1px;\n  transition: background-size var(--underline-glide-duration) var(--sr-ease-move, ease-in-out);\n}\n/* Changer le côté d'accroche pendant que la taille varie : c'est ce qui donne un seul sens au trait. */\n.underline-glide:is(:hover, :focus-visible, [data-on]) {\n  background-position:\n    0 100%,\n    0 100%;\n  background-size:\n    100% var(--underline-glide-thickness),\n    100% 1px;\n}\n@media (prefers-reduced-motion: reduce) {\n  .underline-glide {\n    transition: none;\n  }\n}\n[data-motion=\"reduce\"] .underline-glide {\n  transition: none;\n}\n\n/* HTML attendu :\n\n<p>Lisez <a class=\"underline-glide\" href=\"/care\">les conseils d'entretien</a> avant la première lessive.</p>\n*/\n"
+    }
+  ],
+  "docs": "Un fichier CSS, à importer une fois : sillage/transitions/underline-glide.css. Le HTML attendu est à la fin.",
+  "meta": {
+    "family": "transitions",
+    "group": "Survol",
+    "file": "craft/transitions/underline-glide/transition.css",
+    "line": "Le trait entre à gauche, sort à droite",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--underline-glide-duration",
+        "value": "var(--sr-dur-slow, 380ms)",
+        "description": ""
+      },
+      {
+        "name": "--underline-glide-thickness",
+        "value": "1.5px",
+        "description": ""
+      },
+      {
+        "name": "--underline-glide-rest",
+        "value": "color-mix(in oklab, currentColor 35%, transparent)",
+        "description": "trait au repos : un lien se voit sans survol"
+      }
+    ],
+    "usage": "<p>Lisez <a class=\"underline-glide\" href=\"/care\">les conseils d'entretien</a> avant la première lessive.</p>",
+    "prompt": "Applique la transition « Underline glide » de Sillage Research à l'élément concerné. Elle répond à cette question : Est-ce que ces mots mènent quelque part ?\nFichier : craft/transitions/underline-glide/transition.css\nInstallation : npx shadcn@latest add HediBannour/sillage-research/underline-glide\nVariables : --underline-glide-duration, --underline-glide-thickness, --underline-glide-rest\nRéglages choisis :\n{{reglages}}\nGarde le bloc prefers-reduced-motion.",
+    "defaults": "- --underline-glide-duration : var(--sr-dur-slow, 380ms)\n- --underline-glide-thickness : 1.5px\n- --underline-glide-rest : color-mix(in oklab, currentColor 35%, transparent)"
+  }
+}

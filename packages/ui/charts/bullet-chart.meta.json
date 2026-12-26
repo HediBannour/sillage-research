@@ -1,0 +1,14 @@
+{
+  "title": "Bullet Chart",
+  "summary": "Où l'on en est, où l'on voulait être, et si c'est grave. Chaque ligne tient dans la hauteur d'une phrase.",
+  "line": "L'objectif se voit sur la barre",
+  "group": "point",
+  "rank": 30,
+  "tags": ["mesure", "statut"],
+  "when": "Plusieurs objectifs à suivre ensemble, chacun avec son échelle.",
+  "avoid": "Une mesure sans objectif : Bar Chart. Un avancement de tâche : une barre de progression.",
+  "detail": "L'écart est écrit : « il manque 1 800 € ». Le lecteur n'a pas à soustraire deux nombres pour savoir quoi faire.",
+  "a11y": "Chaque ligne est un instrument de mesure lu en une phrase : valeur, objectif, atteint ou non. Les zones se distinguent par leur clarté, sans rouge ni vert.",
+  "usage": "<BulletChart title=\"Trimestre\" data={goals} />",
+  "mini": { "width": 345, "zoom": 0.95 }
+}

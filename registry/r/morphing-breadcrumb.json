@@ -1,0 +1,168 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "morphing-breadcrumb",
+  "type": "registry:component",
+  "title": "Morphing Breadcrumb",
+  "description": "Un fil d'Ariane qui glisse quand on change de niveau, et qui ouvre les voisins de chaque étape.",
+  "categories": [
+    "interactions",
+    "navigation",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/morphing-breadcrumb.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/morphing-breadcrumb.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type RefObject } from \"react\";\nimport { useDismiss } from \"@/hooks/sillage/use-dismiss\";\nimport { useFloat } from \"@/hooks/sillage/use-float\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\n\nexport interface Crumb {\n  id: string;\n  label: string;\n}\n\nexport interface MorphingBreadcrumbProps extends Omit<ComponentProps<\"nav\">, \"aria-label\" | \"children\"> {\n  /** Du plus large au plus précis. Le dernier est la page ouverte. */\n  path: readonly Crumb[];\n  /** Les voisins d'un niveau : ils s'ouvrent dans un menu, sans remonter d'un cran. */\n  siblings?: (crumb: Crumb, depth: number) => readonly Crumb[];\n  /** Appelé avec le nouveau chemin, déjà coupé au bon endroit. */\n  onNavigate: (path: Crumb[]) => void;\n  /**\n   * Nombre de niveaux visibles, trois au moins. Ceux du milieu passent dans un menu.\n   * @default 4\n   */\n  max?: number;\n  /** Le menu reste dans son parent, au lieu de passer au-dessus de tout. */\n  contained?: boolean;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  path: \"Emplacement\",\n  hidden: (count: number) => (count > 1 ? `${count} niveaux masqués` : \"Un niveau masqué\"),\n  siblings: (name: string) => `Voisins de ${name}`,\n};\n\n/** Un fil d'Ariane qui se déplace au lieu de se redessiner. Chaque niveau donne accès à ses voisins. */\nexport function MorphingBreadcrumb({ path, siblings, onNavigate, max = 4, contained = false, labels, className = \"\", ref, ...rest }: MorphingBreadcrumbProps) {\n  const words = { ...LABELS, ...labels };\n  const root = useRef<HTMLElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLElement, []);\n  const list = useRef<HTMLOListElement>(null);\n  const toggle = useRef<HTMLButtonElement>(null);\n  const places = useRef(new Map<string, DOMRect>());\n  const reduced = useReducedMotion(root);\n  const [open, setOpen] = useState<string | null>(null);\n  useDismiss(root, open !== null, (reason) => {\n    setOpen(null);\n    if (reason === \"escape\") toggle.current?.focus();\n  });\n\n  const room = Math.max(3, max);\n  const hidden = path.length > room ? path.slice(1, path.length - room + 2) : [];\n  const shown: { crumb: Crumb | null; depth: number }[] = path.map((crumb, depth) => ({ crumb, depth }));\n  if (hidden.length) shown.splice(1, hidden.length, { crumb: null, depth: 0 });\n\n  // Chaque niveau connaît sa place d'avant : il y retourne d'un trait, puis glisse jusqu'à la nouvelle.\n  useLayoutEffect(() => {\n    const line = list.current;\n    if (!line) return;\n    const base = line.getBoundingClientRect();\n    const rtl = getComputedStyle(line).direction === \"rtl\";\n    const next = new Map<string, DOMRect>();\n    for (const el of line.querySelectorAll<HTMLElement>(\"[data-crumb]\")) {\n      const key = el.dataset.crumb ?? \"\";\n      const box = el.getBoundingClientRect();\n      next.set(key, new DOMRect(box.x - base.x, box.y - base.y, box.width, box.height));\n      if (reduced || places.current.size === 0) continue;\n      const old = places.current.get(key);\n      const timing = { duration: 260, easing: \"cubic-bezier(0.16, 0.84, 0.32, 1)\" };\n      if (old) {\n        const dx = old.x - (box.x - base.x);\n        if (Math.abs(dx) > 0.5) el.animate({ transform: [`translateX(${dx}px)`, \"none\"] }, timing);\n      } else el.animate({ opacity: [0, 1], transform: [`translateX(${rtl ? 10 : -10}px)`, \"none\"] }, timing);\n    }\n    places.current = next;\n  }, [path, max, reduced]);\n\n  const go = (to: Crumb[]) => {\n    setOpen(null);\n    onNavigate(to);\n    // Le menu se ferme avec la ligne choisie : le focus passe à la page ouverte, il ne se perd pas.\n    requestAnimationFrame(() => list.current?.querySelector<HTMLElement>('[aria-current=\"page\"]')?.focus());\n  };\n  const flip = (key: string, button: HTMLButtonElement) => {\n    toggle.current = button;\n    setOpen(open === key ? null : key);\n  };\n\n  const face = \"flex min-h-8 items-center rounded-(--sr-radius-control) px-2 text-(length:--sr-text-sm)/[1.45] whitespace-nowrap outline-(--sr-mark) hover:bg-(--sr-lift) focus-visible:outline-2\";\n  return (\n    <nav {...rest} ref={root} aria-label={words.path} className={className}>\n      <ol ref={list} className=\"flex flex-wrap items-center\">\n        {shown.map(({ crumb, depth }, i) => {\n          const last = i === shown.length - 1;\n          const near = crumb ? (siblings?.(crumb, depth) ?? []) : [];\n          const key = crumb?.id ?? \"…\";\n          return (\n            <li key={key} data-crumb={key} className=\"relative flex items-center\">\n              {i > 0 && <span aria-hidden=\"true\" className=\"px-0.5 text-(--sr-ink-3) rtl:-scale-x-100\">/</span>}\n              {crumb ? (\n                <button type=\"button\" aria-current={last ? \"page\" : undefined} onClick={() => !last && onNavigate(path.slice(0, depth + 1))} className={`${face} ${last ? \"font-medium text-(--sr-ink)\" : \"text-(--sr-ink-2) hover:text-(--sr-ink)\"}`}>\n                  {crumb.label}\n                </button>\n              ) : (\n                <button type=\"button\" aria-label={words.hidden(hidden.length)} aria-expanded={open === key} onClick={(e) => flip(key, e.currentTarget)} className={`${face} text-(--sr-ink-2) hover:text-(--sr-ink)`}>\n                  …\n                </button>\n              )}\n              {near.length > 1 && (\n                <button type=\"button\" aria-label={words.siblings(crumb?.label ?? \"\")} aria-expanded={open === key} onClick={(e) => flip(key, e.currentTarget)} className=\"-ms-1 grid h-8 w-6 place-items-center rounded-(--sr-radius-control) text-(--sr-ink-3) outline-(--sr-mark) hover:bg-(--sr-lift) hover:text-(--sr-ink) focus-visible:outline-2\">\n                  <svg viewBox=\"0 0 12 12\" className=\"size-3\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\"><path d=\"M3.5 5 6 2.5 8.5 5M3.5 7 6 9.5 8.5 7\" /></svg>\n                </button>\n              )}\n              {open === key && !crumb && <Menu anchor={toggle} items={hidden} contained={contained} onPick={(item) => go(path.slice(0, path.findIndex((p) => p.id === item.id) + 1))} />}\n              {open === key && crumb && <Menu anchor={toggle} items={near} current={crumb.id} contained={contained} onPick={(item) => go([...path.slice(0, depth), item])} />}\n            </li>\n          );\n        })}\n      </ol>\n    </nav>\n  );\n}\n\nfunction Menu({ anchor, items, current, contained, onPick }: { anchor: RefObject<HTMLElement | null>; items: readonly Crumb[]; current?: string; contained: boolean; onPick: (item: Crumb) => void }) {\n  const panel = useRef<HTMLUListElement>(null);\n  useFloat(anchor, panel, true);\n  useEffect(() => {\n    const el = panel.current;\n    (el?.querySelector<HTMLElement>(\"[aria-current]\") ?? el?.querySelector(\"button\"))?.focus({ preventScroll: true });\n  }, []);\n  const roam = (e: KeyboardEvent<HTMLUListElement>) => {\n    const all = [...e.currentTarget.querySelectorAll(\"button\")];\n    const at = all.indexOf(document.activeElement as HTMLButtonElement);\n    const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: all.length - 1 }[e.key];\n    if (to === undefined) return;\n    e.preventDefault();\n    all[(to + all.length) % all.length]?.focus();\n  };\n  return (\n    <ul\n      ref={panel}\n      popover={contained ? undefined : \"manual\"}\n      onKeyDown={roam}\n      className={`${contained ? \"absolute start-0 top-full z-30 mt-1.5\" : \"fixed inset-auto m-0\"} max-h-[calc(100dvh-1rem)] min-w-44 overflow-y-auto rounded-(--sr-radius-panel) border border-(--sr-rule-strong) bg-(--sr-card) p-1 text-(--sr-ink) shadow-(--sr-float) [transition:opacity_var(--sr-dur-quick),translate_var(--sr-dur-base)_var(--sr-ease-enter)] starting:-translate-y-1 starting:opacity-0`}\n    >\n      {items.map((item) => (\n        <li key={item.id}>\n          <button\n            type=\"button\"\n            aria-current={item.id === current ? \"true\" : undefined}\n            onClick={() => onPick(item)}\n            className=\"flex min-h-9 w-full items-center justify-between gap-6 rounded-(--sr-radius-control) px-3 text-start text-(length:--sr-text-sm)/[1.45] whitespace-nowrap text-(--sr-ink-2) outline-(--sr-mark) -outline-offset-2 hover:bg-(--sr-lift) hover:text-(--sr-ink) focus-visible:outline-2 aria-[current]:text-(--sr-ink)\"\n          >\n            {item.label}\n            {item.id === current && <span aria-hidden=\"true\" className=\"size-1.5 rounded-full bg-(--sr-mark) forced-colors:bg-[ButtonText]\" />}\n          </button>\n        </li>\n      ))}\n    </ul>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/inert-zone.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/inert-zone.ts",
+      "content": "/** La zone inerte où se trouve un élément, ou `null`. Personne n'y touche, mais une page peut y faire jouer une pièce toute seule. */\nexport const inertZone = (node: EventTarget | null): Element | null => (node instanceof Element ? node.closest(\"[inert]\") : null);\n\n/** Vrai si cet évènement regarde cet élément. Rien ne passe d'une zone inerte à la page, ni de la page à elle. */\nexport const concerns = (event: Event, el: Element | null) => inertZone(event.target) === inertZone(el);\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-dismiss.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-dismiss.ts",
+      "content": "import { useEffect, useRef, type RefObject } from \"react\";\nimport { concerns } from \"@/lib/sillage/inert-zone\";\n\n/** Ferme un menu ou un panneau : clic à côté, touche Échap, ou focus parti ailleurs. */\nexport function useDismiss(ref: RefObject<HTMLElement | null>, active: boolean, onDismiss: (reason: \"outside\" | \"escape\") => void) {\n  const latest = useRef(onDismiss);\n  useEffect(() => {\n    latest.current = onDismiss;\n  });\n  useEffect(() => {\n    if (!active) return;\n    const outside = (event: Event) => {\n      if (event.target instanceof Element && !ref.current?.contains(event.target) && concerns(event, ref.current)) latest.current(\"outside\");\n    };\n    const key = (event: globalThis.KeyboardEvent) => {\n      if (event.key !== \"Escape\" || event.isComposing || !concerns(event, ref.current)) return;\n      // Un appui ferme une seule chose. Sans cela, la fenêtre qui contient la liste se fermerait avec elle.\n      event.preventDefault();\n      event.stopPropagation();\n      latest.current(\"escape\");\n    };\n    document.addEventListener(\"pointerdown\", outside, true);\n    document.addEventListener(\"focusin\", outside);\n    document.addEventListener(\"keydown\", key, true);\n    return () => {\n      document.removeEventListener(\"pointerdown\", outside, true);\n      document.removeEventListener(\"focusin\", outside);\n      document.removeEventListener(\"keydown\", key, true);\n    };\n  }, [ref, active]);\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-float.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-float.ts",
+      "content": "import { useLayoutEffect, type RefObject } from \"react\";\n\ninterface FloatOptions {\n  /** Bord de l'ancre sur lequel le panneau s'aligne, dans le sens de lecture. */\n  align?: \"start\" | \"end\";\n  /** Le panneau prend la largeur de l'ancre. */\n  fit?: boolean;\n  /** Côté préféré. L'autre sert quand la place y manque. */\n  side?: \"bottom\" | \"top\";\n  /** Écart avec l'ancre, en pixels. */\n  gap?: number;\n}\n\n/**\n * Pose un panneau à côté de son ancre, dans la couche du dessus du navigateur : ni un parent qui coupe ce qui dépasse,\n * ni une fenêtre ouverte ne le cachent. Il change de côté s'il manque de place (`data-side`).\n * Le panneau porte `popover=\"manual\"`. Sans cet attribut, il reste dans son parent et rien n'est calculé.\n */\nexport function useFloat(anchorRef: RefObject<HTMLElement | null>, panelRef: RefObject<HTMLElement | null>, open: boolean, { align = \"start\", fit = false, side = \"bottom\", gap = 6 }: FloatOptions = {}) {\n  useLayoutEffect(() => {\n    const el = panelRef.current;\n    const from = anchorRef.current;\n    if (!open || !el || !from || !el.popover) return;\n    el.showPopover();\n    const place = () => {\n      const a = from.getBoundingClientRect();\n      const wide = document.documentElement.clientWidth;\n      if (fit) el.style.width = `${a.width}px`;\n      const below = window.innerHeight - a.bottom - gap - 8;\n      const above = a.top - gap - 8;\n      const tall = el.offsetHeight;\n      const up = side === \"top\" ? tall <= above || above > below : tall > below && above > below;\n      const atRight = (align === \"end\") !== (getComputedStyle(from).direction === \"rtl\");\n      el.dataset.side = up ? \"top\" : \"bottom\";\n      el.style.left = `${Math.max(8, Math.min(wide - el.offsetWidth - 8, atRight ? a.right - el.offsetWidth : a.left))}px`;\n      el.style.top = `${up ? a.top - gap - tall : a.bottom + gap}px`;\n    };\n    place();\n    // La page peut défiler sous un panneau ouvert, et une liste filtrée change de hauteur.\n    const observer = new ResizeObserver(place);\n    observer.observe(el);\n    observer.observe(from);\n    window.addEventListener(\"scroll\", place, { capture: true, passive: true });\n    window.addEventListener(\"resize\", place);\n    return () => {\n      observer.disconnect();\n      window.removeEventListener(\"scroll\", place, { capture: true });\n      window.removeEventListener(\"resize\", place);\n      if (el.matches(\":popover-open\")) el.hidePopover();\n    };\n  }, [anchorRef, panelRef, open, align, fit, side, gap]);\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * Vrai si le système demande moins de mouvement, ou si l'élément vit sous un\n * conteneur `data-motion=\"reduce\"`. Se met à jour si l'un des deux change.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-quick": "150ms",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-mark": "#f5f5f7",
+        "--sr-float": "0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -16px rgb(0 0 0 / 0.9)"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms",
+          "--sr-dur-base": "100ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms",
+        "--sr-dur-base": "100ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "S'orienter",
+    "file": "packages/ui/interactions/morphing-breadcrumb.tsx",
+    "export": "MorphingBreadcrumb",
+    "line": "Monter, descendre, ou passer à côté",
+    "when": "Une arborescence où l'on passe souvent d'un dossier à son voisin : fichiers, projets, documentation.",
+    "avoid": "Deux niveaux seulement : un bouton de retour suffit.",
+    "weight": {
+      "first": 2.8
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "path",
+        "type": "readonly Crumb[]",
+        "required": true,
+        "description": "Du plus large au plus précis. Le dernier est la page ouverte."
+      },
+      {
+        "name": "siblings",
+        "type": "(crumb: Crumb, depth: number) => readonly Crumb[]",
+        "required": false,
+        "description": "Les voisins d'un niveau : ils s'ouvrent dans un menu, sans remonter d'un cran."
+      },
+      {
+        "name": "onNavigate",
+        "type": "(path: Crumb[]) => void",
+        "required": true,
+        "description": "Appelé avec le nouveau chemin, déjà coupé au bon endroit."
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "required": false,
+        "default": "4",
+        "description": "Nombre de niveaux visibles, trois au moins. Ceux du milieu passent dans un menu."
+      },
+      {
+        "name": "contained",
+        "type": "boolean",
+        "required": false,
+        "description": "Le menu reste dans son parent, au lieu de passer au-dessus de tout."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "Crumb",
+        "code": "interface Crumb {\n  id: string;\n  label: string;\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  path: \"Emplacement\",\n  hidden: (count: number) => (count > 1 ? `${count} niveaux masqués` : \"Un niveau masqué\"),\n  siblings: (name: string) => `Voisins de ${name}`,\n};"
+      }
+    ],
+    "usage": "<MorphingBreadcrumb path={path} siblings={siblingsOf} onNavigate={setPath} />",
+    "prompt": "Ajoute MorphingBreadcrumb (Sillage Research) à ce projet React 19 et Tailwind v4. Un fil d'Ariane qui glisse quand on change de niveau, et qui ouvre les voisins de chaque étape.\nFichier : packages/ui/interactions/morphing-breadcrumb.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/morphing-breadcrumb\nImport : import { MorphingBreadcrumb } from \"@/components/sillage/interactions/morphing-breadcrumb\"\nProps : path: readonly Crumb[]; siblings?: (crumb: Crumb, depth: number) => readonly Crumb[]; onNavigate: (path: Crumb[]) => void; max?: number; contained?: boolean; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Une arborescence où l'on passe souvent d'un dossier à son voisin : fichiers, projets, documentation.\nÀ éviter : Deux niveaux seulement : un bouton de retour suffit.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- max : 4"
+  }
+}

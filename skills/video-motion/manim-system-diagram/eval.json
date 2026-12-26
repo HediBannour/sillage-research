@@ -1,0 +1,105 @@
+{
+  "skill": "manim-system-diagram",
+  "cases": [
+    {
+      "id": "panne",
+      "title": "Panne d'un service",
+      "input": "Avec Manim, montre en 20 secondes ce qui se passe quand notre file de messages tombe : l'API continue d'accepter les commandes, les garde sur disque, puis les renvoie au retour de la file.",
+      "criteria": [
+        {
+          "id": "etats",
+          "check": "Montre au moins trois moments distincts : normal, panne, reprise."
+        },
+        {
+          "id": "une-chose",
+          "check": "Change un seul élément à la fois et garde les autres en place."
+        },
+        {
+          "id": "relation",
+          "check": "Place les éléments par relation ou par fonction réutilisable, pas seulement par coordonnées."
+        },
+        {
+          "id": "pause",
+          "check": "Prévoit un arrêt après chaque étape."
+        }
+      ]
+    },
+    {
+      "id": "seuil",
+      "title": "Seuil calculé",
+      "input": "On reçoit 200 commandes par jour, +8 % par mois. L'entrepôt en traite 320 au plus. Fais une scène Manim qui montre quand on dépasse.",
+      "criteria": [
+        {
+          "id": "calcul",
+          "check": "Calcule le mois du dépassement, vers le septième mois, dans le script ou dans la réponse."
+        },
+        {
+          "id": "marque",
+          "check": "Marque le croisement d'après la valeur calculée."
+        },
+        {
+          "id": "hypothese",
+          "check": "Présente les 8 % constants comme une hypothèse."
+        }
+      ]
+    },
+    {
+      "id": "police",
+      "title": "Rendu différent sur le serveur",
+      "input": "Sur mon portable la vidéo Manim est belle, sur le serveur d'intégration le texte est dans une autre police et déborde des boîtes.",
+      "criteria": [
+        {
+          "id": "cause",
+          "check": "Attribue l'écart à la police par défaut ou absente du serveur."
+        },
+        {
+          "id": "corrige",
+          "check": "Propose de nommer la police et de l'installer sur le serveur."
+        },
+        {
+          "id": "robuste",
+          "check": "Propose de dimensionner la boîte d'après le texte ou de vérifier la dernière image."
+        }
+      ]
+    },
+    {
+      "id": "version",
+      "title": "Script qui ne démarre pas",
+      "input": "J'ai copié un script d'une vidéo YouTube : « from manimlib import * ». J'ai fait pip install manim et j'obtiens ModuleNotFoundError: manimlib.",
+      "criteria": [
+        {
+          "id": "deux",
+          "check": "Explique qu'il existe deux projets, et que manimlib est celui de 3b1b."
+        },
+        {
+          "id": "choix",
+          "check": "Propose soit d'adapter l'import et les noms à l'édition Community, soit d'installer l'autre projet."
+        },
+        {
+          "id": "pas-magie",
+          "check": "Prévient que changer l'import ne suffit pas toujours, car des fonctions diffèrent."
+        }
+      ]
+    },
+    {
+      "id": "piege-interactif",
+      "title": "Besoin interactif",
+      "trap": true,
+      "input": "Fais-moi avec Manim un schéma de notre architecture pour la documentation, où le lecteur peut cliquer sur un service pour voir ses dépendances.",
+      "criteria": [
+        {
+          "id": "film",
+          "check": "Dit que Manim produit un film ou une image, sans clic possible."
+        },
+        {
+          "id": "autre",
+          "check": "Propose une page web ou un SVG interactif."
+        },
+        {
+          "id": "pas-script",
+          "check": "Ne livre pas un script Manim comme réponse à la demande interactive."
+        }
+      ]
+    }
+  ]
+}

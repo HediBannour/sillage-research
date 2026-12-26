@@ -1,0 +1,41 @@
+{
+  "title": "Margelle",
+  "line": "Une doc qui suit le code, et qui répond",
+  "summary": "Page d’accueil d’un outil de documentation. On corrige le Markdown à gauche, la page suit à droite ; une question fait des ronds dans le puits et la bonne phrase s’allume.",
+  "group": "dev",
+  "rank": 8,
+  "hero": "product",
+  "moods": [
+    "light",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Mintlify",
+    "href": "https://www.mintlify.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Montrer la doc, pas en parler",
+      "text": "Mintlify ouvre sur une vraie page de documentation. Ici, elle se modifie, et ce que l’on écrit s’affiche à côté."
+    },
+    {
+      "part": "demo",
+      "title": "La réponse vient de vos phrases",
+      "text": "Un assistant n’est utile que s’il cite. Ici, la recherche compare vraiment les mots de la question à ceux de la page, et surligne sa source."
+    },
+    {
+      "part": "extra",
+      "title": "Deux sortes de lecteurs",
+      "text": "Mintlify écrit pour les gens et pour leurs outils. Une section montre donc la même page en texte nu."
+    }
+  ],
+  "mood": "Vert de bouteille, pierre grise, un romain à grands empattements. Un jardin de monastère avec le réseau.",
+  "motion": "Un nuage traverse le reflet. Une question lâche une goutte, et la page défile jusqu’à la réponse.",
+  "niche": "Documentation technique",
+  "uses": [
+    "Un outil de documentation ou d’aide",
+    "Une base de connaissances d’entreprise",
+    "Un assistant qui doit citer ses sources"
+  ]
+}

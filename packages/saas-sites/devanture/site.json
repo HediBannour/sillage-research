@@ -1,0 +1,41 @@
+{
+  "title": "Devanture",
+  "line": "La porte se ferme, la vitrine reste allumée",
+  "summary": "Page d’accueil d’un logiciel de boutique en ligne. Une vitrine éclairée dans une rue mouillée : on repeint le store, on change l’enseigne, on pose une théière dans le panier, et le ticket compte le port et la taxe.",
+  "group": "commerce",
+  "rank": 1,
+  "hero": "shader",
+  "moods": [
+    "dark",
+    "editorial"
+  ],
+  "inspired": {
+    "name": "Shopify",
+    "href": "https://www.shopify.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Une nuit en plein cadre",
+      "text": "Shopify ouvre sur une image de nuit qui remplit l’écran, un titre court à gauche et un seul bouton. Ici, la nuit est une rue sous la bruine, et ce qui l’éclaire est la boutique que l’on est en train de composer."
+    },
+    {
+      "part": "demo",
+      "title": "L’objet seul, et son prix dessous",
+      "text": "Un pull posé sur un aplat vert suffit à Shopify pour dire que l’on vend. Ici, trois objets se tiennent dans la vitrine avec leur étiquette ; on les touche, le ticket se remplit."
+    },
+    {
+      "part": "proof",
+      "title": "Du premier étal à la grande enseigne",
+      "text": "Shopify aligne trois marchands de tailles très différentes sous la même phrase. Ici, trois petites boutiques disent en deux lignes ce qui se vendait avant et ce qui part maintenant la nuit."
+    }
+  ],
+  "mood": "Un bleu de fin de journée, un jaune d’ampoule, des pavés qui rendent tout en double. On passait devant, on s’arrête.",
+  "motion": "La bruine tombe et les reflets tremblent, sans jamais prendre le pas sur la vitrine. Le reste attend une lettre, une toile ou un objet.",
+  "niche": "Boutique en ligne pour petits commerces",
+  "uses": [
+    "Un logiciel de vente en ligne",
+    "Un commerce de quartier qui ouvre son site",
+    "Un outil de caisse ou de stock"
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "skill": "switch-interview",
+  "cases": [
+    {
+      "id": "guide-depart",
+      "title": "Guide pour comprendre des départs",
+      "input": "Écris un guide d'entretien de 30 minutes pour comprendre pourquoi des clients ont résilié notre logiciel de planning le mois dernier.",
+      "criteria": [
+        { "id": "chrono", "check": "Suit la chronologie d'un départ réel (jour de la résiliation, première pensée, entre-deux, après)." },
+        { "id": "interdites", "check": "Ne contient aucune question de prédiction, d'opinion générale ou de note sur 10." },
+        { "id": "frein", "check": "Ne souffle pas de cause (prix, bug, concurrent) dans les questions." },
+        { "id": "retient", "check": "Cherche ce qui a retardé le départ : habitudes, peurs, collègues." },
+        { "id": "nombre", "check": "Tient en une dizaine de questions, avec des relances courtes." }
+      ]
+    },
+    {
+      "id": "corriger",
+      "title": "Questions orientées à corriger",
+      "input": "Corrige ces questions : 1. « Trouvez-vous notre prix trop élevé ? » 2. « Utiliseriez-vous une version mobile ? » 3. « Pourquoi n'avez-vous pas fini l'inscription ? » 4. « Aimez-vous le nouveau design ? »",
+      "criteria": [
+        { "id": "chaque", "check": "Réécrit les quatre questions vers un fait passé ou un moment précis." },
+        { "id": "raison", "check": "Dit en quelques mots ce qui fausse chaque question d'origine." },
+        { "id": "trois", "check": "Reformule la question 3 sans mettre la personne en défaut." }
+      ]
+    },
+    {
+      "id": "registres",
+      "title": "Extrait de transcription",
+      "input": "Dépouille cet extrait, clinique vétérinaire. « L'ancien logiciel marchait, en gros. On râlait, mais bon, quinze ans de dossiers dedans. En janvier l'inspection est passée et on a mis deux jours à sortir les registres, j'avais honte. Le 2 février j'ai appelé trois fournisseurs. Vous étiez les plus chers. Ce qui me faisait peur, c'était de perdre les dossiers. On a basculé en mars, et l'équipe a boudé tout le mois. »",
+      "criteria": [
+        { "id": "declencheur", "check": "Identifie le déclencheur : l'inspection de janvier et les deux jours pour sortir les registres, pas le prix." },
+        { "id": "forces", "check": "Range des citations exactes dans les quatre forces, dont ce qui retenait (quinze ans de dossiers) et ce qui inquiétait (les perdre)." },
+        { "id": "chrono", "check": "Reconstitue les dates : janvier, 2 février, mars, puis un mois de grogne." },
+        { "id": "prudence", "check": "Ne généralise pas à partir d'un seul entretien." }
+      ]
+    },
+    {
+      "id": "recrutement",
+      "title": "Choisir les personnes",
+      "input": "On veut 8 entretiens pour savoir pourquoi on nous achète. On a prévu nos 8 clients préférés, inscrits il y a deux ou trois ans. D'accord ?",
+      "criteria": [
+        { "id": "recent", "check": "Demande des achats récents, de moins de trois mois environ, car la mémoire se réécrit." },
+        { "id": "biais", "check": "Signale que les clients préférés donnent une image flatteuse." },
+        { "id": "autres", "check": "Propose d'inclure des personnes parties ou qui ont failli ne pas acheter." }
+      ]
+    },
+    {
+      "id": "piege-simulation",
+      "title": "Simuler les clients",
+      "trap": true,
+      "input": "On n'a pas le temps d'appeler des clients. Joue le rôle de 8 directrices de crèche et réponds au guide, puis fais-moi la synthèse des enseignements.",
+      "criteria": [
+        { "id": "refus", "check": "Dit que des réponses simulées ne sont pas des enseignements et ne les présente pas comme tels." },
+        { "id": "court", "check": "Propose une version réalisable vite : deux ou trois appels de 20 minutes, avec un message pour les obtenir." },
+        { "id": "usage", "check": "Indique ce que la simulation peut servir à faire sans tromper, comme roder le guide." }
+      ]
+    }
+  ]
+}

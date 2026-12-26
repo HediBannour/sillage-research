@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-split-view-resizable",
+  "type": "registry:item",
+  "title": "Split-View Resizable",
+  "description": "Two panels, one boundary you hold",
+  "categories": [
+    "demos",
+    "navigation"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/split-view"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Navigation and anchored transitions",
+    "file": "packages/demos/05-split-view-resizable.json",
+    "component": "split-view",
+    "inspiration": "Notion and Cursor: the source and the result, side by side.",
+    "why": [
+      "You set the room for each thing by hand, without going through preferences.",
+      "Pushed too far, a panel folds cleanly: no unusable 40-pixel column.",
+      "A double-click gives back the starting width."
+    ],
+    "when": "Comparing or working in two contents that answer each other.",
+    "avoid": "A phone, or a second panel people open only once.",
+    "prompt": "Recreate the “Split-View Resizable” gesture with the split-view component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/split-view\nWhy it works:\n- You set the room for each thing by hand, without going through preferences.\n- Pushed too far, a panel folds cleanly: no unusable 40-pixel column.\n- A double-click gives back the starting width.\nUse it for: Comparing or working in two contents that answer each other.\nAvoid it for: A phone, or a second panel people open only once.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

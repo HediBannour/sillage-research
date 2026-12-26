@@ -1,0 +1,23 @@
+# Une mise à jour groupée par mois. Chacune change THIRD_PARTY_LICENSES.md : lancer « pnpm catalog » sur sa branche,
+# puis relire les licences nouvelles avant de fusionner.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 3
+    groups:
+      petites:
+        update-types: [minor, patch]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        patterns: ["*"]

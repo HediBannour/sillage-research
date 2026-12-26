@@ -1,0 +1,192 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "code-block",
+  "type": "registry:component",
+  "title": "Code Block",
+  "description": "Un extrait de code que l'on lit, que l'on déplie et dont on choisit les lignes. « Copier » n'emporte qu'elles.",
+  "categories": [
+    "agent-ui",
+    "texte",
+    "clavier",
+    "pointeur"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/agent-ui/code-block.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/agent-ui/code-block.tsx",
+      "content": "\"use client\";\n\nimport { useId, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode } from \"react\";\nimport { useCopy } from \"@/hooks/sillage/use-copy\";\nimport { INKS, inkLines } from \"@/lib/sillage/code-ink\";\nimport { scrollPort } from \"@/lib/sillage/scroll-port\";\n\nexport interface LineRange {\n  from: number;\n  to: number;\n}\n\nexport interface CodeBlockProps extends Omit<ComponentProps<\"figure\">, \"children\"> {\n  /** Le code à montrer, tel qu'il sera copié. */\n  code: string;\n  /** Langue du code : « tsx », « python », « bash », « diff »… Inconnue, le code garde une seule encre. */\n  lang?: string;\n  /** Nom du fichier, écrit au-dessus. */\n  name?: string;\n  /**\n   * Numéro de la première ligne, quand l'extrait vient du milieu d'un fichier.\n   * @default 1\n   */\n  start?: number;\n  /** Lignes à montrer du doigt : « 4, 8-11 ». */\n  marks?: string;\n  /**\n   * Lignes montrées avant de replier le reste. 0 : tout est montré.\n   * @default 18\n   */\n  fold?: number;\n  /** Vrai pendant que le code s'écrit : rien ne se replie. */\n  streaming?: boolean;\n  /** Boutons ajoutés à l'en-tête. Ils reçoivent les lignes choisies, ou `null`. */\n  actions?: (picked: LineRange | null) => ReactNode;\n  /** Prévient quand des lignes sont choisies, ou ne le sont plus. */\n  onPick?: (picked: LineRange | null) => void;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  code: \"Code\",\n  copy: \"Copier\",\n  copyLines: (count: number) => (count > 1 ? `Copier ${count} lignes` : \"Copier la ligne\"),\n  copied: \"Copié\",\n  failed: \"Copie refusée. Le code est sélectionné\\u00a0: Ctrl + C ou Cmd + C.\",\n  wrap: \"Retour à la ligne\",\n  more: (count: number) => (count > 1 ? `Voir les ${count} autres lignes` : \"Voir l’autre ligne\"),\n  less: \"Replier\",\n  picked: (from: number, to: number) => (from === to ? `Ligne ${from} choisie` : `Lignes ${from} à ${to} choisies`),\n  hint: \"Majuscule et flèche haut ou bas pour choisir des lignes.\",\n};\n\n/** « 4, 8-11 » : les lignes 4, puis 8 à 11. Ce qui ne se lit pas est ignoré. */\nexport function rangesOf(marks = \"\"): LineRange[] {\n  return [...marks.matchAll(/(\\d+)(?:\\s*[-–]\\s*(\\d+))?/g)].map(([, a, b]) => {\n    const [from, to] = [Number(a), Number(b ?? a)];\n    return { from: Math.min(from, to), to: Math.max(from, to) };\n  });\n}\nconst inside = (line: number, { from, to }: LineRange) => line >= from && line <= to;\n\nconst QUIET = \"flex min-h-8 items-center gap-1.5 rounded-(--sr-radius-control) px-2 text-(length:--sr-text-xs)/[1.4] font-medium text-(--sr-ink-2) outline-(--sr-mark) hover:bg-(--sr-lift) hover:text-(--sr-ink) focus-visible:outline-2 pointer-coarse:min-h-11\";\n\n/** Un extrait de code. On choisit des lignes par leur numéro, et « Copier » n'emporte qu'elles. */\nexport function CodeBlock({ code, lang = \"\", name, start = 1, marks, fold = 18, streaming = false, actions, onPick, labels, className = \"\", ref, ...rest }: CodeBlockProps) {\n  const words = { ...LABELS, ...labels };\n  const id = useId();\n  const root = useRef<HTMLElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLElement, []);\n  const body = useRef<HTMLElement>(null);\n  const toggle = useRef<HTMLButtonElement>(null);\n  const kept = useRef<number | null>(null);\n  const dragging = useRef(false);\n  const [open, setOpen] = useState(false);\n  const [wrap, setWrap] = useState(false);\n  const [grip, setGrip] = useState<{ anchor: number; end: number } | null>(null);\n  const { state, copy } = useCopy();\n\n  // Un saut de ligne final ne fait pas une ligne de plus.\n  const text = code.replace(/\\r\\n?/g, \"\\n\").replace(/\\n$/, \"\");\n  const lines = inkLines(text, lang);\n  const last = start + lines.length - 1;\n  const lit = rangesOf(marks);\n  // Une ligne ou deux cachées derrière un bouton ne valent pas le bouton. Une ligne montrée du doigt n'est jamais cachée.\n  const foldable = !streaming && fold > 0 && lines.length > fold + 3;\n  const short = Math.max(fold, ...lit.filter((r) => r.from <= last).map((r) => Math.min(r.to, last) - start + 1));\n  const shown = foldable && !open ? lines.slice(0, short) : lines;\n  const hidden = lines.length - shown.length;\n\n  const picked = grip && grip.anchor <= last ? { from: Math.min(grip.anchor, grip.end), to: Math.min(last, Math.max(grip.anchor, grip.end)) } : null;\n  const pick = (next: { anchor: number; end: number } | null) => {\n    setGrip(next);\n    onPick?.(next && { from: Math.min(next.anchor, next.end), to: Math.max(next.anchor, next.end) });\n  };\n  const press = (event: PointerEvent, line: number) => {\n    if (event.button !== 0 || !event.isPrimary) return;\n    event.preventDefault();\n    // Au doigt, il n'y a pas de touche Majuscule : le second numéro touché ferme l'intervalle.\n    const extend = event.shiftKey || (event.pointerType === \"touch\" && grip !== null && grip.anchor === grip.end && grip.anchor !== line);\n    if (grip && extend) return pick({ anchor: grip.anchor, end: line });\n    if (picked && picked.from === line && picked.to === line) return pick(null);\n    dragging.current = event.pointerType === \"mouse\";\n    pick({ anchor: line, end: line });\n  };\n  const keys = (event: KeyboardEvent) => {\n    if (event.key === \"Escape\" && picked) {\n      event.preventDefault();\n      event.stopPropagation();\n      return pick(null);\n    }\n    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key];\n    if (!event.shiftKey || !step) return;\n    event.preventDefault();\n    const end = grip ? Math.max(start, Math.min(start + shown.length - 1, grip.end + step)) : start;\n    pick({ anchor: grip?.anchor ?? start, end });\n    body.current?.querySelector(`[data-line=\"${end}\"]`)?.scrollIntoView({ block: \"nearest\", inline: \"nearest\" });\n  };\n\n  const copyNow = async () => {\n    const wanted = picked ? text.split(\"\\n\").slice(picked.from - start, picked.to - start + 1).join(\"\\n\") : text;\n    if (await copy(wanted)) return;\n    // Refusé par le navigateur : le texte est sélectionné, le raccourci du clavier fait le reste.\n    if (body.current) getSelection()?.selectAllChildren(body.current);\n  };\n  const flip = () => {\n    kept.current = toggle.current?.getBoundingClientRect().top ?? null;\n    setOpen(!open);\n  };\n  // Replier un long code ferait fuir le bouton : la page suit, il reste sous le doigt.\n  useLayoutEffect(() => {\n    const was = kept.current;\n    kept.current = null;\n    if (was === null || open || !toggle.current || !root.current) return;\n    (scrollPort(root.current) ?? window).scrollBy({ top: toggle.current.getBoundingClientRect().top - was, behavior: \"instant\" });\n  }, [open]);\n\n  const count = picked ? picked.to - picked.from + 1 : 0;\n  const said = state === \"copied\" ? words.copied : state === \"failed\" ? words.failed : picked ? words.picked(picked.from, picked.to) : \"\";\n  return (\n    <figure {...rest} ref={root} aria-busy={streaming || undefined} className={`[:where(&)]:w-full [:where(&)]:min-w-0 overflow-hidden rounded-(--sr-radius-panel) border border-(--sr-rule) bg-(--sr-surface) text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`}>\n      <figcaption className=\"flex min-h-11 items-center gap-1 border-b border-(--sr-rule) ps-4 pe-1.5\">\n        <span id={id} className=\"min-w-0 flex-1 truncate font-(family-name:--sr-font-code) text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-2)\">\n          <bdi>{name ?? (lang || words.code)}</bdi>\n        </span>\n        {actions?.(picked)}\n        <button type=\"button\" aria-pressed={wrap} aria-label={words.wrap} title={words.wrap} onClick={() => setWrap(!wrap)} className={`${QUIET} aria-pressed:bg-(--sr-lift) aria-pressed:text-(--sr-ink)`}>\n          <svg viewBox=\"0 0 16 16\" className=\"size-4 rtl:-scale-x-100\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n            <path d=\"M2 4h12M2 8h9.5a2.25 2.25 0 0 1 0 4.5H8.5M10 10.5l-2 2 2 2M2 12h3\" />\n          </svg>\n        </button>\n        <button type=\"button\" onClick={() => void copyNow()} className={QUIET}>\n          <svg viewBox=\"0 0 16 16\" className=\"size-4\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n            {state === \"copied\" ? <path d=\"M3 8.5l3.5 3.5L13 4.5\" /> : <path d=\"M5.5 5.5V3.2c0-.7.5-1.2 1.2-1.2h6.1c.7 0 1.2.5 1.2 1.2v6.1c0 .7-.5 1.2-1.2 1.2h-2.3M3.2 5.5h6.1c.7 0 1.2.5 1.2 1.2v6.1c0 .7-.5 1.2-1.2 1.2H3.2c-.7 0-1.2-.5-1.2-1.2V6.7c0-.7.5-1.2 1.2-1.2Z\" />}\n          </svg>\n          {state === \"copied\" ? words.copied : picked ? words.copyLines(count) : words.copy}\n        </button>\n      </figcaption>\n      {state === \"failed\" && <p className=\"border-b border-(--sr-rule) bg-(--sr-bad-wash) px-4 py-2 text-(length:--sr-text-xs)/[1.4] text-(--sr-bad)\">{words.failed}</p>}\n      <pre\n        tabIndex={0}\n        role=\"region\"\n        aria-labelledby={id}\n        aria-describedby={`${id}-hint`}\n        dir=\"ltr\"\n        translate=\"no\"\n        onKeyDown={keys}\n        onPointerUp={() => (dragging.current = false)}\n        onPointerLeave={() => (dragging.current = false)}\n        className=\"overflow-x-auto overscroll-x-contain py-3 font-(family-name:--sr-font-code) text-(length:--sr-text-xs)/[1.4] leading-5 outline-(--sr-mark) -outline-offset-2 focus-visible:outline-2\"\n      >\n        <code ref={body} className={wrap ? \"block\" : \"block w-max min-w-full\"}>\n          {shown.map((parts, i) => {\n            const line = start + i;\n            const marked = lit.some((r) => inside(line, r));\n            const chosen = picked !== null && inside(line, picked);\n            return (\n              <span key={line} data-line={line} className={`flex border-s-2 ${marked ? \"border-(--sr-ink)\" : \"border-transparent\"} ${chosen ? \"bg-(--sr-mark-wash)\" : marked ? \"bg-(--sr-lift)\" : \"\"}`}>\n                <span\n                  aria-hidden=\"true\"\n                  onPointerDown={(e) => press(e, line)}\n                  onPointerEnter={() => dragging.current && grip && pick({ anchor: grip.anchor, end: line })}\n                  // Le numéro reste à l'écran quand une longue ligne défile. Il n'est pas emporté par une copie à la souris.\n                  className={`sticky start-0 shrink-0 cursor-pointer ps-3 pe-4 text-end tabular-nums select-none hover:text-(--sr-ink) ${chosen ? \"bg-(--sr-mark-wash) text-(--sr-ink)\" : marked ? \"bg-(--sr-lift) text-(--sr-ink-2)\" : \"bg-(--sr-surface) text-(--sr-ink-3)\"}`}\n                  style={{ minWidth: `calc(${String(last).length}ch + 1.75rem)` }}\n                >\n                  {line}\n                </span>\n                <span className={`min-w-0 flex-1 pe-4 ${wrap ? \"wrap-anywhere whitespace-pre-wrap\" : \"whitespace-pre\"}`}>\n                  {parts.map((part, at) => (part.ink === \"plain\" ? part.text : <span key={at} className={INKS[part.ink]}>{part.text}</span>))}\n                  {\"\\n\"}\n                </span>\n              </span>\n            );\n          })}\n        </code>\n      </pre>\n      {foldable && (\n        <button ref={toggle} type=\"button\" aria-expanded={open} onClick={flip} className=\"block min-h-10 w-full border-t border-(--sr-rule) px-4 text-start text-(length:--sr-text-xs)/[1.4] font-medium text-(--sr-ink-2) outline-(--sr-mark) -outline-offset-2 hover:bg-(--sr-lift) hover:text-(--sr-ink) focus-visible:outline-2 pointer-coarse:min-h-11\">\n          {open ? words.less : words.more(hidden)}\n        </button>\n      )}\n      <span id={`${id}-hint`} hidden>{words.hint}</span>\n      <span role=\"status\" className=\"sr-only\">{said}</span>\n    </figure>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-copy.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-copy.ts",
+      "content": "import { useEffect, useRef, useState } from \"react\";\n\nexport type CopyState = \"idle\" | \"copied\" | \"failed\";\n\n/** Copie un texte et garde le résultat deux secondes à l'écran. Une seconde copie relance le délai : sa confirmation reste entière. */\nexport function useCopy(stay = 2000) {\n  const [state, setState] = useState<CopyState>(\"idle\");\n  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);\n  useEffect(() => () => clearTimeout(timer.current), []);\n  const copy = async (text: string): Promise<boolean> => {\n    // Page sans HTTPS, ou permission refusée : le presse-papiers manque, et cela se dit.\n    const done = await Promise.resolve()\n      .then(() => navigator.clipboard.writeText(text))\n      .then(() => true, () => false);\n    clearTimeout(timer.current);\n    setState(done ? \"copied\" : \"failed\");\n    timer.current = setTimeout(() => setState(\"idle\"), stay);\n    return done;\n  };\n  return { state, copy };\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/code-ink.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/code-ink.ts",
+      "content": "/**\n * code-ink : colore un extrait de code, ligne par ligne, sans dépendance. Assez pour lire la réponse d'un agent, pas pour un éditeur.\n * Un texte coupé en plein milieu, comme un code en train d'arriver, se colore sans erreur : une chaîne ouverte reste une chaîne.\n */\nexport type Ink = \"plain\" | \"comment\" | \"string\" | \"number\" | \"word\" | \"added\" | \"removed\";\nexport interface InkPart {\n  ink: Ink;\n  text: string;\n}\n\ninterface Grammar {\n  parts: RegExp;\n  words: Set<string>;\n  /** Valeurs du langage, comme `true` ou `None` : elles se lisent comme des nombres. */\n  values: Set<string>;\n  /** `SELECT` et `select` sont le même mot. */\n  loose: boolean;\n}\n\n/** La fin du texte reçu, et pas celle d'une ligne. */\nconst END = String.raw`(?![\\s\\S])`;\n/** Une apostrophe après une lettre n'ouvre pas une chaîne : « l'agent » dans un texte reste un texte. */\nconst DOUBLE = String.raw`\"(?:[^\"\\\\\\n]|\\\\.)*(?:\"|${END})`;\nconst SINGLE = String.raw`(?<![\\p{L}\\p{N}_])'(?:[^'\\\\\\n]|\\\\.)*(?:'|${END})`;\nconst SIGN = String.raw`'(?:[^'\\\\\\n]|\\\\[^'\\n]{1,6})'`;\nconst BLOCK = String.raw`\\/\\*[\\s\\S]*?(?:\\*\\/|${END})`;\nconst SLASHES = String.raw`(?<!:)\\/\\/[^\\n]*`;\nconst HASH = String.raw`(?<![\\p{L}\\p{N}$&\\{])#[^\\n]*`;\nconst NUMBER = String.raw`(?<![\\p{L}\\p{N}_$])(?:0x[\\da-fA-F]+|\\d[\\d_]*(?:\\.\\d+)?(?:e[+-]?\\d+)?)(?![\\p{L}\\p{N}_])`;\n\ninterface Rules {\n  comment?: string;\n  string?: string;\n  number?: string;\n  /** Ce qui garde l'encre du texte, même entre guillemets : une clé. */\n  plain?: string;\n  /** Ce qui s'efface comme un mot du langage : une balise, une propriété. */\n  mark?: string;\n  words?: string;\n  values?: string;\n  loose?: boolean;\n}\n\nconst grammar = ({ comment, string, number = NUMBER, plain, mark, words = \"\", values = \"true false null\", loose = false }: Rules): Grammar => {\n  const groups = { comment, plain, string, word: mark, number, name: String.raw`[\\p{L}_$@][\\p{L}\\p{N}_$]*` };\n  const source = Object.entries(groups).flatMap(([ink, rule]) => (rule ? [`(?<${ink}>${rule})`] : []));\n  return { parts: new RegExp(source.join(\"|\"), loose ? \"gimu\" : \"gmu\"), words: new Set(words.split(\" \")), values: new Set(values.split(\" \")), loose };\n};\n\nconst GRAMMARS = {\n  js: grammar({\n    comment: `${SLASHES}|${BLOCK}`,\n    string: `${DOUBLE}|${SINGLE}|\\`(?:[^\\`\\\\\\\\]|\\\\\\\\[\\\\s\\\\S])*(?:\\`|${END})`,\n    mark: String.raw`<\\/?[A-Za-z][\\w.]*`,\n    words: \"import from export default function const let var return if else for of in while do switch case break continue new class extends implements interface type enum as satisfies async await yield try catch finally throw typeof instanceof keyof readonly void delete this super static public private protected declare\",\n    values: \"true false null undefined NaN Infinity\",\n  }),\n  json: grammar({ comment: `${SLASHES}|${BLOCK}`, plain: String.raw`\"(?:[^\"\\\\\\n]|\\\\.)*\"(?=\\s*:)`, string: DOUBLE }),\n  css: grammar({\n    comment: BLOCK,\n    string: `${DOUBLE}|${SINGLE}`,\n    plain: String.raw`--[\\w-]+`,\n    mark: String.raw`@[\\w-]+|!important|(?<=[;{\\s])[a-z-]+(?=\\s*:\\s)`,\n    number: String.raw`#[\\da-fA-F]{3,8}(?![\\w-])|(?<![\\w-])-?\\d*\\.?\\d+(?:%|[a-z]+)?`,\n    values: \"\",\n  }),\n  html: grammar({ comment: String.raw`<!--[\\s\\S]*?(?:-->|${END})`, string: String.raw`(?<==)(?:\"[^\"]*(?:\"|${END})|'[^']*(?:'|${END}))`, mark: String.raw`<\\/?[A-Za-z][\\w:-]*|\\/?>`, number: \"(?!)\", values: \"\" }),\n  bash: grammar({\n    comment: HASH,\n    string: `\"(?:[^\"\\\\\\\\]|\\\\\\\\[\\\\s\\\\S])*(?:\"|${END})|${SINGLE}`,\n    number: String.raw`\\$\\{[^}\\n]*\\}|\\$[\\w?#@*!]+|(?<=\\s)--?[A-Za-z][\\w-]*`,\n    words: \"if then elif else fi for in do done while until case esac function return export local set unset source sudo\",\n    values: \"true false\",\n  }),\n  python: grammar({\n    comment: HASH,\n    string: String.raw`(?<![\\p{L}\\p{N}_])[rbfuRBFU]{0,2}(?:\"\"\"[\\s\\S]*?(?:\"\"\"|${END})|'''[\\s\\S]*?(?:'''|${END})|\"(?:[^\"\\\\\\n]|\\\\.)*(?:\"|${END})|'(?:[^'\\\\\\n]|\\\\.)*(?:'|${END}))`,\n    mark: String.raw`^\\s*@[\\w.]+`,\n    words: \"def class return if elif else for while in not and or is import from as with try except finally raise lambda yield pass break continue global nonlocal async await match case assert del\",\n    values: \"True False None self\",\n  }),\n  sql: grammar({\n    comment: String.raw`--[^\\n]*|${BLOCK}`,\n    string: String.raw`'(?:[^'])*(?:'|${END})`,\n    words: \"select from where join left right inner outer full cross on group by order limit offset insert into values update set delete create replace table view index alter add drop column constraint primary foreign key references not default unique check and or in is as distinct having union all case when then else end begin commit rollback with recursive returning exists between like ilike asc desc using if cascade grant revoke to function trigger language\",\n    loose: true,\n  }),\n  /** Go, Rust, Java, C, C#, Swift, Kotlin, PHP : les mêmes commentaires, les mêmes guillemets, des mots voisins. */\n  c: grammar({\n    comment: `${SLASHES}|${BLOCK}`,\n    string: `${DOUBLE}|${SIGN}|\\`[^\\`]*(?:\\`|${END})`,\n    words:\n      \"package import func fn fun function return if else for range while do loop switch match case default break continue go defer chan map struct interface trait impl type enum union class extends implements let var val const mut pub use mod namespace using static public private protected internal final abstract override virtual new delete this self Self super throw throws try catch finally async await yield where as in is ref move dyn unsafe guard extension protocol echo void int long float double char bool boolean string byte\",\n    values: \"true false null nil None nullptr iota\",\n  }),\n  yaml: grammar({ comment: HASH, plain: String.raw`^[\\t -]*[\\w./-]+(?=\\s*[:=](?:\\s|${END}))|^\\s*\\[[^\\]\\n]*\\]`, string: `${DOUBLE}|${SINGLE}`, values: \"true false null yes no on off\" }),\n};\n\nconst NAMES: Record<keyof typeof GRAMMARS, string> = {\n  js: \"js jsx ts tsx mjs cjs mts cts javascript typescript\",\n  json: \"json jsonc json5\",\n  css: \"css scss less\",\n  html: \"html xml svg vue svelte astro\",\n  bash: \"bash sh shell zsh fish console\",\n  python: \"python py\",\n  sql: \"sql postgres postgresql mysql sqlite\",\n  c: \"go golang rust rs java c h cpp c++ cs csharp kotlin kt swift php dart scala\",\n  yaml: \"yaml yml toml ini dotenv properties\",\n};\nconst BY_NAME = new Map(Object.entries(NAMES).flatMap(([id, all]) => all.split(\" \").map((name) => [name, GRAMMARS[id as keyof typeof GRAMMARS]] as const)));\n\n/** Les lignes d'un code, chacune découpée par encre. Une langue inconnue garde une seule encre. */\nexport function inkLines(code: string, lang = \"\"): InkPart[][] {\n  const text = code.replace(/\\r\\n?/g, \"\\n\");\n  const name = lang.trim().toLowerCase();\n  if (name === \"diff\" || name === \"patch\") {\n    return text.split(\"\\n\").map((line) => (line ? [{ ink: /^\\+(?!\\+\\+)/.test(line) ? \"added\" : /^-(?!--)/.test(line) ? \"removed\" : /^(?:@@|diff|index|\\+\\+\\+|---)/.test(line) ? \"comment\" : \"plain\", text: line }] : []));\n  }\n  let line: InkPart[] = [];\n  const lines = [line];\n  const put = (ink: Ink, part: string) =>\n    part.split(\"\\n\").forEach((piece, i) => {\n      if (i > 0) lines.push((line = []));\n      const before = line.at(-1);\n      if (piece && before?.ink === ink) before.text += piece;\n      else if (piece) line.push({ ink, text: piece });\n    });\n  const rules = BY_NAME.get(name);\n  let last = 0;\n  for (const match of rules ? text.matchAll(rules.parts) : []) {\n    const found = Object.entries(match.groups ?? {}).find(([, value]) => value !== undefined);\n    if (!found || !rules) continue;\n    const [kind, value = \"\"] = found;\n    put(\"plain\", text.slice(last, match.index));\n    const known = rules.loose ? value.toLowerCase() : value;\n    put(kind === \"name\" ? (rules.words.has(known) ? \"word\" : rules.values.has(known) ? \"number\" : \"plain\") : (kind as Ink), value);\n    last = match.index + value.length;\n  }\n  put(\"plain\", text.slice(last));\n  return lines;\n}\n\n/** L'encre de chaque sorte de mot. */\nexport const INKS: Record<Ink, string> = {\n  plain: \"\",\n  comment: \"text-(--sr-ink-3)\",\n  string: \"text-(--sr-code-string)\",\n  number: \"text-(--sr-code-number)\",\n  word: \"text-(--sr-ink-2)\",\n  added: \"text-(--sr-good)\",\n  removed: \"text-(--sr-bad)\",\n};\n"
+    },
+    {
+      "path": "packages/ui/lib/scroll-port.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/scroll-port.ts",
+      "content": "/**\n * Le cadre qui défile autour d'un élément. `null` : c'est la page.\n * Un `overflow` posé sur html ou body vaut pour la page entière, sauf si les deux en portent un.\n */\nexport function scrollPort(el: HTMLElement): HTMLElement | null {\n  const { body, documentElement: html } = document;\n  for (let port = el.parentElement; port && port !== html; port = port.parentElement) {\n    if (port === body && getComputedStyle(html).overflowY === \"visible\") return null;\n    if (/(auto|scroll)/.test(getComputedStyle(port).overflowY) && (port !== body || port.scrollHeight > port.clientHeight + 1)) return port;\n  }\n  return null;\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-font-code": "var(--font-mono, ui-monospace, monospace)",
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-surface": "#fafafb",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-wash": "#e6e6ea",
+        "--sr-good": "#176b41",
+        "--sr-bad": "#b32d16",
+        "--sr-bad-wash": "#fce8e3",
+        "--sr-code-string": "#8a5200",
+        "--sr-code-number": "#126aa5"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-surface": "#fafafb",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-wash": "#e6e6ea",
+        "--sr-good": "#176b41",
+        "--sr-bad": "#b32d16",
+        "--sr-bad-wash": "#fce8e3",
+        "--sr-code-string": "#8a5200",
+        "--sr-code-number": "#126aa5"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-surface": "#0b0b0d",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-mark": "#f5f5f7",
+        "--sr-mark-wash": "#222227",
+        "--sr-good": "#63cf97",
+        "--sr-bad": "#ff8a70",
+        "--sr-bad-wash": "#2d1510",
+        "--sr-code-string": "#ffb14a",
+        "--sr-code-number": "#8accff"
+      }
+    }
+  },
+  "meta": {
+    "family": "agent-ui",
+    "group": "Parler avec l'agent",
+    "file": "packages/ui/agent-ui/code-block.tsx",
+    "export": "CodeBlock",
+    "line": "Choisir des lignes, copier celles-là",
+    "when": "Un agent répond avec du code, une documentation montre un exemple, un journal cite un fichier.",
+    "avoid": "Un code que l'on modifie : il faut un éditeur. Une comparaison avant et après : Diff Review.",
+    "weight": {
+      "first": 5.2
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "code",
+        "type": "string",
+        "required": true,
+        "description": "Le code à montrer, tel qu'il sera copié."
+      },
+      {
+        "name": "lang",
+        "type": "string",
+        "required": false,
+        "description": "Langue du code : « tsx », « python », « bash », « diff »… Inconnue, le code garde une seule encre."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "Nom du fichier, écrit au-dessus."
+      },
+      {
+        "name": "start",
+        "type": "number",
+        "required": false,
+        "default": "1",
+        "description": "Numéro de la première ligne, quand l'extrait vient du milieu d'un fichier."
+      },
+      {
+        "name": "marks",
+        "type": "string",
+        "required": false,
+        "description": "Lignes à montrer du doigt : « 4, 8-11 »."
+      },
+      {
+        "name": "fold",
+        "type": "number",
+        "required": false,
+        "default": "18",
+        "description": "Lignes montrées avant de replier le reste. 0 : tout est montré."
+      },
+      {
+        "name": "streaming",
+        "type": "boolean",
+        "required": false,
+        "description": "Vrai pendant que le code s'écrit : rien ne se replie."
+      },
+      {
+        "name": "actions",
+        "type": "(picked: LineRange | null) => ReactNode",
+        "required": false,
+        "description": "Boutons ajoutés à l'en-tête. Ils reçoivent les lignes choisies, ou `null`."
+      },
+      {
+        "name": "onPick",
+        "type": "(picked: LineRange | null) => void",
+        "required": false,
+        "description": "Prévient quand des lignes sont choisies, ou ne le sont plus."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "LineRange",
+        "code": "interface LineRange {\n  from: number;\n  to: number;\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  code: \"Code\",\n  copy: \"Copier\",\n  copyLines: (count: number) => (count > 1 ? `Copier ${count} lignes` : \"Copier la ligne\"),\n  copied: \"Copié\",\n  failed: \"Copie refusée. Le code est sélectionné\\u00a0: Ctrl + C ou Cmd + C.\",\n  wrap: \"Retour à la ligne\",\n  more: (count: number) => (count > 1 ? `Voir les ${count} autres lignes` : \"Voir l’autre ligne\"),\n  less: \"Replier\",\n  picked: (from: number, to: number) => (from === to ? `Ligne ${from} choisie` : `Lignes ${from} à ${to} choisies`),\n  hint: \"Majuscule et flèche haut ou bas pour choisir des lignes.\",\n};"
+      }
+    ],
+    "usage": "<CodeBlock code={code} lang=\"tsx\" name=\"src/refunds.tsx\" marks=\"4, 8-11\" />",
+    "prompt": "Ajoute CodeBlock (Sillage Research) à ce projet React 19 et Tailwind v4. Un extrait de code que l'on lit, que l'on déplie et dont on choisit les lignes. « Copier » n'emporte qu'elles.\nFichier : packages/ui/agent-ui/code-block.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/code-block\nImport : import { CodeBlock } from \"@/components/sillage/agent-ui/code-block\"\nProps : code: string; lang?: string; name?: string; start?: number; marks?: string; fold?: number; streaming?: boolean; actions?: (picked: LineRange | null) => ReactNode; onPick?: (picked: LineRange | null) => void; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Un agent répond avec du code, une documentation montre un exemple, un journal cite un fichier.\nÀ éviter : Un code que l'on modifie : il faut un éditeur. Une comparaison avant et après : Diff Review.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- start : 1\n- fold : 18"
+  }
+}

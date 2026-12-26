@@ -1,0 +1,16 @@
+{
+  "title": "Picker Carousel",
+  "summary": "Un choix qui se fait en faisant défiler : la carte arrêtée au centre est la réponse.",
+  "line": "La carte du centre est la réponse",
+  "group": "choix",
+  "rank": 20,
+  "span": 2,
+  "tags": ["geste", "clavier", "formulaire"],
+  "when": "Trois à sept options qui se distinguent par leur allure : un ton, une voix, un avatar, un rythme.",
+  "avoid": "Une liste longue ou des options qu'il faut comparer entre elles : elles ne sont pas toutes visibles à la fois.",
+  "detail": "Le défilement est celui du navigateur, avec son inertie : rien n'est simulé. Le choix n'est annoncé qu'une fois la rangée posée, pas pour chaque carte qui passe.",
+  "a11y": "Un groupe de boutons radio : les flèches choisissent, la description est lue avec le choix. En mouvement réduit, les cartes restent à plat et la rangée saute sans glisser.",
+  "keyboard": [["← →", "Choisir la carte voisine"], ["Début, Fin", "Première, dernière"]],
+  "usage": "<PickerCarousel label=\"Ton de l'assistant\" choices={choices} value={tone} onChange={setTone} />",
+  "mini": { "width": 600, "zoom": 1.08 }
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sillage-shadcn",
+  "type": "registry:style",
+  "title": "Sillage in shadcn colors",
+  "description": "Sillage Research pieces take the colors and radius of the project: --background, --primary, --border, --radius…",
+  "categories": [
+    "foundation"
+  ],
+  "css": {
+    "@layer base": {
+      "html, .light, .dark": {
+        "--sr-paper": "var(--background)",
+        "--sr-side": "var(--sidebar, var(--background))",
+        "--sr-surface": "var(--card)",
+        "--sr-card": "var(--muted)",
+        "--sr-lift": "var(--accent)",
+        "--sr-ink": "var(--foreground)",
+        "--sr-ink-2": "var(--muted-foreground)",
+        "--sr-ink-3": "var(--muted-foreground)",
+        "--sr-rule": "var(--border)",
+        "--sr-rule-strong": "color-mix(in oklab, var(--foreground) 24%, transparent)",
+        "--sr-edge": "color-mix(in oklab, var(--foreground) 48%, var(--background))",
+        "--sr-mark": "var(--primary)",
+        "--sr-mark-hover": "color-mix(in oklab, var(--primary) 88%, var(--background))",
+        "--sr-on-mark": "var(--primary-foreground)",
+        "--sr-mark-wash": "color-mix(in oklab, var(--primary) 12%, var(--background))",
+        "--sr-radius-inner": "calc(var(--radius) * 0.4)",
+        "--sr-radius-control": "calc(var(--radius) * 0.8)",
+        "--sr-radius-panel": "calc(var(--radius) * 1.4)"
+      }
+    }
+  },
+  "docs": "Effects, states and charts keep their own colors: they carry meaning.",
+  "meta": {
+    "family": "foundation",
+    "file": "registry/r/en/sillage-shadcn.json",
+    "line": "The pieces take the project's shadcn theme",
+    "when": "A shadcn project that already has its colors and radius.",
+    "avoid": "A project without the shadcn variables: the pieces would lose their colors.",
+    "prompt": "Connect the Sillage Research pieces to the colors and radius of this shadcn project.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/sillage-shadcn\nThen check one piece in light and in dark."
+  }
+}

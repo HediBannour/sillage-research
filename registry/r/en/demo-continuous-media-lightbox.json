@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-continuous-media-lightbox",
+  "type": "registry:item",
+  "title": "Continuous Media Lightbox",
+  "description": "The thumbnail and the image are the same object",
+  "categories": [
+    "demos",
+    "narration"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/media-lightbox"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Data, media and storytelling",
+    "file": "packages/demos/27-continuous-media-lightbox.json",
+    "component": "media-lightbox",
+    "inspiration": "Apple Photos and Pinterest: the image that grows from its place.",
+    "why": [
+      "The image leaves its thumbnail and returns to it: you do not lose your position in the grid.",
+      "Pulling down closes it: no cross to aim at with the thumb.",
+      "One axis at a time: turning the page never closes it by mistake."
+    ],
+    "when": "Three to fifty images people look at closely, one after the other.",
+    "avoid": "A single image, or diagrams that need fine zooming.",
+    "prompt": "Recreate the “Continuous Media Lightbox” gesture with the media-lightbox component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/media-lightbox\nWhy it works:\n- The image leaves its thumbnail and returns to it: you do not lose your position in the grid.\n- Pulling down closes it: no cross to aim at with the thumb.\n- One axis at a time: turning the page never closes it by mistake.\nUse it for: Three to fifty images people look at closely, one after the other.\nAvoid it for: A single image, or diagrams that need fine zooming.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

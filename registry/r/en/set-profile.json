@@ -1,0 +1,33 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "set-profile",
+  "type": "registry:block",
+  "title": "A profile and a brand",
+  "description": "A well-framed photo, a name corrected in place, a color that stays legible.",
+  "categories": [
+    "sets"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/image-cropper",
+    "HediBannour/sillage-research/en/inline-edit",
+    "HediBannour/sillage-research/en/color-picker",
+    "HediBannour/sillage-research/en/toggle-switch",
+    "HediBannour/sillage-research/en/theme-switcher"
+  ],
+  "docs": "5 pieces installed in components/sillage. Each one has its example on its page.",
+  "meta": {
+    "family": "sets",
+    "file": "sillage.config.json",
+    "line": "A well-framed photo, a name corrected in place, a color that stays legible.",
+    "pieces": [
+      "image-cropper",
+      "inline-edit",
+      "color-picker",
+      "toggle-switch",
+      "theme-switcher"
+    ],
+    "when": "A screen that brings together 5 pieces made to work side by side.",
+    "prompt": "Build this screen with 5 pieces from Sillage Research (MIT license), in this React 19 and Tailwind v4 project: a profile and a brand. A well-framed photo, a name corrected in place, a color that stays legible.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/set-profile\n- ImageCropper, import { ImageCropper } from \"@/components/sillage/interactions/image-cropper\". Framing a photo in a set shape: drag it, zoom it, rotate it, and see what it looks like at its real size.\n- InlineEdit, import { InlineEdit } from \"@/components/sillage/interactions/inline-edit\". A text you correct where it is, title or paragraph. Its size, its place and its lines do not change.\n- ColorPicker, import { ColorPicker } from \"@/components/sillage/interactions/color-picker\". A color you type, paste, pick from the screen or from a palette. A line shows how far it stays readable.\n- ToggleSwitch, import { ToggleSwitch } from \"@/components/sillage/interactions/toggle-switch\". A switch you push with a finger, that waits for a real answer, and goes back if the answer is no.\n- ThemeSwitcher, import { ThemeSwitcher } from \"@/components/sillage/interactions/theme-switcher\". Theme, light and rounding, set live. Each swatch is a real piece of interface, painted by its own variables.\nFirst decide what the person comes to do on this screen, and put it first. Replace the sample data with the project's own, without inventing names or figures. Check the screen at 320 px, with the keyboard, in light and dark.",
+    "defaults": "- the original ones"
+  }
+}

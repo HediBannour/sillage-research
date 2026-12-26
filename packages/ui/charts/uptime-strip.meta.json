@@ -1,0 +1,15 @@
+{
+  "title": "Uptime Strip",
+  "summary": "La disponibilité d'un service, jour par jour, avec ce qui reste du droit à l'erreur avant de manquer à sa promesse.",
+  "line": "Les jours où ça n'a pas marché",
+  "group": "suivre",
+  "rank": 30,
+  "tags": ["mesure", "statut", "pointeur", "clavier"],
+  "when": "Une page d'état, un contrat qui promet un taux, un prestataire à surveiller.",
+  "avoid": "Suivre une mesure qui monte et descend : Line Chart. Montrer une seule panne minute par minute : Trace Waterfall.",
+  "detail": "Le taux s'arrondit toujours vers le bas : 99,996 % s'écrit 99,99 %, et cent pour cent veut dire aucun arrêt. La hauteur suit la durée, si bien que trois minutes et trois heures ne se confondent pas.",
+  "a11y": "L'état est écrit à côté de son signe. On parcourt les jours aux flèches, et chacun est lu avec sa durée et sa raison. Un jour sans mesure reste vide et ne compte pas.",
+  "keyboard": [["Flèches", "Passer d'un jour à l'autre"], ["Début, Fin", "Premier et dernier jour"], ["Échap", "Revenir au résumé"]],
+  "usage": "<UptimeStrip label=\"Paiements\" days={days} target={0.999} />",
+  "mini": { "width": 380, "zoom": 0.83 }
+}

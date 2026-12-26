@@ -1,0 +1,14 @@
+{
+  "title": "Contextual Command Bar",
+  "group": "navigation",
+  "component": "command-palette",
+  "line": "Le bon raccourci, sans connaître le menu",
+  "inspiration": "Raycast et Linear : Cmd+K, puis quelques lettres.",
+  "why": [
+    "Une seule entrée remplace la mémoire des menus : on tape ce que l'on veut faire.",
+    "La recherche tolère les accents et l'ordre des mots.",
+    "Le raccourci s'apprend tout seul : il est écrit à côté de chaque action."
+  ],
+  "use": "Un outil utilisé tous les jours, avec plus de vingt actions.",
+  "avoid": "Le seul chemin vers une action : qui ne connaît pas Cmd+K ne la trouverait jamais."
+}

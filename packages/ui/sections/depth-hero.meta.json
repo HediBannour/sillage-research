@@ -1,0 +1,15 @@
+{
+  "title": "Depth Hero",
+  "summary": "Un premier écran en plusieurs plans. Le titre passe derrière le premier, et tout s'écarte un peu quand on bouge.",
+  "line": "Un premier écran en plusieurs plans",
+  "group": "pointeur",
+  "rank": 30,
+  "span": 2,
+  "tags": ["pointeur", "defilement", "image"],
+  "when": "Une page d'accueil qui a un lieu, un paysage, un objet que l'on peut découper en trois ou quatre plans.",
+  "avoid": "Une photo d'un seul tenant : la découper fait un collage. Et un outil que l'on ouvre dix fois par jour.",
+  "detail": "Le premier plan ne bouge que de quarante pixels, le dernier presque pas. Le relief vient de l'écart entre eux, pas de la vitesse. Le titre glissé entre deux plans fait le reste.",
+  "a11y": "Le décor est masqué aux lecteurs d'écran, le titre et l'action se lisent seuls. En mouvement réduit, les plans restent en place.",
+  "usage": "<DepthHero layers={layers}><h1>Le refuge ouvre au premier soleil</h1></DepthHero>",
+  "mini": {"fill": true, "zoom": 0.8}
+}

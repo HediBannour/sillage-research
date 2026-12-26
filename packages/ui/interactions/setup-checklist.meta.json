@@ -1,0 +1,15 @@
+{
+  "title": "Setup Checklist",
+  "summary": "Les premiers pas dans un produit : une étape ouverte à la fois, cochée par ce qui est vraiment fait.",
+  "line": "Se coche quand c'est vrai",
+  "group": "accueil",
+  "rank": 40,
+  "tags": ["liste", "attente", "clavier"],
+  "when": "Le produit ne sert à rien tant que trois à cinq choses ne sont pas en place : des données, un paiement, une équipe.",
+  "avoid": "Montrer où sont les boutons : une page claire s'en passe. Des étapes à suivre dans l'ordre sans pouvoir en sauter : un formulaire en plusieurs pages.",
+  "detail": "Une étape se coche d'après vos données, pas d'après un clic. Faite dans un autre onglet, ou par un collègue, elle se coche aussi. Et une étape passée sort du total : personne ne reste bloqué à 4 sur 5.",
+  "a11y": "Chaque étape est un titre qui s'ouvre et dit si elle est faite. L'avancée est annoncée. Si le bouton pressé se replie avec son étape, le focus passe à la suivante.",
+  "keyboard": [["Entrée", "Ouvrir ou refermer une étape"], ["Tab", "Vers son action, puis l'étape suivante"]],
+  "usage": "<SetupChecklist label=\"Prendre Caldera en main\" steps={steps} onSkip={skip} onClose={hide} />",
+  "mini": { "width": 416, "zoom": 0.74 }
+}

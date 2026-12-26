@@ -1,0 +1,14 @@
+{
+  "title": "4-State Action Button",
+  "group": "confiance",
+  "component": "state-button",
+  "line": "Un bouton qui raconte ce qu'il fait",
+  "inspiration": "Kobra et Stripe : du clic à la confirmation, sans quitter le bouton.",
+  "why": [
+    "Le retour arrive là où l'on a cliqué : pas de message à chercher ailleurs.",
+    "Le bouton reste un seul objet du début à la fin, l'œil n'a rien à rechercher.",
+    "Annuler arrive à côté, jamais sous le doigt : un double clic ne défait rien par erreur."
+  ],
+  "use": "Une action courte, qui peut se défaire : enregistrer, archiver, publier un brouillon.",
+  "avoid": "Une action irréversible : l'annulation promettrait trop."
+}

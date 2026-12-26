@@ -1,0 +1,168 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toggle-switch",
+  "type": "registry:component",
+  "title": "Toggle Switch",
+  "description": "Un interrupteur qui se pousse du doigt, attend une vraie réponse, et revient en place si elle est non.",
+  "categories": [
+    "interactions",
+    "geste",
+    "clavier",
+    "son",
+    "formulaire"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/toggle-switch.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/toggle-switch.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useRef, useState, type ComponentProps, type PointerEvent } from \"react\";\nimport { tick } from \"@/lib/sillage/tick\";\n\nexport interface ToggleSwitchProps extends Omit<ComponentProps<\"div\">, \"children\" | \"id\" | \"onChange\"> {\n  /** État enregistré. */\n  checked: boolean;\n  /** Reçoit l'état demandé. Une promesse montre l'attente ; si elle échoue, l'interrupteur revient seul. */\n  onChange: (checked: boolean) => void | Promise<void>;\n  /** Nom du réglage, lu et affiché. */\n  label: string;\n  /** Ce que le réglage change, en une phrase. Lue avec le nom. */\n  hint?: string;\n  /**\n   * Un son bref à chaque bascule.\n   * @default false\n   */\n  sound?: boolean;\n  /** Identifiant du bouton. */\n  id?: string;\n  /** Nom du champ dans un formulaire. Allumé, il envoie `on` ; éteint, il n'envoie rien, comme une case à cocher. */\n  name?: string;\n  disabled?: boolean;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = { failure: \"Le réglage n’a pas été enregistré.\" };\n\n/** Un interrupteur qui se pousse du doigt, attend une vraie réponse, et revient en place si elle est non. */\nexport function ToggleSwitch({ checked, onChange, label, hint, sound = false, id, name, disabled = false, labels, className = \"\", ...rest }: ToggleSwitchProps) {\n  const words = { ...LABELS, ...labels };\n  const own = useId();\n  const track = useRef<HTMLSpanElement>(null);\n  const alive = useRef(true);\n  const grip = useRef<{ x: number; moved: boolean } | null>(null);\n  const [wanted, setWanted] = useState<boolean | null>(null);\n  const [failed, setFailed] = useState(false);\n  const pending = wanted !== null;\n  const shown = wanted ?? checked;\n  useEffect(() => {\n    alive.current = true;\n    return () => void (alive.current = false);\n  }, []);\n\n  const ask = async (next: boolean) => {\n    if (disabled || pending || next === checked) return;\n    setFailed(false);\n    if (sound) tick(next ? \"on\" : \"off\");\n    const answer = onChange(next);\n    if (!(answer instanceof Promise)) return;\n    setWanted(next);\n    try {\n      await answer;\n    } catch {\n      if (alive.current) setFailed(true);\n      if (sound) tick(\"end\");\n    }\n    if (alive.current) setWanted(null);\n  };\n\n  const place = (share: number | null) => {\n    if (share === null) track.current?.style.removeProperty(\"--at\");\n    else track.current?.style.setProperty(\"--at\", String(share));\n  };\n  const pull = (e: PointerEvent<HTMLElement>) => {\n    const g = grip.current;\n    const box = track.current?.getBoundingClientRect();\n    if (!g || !box) return;\n    if (Math.abs(e.clientX - g.x) > 3) g.moved = true;\n    if (!g.moved) return;\n    const share = Math.max(0, Math.min(1, (e.clientX - box.left - 12) / (box.width - 24)));\n    place(getComputedStyle(track.current as Element).direction === \"rtl\" ? 1 - share : share);\n  };\n  const drop = (e: PointerEvent<HTMLElement>) => {\n    const g = grip.current;\n    grip.current = null;\n    const at = Number(track.current?.style.getPropertyValue(\"--at\") || (shown ? 1 : 0));\n    place(null);\n    if (!g) return;\n    const box = e.currentTarget.getBoundingClientRect();\n    // Sorti par le haut ou par le bas avant de relâcher : on a changé d'avis, comme sur n'importe quel bouton.\n    if (!g.moved && (e.clientY < box.top || e.clientY > box.bottom)) return;\n    void ask(g.moved ? at > 0.5 : !shown);\n  };\n\n  return (\n    <div {...rest} className={`text-(length:--sr-text-sm)/[1.45] ${className}`}>\n      <button\n        type=\"button\"\n        role=\"switch\"\n        id={id}\n        aria-checked={shown}\n        aria-busy={pending || undefined}\n        aria-labelledby={`${own}-label`}\n        aria-describedby={hint ? `${own}-hint` : undefined}\n        disabled={disabled}\n        onPointerDown={(e) => {\n          if (e.button !== 0 || !e.isPrimary) return;\n          e.currentTarget.setPointerCapture(e.pointerId);\n          grip.current = { x: e.clientX, moved: false };\n        }}\n        onPointerMove={pull}\n        onPointerUp={drop}\n        onPointerCancel={() => {\n          grip.current = null;\n          place(null);\n        }}\n        // Le doigt est traité plus haut. Ce clic-ci vient du clavier ou d'une aide technique.\n        onClick={(e) => e.detail === 0 && void ask(!shown)}\n        className=\"group/switch flex w-full touch-pan-y items-start justify-between gap-8 rounded-(--sr-radius-control) text-start outline-(--sr-mark) outline-offset-4 focus-visible:outline-2 disabled:opacity-45\"\n      >\n        <span className=\"min-w-0\">\n          <span id={`${own}-label`} className=\"block leading-6 font-medium text-(--sr-ink)\">{label}</span>\n          {hint && <span id={`${own}-hint`} className=\"block text-(--sr-ink-2)\">{hint}</span>}\n        </span>\n        {/* En contraste élevé, le fond ne suffit plus : le bord et le bouton prennent les couleurs du système. */}\n        <span\n          ref={track}\n          aria-hidden=\"true\"\n          className=\"relative mt-0.5 h-6 w-11 shrink-0 rounded-full bg-(--sr-edge) outline outline-transparent -outline-offset-1 transition-colors duration-(--sr-dur-base) [--at:0] group-hover/switch:bg-(--sr-ink-3) group-aria-checked/switch:bg-(--sr-mark) group-hover/switch:group-aria-checked/switch:bg-(--sr-mark-hover) group-disabled/switch:bg-(--sr-edge) group-aria-checked/switch:[--at:1] forced-colors:group-aria-checked/switch:bg-[Highlight]\"\n        >\n          {/* Sous le doigt, le bouton s'allonge vers l'autre côté : on sent où il va partir. */}\n          <span className=\"absolute start-[calc(3px+var(--at)*(100%-6px-var(--w)))] top-[3px] h-4.5 w-(--w) rounded-full bg-(--sr-paper) group-aria-checked/switch:bg-(--sr-on-mark) transition-[inset-inline-start,width,background-color] duration-(--sr-dur-base) ease-(--sr-ease-enter) [--w:18px] group-active/switch:[--w:23px] forced-colors:bg-[ButtonText] forced-colors:group-aria-checked/switch:bg-[HighlightText]\">\n            {pending && (\n              <svg viewBox=\"0 0 16 16\" className=\"size-full animate-spin p-0.5 text-(--sr-ink) group-aria-checked/switch:text-(--sr-mark) [animation-play-state:var(--sr-loop)]\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"2\" strokeLinecap=\"round\">\n                <path d=\"M8 2.5A5.5 5.5 0 0 1 13.5 8\" />\n              </svg>\n            )}\n          </span>\n        </span>\n      </button>\n      {name && shown && <input type=\"hidden\" name={name} value=\"on\" disabled={disabled} />}\n      <p role=\"status\" className=\"text-(--sr-bad) empty:sr-only\">{failed ? words.failure : \"\"}</p>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/tick.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/tick.ts",
+      "content": "/**\n * tick : un retour sonore d'une vingtaine de millisecondes, fabriqué par le navigateur. Aucun fichier à charger.\n * Rien ne l'appelle sans un accord explicite : dans tous les composants, le son est coupé par défaut.\n */\nexport type TickKind = \"on\" | \"off\" | \"step\" | \"end\";\n\n/** Hauteur au départ et à l'arrivée, en hertz, puis durée en secondes. */\nconst VOICES: Record<TickKind, [number, number, number]> = {\n  on: [520, 780, 0.028],\n  off: [440, 300, 0.028],\n  step: [900, 700, 0.012],\n  end: [180, 120, 0.05],\n};\nlet context: AudioContext | undefined;\n\nexport function tick(kind: TickKind, volume = 0.05) {\n  if (typeof AudioContext === \"undefined\") return;\n  context ??= new AudioContext();\n  void context.resume();\n  const [from, to, length] = VOICES[kind];\n  const now = context.currentTime;\n  const voice = context.createOscillator();\n  const level = context.createGain();\n  voice.type = \"triangle\";\n  voice.frequency.setValueAtTime(from, now);\n  voice.frequency.exponentialRampToValueAtTime(to, now + length);\n  // Une attaque douce : sans elle, on entend un claquement, pas une touche.\n  level.gain.setValueAtTime(0, now);\n  level.gain.linearRampToValueAtTime(volume, now + 0.003);\n  level.gain.exponentialRampToValueAtTime(0.0001, now + length);\n  voice.connect(level).connect(context.destination);\n  voice.start(now);\n  voice.stop(now + length + 0.02);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-control": "8px",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-loop": "running",
+        "--sr-paper": "#ffffff",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-bad": "#b32d16"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-paper": "#ffffff",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-bad": "#b32d16"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-paper": "#050505",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-mark-hover": "#d2d2d8",
+        "--sr-on-mark": "#050505",
+        "--sr-bad": "#ff8a70"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms",
+          "--sr-loop": "paused"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms",
+        "--sr-loop": "paused"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Choisir et régler",
+    "file": "packages/ui/interactions/toggle-switch.tsx",
+    "export": "ToggleSwitch",
+    "line": "Il attend la réponse, puis l'assume",
+    "when": "Un réglage qui prend effet tout de suite, sans bouton Enregistrer.",
+    "avoid": "Un formulaire que l'on valide à la fin : une case à cocher. Une action, comme envoyer : un bouton.",
+    "weight": {
+      "first": 1.9
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "checked",
+        "type": "boolean",
+        "required": true,
+        "description": "État enregistré."
+      },
+      {
+        "name": "onChange",
+        "type": "(checked: boolean) => void | Promise<void>",
+        "required": true,
+        "description": "Reçoit l'état demandé. Une promesse montre l'attente ; si elle échoue, l'interrupteur revient seul."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Nom du réglage, lu et affiché."
+      },
+      {
+        "name": "hint",
+        "type": "string",
+        "required": false,
+        "description": "Ce que le réglage change, en une phrase. Lue avec le nom."
+      },
+      {
+        "name": "sound",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Un son bref à chaque bascule."
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "description": "Identifiant du bouton."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "Nom du champ dans un formulaire. Allumé, il envoie `on` ; éteint, il n'envoie rien, comme une case à cocher."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": "Visible, mais sans effet."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "LABELS",
+        "code": "const LABELS = { failure: \"Le réglage n’a pas été enregistré.\" };"
+      }
+    ],
+    "usage": "<ToggleSwitch label=\"Relances automatiques\" checked={on} onChange={save} />",
+    "prompt": "Ajoute ToggleSwitch (Sillage Research) à ce projet React 19 et Tailwind v4. Un interrupteur qui se pousse du doigt, attend une vraie réponse, et revient en place si elle est non.\nFichier : packages/ui/interactions/toggle-switch.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/toggle-switch\nImport : import { ToggleSwitch } from \"@/components/sillage/interactions/toggle-switch\"\nProps : checked: boolean; onChange: (checked: boolean) => void | Promise<void>; label: string; hint?: string; sound?: boolean; id?: string; name?: string; disabled?: boolean; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Un réglage qui prend effet tout de suite, sans bouton Enregistrer.\nÀ éviter : Un formulaire que l'on valide à la fin : une case à cocher. Une action, comme envoyer : un bouton.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- sound : false"
+  }
+}

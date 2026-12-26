@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-collapsible-trace-waterfall",
+  "type": "registry:item",
+  "title": "Collapsible Trace Waterfall",
+  "description": "Where the time went, at a glance",
+  "categories": [
+    "demos",
+    "agents"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/trace-waterfall"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "AI and agent interfaces",
+    "file": "packages/demos/15-collapsible-trace-waterfall.json",
+    "component": "trace-waterfall",
+    "inspiration": "affectUI and LangSmith: the waterfall of an agent's calls.",
+    "why": [
+      "Length tells duration: the slow step stands out without reading a figure.",
+      "The critical path isolates the steps you were really waiting for: speeding up the others would do nothing.",
+      "A failure shows by its name, its sign and its word, never by color alone."
+    ],
+    "when": "Understanding a run that was slow, expensive or failed.",
+    "avoid": "Showing a customer what the agent does: Progressive Reasoning Steps is easier to read.",
+    "prompt": "Recreate the “Collapsible Trace Waterfall” gesture with the trace-waterfall component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/trace-waterfall\nWhy it works:\n- Length tells duration: the slow step stands out without reading a figure.\n- The critical path isolates the steps you were really waiting for: speeding up the others would do nothing.\n- A failure shows by its name, its sign and its word, never by color alone.\nUse it for: Understanding a run that was slow, expensive or failed.\nAvoid it for: Showing a customer what the agent does: Progressive Reasoning Steps is easier to read.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

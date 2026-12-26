@@ -1,0 +1,41 @@
+{
+  "title": "Souche",
+  "line": "Le registre des parts, au numéro près",
+  "summary": "Page d’accueil d’un registre d’associés. Une rosace gravée comme un titre ancien se redessine selon les parts de chacun ; on simule une levée de fonds, et la dilution tombe juste jusqu’au numéro de la dernière part.",
+  "group": "finance",
+  "rank": 8,
+  "hero": "editorial",
+  "moods": [
+    "light",
+    "editorial"
+  ],
+  "inspired": {
+    "name": "Carta",
+    "href": "https://carta.com"
+  },
+  "principles": [
+    {
+      "part": "features",
+      "title": "Le registre avant tout le reste",
+      "text": "Seuls les titres de Carta ont pu être lus, sa page étant derrière un contrôle de sécurité. Ils partent du registre des parts, puis en déroulent la suite : levées, évaluations, fonds. Ici aussi, le registre ouvre la page et tout en découle."
+    },
+    {
+      "part": "demo",
+      "title": "Un tour de table, simulé avant de signer",
+      "text": "Carta range les levées parmi ses premiers services. Ici, trois réglages suffisent, et chacun lit sa part avant et après, sans tableur."
+    },
+    {
+      "part": "extra",
+      "title": "Une clause vaut une somme",
+      "text": "L’ordre des opérations change le partage. Ici, la même phrase est placée avant puis après l’investisseur, et l’écart est donné en euros."
+    }
+  ],
+  "mood": "Vert de papier-titre, encre pétrole, un rose de surcharge. Le sérieux d’un guichet, la finesse d’un billet.",
+  "motion": "La gravure tourne très lentement sur elle-même et se retisse quand les parts changent. Le reste est immobile.",
+  "niche": "Registre des parts et levées de fonds",
+  "uses": [
+    "Un registre d’associés ou d’actionnaires",
+    "Un simulateur qui doit tomber juste",
+    "Une page de texte portée par une gravure"
+  ]
+}

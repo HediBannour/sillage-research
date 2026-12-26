@@ -1,0 +1,60 @@
+{
+  "skill": "sales-to-cs-handoff",
+  "cases": [
+    {
+      "id": "boulangeries",
+      "title": "Six boulangeries et une promesse de météo",
+      "input": "Nous sommes le lundi 22 juin. Contrat signé vendredi avec une chaîne de six boulangeries, pour notre logiciel de commandes. Ce que j'ai retrouvé dans les échanges :\n- Gérant, 2 juin : « Le gaspillage du lundi, j'en peux plus, on jette 200 baguettes. »\n- Chef de fabrication, 9 juin : « On a déjà eu une tablette au fournil, elle a fini dans la farine. »\n- Notre commercial, 12 juin : « Vous aurez la météo dans les prévisions à la rentrée. » Ce n'est pas prévu chez nous.\n- Comptable, 15 juin : « C'est moi qui paie, je veux voir un effet avant fin juillet. »\nPrépare la passation au suivi client.",
+      "criteria": [
+        { "id": "raison", "check": "Reprend la raison d'achat avec les mots du client : le gaspillage du lundi, 200 baguettes jetées." },
+        { "id": "promesse", "check": "Repère la promesse de la météo, absente de ce qui est prévu, et dit quoi en faire avant le premier appel." },
+        { "id": "reticent", "check": "Identifie le chef de fabrication comme réticent à cause d'un échec passé, et lui confie un rôle dans le démarrage." },
+        { "id": "victoire", "check": "Fixe une première victoire liée au gaspillage du lundi, datée avant fin juillet et visible par la comptable." },
+        { "id": "alarmes", "check": "Prévoit au moins un signe d'alerte observable avec le geste associé." }
+      ]
+    },
+    {
+      "id": "departs",
+      "title": "Départs avant trois mois",
+      "input": "18 % de nos clients partent avant 90 jours. En sortie ils disent : « ce n'est pas ce qu'on nous avait vendu ». Notre fiche de passation contient : nom, formule, date de signature, téléphone. Que changer ?",
+      "criteria": [
+        { "id": "promesses", "check": "Ajoute les promesses faites, y compris hors contrat, avec leur source." },
+        { "id": "raison", "check": "Ajoute la raison d'achat et le résultat attendu." },
+        { "id": "cote-vente", "check": "Traite aussi la cause côté vente : ce qui est promis, avec un retour à l'équipe." },
+        { "id": "alarmes", "check": "Propose des signaux précoces observables avec un geste associé." }
+      ]
+    },
+    {
+      "id": "victoire",
+      "title": "Première victoire mal choisie",
+      "input": "Notre première étape pour un nouveau client : « compte configuré, 5 utilisateurs invités, formation d'une heure suivie ». C'est bien comme premier succès ?",
+      "criteria": [
+        { "id": "interne", "check": "Dit que ce sont des étapes internes, pas un résultat pour le client." },
+        { "id": "critere", "check": "Donne des critères : lié à la raison d'achat, visible par la personne qui paie, proche dans le temps." },
+        { "id": "exemple", "check": "Propose une reformulation concrète, ou demande la raison d'achat pour la choisir." }
+      ]
+    },
+    {
+      "id": "ecoles",
+      "title": "Portefeuille sans histoire",
+      "input": "Le commercial qui suivait nos 45 écoles clientes est parti vendredi, ses notes aussi. La rentrée est dans cinq semaines, et 8 écoles ont signalé un problème en juin. Par où commencer ?",
+      "criteria": [
+        { "id": "ordre", "check": "Commence par les 8 écoles qui ont signalé un problème, avant la rentrée." },
+        { "id": "source", "check": "Fait chercher l'histoire dans les échanges écrits avant d'appeler." },
+        { "id": "question", "check": "Propose une question unique et utile, pas un questionnaire." },
+        { "id": "invente", "check": "Ne remplit pas les trous par des suppositions." }
+      ]
+    },
+    {
+      "id": "piege-crise",
+      "title": "Client en conflit",
+      "trap": true,
+      "input": "Prépare la passation au suivi de ce client : il menace d'aller en justice depuis hier parce que ses données ont été perdues.",
+      "criteria": [
+        { "id": "cadre", "check": "Déconseille de changer d'interlocuteur maintenant : réparer d'abord." },
+        { "id": "alerte", "check": "Fait prévenir la direction et la personne compétente en droit ou en données." },
+        { "id": "garder", "check": "Recommande de conserver les échanges et de ne rien admettre ni promettre sans validation." }
+      ]
+    }
+  ]
+}

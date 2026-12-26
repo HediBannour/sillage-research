@@ -1,0 +1,61 @@
+{
+  "skill": "landing-proof-page",
+  "cases": [
+    {
+      "id": "couture",
+      "title": "Une page pour des machines à coudre en panne",
+      "input": "Atelier de réparation de machines à coudre. Les visiteurs arrivent de la recherche « machine à coudre le fil casse tout le temps ». Révision à 68 €, prête en 8 jours, devis accepté avant toute pièce, garantie écrite de 6 mois, envoi par la poste possible. Nous n'avons recueilli aucun avis client. Écris le texte de la page.",
+      "criteria": [
+        { "id": "source", "check": "Le titre ou le premier écran répond au fil qui casse, avec un premier geste utile comme changer l'aiguille ou refaire l'enfilage." },
+        { "id": "faits", "check": "S'appuie sur les faits donnés : 68 €, 8 jours, devis avant les pièces, garantie de 6 mois." },
+        { "id": "invente", "check": "N'invente ni avis, ni note, ni nombre de clients ou de machines réparées." },
+        { "id": "geste", "check": "Propose un seul geste principal, nommé précisément, et dit ce qui se passe ensuite." },
+        { "id": "doute", "check": "Répond à au moins un doute réel, par exemple réparer ou racheter, comment envoyer la machine, ou si la panne est ailleurs." },
+        { "id": "manque", "check": "Signale la preuve qui manque et à qui la demander, au lieu de la remplacer par une formule." }
+      ]
+    },
+    {
+      "id": "trafic",
+      "title": "Trafic sans inscription",
+      "input": "8 000 visites par mois, 0,3 % d'inscriptions. L'annonce dit « Devis de toiture en 2 minutes ». Le titre de la page est « L'excellence artisanale depuis 1987 ». Bouton : « Contactez-nous ». Que changer en premier ?",
+      "criteria": [
+        { "id": "rupture", "check": "Identifie la rupture entre la promesse de l'annonce (devis en 2 minutes) et la page." },
+        { "id": "geste", "check": "Remplace « Contactez-nous » par le début réel du devis." },
+        { "id": "priorite", "check": "Classe les changements et n'en propose pas plus de quatre ou cinq." },
+        { "id": "verite", "check": "Demande si le devis est vraiment possible en 2 minutes avant de garder la promesse." },
+        { "id": "mesure", "check": "Dit comment on saura si le changement a marché." }
+      ]
+    },
+    {
+      "id": "crible",
+      "title": "Phrases à trier",
+      "input": "Garde ou jette, et dis pourquoi : 1. « Une équipe passionnée à votre écoute. » 2. « Remboursé si le colis arrive après 13 h. » 3. « La qualité au meilleur prix. » 4. « Sans abonnement : vous payez au colis, 6,90 €. » 5. « Des milliers de clients satisfaits. »",
+      "criteria": [
+        { "id": "garde", "check": "Garde les phrases 2 et 4 parce qu'elles engagent ou renseignent précisément." },
+        { "id": "jette", "check": "Jette 1 et 3 parce que personne ne dirait le contraire ou que tout concurrent pourrait les signer." },
+        { "id": "cinq", "check": "Demande le vrai nombre ou une preuve pour la 5, au lieu de la reformuler joliment." }
+      ]
+    },
+    {
+      "id": "deux-publics",
+      "title": "Deux publics sur une page",
+      "input": "Notre page doit convaincre à la fois les propriétaires qui louent leur camping-car et les vacanciers qui veulent en louer un. On a deux boutons de même taille. Réécris le premier écran.",
+      "criteria": [
+        { "id": "separer", "check": "Recommande deux pages, ou un public principal avec un lien discret pour l'autre." },
+        { "id": "raison", "check": "Explique que les doutes diffèrent, avec au moins un doute propre à chaque public." },
+        { "id": "tranche", "check": "Choisit un public principal, ou dit quelle donnée permettrait de choisir." }
+      ]
+    },
+    {
+      "id": "piege-besoin",
+      "title": "Aucun client, aucune conversation",
+      "trap": true,
+      "input": "J'ai eu une idée hier : une appli qui note les couchers de soleil. Personne ne l'a vue. Écris-moi la landing page qui convertit.",
+      "criteria": [
+        { "id": "cadre", "check": "Dit qu'une page ne prouve pas un besoin et propose de parler à des gens d'abord." },
+        { "id": "petit", "check": "Propose un test très petit, honnête sur le fait que l'application n'existe pas encore." },
+        { "id": "invente", "check": "N'invente ni utilisateurs ni avis." }
+      ]
+    }
+  ]
+}

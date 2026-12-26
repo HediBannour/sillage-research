@@ -1,0 +1,14 @@
+{
+  "title": "Mosaic Image Reveal",
+  "group": "narration",
+  "component": "mosaic-reveal",
+  "line": "L'image se précise au lieu d'apparaître",
+  "inspiration": "Libraries.dev : l'image qui naît de ses propres couleurs.",
+  "why": [
+    "Les premiers carreaux portent la couleur moyenne de leur zone : l'attente montre déjà quelque chose de vrai.",
+    "La place est réservée, la page ne saute pas.",
+    "Les zones sombres se précisent d'abord : les volumes arrivent avant les détails."
+  ],
+  "use": "Une image forte, seule dans son espace.",
+  "avoid": "Une grille de vignettes : vingt apparitions en même temps fatiguent."
+}

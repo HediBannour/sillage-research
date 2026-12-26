@@ -1,0 +1,42 @@
+{
+  "title": "Quantième",
+  "line": "Vos heures libres, écrites dans le fuseau de l’autre",
+  "summary": "Page d’accueil d’un agenda, sous une montre à quantième perpétuel calculée pour de vrai. On choisit ses heures dans la semaine, et la phrase à envoyer s’écrit seule, convertie pour la personne qui attend.",
+  "group": "work",
+  "rank": 7,
+  "hero": "product",
+  "moods": [
+    "light",
+    "minimal",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Notion Calendar",
+    "href": "https://www.notion.com/product/calendar"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "L’objet avant l’interface",
+      "text": "Notion Calendar ouvre sur une icône de calendrier datée et un titre de deux mots. Ici, l’objet est une montre, et son cadran donne vraiment le jour, le mois, le cycle bissextile et la lune."
+    },
+    {
+      "part": "demo",
+      "title": "Donner ses disponibilités sans quitter l’agenda",
+      "text": "Une de ses cases montre la prise de rendez-vous intégrée, une autre les fuseaux. Ici, les deux tiennent dans une phrase qui suit les heures que l’on choisit."
+    },
+    {
+      "part": "faq",
+      "title": "Du rouge pour aujourd’hui, et rien d’autre",
+      "text": "Sur sa page grise et blanche, le rouge désigne le jour. Ici, il habille le bracelet, la trotteuse et les heures choisies, et tout le reste est noir."
+    }
+  ],
+  "mood": "Une affiche d’horloger : blanc, noir, un bracelet rouge qui traverse la page, des lettres sans fantaisie.",
+  "motion": "Les aiguilles des compteurs vont chercher la date choisie, toujours en avant. La trotteuse bat la seconde.",
+  "niche": "Agenda et prise de rendez-vous",
+  "uses": [
+    "Un agenda ou un outil de réservation",
+    "Un produit pour équipes réparties sur plusieurs fuseaux",
+    "Un objet précis à présenter seul"
+  ]
+}

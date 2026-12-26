@@ -1,0 +1,30 @@
+node_modules
+dist
+*.log
+.DS_Store
+.env
+.env.*
+!.env.example
+.dev.vars
+.wrangler
+.cache
+.vite
+.idea
+.vscode
+*.tsbuildinfo
+
+# Le bilan du dernier contrôle, réécrit par « pnpm check »
+docs/STATUS.json
+
+# Données du site, recréées par « pnpm catalog »
+apps/showcase/src/generated
+apps/showcase/public/craft
+apps/showcase/public/en
+apps/showcase/public/llms
+apps/showcase/public/llms.txt
+apps/showcase/public/registry
+apps/showcase/public/llms-full.txt
+apps/showcase/public/LICENSE.txt
+apps/showcase/public/THIRD_PARTY_LICENSES.txt
+apps/showcase/public/GPL-3.0.txt
+__pycache__/

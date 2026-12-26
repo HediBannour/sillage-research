@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-smart-tag-token-input",
+  "type": "registry:item",
+  "title": "Smart Tag Token Input",
+  "description": "A pasted list becomes tags",
+  "categories": [
+    "demos",
+    "saisie"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/tag-token-input"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Selection and touch input",
+    "file": "packages/demos/11-smart-tag-token-input.json",
+    "component": "tag-token-input",
+    "inspiration": "Slack and Gmail: the recipients field.",
+    "why": [
+      "A list pasted from a spreadsheet or an email creates one tag per value.",
+      "A badly written address stays visible and can be fixed, it does not disappear.",
+      "Backspace points first, removes second: nothing lost by reflex."
+    ],
+    "when": "Recipients, keywords, members: several short values in one field.",
+    "avoid": "A single value expected, or sentences.",
+    "prompt": "Recreate the “Smart Tag Token Input” gesture with the tag-token-input component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/tag-token-input\nWhy it works:\n- A list pasted from a spreadsheet or an email creates one tag per value.\n- A badly written address stays visible and can be fixed, it does not disappear.\n- Backspace points first, removes second: nothing lost by reflex.\nUse it for: Recipients, keywords, members: several short values in one field.\nAvoid it for: A single value expected, or sentences.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

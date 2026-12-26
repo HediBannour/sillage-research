@@ -1,0 +1,16 @@
+{
+  "title": "Terminal Session",
+  "summary": "Les commandes lancées par un agent, avec leur sortie en couleurs, leur durée et leur verdict.",
+  "line": "La réussite se replie, l'échec reste ouvert",
+  "group": "travail",
+  "rank": 34,
+  "span": 2,
+  "tags": ["texte", "attente", "statut", "clavier"],
+  "when": "Un agent travaille dans un terminal et une personne doit suivre, comprendre un échec ou relancer.",
+  "avoid": "Un vrai terminal, avec vim ou top dedans : il faut un émulateur complet. Un journal de service : Log Stream.",
+  "detail": "Les couleurs de la commande deviennent celles de votre page, donc elles se lisent en clair comme en sombre. Une barre de progression ne laisse que son dernier état. La commande reste en haut pendant que l'on parcourt sa sortie.",
+  "a11y": "Le verdict est écrit, pas seulement coloré, et annoncé à la fin. Une commande réussie garde ses dernières lignes, un échec en garde quatre fois plus.",
+  "keyboard": [["↑ ↓", "Rappeler une commande"], ["Entrée", "Lancer"], ["Ctrl + C", "Arrêter la commande en cours"]],
+  "usage": "<TerminalSession label=\"Terminal de l'agent\" runs={runs} onRun={run} onStop={stop} className=\"h-96\" />",
+  "mini": { "width": 690, "zoom": 1 }
+}

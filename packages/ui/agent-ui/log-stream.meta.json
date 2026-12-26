@@ -1,0 +1,14 @@
+{
+  "title": "Log Stream",
+  "summary": "Un journal qui défile tout seul, et qui s'arrête net dès que l'on remonte lire.",
+  "line": "Il suit, sauf quand on lit",
+  "group": "travail",
+  "rank": 60,
+  "tags": ["defilement", "liste", "texte", "clavier"],
+  "when": "Suivre un déploiement, un agent en arrière-plan, une API en direct.",
+  "avoid": "Expliquer une exécution à quelqu'un : Trace Waterfall ou Reasoning Steps. Un journal de plusieurs millions de lignes.",
+  "detail": "Remonter d'un cran suffit à tenir la page, et le bouton compte ce qui arrive pendant ce temps. Quarante lignes identiques n'en font qu'une, avec son nombre.",
+  "a11y": "Le direct n'est pas lu ligne à ligne, ce serait inaudible : on le parcourt. Les alertes et les erreurs sont nommées, pas seulement colorées.",
+  "usage": "<LogStream label=\"Déploiement\" lines={lines} className=\"h-80\" />",
+  "mini": { "width": 520 }
+}

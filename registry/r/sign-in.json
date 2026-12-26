@@ -1,0 +1,187 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sign-in",
+  "type": "registry:component",
+  "title": "Sign In",
+  "description": "Entrer sans mot de passe : une adresse, un code reçu, ou la clé d'accès de l'appareil. La page ne dit jamais si un compte existe.",
+  "categories": [
+    "interactions",
+    "formulaire",
+    "clavier",
+    "attente"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/sign-in.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/sign-in.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useImperativeHandle, useRef, useState, type ComponentProps, type FormEvent, type ReactNode } from \"react\";\n\n/** Rien : c'est bon. Une phrase : pourquoi c'est non, écrite pour la personne. Une promesse refusée : une panne, dite avec les mots de la pièce. */\ntype Answer = Promise<void> | Promise<string | undefined>;\n\nexport interface SignInProps extends Omit<ComponentProps<\"section\">, \"aria-labelledby\" | \"children\" | \"title\"> {\n  /** Titre : « Entrer chez Caldera ». */\n  title: string;\n  /** Sous le titre : ce qui attend de l'autre côté, ou pour qui c'est. */\n  children?: ReactNode;\n  /** Envoie un code à cette adresse. Répondez pareil que le compte existe ou non : la page ne doit pas dire qui est client. */\n  onEmail: (email: string) => Answer;\n  /** Vérifie le code. Bon : c'est à vous d'ouvrir la suite. */\n  onCode: (code: string, email: string) => Answer;\n  /** Entre avec une clé d'accès de l'appareil. Sans cette fonction, rien n'est proposé. */\n  onPasskey?: () => Answer;\n  /** L'entrée de l'entreprise : « Entrer avec votre entreprise ». */\n  providers?: readonly { id: string; label: string }[];\n  /** Reçoit l'entrée choisie. À vous d'ouvrir la page de connexion de l'entreprise. */\n  onProvider?: (id: string) => unknown;\n  /** Adresse déjà connue sur cet appareil. */\n  defaultEmail?: string;\n  /**\n   * Nombre de chiffres du code.\n   * @default 6\n   */\n  digits?: number;\n  /**\n   * Secondes avant de pouvoir redemander un code.\n   * @default 30\n   */\n  resendAfter?: number;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  email: \"Adresse mail\",\n  next: \"Recevoir un code\",\n  passkey: \"Entrer avec cet appareil\",\n  or: \"ou\",\n  invalid: \"Il manque une partie de l’adresse\\u00a0: elle s’écrit nom@exemple.fr.\",\n  sent: (email: string) => `Si un compte existe pour ${email}, un code vient de partir.`,\n  code: (digits: number) => `Code à ${digits} chiffres`,\n  change: \"Changer d’adresse\",\n  verify: \"Entrer\",\n  resend: \"Renvoyer un code\",\n  wait: (seconds: number) => `Renvoyer dans ${seconds} s`,\n  again: \"Un nouveau code vient de partir. L’ancien ne marche plus.\",\n  spam: \"Rien reçu\\u00a0? Regardez dans les indésirables.\",\n  working: \"Un instant…\",\n  failed: \"Nous n’avons pas pu joindre le serveur. Réessayez.\",\n};\n\nconst FOCUS = \"outline-(--sr-mark) outline-offset-2 focus-visible:outline-2\";\nconst FIELD = `h-11 w-full rounded-(--sr-radius-control) border bg-(--sr-card) px-3 pointer-coarse:text-(length:--sr-text-base)/[1.55] ${FOCUS}`;\nconst LINK = \"underline decoration-(--sr-edge) underline-offset-4 hover:decoration-current\";\nconst BUTTON = `inline-flex min-h-11 w-full items-center justify-center rounded-(--sr-radius-control) px-4 font-medium disabled:opacity-60 ${FOCUS}`;\n\n/** Entrer sans mot de passe : une adresse, un code, et rien à retenir. La page ne dit jamais si un compte existe. */\nexport function SignIn({ title, children, onEmail, onCode, onPasskey, providers = [], onProvider, defaultEmail = \"\", digits = 6, resendAfter = 30, labels, className = \"\", ref, ...rest }: SignInProps) {\n  const words = { ...LABELS, ...labels };\n  const id = useId();\n  const root = useRef<HTMLElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLElement, []);\n  const field = useRef<HTMLInputElement>(null);\n  const alive = useRef(true);\n  const [email, setEmail] = useState(defaultEmail);\n  const [code, setCode] = useState(\"\");\n  const [step, setStep] = useState<\"email\" | \"code\">(\"email\");\n  /** Le bouton pressé, tant que sa réponse n'est pas là. */\n  const [busy, setBusy] = useState<string | null>(null);\n  const [problem, setProblem] = useState(\"\");\n  const [note, setNote] = useState(\"\");\n  const [left, setLeft] = useState(0);\n  useEffect(() => {\n    alive.current = true;\n    return () => void (alive.current = false);\n  }, []);\n  useEffect(() => {\n    if (left <= 0) return;\n    const timer = setTimeout(() => setLeft(left - 1), 1000);\n    return () => clearTimeout(timer);\n  }, [left]);\n  // Une étape demandée par la personne : le focus y arrive avec elle. Au chargement de la page, il ne bouge pas.\n  const moved = useRef(false);\n  useEffect(() => {\n    if (moved.current) field.current?.focus();\n  }, [step]);\n\n  /** Attend la réponse. Rend vrai si c'est bon ; sinon dit pourquoi, et la saisie reste. */\n  const ask = async (name: string, work: () => unknown) => {\n    if (busy) return false;\n    setBusy(name);\n    setProblem(\"\");\n    setNote(\"\");\n    let said: unknown = words.failed;\n    try {\n      said = await work();\n    } catch {\n      // La cause technique n'aide pas la personne : elle reste dans vos journaux.\n    }\n    if (!alive.current) return false;\n    setBusy(null);\n    if (typeof said !== \"string\") return true;\n    setProblem(said);\n    return false;\n  };\n  const start = async (event: FormEvent) => {\n    event.preventDefault();\n    const to = email.trim();\n    if (!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(to)) {\n      setProblem(words.invalid);\n      field.current?.focus();\n      return;\n    }\n    if (!(await ask(\"email\", () => onEmail(to)))) return;\n    setEmail(to);\n    setCode(\"\");\n    setLeft(resendAfter);\n    moved.current = true;\n    setStep(\"code\");\n  };\n  const verify = async (whole: string) => {\n    if (whole.length !== digits || (await ask(\"code\", () => onCode(whole, email)))) return;\n    // Refusé : le code est sélectionné, la frappe suivante le remplace.\n    requestAnimationFrame(() => {\n      field.current?.focus();\n      field.current?.select();\n    });\n  };\n  const resend = async () => {\n    if (left > 0 || !(await ask(\"resend\", () => onEmail(email)))) return;\n    setLeft(resendAfter);\n    setCode(\"\");\n    setNote(words.again);\n    field.current?.focus();\n  };\n\n  const help = `${id}-help`;\n  return (\n    <section {...rest} ref={root} aria-labelledby={`${id}-title`} aria-busy={busy !== null || undefined} className={`[:where(&)]:w-full text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`}>\n      <h3 id={`${id}-title`} className=\"text-(length:--sr-text-xl)/[1.2] font-medium text-balance\">{title}</h3>\n      {children && <div className=\"mt-1.5 text-(--sr-ink-2)\">{children}</div>}\n\n      {step === \"email\" ? (\n        <>\n          <form noValidate onSubmit={(e) => void start(e)} className=\"mt-6\">\n            <label htmlFor={`${id}-email`} className=\"mb-2 block font-medium\">{words.email}</label>\n            <input\n              ref={field}\n              id={`${id}-email`}\n              type=\"email\"\n              name=\"email\"\n              dir=\"ltr\"\n              // « webauthn » : l'appareil propose sa clé d'accès dans la liste des adresses.\n              autoComplete={onPasskey ? \"username webauthn\" : \"username\"}\n              autoCapitalize=\"none\"\n              spellCheck={false}\n              required\n              value={email}\n              onChange={(e) => {\n                setEmail(e.target.value);\n                setProblem(\"\");\n              }}\n              aria-invalid={problem === words.invalid || undefined}\n              aria-describedby={help}\n              className={`${FIELD} rtl:text-right ${problem === words.invalid ? \"border-(--sr-bad)\" : \"border-(--sr-edge)\"}`}\n            />\n            <p id={help} role=\"alert\" className=\"mt-1.5 min-h-5 text-(length:--sr-text-xs)/[1.4] leading-5 text-(--sr-bad)\">{problem}</p>\n            <button type=\"submit\" disabled={busy !== null} className={`${BUTTON} mt-2 bg-(--sr-mark) text-(--sr-on-mark) hover:bg-(--sr-mark-hover)`}>{busy === \"email\" ? words.working : words.next}</button>\n          </form>\n          {(onPasskey || providers.length > 0) && (\n            <>\n              <p className=\"my-5 flex items-center gap-3 text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-2) before:h-px before:flex-1 before:bg-(--sr-rule) after:h-px after:flex-1 after:bg-(--sr-rule)\">{words.or}</p>\n              <div className=\"grid gap-2\">\n                {onPasskey && (\n                  <button type=\"button\" disabled={busy !== null} onClick={() => void ask(\"passkey\", onPasskey)} className={`${BUTTON} gap-2.5 border border-(--sr-edge) hover:bg-(--sr-lift)`}>\n                    <svg viewBox=\"0 0 16 16\" className=\"size-4\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.4\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n                      <circle cx=\"5.6\" cy=\"5.4\" r=\"2.9\" />\n                      <path d=\"M1.2 13.8c.2-2.7 2-4.4 4.4-4.4 1 0 1.9.3 2.6.8M12 6.4a2 2 0 0 1 .8 3.8v3.6l-1 .9-.9-1 .7-.8-.7-.9.6-.7v-1.1a2 2 0 0 1 .5-3.8Z\" />\n                    </svg>\n                    {busy === \"passkey\" ? words.working : words.passkey}\n                  </button>\n                )}\n                {providers.map((one) => (\n                  <button key={one.id} type=\"button\" disabled={busy !== null} onClick={() => void ask(one.id, () => onProvider?.(one.id))} className={`${BUTTON} border border-(--sr-edge) hover:bg-(--sr-lift)`}>\n                    {busy === one.id ? words.working : one.label}\n                  </button>\n                ))}\n              </div>\n            </>\n          )}\n        </>\n      ) : (\n        <form\n          noValidate\n          onSubmit={(e) => {\n            e.preventDefault();\n            void verify(code);\n          }}\n          className=\"mt-6 [transition:opacity_var(--sr-dur-base),translate_var(--sr-dur-base)_var(--sr-ease-enter)] starting:translate-x-(--sr-shift-3) starting:opacity-0 rtl:starting:-translate-x-(--sr-shift-3)\"\n        >\n          <p className=\"wrap-anywhere text-(--sr-ink-2)\">\n            {words.sent(email)}{\" \"}\n            <button\n              type=\"button\"\n              disabled={busy !== null}\n              onClick={() => {\n                setProblem(\"\");\n                setNote(\"\");\n                setStep(\"email\");\n              }}\n              className={`rounded-(--sr-radius-inner) py-1 text-(--sr-ink) ${LINK} ${FOCUS}`}\n            >\n              {words.change}\n            </button>\n          </p>\n          <label htmlFor={`${id}-code`} className=\"mt-5 mb-2 block font-medium\">{words.code(digits)}</label>\n          <input\n            ref={field}\n            id={`${id}-code`}\n            dir=\"ltr\"\n            inputMode=\"numeric\"\n            autoComplete=\"one-time-code\"\n            value={code}\n            aria-describedby={help}\n            aria-invalid={problem ? true : undefined}\n            readOnly={busy === \"code\"}\n            // « 482 913 » ou « Votre code : 482913 » : seuls les chiffres comptent. Complet, il part tout seul.\n            onChange={(e) => {\n              const next = e.target.value.replace(/\\D/g, \"\").slice(0, digits);\n              setCode(next);\n              setProblem(\"\");\n              if (next.length === digits && next !== code) void verify(next);\n            }}\n            className={`${FIELD} text-center font-(family-name:--sr-font-code) text-(length:--sr-text-lg)/[1.4] tracking-[0.4em] indent-[0.4em] tabular-nums pointer-coarse:text-(length:--sr-text-lg)/[1.4]! ${problem ? \"border-(--sr-bad)\" : \"border-(--sr-edge)\"}`}\n          />\n          <p id={help} role=\"alert\" className=\"mt-1.5 min-h-5 text-(length:--sr-text-xs)/[1.4] leading-5 text-(--sr-bad)\">{problem}</p>\n          <button type=\"submit\" disabled={busy !== null || code.length !== digits} className={`${BUTTON} mt-2 bg-(--sr-mark) text-(--sr-on-mark) hover:bg-(--sr-mark-hover)`}>{busy === \"code\" ? words.working : words.verify}</button>\n          <p className=\"mt-4 text-(--sr-ink-2)\">\n            {words.spam}{\" \"}\n            <button type=\"button\" aria-disabled={left > 0 || busy !== null} onClick={() => void resend()} className={`rounded-(--sr-radius-inner) py-1 tabular-nums ${left > 0 ? \"cursor-default\" : `text-(--sr-ink) ${LINK}`} ${FOCUS}`}>\n              {left > 0 ? words.wait(left) : words.resend}\n            </button>\n          </p>\n        </form>\n      )}\n      <p role=\"status\" className=\"mt-2 text-(--sr-ink-2) empty:sr-only\">{note}</p>\n    </section>\n  );\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-font-code": "var(--font-mono, ui-monospace, monospace)",
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-text-lg": "1.1875rem",
+        "--sr-text-xl": "1.5rem",
+        "--sr-radius-inner": "4px",
+        "--sr-radius-control": "8px",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-shift-3": "16px",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-bad": "#b32d16"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-bad": "#b32d16"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-mark-hover": "#d2d2d8",
+        "--sr-on-mark": "#050505",
+        "--sr-bad": "#ff8a70"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms",
+          "--sr-shift-3": "0px"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms",
+        "--sr-shift-3": "0px"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Accueillir",
+    "file": "packages/ui/interactions/sign-in.tsx",
+    "export": "SignIn",
+    "line": "Une adresse, un code, rien à retenir",
+    "when": "L'entrée d'une application, pour un compte existant comme pour un nouveau : c'est le même geste.",
+    "avoid": "Confirmer un paiement ou une action sensible : redemander un code à ce moment-là, avec OTP Input. Votre fournisseur d'identité a déjà sa page : envoyez-y directement.",
+    "weight": {
+      "first": 2.6
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "description": "Titre : « Entrer chez Caldera »."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Sous le titre : ce qui attend de l'autre côté, ou pour qui c'est."
+      },
+      {
+        "name": "onEmail",
+        "type": "(email: string) => Answer",
+        "required": true,
+        "description": "Envoie un code à cette adresse. Répondez pareil que le compte existe ou non : la page ne doit pas dire qui est client."
+      },
+      {
+        "name": "onCode",
+        "type": "(code: string, email: string) => Answer",
+        "required": true,
+        "description": "Vérifie le code. Bon : c'est à vous d'ouvrir la suite."
+      },
+      {
+        "name": "onPasskey",
+        "type": "() => Answer",
+        "required": false,
+        "description": "Entre avec une clé d'accès de l'appareil. Sans cette fonction, rien n'est proposé."
+      },
+      {
+        "name": "providers",
+        "type": "readonly { id: string; label: string }[]",
+        "required": false,
+        "description": "L'entrée de l'entreprise : « Entrer avec votre entreprise »."
+      },
+      {
+        "name": "onProvider",
+        "type": "(id: string) => unknown",
+        "required": false,
+        "description": "Reçoit l'entrée choisie. À vous d'ouvrir la page de connexion de l'entreprise."
+      },
+      {
+        "name": "defaultEmail",
+        "type": "string",
+        "required": false,
+        "description": "Adresse déjà connue sur cet appareil."
+      },
+      {
+        "name": "digits",
+        "type": "number",
+        "required": false,
+        "default": "6",
+        "description": "Nombre de chiffres du code."
+      },
+      {
+        "name": "resendAfter",
+        "type": "number",
+        "required": false,
+        "default": "30",
+        "description": "Secondes avant de pouvoir redemander un code."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "Answer",
+        "code": "type Answer = Promise<void> | Promise<string | undefined>;"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  email: \"Adresse mail\",\n  next: \"Recevoir un code\",\n  passkey: \"Entrer avec cet appareil\",\n  or: \"ou\",\n  invalid: \"Il manque une partie de l’adresse\\u00a0: elle s’écrit nom@exemple.fr.\",\n  sent: (email: string) => `Si un compte existe pour ${email}, un code vient de partir.`,\n  code: (digits: number) => `Code à ${digits} chiffres`,\n  change: \"Changer d’adresse\",\n  verify: \"Entrer\",\n  resend: \"Renvoyer un code\",\n  wait: (seconds: number) => `Renvoyer dans ${seconds} s`,\n  again: \"Un nouveau code vient de partir. L’ancien ne marche plus.\",\n  spam: \"Rien reçu\\u00a0? Regardez dans les indésirables.\",\n  working: \"Un instant…\",\n  failed: \"Nous n’avons pas pu joindre le serveur. Réessayez.\",\n};"
+      }
+    ],
+    "usage": "<SignIn title=\"Entrer chez Caldera\" onEmail={sendCode} onCode={verify} onPasskey={usePasskey} />",
+    "prompt": "Ajoute SignIn (Sillage Research) à ce projet React 19 et Tailwind v4. Entrer sans mot de passe : une adresse, un code reçu, ou la clé d'accès de l'appareil. La page ne dit jamais si un compte existe.\nFichier : packages/ui/interactions/sign-in.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/sign-in\nImport : import { SignIn } from \"@/components/sillage/interactions/sign-in\"\nProps : title: string; children?: ReactNode; onEmail: (email: string) => Answer; onCode: (code: string, email: string) => Answer; onPasskey?: () => Answer; providers?: readonly { id: string; label: string }[]; onProvider?: (id: string) => unknown; defaultEmail?: string; digits?: number; resendAfter?: number; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : L'entrée d'une application, pour un compte existant comme pour un nouveau : c'est le même geste.\nÀ éviter : Confirmer un paiement ou une action sensible : redemander un code à ce moment-là, avec OTP Input. Votre fournisseur d'identité a déjà sa page : envoyez-y directement.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- digits : 6\n- resendAfter : 30"
+  }
+}

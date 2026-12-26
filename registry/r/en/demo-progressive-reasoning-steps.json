@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-progressive-reasoning-steps",
+  "type": "registry:item",
+  "title": "Progressive Reasoning Steps",
+  "description": "One line that moves on, one detail that opens",
+  "categories": [
+    "demos",
+    "agents"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/reasoning-steps"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "AI and agent interfaces",
+    "file": "packages/demos/17-progressive-reasoning-steps.json",
+    "component": "reasoning-steps",
+    "inspiration": "ChatGPT and Gemini: what the model does during the wait.",
+    "why": [
+      "One step replaces the other in the same place: the answer does not slide down while you read.",
+      "The wait has content, so it feels shorter and makes sense.",
+      "At the end, everything is summed up in one line you can reopen."
+    ],
+    "when": "An answer of more than three seconds, that goes through several searches.",
+    "avoid": "A one-second wait: the indicator would only flicker.",
+    "prompt": "Recreate the “Progressive Reasoning Steps” gesture with the reasoning-steps component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/reasoning-steps\nWhy it works:\n- One step replaces the other in the same place: the answer does not slide down while you read.\n- The wait has content, so it feels shorter and makes sense.\n- At the end, everything is summed up in one line you can reopen.\nUse it for: An answer of more than three seconds, that goes through several searches.\nAvoid it for: A one-second wait: the indicator would only flicker.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

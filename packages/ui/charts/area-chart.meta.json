@@ -1,0 +1,16 @@
+{
+  "title": "Area Chart",
+  "summary": "Une évolution, et une question que l'on pose en glissant : combien, entre ici et là ?",
+  "line": "On glisse, il additionne",
+  "group": "suivre",
+  "rank": 10,
+  "span": 2,
+  "tags": ["mesure", "geste", "clavier"],
+  "when": "Une quantité qui s'accumule dans le temps, dont on veut le total sur une période libre.",
+  "avoid": "Un taux ou un prix : l'aire laisserait croire qu'elle s'additionne. Plusieurs séries : Line Chart.",
+  "detail": "Choisir une période se fait sur le dessin, pas dans un calendrier. Le grand chiffre devient celui de la sélection, et un simple clic la retire.",
+  "a11y": "Les flèches lisent chaque point. Avec Maj, elles étendent une période, et son total est annoncé.",
+  "keyboard": [["← →", "Mesure précédente, suivante"], ["Maj + ← →", "Choisir une période"], ["Échap", "Tout reprendre"]],
+  "usage": "<AreaChart title=\"Visites\" data={days} measure=\"sum\" />",
+  "mini": { "width": 690, "zoom": 1 }
+}

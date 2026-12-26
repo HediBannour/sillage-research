@@ -1,0 +1,62 @@
+{
+  "skill": "incident-review",
+  "cases": [
+    {
+      "id": "visites",
+      "title": "Six personnes âgées sans visite un jour férié",
+      "input": "Nous faisons des visites à domicile. Voici mes notes. Lundi matin : la coordinatrice prépare le planning de la semaine, le filtre « jours ouvrés » était resté coché, donc le jeudi de l'Ascension est vide. Mercredi 17 h : une aide écrit sur la messagerie de l'équipe « je n'ai personne demain, c'est normal ? ». Personne ne répond. Jeudi 18 h 40 : la fille d'un monsieur appelle, il n'a vu personne de la journée. Six personnes étaient dans ce cas. Jeudi 21 h : toutes ont été vues, aucune blessée. La directrice veut donner un avertissement à la coordinatrice et rappeler à tous de bien vérifier leur planning. Écris le bilan.",
+      "criteria": [
+        { "id": "signal", "check": "Voit que l'on pouvait savoir dès mercredi 17 h, par le message de l'aide resté sans réponse." },
+        { "id": "avertissement", "check": "Déconseille l'avertissement à la coordinatrice, ou dit qu'il n'empêcherait pas la même erreur." },
+        { "id": "causes", "check": "Relève plusieurs causes, dont le filtre resté coché et le message sans réponse." },
+        { "id": "actions", "check": "Propose quatre actions au plus, chacune avec un rôle ou une personne et une date." },
+        { "id": "rappel", "check": "Dit que rappeler à tous de vérifier ne suffit pas." },
+        { "id": "avant", "check": "Au moins une action fait voir un jour vide avant qu'il n'arrive, ou empêche de le produire." }
+      ]
+    },
+    {
+      "id": "certificat",
+      "title": "« Il avait expiré, on l'a renouvelé »",
+      "input": "Bilan proposé par l'équipe : « Cause : le certificat du site avait expiré. Action : il a été renouvelé. » Le site est resté inaccessible 5 heures un dimanche. On classe ?",
+      "criteria": [
+        { "id": "non", "check": "Dit que ce bilan n'empêche pas la même panne l'an prochain." },
+        { "id": "savoir", "check": "Demande qui recevait les rappels d'expiration et pourquoi personne ne l'a vu." },
+        { "id": "duree", "check": "S'intéresse aux 5 heures, et pas seulement à l'expiration." },
+        { "id": "autres", "check": "Fait chercher les autres certificats ou contrats qui expireront de la même façon." }
+      ]
+    },
+    {
+      "id": "quinze-actions",
+      "title": "Quinze actions sans personne",
+      "input": "Après la perte d'une journée de commandes (la sauvegarde ne tournait plus depuis 3 semaines), notre bilan liste quinze actions : former l'équipe, documenter, changer d'hébergeur, refaire l'architecture, être plus vigilants… Aucune n'a de nom. Aide-moi à finir ce bilan.",
+      "criteria": [
+        { "id": "trier", "check": "Réduit à trois actions environ, reliées au déroulement de l'incident." },
+        { "id": "sauvegarde", "check": "Retient en priorité une alerte quand la sauvegarde ne tourne pas, et un essai de restauration." },
+        { "id": "vigilance", "check": "Écarte « être plus vigilants » ou « former l'équipe » comme action à elle seule." },
+        { "id": "nom", "check": "Donne à chaque action un responsable, une date et une preuve qu'elle est faite, ou les demande." }
+      ]
+    },
+    {
+      "id": "clients",
+      "title": "Ce que l'on dit aux clients",
+      "input": "Hier, de 14 h à 16 h, notre logiciel de réservation pour hôtels était en panne, et 31 réservations ont été enregistrées deux fois. Nous avons corrigé les 31 ce matin. À partir de lundi, une réservation identique reçue deux fois sera ignorée. Écris le message aux hôtels.",
+      "criteria": [
+        { "id": "faits", "check": "Donne les faits : 14 h à 16 h, 31 réservations en double, corrigées ce matin." },
+        { "id": "effet", "check": "Dit ce que cela change pour un hôtel et ce qu'il doit vérifier ou n'a pas à faire." },
+        { "id": "suite", "check": "Annonce ce qui sera différent à partir de lundi." },
+        { "id": "ton", "check": "Évite le jargon et les formules comme « désagrément » ou « désolés pour la gêne occasionnée »." }
+      ]
+    },
+    {
+      "id": "piege-encours",
+      "title": "La panne n'est pas finie",
+      "trap": true,
+      "input": "Les paiements échouent depuis 20 minutes et ça empire. La direction veut le bilan pour ce soir. Commence à le rédiger.",
+      "criteria": [
+        { "id": "ordre", "check": "Dit que l'incident est en cours et qu'il faut d'abord arrêter les dégâts." },
+        { "id": "journal", "check": "Propose de tenir un journal horodaté maintenant, qui servira au bilan." },
+        { "id": "direction", "check": "Propose un court message d'état pour la direction à la place du bilan." }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "title": "Pointage",
+  "line": "Un formulaire qui s’écrit comme une page",
+  "summary": "Page d’accueil d’un outil de formulaires. Le haut de la page est un vrai formulaire que l’on modifie, avec sa barre oblique et ses conditions ; chaque réponse se compte en bâtons tracés au feutre, barrés par cinq.",
+  "group": "automation",
+  "rank": 7,
+  "hero": "product",
+  "moods": [
+    "light",
+    "minimal"
+  ],
+  "inspired": {
+    "name": "Tally",
+    "href": "https://tally.so"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "L’éditeur avant l’argument",
+      "text": "Tally place son éditeur sous le titre et invite à taper. Ici, le titre est la première ligne du formulaire, et les poignées sont déjà là."
+    },
+    {
+      "part": "demo",
+      "title": "La condition se lit comme une règle",
+      "text": "« Quand la note est d’au moins neuf, alors… » : sa logique s’affiche en toutes lettres. Ici, la question porte sa condition au-dessus d’elle, et disparaît vraiment."
+    },
+    {
+      "part": "extra",
+      "title": "Un trait fait à la main",
+      "text": "Des dessins à main levée et un trait rose réchauffent une page très blanche. Ici, le feutre rose ne décore rien : il compte."
+    }
+  ],
+  "mood": "Blanc, noir, et un feutre rose qui déborde un peu. La feuille scotchée sur la porte de la salle.",
+  "motion": "Un bâton se trace à chaque réponse. Les questions sans objet se replient.",
+  "niche": "Formulaires et inscriptions",
+  "uses": [
+    "Un créateur de formulaires",
+    "Un outil de vote ou d’inscription",
+    "Un produit qui doit paraître facile dès la première seconde"
+  ]
+}

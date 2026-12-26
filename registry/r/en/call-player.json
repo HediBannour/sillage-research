@@ -1,0 +1,193 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "call-player",
+  "type": "registry:component",
+  "title": "Call Player",
+  "description": "A voice agent call, heard and read at the same time, with one track per voice and the waits that ran too long.",
+  "categories": [
+    "agent-ui",
+    "son",
+    "texte",
+    "mesure",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/agent-ui/call-player.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/agent-ui/call-player.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useImperativeHandle, useRef, useState, type ComponentProps, type KeyboardEvent, type PointerEvent } from \"react\";\nimport { INKED, percentIn } from \"@/lib/sillage/plot\";\n\nexport interface CallTurn {\n  /** Who is speaking. */\n  by: \"agent\" | \"caller\";\n  /** Start and end, in seconds from the beginning of the call. */\n  start: number;\n  end: number;\n  text: string;\n  /** Start of each word, in seconds, if the transcript gives them. Otherwise, they are spread according to their length. */\n  words?: readonly number[];\n}\nexport interface CallEvent {\n  at: number;\n  /** What the agent did: “Calendar checked”. */\n  label: string;\n}\n\nexport interface CallPlayerProps extends Omit<ComponentProps<\"section\">, \"aria-label\" | \"children\"> {\n  /** Address of the recording. */\n  src?: string;\n  /** Length of the call, in seconds. */\n  duration: number;\n  /** The turns to speak, in order. */\n  turns: readonly CallTurn[];\n  /** What the agent did during the call: a tool, a transfer. */\n  events?: readonly CallEvent[];\n  /** Name of the call. */\n  label: string;\n  /** The two voices: the agent, then the person. */\n  names?: readonly [agent: string, caller: string];\n  /**\n   * Beyond this silence before answering, in seconds, the wait shows on the track.\n   * @default 2\n   */\n  slow?: number;\n  /** @default \"en-US\" */\n  locale?: string;\n  /** Interface texts. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  play: \"Play\",\n  pause: \"Pause\",\n  track: \"Seek through the call\",\n  speed: (rate: string) => `Speed ${rate}`,\n  skip: \"Skip silences\",\n  waited: (seconds: string) => `${seconds} s wait`,\n  from: (time: string) => `Play from ${time}`,\n  transcript: \"Transcript\",\n  failed: \"The recording will not load. You can still read the transcript.\",\n  now: \"Back to the current line\",\n};\nconst RATES = [1, 1.25, 1.5, 2];\nconst clock = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, \"0\")}`;\n\nexport interface Wait {\n  from: number;\n  to: number;\n}\n/** The agent's answers that kept people waiting more than `slow` seconds. */\nexport function waitsOf(turns: readonly CallTurn[], slow: number): Wait[] {\n  return turns.flatMap((turn, i) => {\n    const before = turns[i - 1];\n    return turn.by === \"agent\" && before?.by === \"caller\" && turn.start - before.end >= slow ? [{ from: before.end, to: turn.start }] : [];\n  });\n}\n/** The weight of a word in the sentence: its length, and a breath. */\nconst size = (list: readonly string[]) => list.reduce((sum, w) => sum + w.length + 2, 0);\n/** When this word was said. */\nexport function timeOf(turn: CallTurn, word: number): number {\n  if (turn.words) return turn.words[word] ?? turn.start;\n  const parts = turn.text.split(\" \");\n  return turn.start + (size(parts.slice(0, word)) / Math.max(1, size(parts))) * (turn.end - turn.start);\n}\n/** The word being said at this moment. -1 before the first. */\nexport const wordAt = (turn: CallTurn, at: number): number => turn.text.split(\" \").findLastIndex((_, i) => timeOf(turn, i) <= at);\n\nconst QUIET = \"flex min-h-9 items-center rounded-(--sr-radius-control) px-2.5 text-(length:--sr-text-sm)/[1.45] font-medium text-(--sr-ink-2) outline-(--sr-mark) hover:bg-(--sr-lift) hover:text-(--sr-ink) focus-visible:outline-2 pointer-coarse:min-h-11\";\n\n/** A call, heard and read at the same time. One track per voice: you see who speaks, who interrupts, and where the agent kept people waiting. */\nexport function CallPlayer({ src, duration, turns, events = [], label, names = [\"Agent\", \"Client\"], slow = 2, locale = \"en-US\", labels, className = \"\", style, ref, ...rest }: CallPlayerProps) {\n  const words = { ...LABELS, ...labels };\n  const root = useRef<HTMLElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLElement, []);\n  const audio = useRef<HTMLAudioElement>(null);\n  const list = useRef<HTMLOListElement>(null);\n  /** The place asked for before the recording is ready. */\n  const wanted = useRef<number | null>(null);\n  const [playing, setPlaying] = useState(false);\n  const [rate, setRate] = useState(1);\n  const [skip, setSkip] = useState(false);\n  const [broken, setBroken] = useState(false);\n  const [follow, setFollow] = useState(true);\n  const [now, setNow] = useState(0);\n  const [spot, setSpot] = useState({ turn: -1, word: -1 });\n  const place = (s: number) => `${(Math.max(0, Math.min(duration, s)) / (duration || 1)) * 100}%`;\n  const percent = percentIn(locale);\n  const seconds = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 });\n  const waits = waitsOf(turns, slow);\n  const spoken = (by: CallTurn[\"by\"]) => turns.filter((t) => t.by === by).reduce((sum, t) => sum + t.end - t.start, 0);\n  const all = spoken(\"agent\") + spoken(\"caller\") || 1;\n\n  /** Updates what is visible. The line follows every frame; the words, only when one of them changes. */\n  const show = (at: number) => {\n    root.current?.style.setProperty(\"--at\", place(at));\n    setNow(Math.floor(at));\n    const turn = turns.findLastIndex((t) => t.start <= at + 0.05);\n    const word = turns[turn] ? wordAt(turns[turn], at) : -1;\n    setSpot((was) => (was.turn === turn && was.word === word ? was : { turn, word }));\n  };\n  const seek = (to: number) => {\n    const at = Math.max(0, Math.min(duration, to));\n    const el = audio.current;\n    if (el && el.readyState > 0) el.currentTime = at;\n    else wanted.current = at;\n    show(at);\n  };\n  /** A place chosen in the text: we go there, and playback is followed again. */\n  const listen = (at: number) => {\n    setFollow(true);\n    seek(at);\n  };\n  const here = () => wanted.current ?? audio.current?.currentTime ?? 0;\n  const toggle = () => {\n    const el = audio.current;\n    if (!el || broken) return;\n    if (!el.paused) return el.pause();\n    if (el.ended) seek(0);\n    setFollow(true);\n    el.play().catch(() => setPlaying(false));\n  };\n\n  const latest = useRef({ show, skip, turns });\n  useEffect(() => {\n    latest.current = { show, skip, turns };\n  });\n  useEffect(() => {\n    if (!playing) return;\n    let frame = 0;\n    const step = () => {\n      const el = audio.current;\n      if (!el) return;\n      const { show: draw, skip: jump, turns: said } = latest.current;\n      const at = el.currentTime;\n      if (jump) {\n        const next = said.find((t) => t.end > at);\n        // A short breath stays before the sentence: without it, it seems cut off.\n        if (next && next.start - at > 0.7) el.currentTime = next.start - 0.25;\n      }\n      draw(at);\n      frame = requestAnimationFrame(step);\n    };\n    frame = requestAnimationFrame(step);\n    return () => cancelAnimationFrame(frame);\n  }, [playing]);\n  useEffect(() => {\n    if (audio.current) audio.current.playbackRate = rate;\n  }, [rate, src]);\n\n  // The transcript follows the voice, unless you have gone back up to read.\n  useEffect(() => {\n    const el = list.current;\n    const row = el?.children[spot.turn];\n    if (!el || !follow || !(row instanceof HTMLElement)) return;\n    el.scrollTo({ top: row.offsetTop - el.clientHeight / 3, behavior: \"smooth\" });\n  }, [spot.turn, follow]);\n\n  const scrub = (e: PointerEvent<HTMLElement>) => {\n    const box = e.currentTarget.getBoundingClientRect();\n    seek(((e.clientX - box.left) / box.width) * duration);\n  };\n  const keys = (e: KeyboardEvent) => {\n    if (e.key === \" \" || e.key === \"Enter\") {\n      e.preventDefault();\n      return toggle();\n    }\n    const at = here();\n    const next = turns.find((t) => t.start > at + 0.1)?.start ?? duration;\n    const before = turns.findLast((t) => t.start < at - 1)?.start ?? 0;\n    const to = { ArrowRight: at + 5, ArrowUp: at + 5, ArrowLeft: at - 5, ArrowDown: at - 5, PageUp: next, PageDown: before, Home: 0, End: duration }[e.key];\n    if (to === undefined) return;\n    e.preventDefault();\n    seek(to);\n  };\n  const current = turns[spot.turn];\n  const nameOf = (by: CallTurn[\"by\"]) => names[by === \"agent\" ? 0 : 1];\n\n  return (\n    <section {...rest} ref={root} aria-label={label} className={`@container [:where(&)]:min-w-0 text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`} style={{ [\"--at\" as string]: \"0%\", ...style }}>\n      <audio\n        ref={audio}\n        src={src}\n        preload=\"metadata\"\n        onPlay={() => setPlaying(true)}\n        onPause={() => setPlaying(false)}\n        onEnded={() => setPlaying(false)}\n        onError={() => src && setBroken(true)}\n        onLoadedMetadata={(e) => {\n          setBroken(false);\n          e.currentTarget.playbackRate = rate;\n          if (wanted.current !== null) e.currentTarget.currentTime = wanted.current;\n          wanted.current = null;\n        }}\n      />\n      <div className=\"flex flex-wrap items-center gap-x-2 gap-y-1\">\n        <button type=\"button\" disabled={broken || !src} aria-label={playing ? words.pause : words.play} onClick={toggle} className=\"grid size-11 shrink-0 place-items-center rounded-full bg-(--sr-mark) text-(--sr-on-mark) outline-(--sr-mark) outline-offset-2 hover:bg-(--sr-mark-hover) focus-visible:outline-2 disabled:bg-(--sr-lift) disabled:text-(--sr-ink-3)\">\n          <svg viewBox=\"0 0 16 16\" className=\"size-4\" fill=\"currentColor\" aria-hidden=\"true\"><path d={playing ? \"M4 2.5h3v11H4zM9 2.5h3v11H9z\" : \"M4.5 2.3v11.4L13.5 8z\"} /></svg>\n        </button>\n        <p className=\"ps-1 tabular-nums\"><bdi><span className=\"font-medium\">{clock(now)}</span> <span className=\"text-(--sr-ink-2)\">/ {clock(duration)}</span></bdi></p>\n        <span className=\"ms-auto flex items-center\">\n          <button type=\"button\" aria-pressed={skip} onClick={() => setSkip(!skip)} className={`${QUIET} aria-pressed:bg-(--sr-lift) aria-pressed:text-(--sr-ink) forced-colors:aria-pressed:bg-[Highlight] forced-colors:aria-pressed:text-[HighlightText]`}>{words.skip}</button>\n          <button type=\"button\" aria-label={words.speed(`${seconds.format(rate)}×`)} onClick={() => setRate(RATES[(RATES.indexOf(rate) + 1) % RATES.length] ?? 1)} className={`${QUIET} min-w-14 justify-center tabular-nums`}>\n            <bdi>{new Intl.NumberFormat(locale).format(rate)}×</bdi>\n          </button>\n        </span>\n      </div>\n      {broken && <p role=\"alert\" className=\"mt-2 text-(--sr-bad)\">{words.failed}</p>}\n\n      <div className=\"mt-3 grid grid-cols-[auto_1fr] items-center gap-x-4\">\n        <div aria-hidden=\"true\" className=\"grid gap-1.5 text-(length:--sr-text-xs)/[1.4]\">\n          {([\"agent\", \"caller\"] as const).map((by) => (\n            <p key={by} className=\"flex h-7 items-center justify-between gap-3\">\n              <span className=\"max-w-24 truncate font-medium\">{nameOf(by)}</span>\n              <bdi className=\"text-(--sr-ink-2) tabular-nums\">{percent(spoken(by) / all)}</bdi>\n            </p>\n          ))}\n        </div>\n        <div\n          role=\"slider\"\n          tabIndex={0}\n          aria-label={words.track}\n          aria-valuemin={0}\n          aria-valuemax={Math.round(duration)}\n          aria-valuenow={now}\n          aria-valuetext={[clock(now), ...(current ? [nameOf(current.by), current.text] : [])].join(\", \")}\n          dir=\"ltr\"\n          onKeyDown={keys}\n          onPointerDown={(e) => {\n            if (e.button !== 0 || !e.isPrimary) return;\n            e.currentTarget.setPointerCapture(e.pointerId);\n            scrub(e);\n          }}\n          onPointerMove={(e) => e.currentTarget.hasPointerCapture(e.pointerId) && scrub(e)}\n          className=\"relative grid cursor-pointer touch-pan-y gap-1.5 rounded-(--sr-radius-inner) outline-(--sr-mark) outline-offset-4 focus-visible:outline-2\"\n        >\n          {([\"agent\", \"caller\"] as const).map((by) => (\n            <div key={by} className=\"relative h-7 rounded-(--sr-radius-inner) bg-(--sr-card)\">\n              {turns.map((turn, i) => turn.by === by && (\n                <span key={i} className={`absolute inset-y-0 rounded-(--sr-radius-inner) ${INKED} ${by === \"agent\" ? \"bg-(--sr-ink)\" : \"bg-(--sr-ink-3)\"} ${spot.turn >= i ? \"\" : \"opacity-45\"}`} style={{ insetInlineStart: place(turn.start), width: `max(2px, calc(${place(turn.end - turn.start)} - 1px))` }} />\n              ))}\n              {by === \"agent\" && waits.map((w) => (\n                <span key={w.from} title={words.waited(seconds.format(w.to - w.from))} className={`absolute inset-y-0 text-(--sr-warn) ${INKED}`} style={{ insetInlineStart: place(w.from), width: place(w.to - w.from), backgroundImage: \"repeating-linear-gradient(135deg, currentColor 0 1.5px, transparent 1.5px 5px)\" }} />\n              ))}\n            </div>\n          ))}\n          {events.map((event) => <span key={event.at} title={event.label} className={`absolute top-1/2 size-2 -translate-1/2 rotate-45 border border-(--sr-paper) bg-(--sr-ink) ${INKED}`} style={{ insetInlineStart: place(event.at) }} />)}\n          <span aria-hidden=\"true\" className={`pointer-events-none absolute -inset-y-1 left-(--at) w-0.5 -translate-x-1/2 rounded-full bg-(--sr-mark) ring-2 ring-(--sr-paper) ${INKED}`} />\n        </div>\n      </div>\n\n      <div className=\"relative mt-4 border-t border-(--sr-rule)\">\n        <ol ref={list} aria-label={words.transcript} onWheel={() => setFollow(false)} onTouchMove={() => setFollow(false)} onKeyDown={() => setFollow(false)} className=\"relative max-h-56 overflow-y-auto overscroll-contain py-2\">\n          {turns.map((turn, i) => {\n            const wait = waits.find((w) => w.to === turn.start);\n            const done = events.filter((e) => e.at >= (turns[i - 1]?.start ?? -1) && e.at < turn.start);\n            return (\n              <li key={i} aria-current={spot.turn === i || undefined} className=\"grid grid-cols-[auto_1fr] gap-x-3 py-1.5\">\n                {(done.length > 0 || wait) && (\n                  <p className=\"col-start-2 flex flex-wrap gap-x-4 pb-1 text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-2)\">\n                    {done.map((e) => <span key={e.at}><span aria-hidden=\"true\" className={`me-1.5 inline-block size-1.5 rotate-45 bg-(--sr-ink-2) align-middle ${INKED}`} />{e.label}</span>)}\n                    {wait && <bdi className=\"text-(--sr-warn)\">{words.waited(seconds.format(wait.to - wait.from))}</bdi>}\n                  </p>\n                )}\n                <button type=\"button\" aria-label={words.from(clock(turn.start))} onClick={() => listen(turn.start)} className=\"col-start-1 -my-1.5 min-h-8 self-start rounded-(--sr-radius-control) px-2 text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-2) tabular-nums outline-(--sr-mark) -outline-offset-2 hover:bg-(--sr-lift) hover:text-(--sr-ink) focus-visible:outline-2 pointer-coarse:-my-3 pointer-coarse:min-h-11\"><bdi>{clock(turn.start)}</bdi></button>\n                <p dir=\"auto\" className=\"min-w-0\">\n                  <bdi className=\"font-medium\">{nameOf(turn.by)}</bdi>{\"\\u2002\"}\n                  {turn.text.split(\" \").map((word, w) => (\n                    // A click on a word listens from there. With the keyboard, the time of the sentence leads to it.\n                    <span key={w} onClick={() => listen(timeOf(turn, w))} className={`cursor-pointer transition-colors duration-(--sr-dur-quick) hover:text-(--sr-ink) ${i < spot.turn || (i === spot.turn && w <= spot.word) ? \"text-(--sr-ink)\" : \"text-(--sr-ink-3)\"}`}>{w > 0 && \" \"}{word}</span>\n                  ))}\n                </p>\n              </li>\n            );\n          })}\n        </ol>\n        {!follow && playing && (\n          <button type=\"button\" onClick={() => setFollow(true)} className=\"absolute bottom-2 left-1/2 min-h-9 -translate-x-1/2 rounded-full border border-(--sr-rule-strong) bg-(--sr-surface) px-4 font-medium whitespace-nowrap shadow-(--sr-float) outline-(--sr-mark) hover:bg-(--sr-lift) focus-visible:outline-2 pointer-coarse:min-h-11\">{words.now}</button>\n        )}\n      </div>\n    </section>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/plot.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/plot.ts",
+      "content": "/** plot: the little calculation a chart needs. Everything is expressed as a percentage of the plotted area, so nothing has to be measured. */\n\n/**\n * To be set on what the chart's ink draws with a background: bar, point, cell.\n * Without it, the browser erases it in print, and Windows in high contrast.\n */\nexport const INKED = \"forced-color-adjust-none [print-color-adjust:exact]\";\n\n/**\n * Round ticks that cover the interval: 1, 2 or 5 times a power of ten, and 25, 250…\n * Never 2.5: rounded, 2.5 and 7.5 would be written 3 and 8, wrong ticks.\n * `least` is the smallest step allowed: 1 for things you count.\n */\nexport function ticksOf(low: number, high: number, least = 0): number[] {\n  const span = high - low || Math.abs(high) || 1;\n  const raw = Math.max(span / 4, least);\n  const power = 10 ** Math.floor(Math.log10(raw));\n  const step = ([1, 2, power === 1 ? 5 : 2.5, 5, 10].find((m) => m * power >= raw * 0.999) ?? 10) * power;\n  const first = Math.floor(low / step + 1e-9);\n  const last = Math.ceil(high / step - 1e-9);\n  return Array.from({ length: last - first + 1 }, (_, i) => Number(((first + i) * step).toPrecision(12)));\n}\n\n/** The smallest step that makes sense: the unit if every value is whole. */\nexport const leastOf = (values: readonly number[]) => (values.every(Number.isInteger) ? 1 : 0);\n\n/** A number in full, as this language writes it: that is what you want to read when aiming at a point. */\nexport function writerIn(locale: string, digits = 2): (value: number) => string {\n  const full = new Intl.NumberFormat(locale, { maximumFractionDigits: digits });\n  return (value) => full.format(value);\n}\n\n/** A share from 0 to 1: “12 %” in French, “12%” in English. */\nexport function percentIn(locale: string, digits = 0): (share: number) => string {\n  const full = new Intl.NumberFormat(locale, { style: \"percent\", maximumFractionDigits: digits });\n  return (share) => full.format(share);\n}\n\nexport interface PlotScale {\n  low: number;\n  high: number;\n  marks: { at: number; text: string }[];\n  /** Margin on the left, for the longest tick. */\n  gutter: string;\n}\n\n/**\n * Ticks and how they are written. Without `format`, they are written short as long as that is exact: “12.5K”, but “12,025”.\n * With a `format` that rounds, the step grows until no two ticks are written the same.\n */\nexport function scaleOf(values: readonly number[], locale: string, format?: (value: number) => string): PlotScale {\n  const known = values.filter(Number.isFinite);\n  const [min, max] = known.length ? [Math.min(...known), Math.max(...known)] : [0, 1];\n  const full = writerIn(locale, 6);\n  const short = new Intl.NumberFormat(locale, { notation: \"compact\", maximumFractionDigits: 1 });\n  let least = leastOf(known);\n  for (let turn = 0; ; turn++) {\n    const at = ticksOf(min, max, least);\n    // The largest gives the unit: thousand, million. Short only if no tick loses a digit.\n    const unit = 10 ** (3 * Math.floor(Math.log10(Math.max(1, ...at.map(Math.abs))) / 3));\n    const exact = unit > 1 && at.every((v) => Number.isInteger(Number(((v / unit) * 10).toPrecision(9))) && (v === 0 || Math.abs(v) >= unit));\n    const texts = at.map(format ?? (exact ? (v) => short.format(v) : full));\n    if (turn > 4 || new Set(texts).size === texts.length) {\n      return { low: at[0] ?? 0, high: at.at(-1) ?? 1, marks: at.map((v, i) => ({ at: v, text: texts[i] ?? \"\" })), gutter: gutterOf(texts) };\n    }\n    least = ((at[1] ?? 1) - (at[0] ?? 0)) * 1.5;\n  }\n}\n\n/**\n * Scale where each step multiplies: 100, 1,000, 10,000. For prices or durations that vary a hundredfold.\n * Everything in it is a power of ten: `heightOf(Math.log10(value), low, high)`.\n */\nexport function logScaleOf(values: readonly number[], locale: string, format?: (value: number) => string): PlotScale {\n  const known = values.filter((v) => Number.isFinite(v) && v > 0);\n  const [min, max] = known.length ? [Math.min(...known), Math.max(...known)] : [1, 10];\n  const [from, to] = [Math.floor(Math.log10(min) + 1e-9), Math.ceil(Math.log10(max) - 1e-9)];\n  // About five ticks: the fewer powers there are, the more of their parts are shown.\n  const span = Math.log10(max) - Math.log10(min);\n  const steps = span <= 1.2 ? [1, 2, 5] : span <= 2.4 ? [1, 3] : [1];\n  const all = Array.from({ length: Math.max(1, to - from) + 1 }, (_, i) => steps.map((m) => Number((m * 10 ** (from + i)).toPrecision(12)))).flat();\n  const at = all.slice(all.findLastIndex((v) => v <= min * 1.0001), all.findIndex((v) => v >= max * 0.9999) + 1 || undefined);\n  const shown = at.length > 1 ? at : all.slice(0, 2);\n  const texts = shown.map(format ?? writerIn(locale, 6));\n  return { low: Math.log10(shown[0] ?? 1), high: Math.log10(shown.at(-1) ?? 10), marks: shown.map((v, i) => ({ at: Math.log10(v), text: texts[i] ?? \"\" })), gutter: gutterOf(texts) };\n}\n\n/** Margin the ticks need, from the longest one: “€15,000” does not leave the frame. */\nexport const gutterOf = (labels: readonly string[]) => `${Math.max(2.75, Math.max(0, ...labels.map((l) => l.length)) * 0.45 + 0.75)}rem`;\n\n/** Place of a value between two bounds, as a percentage from the top. */\nexport const heightOf = (value: number, low: number, high: number) => 100 - ((value - low) / (high - low || 1)) * 100;\n\n/** Place of a value between two bounds, as a percentage from the left. */\nexport const acrossOf = (value: number, low: number, high: number) => ((value - low) / (high - low || 1)) * 100;\n\nexport type PlotPoint = readonly [x: number, y: number];\n\n/**\n * Path of a broken line. A missing point cuts the line instead of inventing a value.\n * A single point between two gaps stays visible: a stroke of zero length, which rounded ends draw as a dot.\n */\nexport function lineOf(points: readonly (PlotPoint | null)[]): string {\n  return points\n    .map((p, i) => {\n      if (!p) return \"\";\n      const place = `${p[0].toFixed(2)} ${p[1].toFixed(2)}`;\n      return points[i - 1] ? `L${place}` : points[i + 1] ? `M${place}` : `M${place}h0`;\n    })\n    .join(\"\");\n}\n\n/** Moves labels that are too close apart, without taking them out of the frame: each one keeps its rank, at least `gap` percent from its neighbor. */\nexport function spreadOf(places: readonly number[], gap: number): number[] {\n  const order = places.map((_, i) => i).sort((a, b) => (places[a] ?? 0) - (places[b] ?? 0));\n  const put = [...places];\n  order.forEach((i, rank) => {\n    const above = order[rank - 1];\n    if (above !== undefined) put[i] = Math.max(put[i] ?? 0, (put[above] ?? 0) + gap);\n  });\n  [...order].reverse().forEach((i, rank, back) => {\n    const below = back[rank - 1];\n    put[i] = Math.min(put[i] ?? 0, below === undefined ? 100 : (put[below] ?? 0) - gap);\n  });\n  return put;\n}\n\n/** Ranks written under the axis: the first, the last, and the middle one. Without duplicates when there are few points. */\nexport const feetOf = (last: number, middle = Math.round(last / 2)) => [...new Set([0, middle, last])].filter((i) => i >= 0 && i <= last);\n\n/** Area between two lines of the same length. */\nexport const bandOf = (top: readonly PlotPoint[], bottom: readonly PlotPoint[]) => `${lineOf(top)}${lineOf([...bottom].reverse()).replace(\"M\", \"L\")}Z`;\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-inner": "4px",
+        "--sr-radius-control": "8px",
+        "--sr-dur-quick": "150ms",
+        "--sr-paper": "#ffffff",
+        "--sr-surface": "#fafafb",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-warn": "#7d5200",
+        "--sr-bad": "#b32d16",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-paper": "#ffffff",
+        "--sr-surface": "#fafafb",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-warn": "#7d5200",
+        "--sr-bad": "#b32d16",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-paper": "#050505",
+        "--sr-surface": "#0b0b0d",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-mark": "#f5f5f7",
+        "--sr-mark-hover": "#d2d2d8",
+        "--sr-on-mark": "#050505",
+        "--sr-warn": "#f0b64f",
+        "--sr-bad": "#ff8a70",
+        "--sr-float": "0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -16px rgb(0 0 0 / 0.9)"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "agent-ui",
+    "group": "See what it does",
+    "file": "packages/ui/agent-ui/call-player.tsx",
+    "export": "CallPlayer",
+    "line": "You can see where the agent kept people waiting",
+    "when": "You go back over calls made by a voice agent, an interview or a transcribed meeting.",
+    "avoid": "Music or a video: the browser's own controls are enough. A call in progress: Voice Composer.",
+    "weight": {
+      "first": 3.6
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "src",
+        "type": "string",
+        "required": false,
+        "description": "Address of the recording."
+      },
+      {
+        "name": "duration",
+        "type": "number",
+        "required": true,
+        "description": "Length of the call, in seconds."
+      },
+      {
+        "name": "turns",
+        "type": "readonly CallTurn[]",
+        "required": true,
+        "description": "The turns to speak, in order."
+      },
+      {
+        "name": "events",
+        "type": "readonly CallEvent[]",
+        "required": false,
+        "description": "What the agent did during the call: a tool, a transfer."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Name of the call."
+      },
+      {
+        "name": "names",
+        "type": "readonly [agent: string, caller: string]",
+        "required": false,
+        "description": "The two voices: the agent, then the person."
+      },
+      {
+        "name": "slow",
+        "type": "number",
+        "required": false,
+        "default": "2",
+        "description": "Beyond this silence before answering, in seconds, the wait shows on the track."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": "\"en-US\"",
+        "description": "Language of numbers and dates."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Interface texts."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "CallTurn",
+        "code": "interface CallTurn {\n  /** Who is speaking. */\n  by: \"agent\" | \"caller\";\n  /** Start and end, in seconds from the beginning of the call. */\n  start: number;\n  end: number;\n  text: string;\n  /** Start of each word, in seconds, if the transcript gives them. Otherwise, they are spread according to their length. */\n  words?: readonly number[];\n}"
+      },
+      {
+        "name": "CallEvent",
+        "code": "interface CallEvent {\n  at: number;\n  /** What the agent did: “Calendar checked”. */\n  label: string;\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  play: \"Play\",\n  pause: \"Pause\",\n  track: \"Seek through the call\",\n  speed: (rate: string) => `Speed ${rate}`,\n  skip: \"Skip silences\",\n  waited: (seconds: string) => `${seconds} s wait`,\n  from: (time: string) => `Play from ${time}`,\n  transcript: \"Transcript\",\n  failed: \"The recording will not load. You can still read the transcript.\",\n  now: \"Back to the current line\",\n};"
+      }
+    ],
+    "usage": "<CallPlayer label=\"Call of March 14\" src={call.audio} duration={call.seconds} turns={call.turns} events={call.tools} />",
+    "prompt": "Add CallPlayer (Sillage Research) to this React 19 and Tailwind v4 project. A voice agent call, heard and read at the same time, with one track per voice and the waits that ran too long.\nFile: packages/ui/agent-ui/call-player.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/call-player\nImport: import { CallPlayer } from \"@/components/sillage/agent-ui/call-player\"\nProps: src?: string; duration: number; turns: readonly CallTurn[]; events?: readonly CallEvent[]; label: string; names?: readonly [agent: string, caller: string]; slow?: number; locale?: string; labels?: Partial<typeof LABELS>; className?: string\nChosen settings:\n{{reglages}}\nUse it when: You go back over calls made by a voice agent, an interview or a transcribed meeting.\nAvoid it when: Music or a video: the browser's own controls are enough. A call in progress: Voice Composer.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- slow: 2\n- locale: \"en-US\""
+  }
+}

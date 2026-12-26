@@ -1,0 +1,15 @@
+{
+  "title": "Text Field",
+  "summary": "Un champ de saisie. L'erreur attend que l'on ait fini, dit ce qui manque, et s'en va dès que c'est corrigé.",
+  "line": "L'erreur attend que vous ayez fini",
+  "group": "champs",
+  "rank": 36,
+  "tags": ["formulaire", "clavier", "texte"],
+  "when": "Une adresse mail, un mot de passe, un prix, un message : tout ce qui se tape au clavier.",
+  "avoid": "Une valeur à prendre dans une liste : Combo Box. Un code reçu par SMS : OTP Input. Un nombre que l'on ajuste : Number Stepper.",
+  "detail": "« lea@gmial.com » ne donne pas une erreur mais une correction, à prendre d'un clic. Et un texte trop long n'est jamais coupé : le champ dit combien il en faut.",
+  "a11y": "Le nom reste visible. L'aide et l'erreur sont reliées au champ, l'erreur est annoncée quand elle apparaît. Un formulaire refusé mène au premier champ en faute. La place du message est gardée : rien ne saute.",
+  "keyboard": [["Tab", "Quitter le champ : sa valeur est jugée"], ["Entrée", "Envoyer le formulaire"]],
+  "usage": "<TextField label=\"Adresse mail\" type=\"email\" value={mail} onChange={setMail} suggest={nearMail} />",
+  "mini": { "width": 264, "zoom": 1.25 }
+}

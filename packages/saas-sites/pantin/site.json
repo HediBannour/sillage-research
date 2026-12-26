@@ -1,0 +1,41 @@
+{
+  "title": "Pantin",
+  "line": "Tirez la ficelle, il comprend",
+  "summary": "Page d’accueil d’un outil d’animation interactive. Un pantin articulé ouvre bras et jambes quand on tire sa ficelle, salue quand on dit bonjour et s’endort quand on dit chut ; à côté, le graphe de ses états s’allume.",
+  "group": "design",
+  "rank": 5,
+  "hero": "product",
+  "moods": [
+    "light",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Rive",
+    "href": "https://rive.app"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Le personnage accueille",
+      "text": "Rive ouvre sur une scène dessinée que l’on peut jouer, avec un héros à un œil. Ici, le pantin tient toute la hauteur, et sa ficelle est à portée de main."
+    },
+    {
+      "part": "demo",
+      "title": "Le schéma pilote le dessin",
+      "text": "Une de ses tuiles relie un petit graphe d’états à un bouton. Ici, les flèches du graphe sont les vraies : ce qui s’allume est ce que fait le pantin."
+    },
+    {
+      "part": "features",
+      "title": "Du dessin à l’export, dans l’ordre",
+      "text": "La référence déroule son atelier outil par outil. Ici, on découpe, on attache, on fait bouger, on relie, avec le même pantin."
+    }
+  ],
+  "mood": "Jaune de jouet, noir d’imprimerie, un peu de rouge. Une boîte de carton que l’on vient d’ouvrir.",
+  "motion": "Des ressorts, pas des courbes toutes faites : chaque membre a du retard sur l’autre. Au repos, il respire et cligne.",
+  "niche": "Animation interactive pour les applications",
+  "uses": [
+    "Un outil d’animation",
+    "Un jeu, une école, un théâtre de marionnettes",
+    "Une application avec une mascotte"
+  ]
+}

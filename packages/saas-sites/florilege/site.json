@@ -1,0 +1,41 @@
+{
+  "title": "Florilège",
+  "line": "D’une heure de réunion, gardez les fleurs",
+  "summary": "Page d’accueil d’un outil d’extraits de réunion. On choisit des phrases dans la transcription ; chacune devient une fleur, et le bouquet est un montage dont la durée s’additionne.",
+  "group": "collab",
+  "rank": 10,
+  "hero": "editorial",
+  "moods": [
+    "light",
+    "editorial"
+  ],
+  "inspired": {
+    "name": "Grain",
+    "href": "https://grain.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Le texte et l’extrait, face à face",
+      "text": "Grain met à droite de sa phrase une fenêtre où le résumé côtoie les pistes de chaque voix. Ici, la réunion se lit en grand, et le bouquet se compose à côté."
+    },
+    {
+      "part": "demo",
+      "title": "Une couleur par voix",
+      "text": "Ses frises montrent qui parle, et quand. Ici, la couleur du pétale dit la voix, sa forme dit le genre de phrase, sa taille dit la durée."
+    },
+    {
+      "part": "extra",
+      "title": "Des extraits plutôt que l’heure entière",
+      "text": "Il passe de la frise complète aux extraits d’un onglet. Ici, une fleur cueille d’un coup toutes les décisions, ou tous les doutes."
+    }
+  ],
+  "mood": "Ivoire, prune, un romain ancien et six fleurs de plein été. Un herbier qui aurait refusé d’être séché.",
+  "motion": "Une fleur monte dans le bouquet et pousse ses voisines. Une fleur retirée se referme.",
+  "niche": "Extraits et comptes rendus de réunions",
+  "uses": [
+    "Un outil de transcription ou de compte rendu",
+    "Un service de montage d’entretiens",
+    "Une revue, une maison d’édition"
+  ]
+}

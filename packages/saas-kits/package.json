@@ -1,0 +1,18 @@
+{
+  "name": "@sillage/saas-kits",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Des applications de départ, montées avec les composants de Sillage Research. Aucune dépendance en dehors de React.",
+  "peerDependencies": {
+    "react": ">=19",
+    "react-dom": ">=19"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  }
+}

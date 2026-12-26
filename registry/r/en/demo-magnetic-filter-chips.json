@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-magnetic-filter-chips",
+  "type": "registry:item",
+  "title": "Magnetic Filter Chips",
+  "description": "The chosen filters line up at the front",
+  "categories": [
+    "demos",
+    "saisie"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/filter-chips"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Selection and touch input",
+    "file": "packages/demos/10-magnetic-filter-chips.json",
+    "component": "filter-chips",
+    "inspiration": "Airbnb and Cal.com: the row of filters above a list.",
+    "why": [
+      "The number of results is written on each filter: none leads to an empty page by surprise.",
+      "An active filter goes first: you see at a glance what narrows the list.",
+      "One button clears everything at once, with no unchecking one by one."
+    ],
+    "when": "Four to fifteen independent filters, above visible results.",
+    "avoid": "Exclusive choices: a segmented control says it better.",
+    "prompt": "Recreate the “Magnetic Filter Chips” gesture with the filter-chips component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/filter-chips\nWhy it works:\n- The number of results is written on each filter: none leads to an empty page by surprise.\n- An active filter goes first: you see at a glance what narrows the list.\n- One button clears everything at once, with no unchecking one by one.\nUse it for: Four to fifteen independent filters, above visible results.\nAvoid it for: Exclusive choices: a segmented control says it better.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

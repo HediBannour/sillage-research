@@ -1,0 +1,15 @@
+{
+  "title": "Screen Showcase",
+  "summary": "Un écran couché se redresse au défilement, puis la page qu'il montre défile à son tour.",
+  "line": "Un écran se redresse, puis sa page défile",
+  "group": "showreel",
+  "rank": 40,
+  "span": 1,
+  "tags": ["defilement", "3d", "image"],
+  "when": "Présenter un site ou une application sur une page de lancement : la même page, sur un ordinateur et sur un téléphone.",
+  "avoid": "Un produit qui n'a pas d'écran. Deux présentations de suite sur la même page : la seconde ne surprend plus.",
+  "detail": "L'écran se redresse pendant qu'il arrive, pas après : la page n'attend jamais l'animation. Son contenu descend exactement de ce qui dépasse, donc une page longue et une page courte finissent toutes deux en bas.",
+  "a11y": "Les deux écrans sont une seule image, décrite par « alt ». Ce qu'ils contiennent n'entre pas dans l'ordre du clavier. Avec le mouvement réduit, l'écran est droit et ne bouge pas.",
+  "usage": "<ScreenShowcase alt=\"Le site, sur ordinateur et téléphone\" page={<Page />} phone={<Page />} />",
+  "mini": {"fill": true, "zoom": 0.62}
+}

@@ -1,0 +1,142 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "screen-showcase",
+  "type": "registry:component",
+  "title": "Screen Showcase",
+  "description": "Un écran couché se redresse au défilement, puis la page qu'il montre défile à son tour.",
+  "categories": [
+    "sections",
+    "defilement",
+    "3d",
+    "image"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/sections/screen-showcase.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/sections/screen-showcase.tsx",
+      "content": "\"use client\";\n\nimport { useImperativeHandle, useRef, type ComponentProps, type CSSProperties, type ReactNode } from \"react\";\nimport { between, usePassage } from \"@/hooks/sillage/use-passage\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\n\nexport interface ScreenShowcaseProps extends Omit<ComponentProps<\"section\">, \"children\"> {\n  /** La page à montrer, entière : une longue capture ou de vrais composants. Elle défile dans l'écran. */\n  page: ReactNode;\n  /** La même sur un téléphone. Sur un écran étroit, c'est elle que l'on voit. */\n  phone?: ReactNode;\n  /** Ce que montrent les écrans, dit en une phrase. */\n  alt: string;\n  /** L'adresse affichée en haut de la fenêtre. */\n  address?: string;\n  /**\n   * Couchage de l'écran avant qu'il se redresse, en degrés.\n   * @default 48\n   */\n  recline?: number;\n  /**\n   * Longueur de défilement, en hauteurs de fenêtre.\n   * @default 2\n   */\n  length?: number;\n  className?: string;\n}\n\n/** Un écran couché se redresse au défilement, puis la page qu'il montre défile à son tour. */\nexport function ScreenShowcase({ page, phone, alt, address, recline = 48, length = 2, className = \"\", style, ref, ...rest }: ScreenShowcaseProps) {\n  const track = useRef<HTMLElement>(null);\n  useImperativeHandle(ref, () => track.current as HTMLElement, []);\n  const reduced = useReducedMotion(track);\n  usePassage(track, ({ hold, cross, view }, el) => {\n    // Il se redresse pendant qu'il arrive : quand la section se fixe, il est déjà presque droit.\n    const height = el.offsetHeight;\n    const enter = (cross * (view + height)) / view;\n    el.style.setProperty(\"--up\", String(reduced ? 1 : between(enter, 0.35, 1.25)));\n    el.style.setProperty(\"--run\", String(reduced ? 0 : between(hold, 0.16, 0.94)));\n  });\n  /** Le contenu descend de ce qui dépasse de l'écran, ni plus ni moins. */\n  const glide = \"[translate:0_calc(var(--run,0)*min(0px,100cqh_-_100%))]\";\n  return (\n    <section {...rest} ref={track} className={`[:where(&)]:relative [:where(&)]:w-full text-(--sr-ink) ${className}`} style={{ \"--recline\": `${recline}deg`, ...(!reduced && { height: `calc(${length + 1} * var(--story-view, 100svh))` }), ...style } as CSSProperties}>\n      <div role=\"img\" aria-label={alt} className={`grid place-items-center overflow-hidden px-6 @container ${reduced ? \"py-10\" : \"sticky top-0 h-(--story-view,100dvh)\"}`}>\n        <div inert className=\"relative grid h-[min(calc(var(--story-view,100svh)*0.8),40rem)] w-full max-w-5xl place-items-center [perspective:1600px]\">\n          <div className={`relative h-full w-full flex-col overflow-hidden rounded-(--sr-radius-panel) border border-(--sr-rule-strong) bg-(--sr-paper) shadow-(--sr-float) [transform-origin:50%_100%] [transform:translateY(calc((1_-_var(--up,0))*6%))_rotateX(calc((1_-_var(--up,0))*var(--recline)))_scale(calc(0.86_+_var(--up,0)*0.14))] ${phone ? \"hidden @2xl:flex\" : \"flex\"}`}>\n            <div className=\"flex h-10 shrink-0 items-center gap-1.5 border-b border-(--sr-rule) bg-(--sr-card) px-4\">\n              {[0, 1, 2].map((i) => <span key={i} className=\"size-2.5 rounded-full bg-(--sr-rule-strong)\" />)}\n              {address && <span className=\"mx-auto max-w-[60%] truncate rounded-(--sr-radius-control) bg-(--sr-paper) px-4 py-1 text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-2)\"><bdi>{address}</bdi></span>}\n            </div>\n            <div className=\"min-h-0 flex-1 overflow-hidden [container-type:size]\"><div className={glide}>{page}</div></div>\n          </div>\n          {phone && (\n            <div className=\"relative aspect-[9/19] h-[92%] overflow-hidden rounded-[2.2rem] border-[6px] border-(--sr-lift) bg-(--sr-paper) shadow-(--sr-float) @2xl:absolute @2xl:end-[4%] @2xl:-bottom-[4%] @2xl:h-[74%] @2xl:[transform:translateY(calc((1_-_var(--up,0))*70%))]\">\n              <div className=\"size-full overflow-hidden [container-type:size]\"><div className={glide}>{phone}</div></div>\n            </div>\n          )}\n        </div>\n      </div>\n    </section>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/scroll-port.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/scroll-port.ts",
+      "content": "/**\n * Le cadre qui défile autour d'un élément. `null` : c'est la page.\n * Un `overflow` posé sur html ou body vaut pour la page entière, sauf si les deux en portent un.\n */\nexport function scrollPort(el: HTMLElement): HTMLElement | null {\n  const { body, documentElement: html } = document;\n  for (let port = el.parentElement; port && port !== html; port = port.parentElement) {\n    if (port === body && getComputedStyle(html).overflowY === \"visible\") return null;\n    if (/(auto|scroll)/.test(getComputedStyle(port).overflowY) && (port !== body || port.scrollHeight > port.clientHeight + 1)) return port;\n  }\n  return null;\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-passage.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-passage.ts",
+      "content": "import { useEffect, useRef, type RefObject } from \"react\";\nimport { scrollPort } from \"@/lib/sillage/scroll-port\";\n\n/** Où en est un élément dans le cadre qui défile autour de lui. */\nexport interface Passage {\n  /** Sa traversée : 0 quand il va entrer par le bas, 1 quand il vient de sortir par le haut. */\n  cross: number;\n  /** Sa tenue, s'il est plus haut que le cadre : 0 quand son haut arrive en haut, 1 quand son bas arrive en bas. */\n  hold: number;\n  /** Hauteur du cadre, en pixels. */\n  view: number;\n}\n\n/**\n * Appelle `paint` quand le défilement déplace l'élément, une fois par image au plus.\n * Rien ne repasse par React : `paint` pose une variable CSS, et le navigateur fait le reste.\n */\nexport function usePassage(ref: RefObject<HTMLElement | null>, paint: (at: Passage, el: HTMLElement) => void) {\n  const latest = useRef(paint);\n  useEffect(() => {\n    latest.current = paint;\n  });\n  useEffect(() => {\n    const el = ref.current;\n    if (!el) return;\n    const port = scrollPort(el);\n    let frame = 0;\n    const read = () => {\n      frame = 0;\n      const box = el.getBoundingClientRect();\n      const top = port ? port.getBoundingClientRect().top : 0;\n      const view = port ? port.clientHeight : window.innerHeight;\n      const share = (value: number) => Math.round(Math.max(0, Math.min(1, value)) * 10_000) / 10_000;\n      latest.current({ cross: share((top + view - box.top) / (view + box.height)), hold: share((top - box.top) / Math.max(1, box.height - view)), view }, el);\n    };\n    const ask = () => {\n      frame ||= requestAnimationFrame(read);\n    };\n    const observer = new ResizeObserver(ask);\n    observer.observe(el);\n    if (port) observer.observe(port);\n    // En capture, on entend la page comme n'importe quel cadre.\n    window.addEventListener(\"scroll\", ask, { capture: true, passive: true });\n    window.addEventListener(\"resize\", ask);\n    return () => {\n      window.removeEventListener(\"scroll\", ask, { capture: true });\n      window.removeEventListener(\"resize\", ask);\n      observer.disconnect();\n      cancelAnimationFrame(frame);\n    };\n  }, [ref]);\n}\n\n/** De 0 à 1 entre deux moments, avec un départ et une arrivée doux. */\nexport function between(at: number, from: number, to: number): number {\n  const t = Math.max(0, Math.min(1, (at - from) / (to - from)));\n  return t * t * (3 - 2 * t);\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * Vrai si le système demande moins de mouvement, ou si l'élément vit sous un\n * conteneur `data-motion=\"reduce\"`. Se met à jour si l'un des deux change.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-xs": "0.8125rem",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-paper": "#ffffff",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-paper": "#ffffff",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-paper": "#050505",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-float": "0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -16px rgb(0 0 0 / 0.9)"
+      }
+    }
+  },
+  "meta": {
+    "family": "sections",
+    "group": "Showreels et projets",
+    "file": "packages/ui/sections/screen-showcase.tsx",
+    "export": "ScreenShowcase",
+    "line": "Un écran se redresse, puis sa page défile",
+    "when": "Présenter un site ou une application sur une page de lancement : la même page, sur un ordinateur et sur un téléphone.",
+    "avoid": "Un produit qui n'a pas d'écran. Deux présentations de suite sur la même page : la seconde ne surprend plus.",
+    "weight": {
+      "first": 1.7
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "page",
+        "type": "ReactNode",
+        "required": true,
+        "description": "La page à montrer, entière : une longue capture ou de vrais composants. Elle défile dans l'écran."
+      },
+      {
+        "name": "phone",
+        "type": "ReactNode",
+        "required": false,
+        "description": "La même sur un téléphone. Sur un écran étroit, c'est elle que l'on voit."
+      },
+      {
+        "name": "alt",
+        "type": "string",
+        "required": true,
+        "description": "Ce que montrent les écrans, dit en une phrase."
+      },
+      {
+        "name": "address",
+        "type": "string",
+        "required": false,
+        "description": "L'adresse affichée en haut de la fenêtre."
+      },
+      {
+        "name": "recline",
+        "type": "number",
+        "required": false,
+        "default": "48",
+        "description": "Couchage de l'écran avant qu'il se redresse, en degrés."
+      },
+      {
+        "name": "length",
+        "type": "number",
+        "required": false,
+        "default": "2",
+        "description": "Longueur de défilement, en hauteurs de fenêtre."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [],
+    "usage": "<ScreenShowcase alt=\"Le site, sur ordinateur et téléphone\" page={<Page />} phone={<Page />} />",
+    "prompt": "Ajoute ScreenShowcase (Sillage Research) à ce projet React 19 et Tailwind v4. Un écran couché se redresse au défilement, puis la page qu'il montre défile à son tour.\nFichier : packages/ui/sections/screen-showcase.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/screen-showcase\nImport : import { ScreenShowcase } from \"@/components/sillage/sections/screen-showcase\"\nProps : page: ReactNode; phone?: ReactNode; alt: string; address?: string; recline?: number; length?: number; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Présenter un site ou une application sur une page de lancement : la même page, sur un ordinateur et sur un téléphone.\nÀ éviter : Un produit qui n'a pas d'écran. Deux présentations de suite sur la même page : la seconde ne surprend plus.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- recline : 48\n- length : 2"
+  }
+}

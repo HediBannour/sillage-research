@@ -1,0 +1,171 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "modal-dialog",
+  "type": "registry:component",
+  "title": "Modal Dialog",
+  "description": "Une fenêtre qui naît du bouton qui l'ouvre et y retourne. Le reste de la page attend, sans bouger.",
+  "categories": [
+    "interactions",
+    "clavier",
+    "css",
+    "formulaire"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/modal-dialog.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/modal-dialog.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useImperativeHandle, useRef, type ComponentProps, type ReactNode } from \"react\";\nimport { usePageHold } from \"@/hooks/sillage/use-page-hold\";\nimport { openDialog } from \"@/lib/sillage/open-dialog\";\n\nexport interface ModalDialogProps extends Omit<ComponentProps<\"dialog\">, \"aria-describedby\" | \"aria-labelledby\" | \"children\" | \"onCancel\" | \"onClick\" | \"onClose\" | \"onKeyDown\" | \"onPointerDown\" | \"open\" | \"title\"> {\n  open: boolean;\n  /** Échap, la croix ou un clic sur le fond demandent la fermeture. */\n  onOpenChange: (open: boolean) => void;\n  /** Titre de la fenêtre, lu à son ouverture. */\n  title: string;\n  /** Ce qui va se passer, avant les boutons. */\n  description?: ReactNode;\n  /** Le contenu, entre le titre et les boutons. */\n  children?: ReactNode;\n  /** Les boutons, du plus discret au plus important. */\n  actions?: ReactNode;\n  /**\n   * Un clic à côté ferme. À couper quand une saisie serait perdue.\n   * @default true\n   */\n  light?: boolean;\n  /** Reste dans le parent positionné, sans bloquer la page. */\n  contained?: boolean;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = { close: \"Fermer\" };\n\n/** Une fenêtre qui naît du bouton qui l'ouvre et y retourne. Le reste de la page attend, sans bouger. */\nexport function ModalDialog({ open, onOpenChange, title, description, children, actions, light = true, contained = false, labels, className = \"\", ref, ...rest }: ModalDialogProps) {\n  const words = { ...LABELS, ...labels };\n  const dialog = useRef<HTMLDialogElement>(null);\n  useImperativeHandle(ref, () => dialog.current as HTMLDialogElement, []);\n  const id = useId();\n  const pressed = useRef(false);\n  const close = () => onOpenChange(false);\n  usePageHold(open && !contained);\n\n  useEffect(() => {\n    const el = dialog.current;\n    if (!el) return;\n    if (!open) {\n      if (el.open) el.close();\n      // Le bouton d'origine a pu partir. Sans lui, le focus resterait dans une fenêtre qui s'efface, où Entrée referait le geste.\n      if (el.contains(document.activeElement)) (document.activeElement as HTMLElement).blur();\n      return;\n    }\n    // Montrée dans une zone inerte, la fenêtre ne prend pas le focus : elle n'a rien à rendre.\n    const source = el.closest(\"[inert]\") ? null : document.activeElement;\n    // Le point de départ : le centre du bouton, dans le repère de la fenêtre.\n    const from = source instanceof HTMLElement && source !== document.body ? source.getBoundingClientRect() : null;\n    openDialog(el, contained);\n    const box = el.getBoundingClientRect();\n    if (from) el.style.transformOrigin = `${from.x + from.width / 2 - box.x}px ${from.y + from.height / 2 - box.y}px`;\n    return () => {\n      if (source instanceof HTMLElement && source.isConnected) source.focus({ preventScroll: true });\n    };\n  }, [open, contained]);\n\n  return (\n    <dialog\n      {...rest}\n      ref={dialog}\n      aria-labelledby={`${id}-title`}\n      aria-describedby={description ? `${id}-text` : undefined}\n      onCancel={(e) => {\n        // Un sélecteur de fichiers annulé, dans la fenêtre, envoie le même évènement : la saisie ne doit pas partir avec lui.\n        if (e.target !== e.currentTarget) return;\n        e.preventDefault();\n        close();\n      }}\n      onKeyDown={(e) => {\n        if (e.key !== \"Escape\" || e.defaultPrevented) return;\n        e.preventDefault();\n        e.stopPropagation();\n        close();\n      }}\n      // Un clic commencé dedans et relâché dehors, en sélectionnant du texte, ne ferme pas.\n      onPointerDown={(e) => void (pressed.current = e.target === e.currentTarget)}\n      onClick={(e) => light && pressed.current && e.target === e.currentTarget && close()}\n      className={`${contained ? \"absolute\" : \"fixed\"} inset-0 m-auto [:where(&)]:h-fit [:where(&)]:max-h-[min(40rem,calc(100%-2rem))] [:where(&)]:w-[min(27rem,calc(100%-2rem))] scale-94 overflow-y-auto overscroll-contain rounded-(--sr-radius-panel) border border-(--sr-rule-strong) bg-(--sr-card) p-0 text-(--sr-ink) opacity-0 shadow-(--sr-float) transition-[opacity,scale,display,overlay] transition-discrete duration-(--sr-dur-base) ease-(--sr-ease-exit) backdrop:bg-(--sr-veil) backdrop:opacity-0 backdrop:transition-[opacity,display,overlay] backdrop:transition-discrete backdrop:duration-(--sr-dur-base) open:scale-100 open:opacity-100 open:duration-(--sr-dur-slow) open:ease-(--sr-ease-enter) open:backdrop:opacity-100 starting:open:scale-90 starting:open:opacity-0 starting:open:backdrop:opacity-0 [[data-motion=reduce]_&]:scale-100 motion-reduce:scale-100 ${className}`}\n    >\n      <div className=\"p-6\">\n        <header className=\"flex items-start justify-between gap-4\">\n          <h2 id={`${id}-title`} className=\"text-(length:--sr-text-xl)/[1.2] font-medium tracking-tight text-balance\">{title}</h2>\n          <button type=\"button\" aria-label={words.close} onClick={close} className=\"-me-2 -mt-1.5 grid size-10 shrink-0 place-items-center rounded-(--sr-radius-control) text-(--sr-ink-2) outline-(--sr-mark) hover:bg-(--sr-lift) hover:text-(--sr-ink) focus-visible:outline-2\">\n            <svg viewBox=\"0 0 16 16\" className=\"size-4\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" aria-hidden=\"true\"><path d=\"M4 4l8 8M12 4l-8 8\" /></svg>\n          </button>\n        </header>\n        {description && <div id={`${id}-text`} className=\"mt-3 text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2)\">{description}</div>}\n        {children && <div className=\"mt-5\">{children}</div>}\n        {actions && <footer className=\"mt-7 flex flex-wrap justify-end gap-2\">{actions}</footer>}\n      </div>\n    </dialog>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-page-hold.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-page-hold.ts",
+      "content": "import { useLayoutEffect } from \"react\";\n\nlet holds = 0;\nlet before = { overflow: \"\", gutter: \"\" };\n\nfunction hold() {\n  holds++;\n  if (holds > 1) return;\n  const { style, clientWidth } = document.documentElement;\n  before = { overflow: style.overflow, gutter: style.scrollbarGutter };\n  // La barre de défilement s'en va, sa place reste prise : rien ne se décale.\n  if (window.innerWidth > clientWidth) style.scrollbarGutter = \"stable\";\n  style.overflow = \"hidden\";\n}\nfunction release() {\n  holds--;\n  if (holds > 0) return;\n  const { style } = document.documentElement;\n  style.overflow = before.overflow;\n  style.scrollbarGutter = before.gutter;\n}\n\n/** Retient la page derrière une fenêtre : elle ne défile plus tant que l'une d'elles est ouverte. */\nexport function usePageHold(active: boolean) {\n  useLayoutEffect(() => {\n    if (!active) return;\n    hold();\n    return release;\n  }, [active]);\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/open-dialog.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/open-dialog.ts",
+      "content": "/**\n * Ouvre une fenêtre par-dessus la page, ou posée dedans (`contained`).\n * Dans une zone inerte, elle se montre et rien d'autre : `show()` y ferait perdre le focus au champ où la personne écrit.\n */\nexport function openDialog(el: HTMLDialogElement, contained = false) {\n  if (el.closest(\"[inert]\")) el.open = true;\n  else if (contained) el.show();\n  else el.showModal();\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-veil": "rgb(5 5 6 / 0.72)",
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-xl": "1.5rem",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-base": "230ms",
+        "--sr-dur-slow": "380ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-ease-exit": "cubic-bezier(0.3, 0.7, 0.5, 1)",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-mark": "#0a0a0b",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-mark": "#f5f5f7",
+        "--sr-float": "0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -16px rgb(0 0 0 / 0.9)"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms",
+          "--sr-dur-slow": "120ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms",
+        "--sr-dur-slow": "120ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Ouvrir et refermer",
+    "file": "packages/ui/interactions/modal-dialog.tsx",
+    "export": "ModalDialog",
+    "line": "Naît du bouton, y retourne",
+    "when": "Une décision ou une saisie courte qui doit être réglée avant de continuer.",
+    "avoid": "Une information : un message suffit. Un long formulaire : une page. Une confirmation que l'on pourrait annuler après coup.",
+    "weight": {
+      "first": 1.6
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": true,
+        "description": "Vrai quand c'est ouvert."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "required": true,
+        "description": "Échap, la croix ou un clic sur le fond demandent la fermeture."
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "description": "Titre de la fenêtre, lu à son ouverture."
+      },
+      {
+        "name": "description",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Ce qui va se passer, avant les boutons."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Le contenu, entre le titre et les boutons."
+      },
+      {
+        "name": "actions",
+        "type": "ReactNode",
+        "required": false,
+        "description": "Les boutons, du plus discret au plus important."
+      },
+      {
+        "name": "light",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Un clic à côté ferme. À couper quand une saisie serait perdue."
+      },
+      {
+        "name": "contained",
+        "type": "boolean",
+        "required": false,
+        "description": "Reste dans le parent positionné, sans bloquer la page."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "LABELS",
+        "code": "const LABELS = { close: \"Fermer\" };"
+      }
+    ],
+    "usage": "<ModalDialog open={open} onOpenChange={setOpen} title=\"Clore l'exercice ?\" actions={<button>Clore</button>} />",
+    "prompt": "Ajoute ModalDialog (Sillage Research) à ce projet React 19 et Tailwind v4. Une fenêtre qui naît du bouton qui l'ouvre et y retourne. Le reste de la page attend, sans bouger.\nFichier : packages/ui/interactions/modal-dialog.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/modal-dialog\nImport : import { ModalDialog } from \"@/components/sillage/interactions/modal-dialog\"\nProps : open: boolean; onOpenChange: (open: boolean) => void; title: string; description?: ReactNode; children?: ReactNode; actions?: ReactNode; light?: boolean; contained?: boolean; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Une décision ou une saisie courte qui doit être réglée avant de continuer.\nÀ éviter : Une information : un message suffit. Un long formulaire : une page. Une confirmation que l'on pourrait annuler après coup.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- light : true"
+  }
+}

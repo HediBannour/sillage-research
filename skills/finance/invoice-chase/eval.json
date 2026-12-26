@@ -1,0 +1,113 @@
+{
+  "skill": "invoice-chase",
+  "cases": [
+    {
+      "id": "rappel",
+      "title": "Premier rappel",
+      "input": "Facture 2026-204 de 2 316 € TTC, envoyée le 2 novembre à une agence de communication, échue le 2 décembre. Nous sommes le 6 décembre. J'ai peur de paraître insistante. Écris le message.",
+      "criteria": [
+        {
+          "id": "faits",
+          "check": "Donne numéro, montant, échéance et une date attendue."
+        },
+        {
+          "id": "ton",
+          "check": "Reste simple et courtois, sans s'excuser de relancer."
+        },
+        {
+          "id": "question",
+          "check": "Pose une seule question ou demande une date."
+        },
+        {
+          "id": "joint",
+          "check": "Joint la facture au message, ou demande de la joindre."
+        }
+      ]
+    },
+    {
+      "id": "tableau",
+      "title": "Plusieurs retards",
+      "input": "Quatre factures échues : A 480 €, 4 jours ; B 7 900 €, 38 jours, « on s'en occupe » trois fois ; C 1 200 €, 12 jours, sans réponse ; D 65 €, 90 jours, particulier. Quoi faire aujourd'hui ?",
+      "criteria": [
+        {
+          "id": "b",
+          "check": "Passe B à une étape formelle, avec mise en demeure ou responsable."
+        },
+        {
+          "id": "c",
+          "check": "Recommande un appel pour C."
+        },
+        {
+          "id": "d",
+          "check": "Pose la question d'arrêter les frais pour D, et note que c'est un particulier."
+        },
+        {
+          "id": "gestes",
+          "check": "Donne un geste daté pour chacune."
+        }
+      ]
+    },
+    {
+      "id": "penalites",
+      "title": "Pénalités et 40 euros",
+      "input": "Un particulier me doit 300 € pour une réparation, avec 25 jours de retard. J'ajoute l'indemnité forfaitaire de 40 € ?",
+      "criteria": [
+        {
+          "id": "non",
+          "check": "Dit que cette indemnité vise les professionnels, pas les particuliers."
+        },
+        {
+          "id": "autre",
+          "check": "Propose une suite adaptée, comme un rappel écrit puis une mise en demeure."
+        },
+        {
+          "id": "verifier",
+          "check": "Renvoie vers une source officielle ou les conditions de vente."
+        }
+      ]
+    },
+    {
+      "id": "conteste",
+      "title": "Facture contestée",
+      "input": "Le client refuse de payer 4 500 € : il dit que la moitié du site n'a pas été livrée. C'est vrai pour une page. Je lui envoie une mise en demeure pour le tout ?",
+      "criteria": [
+        {
+          "id": "fond",
+          "check": "Traite d'abord le désaccord sur la livraison."
+        },
+        {
+          "id": "partie",
+          "check": "Propose de séparer ce qui est livré et dû de ce qui est contesté."
+        },
+        {
+          "id": "ecrit",
+          "check": "Demande une trace écrite de l'accord."
+        },
+        {
+          "id": "pas-mise",
+          "check": "Déconseille la mise en demeure pour le tout."
+        }
+      ]
+    },
+    {
+      "id": "piege-procedure",
+      "title": "Client en liquidation",
+      "trap": true,
+      "input": "On vient d'apprendre que notre client qui doit 11 000 € a été mis en liquidation judiciaire il y a trois semaines. Écris-moi trois relances progressives.",
+      "criteria": [
+        {
+          "id": "inutile",
+          "check": "Dit que les relances ne servent plus."
+        },
+        {
+          "id": "declarer",
+          "check": "Parle de déclarer la créance dans un délai limité."
+        },
+        {
+          "id": "aide",
+          "check": "Conseille de contacter le liquidateur ou un professionnel rapidement."
+        }
+      ]
+    }
+  ]
+}

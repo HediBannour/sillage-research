@@ -1,0 +1,30 @@
+{
+  "title": "Private Quant Fund",
+  "line": "Un fonds privé gravé comme un billet de banque, avec le vrai prix de la peur",
+  "summary": "La page d'un fonds d'investissement. La montagne du premier écran est une surface de volatilité, tracée comme une gravure de billet. Trois curseurs calculent ce que coûte une assurance contre la chute, et la surface suit.",
+  "group": "industry",
+  "rank": 3,
+  "niche": "Gestion d'actifs quantitative",
+  "direction": "La taille-douce des billets de banque : un papier pâle, des encres qui glissent du vert au violet, une rosace guillochée, une antique étroite. Aucune ombre peinte : le volume vient de l'épaisseur des traits.",
+  "craft": [
+    "Les traits s'épaississent dans l'ombre, puis se croisent, comme sous le burin d'un graveur.",
+    "La surface suit une formule publiée, sans arbitrage possible ; le prix affiché est celui de Black et Scholes.",
+    "Le dessin s'efface sous les petits textes : la place de chaque bloc est lue dans la page à chaque image.",
+    "Le pli rouge se repasse tout seul pendant que l'on défile."
+  ],
+  "change": [
+    "Le nom du fonds, ses quatre règles et son adresse.",
+    "Le marché de départ, dans START, et ses quatre réglages, dans moodOf.",
+    "Les trois encres, dans la fonction ink du shader."
+  ],
+  "palette": [
+    { "role": "Papier", "value": "#dfebe4" },
+    { "role": "Encre verte", "value": "#0f3a31" },
+    { "role": "Encre violette", "value": "#652a6b" }
+  ],
+  "fonts": [{ "family": "Libre Caslon Condensed Variable", "role": "Tout le texte" }],
+  "sources": [
+    { "label": "Gatheral et Jacquier, Arbitrage-free SVI volatility surfaces", "href": "https://arxiv.org/abs/1204.0646" },
+    { "label": "Abramowitz et Stegun, formule 7.1.26", "href": "https://en.wikipedia.org/wiki/Error_function#Approximation_with_elementary_functions" }
+  ]
+}

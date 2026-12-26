@@ -1,0 +1,41 @@
+{
+  "title": "Comptoir",
+  "line": "Un compte, sept monnaies, un tableau qui claque",
+  "summary": "Page d’accueil d’un compte en plusieurs monnaies. Un tableau à palettes donne tous les cours croisés et claque à chaque changement ; en dessous, la somme est rendue en billets et en pièces, avec son ticket.",
+  "group": "finance",
+  "rank": 6,
+  "hero": "bento",
+  "moods": [
+    "light",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Revolut Business",
+    "href": "https://www.revolut.com/business"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Le métier, pas la forme",
+      "text": "La page de la référence est restée derrière un contrôle de sécurité : rien de son allure n’a donc été repris, seul le métier est commun. Ici, le tableau, le change et le ticket partagent un même comptoir de cinq cases."
+    },
+    {
+      "part": "demo",
+      "title": "Changer de monnaie est l’action centrale",
+      "text": "Un compte en plusieurs monnaies se juge à ce qu’il rend. La démonstration va jusqu’à la dernière pièce, avec les coupures courantes de chaque pays."
+    },
+    {
+      "part": "extra",
+      "title": "Vérifier l’honnêteté d’un cours",
+      "text": "Faire le tour des monnaies et revenir au départ révèle toute marge cachée. Ici, il ne manque que la commission annoncée, à chaque étape."
+    }
+  ],
+  "mood": "Blanc, noir de tableau, un bleu électrique. Un hall de gare tenu par un horloger.",
+  "motion": "Cent soixante-seize palettes tombent chacune à son rythme, avec le bruit si on le demande. Le grand signe bleu monte avec la monnaie choisie, et le tour se trace au fil des changes.",
+  "niche": "Compte professionnel en plusieurs monnaies",
+  "uses": [
+    "Un compte ou une carte pour voyager",
+    "Un tableau de cours ou d’horaires",
+    "Un produit qui se comprend en changeant une seule valeur"
+  ]
+}

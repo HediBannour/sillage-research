@@ -1,0 +1,41 @@
+{
+  "title": "Vide-grenier",
+  "line": "Videz vos tiroirs, gardez la caisse",
+  "summary": "Page d’accueil d’une place où l’on vend ses fichiers sans boutique. Quatre objets sur un tréteau, un prix au feutre : trop bas, l’autrice dit non ; assez haut, une copie s’envole et le ticket s’imprime, frais comptés.",
+  "group": "commerce",
+  "rank": 4,
+  "hero": "product",
+  "moods": [
+    "light",
+    "editorial"
+  ],
+  "inspired": {
+    "name": "Gumroad",
+    "href": "https://gumroad.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Des objets autour d’un titre énorme",
+      "text": "Gumroad laisse flotter de grosses pièces roses autour d’une phrase très grasse. Ici, le titre a l’air passé au feutre, et les objets sont posés sur du bois, à l’ombre d’un platane."
+    },
+    {
+      "part": "features",
+      "title": "Le trait noir et épais",
+      "text": "Ses cartes ont un contour lourd et une idée chacune. Les six dessins du mode d’emploi reprennent ce trait, tracé à la main et un peu de travers."
+    },
+    {
+      "part": "extra",
+      "title": "On essaie petit, on regarde",
+      "text": "Gumroad conseille d’essayer souvent, en petit, et de garder ce qui prend. Ici, vingt-quatre passants défilent devant deux étals, l’un à prix fixe, l’autre à prix libre, et l’on compte les deux caisses."
+    }
+  ],
+  "mood": "Bois de tréteau, encre de feutre, étiquettes fluo. Un dimanche matin où l’on marchande gentiment.",
+  "motion": "L’ombre des feuilles bouge sur la table. Une vente fait partir la copie et sortir le ticket ; l’original, lui, ne bouge pas.",
+  "niche": "Vente directe de fichiers et de petites œuvres",
+  "uses": [
+    "Un outil pour vendre un livre, une police ou un son",
+    "Une place de marché entre créateurs",
+    "Une vente à prix libre"
+  ]
+}

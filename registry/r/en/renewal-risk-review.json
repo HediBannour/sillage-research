@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "renewal-risk-review",
+  "type": "registry:item",
+  "title": "See a departure coming",
+  "description": "Spots, four months before the deadline, the customers who may leave, from observable signs rather than an opaque score, and prepares the useful conversation for each one. Use when renewals are coming up, when a departure surprised everyone, or to prepare a quarterly review. Do not use to analyze retention in bulk, or to hold back someone who wants to leave.",
+  "categories": [
+    "skills",
+    "ventes"
+  ],
+  "files": [
+    {
+      "path": "en/skills/renewal-risk-review/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/renewal-risk-review/SKILL.md",
+      "content": "---\nname: renewal-risk-review\ndescription: Spots, four months before the deadline, the customers who may leave, from observable signs rather than an opaque score, and prepares the useful conversation for each one. Use when renewals are coming up, when a departure surprised everyone, or to prepare a quarterly review. Do not use to analyze retention in bulk, or to hold back someone who wants to leave.\nmetadata:\n  domain: sales\n  version: \"1.0\"\n  translated-from: \"fr-4413b071057c\"\n---\n\n# See a departure coming\n\nA customer does not leave on the renewal date. They left when the person who had chosen you changed jobs, five months ago. This skill looks for those moments.\n\n## When to use it\n\n- List of the quarter's renewals, unexpected departure, check-in with an important customer.\n\n## When not to use it\n\n- Thousands of small accounts: `cohort-retention-read`.\n- The customer has given notice: respect their decision, make leaving easy, learn why.\n\n## Procedure\n\n### 1. List the renewal dates and the notice periods\n\nThe date that counts is the **end of the notice period**, not the renewal date. Sort by that date, then by amount. A silent renewal that the customer has forgotten is not a victory: remind them of it.\n\n### 2. Look for the signs, with their source\n\n| Sign | Where to see it | Weight |\n|---|---|---|\n| The person who chose has left | Professional network, bounced email | Strong |\n| The promised result was not reached | Kickoff report | Strong |\n| Use of the **key** feature is falling | Product log | Strong |\n| A single active user | Product log | Medium |\n| Massive data export | Product log | Medium |\n| No more tickets after a busy period | Support | Medium, ambiguous |\n| Invoices paid late | Accounting | Weak on its own |\n\nThe number of sign-ins alone is misleading: a customer can sign in every day **in order to leave**.\n\n### 3. Sort into three groups\n\n- **Talk to this week**: one strong sign, or two medium ones.\n- **To check**: one medium sign, or no news for 90 days.\n- **Settled**: result reached, said by the customer. Try to learn from them.\n\nWrite the reason in one sentence. A number from 0 to 100 cannot be discussed; a reason can.\n\n### 4. Prepare the conversation\n\nThree facts about their usage, an admission if we failed at something, two questions:\n\n- “If you had to choose today, what would you look at?”\n- “What were you expecting that you do not have?”\n\nNo renewal to sign in this first exchange.\n\n### 5. Propose an act, not a discount\n\nRedo the setup, train the new person, reduce to what is really useful, fix the defect mentioned. A customer who pays less for what they use stays longer than a customer held back by a 20% discount.\n\n### 6. Accept some departures\n\nWrong need from the start, business closed. Make the export easy, say thank you, ask for the real reason a week later. That is where the returns come from.\n\n### 7. Deliver\n\nThe list dated by notice period, the group and the reason for each, three conversation sheets, the acts promised with a person responsible, and the **surprises** of the past quarter: which sign had we missed?\n\n## Examples\n\n### Good: the hidden sign\n\n> Sign-ins up 40%, everyone is pleased. In detail: 90% are exports, by a single person, for three weeks. Call the same day. They were comparing a competitor on a single point, settled in ten days.\n\n### Good: reducing on your own initiative\n\n> 25 licenses, 9 active people. Proposal: go down to 12. The customer signs for two years.\n\nRevenue falls by half; the alternative was zero.\n\n### Counterexample: the panic discount\n\n> Ten days before the renewal date: “We are offering you 30% to stay!” No call for eleven months.\n\nThe customer learns that they were paying too much, and that nobody was looking at them.\n\n## Limits and failure modes\n\n- The signs are clues. Do not tell the customer that they are “at risk”.\n- Tracking usage must be provided for in the contract and in the information given about data.\n- With few customers, the instinct of the person who knows them is worth a strong sign. Write it down as such.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Sales",
+    "domain": "ventes",
+    "file": "en/skills/renewal-risk-review/SKILL.md",
+    "evals": "skills/ventes/renewal-risk-review/eval.json",
+    "cases": 5,
+    "prompt": "Install the skill “renewal-risk-review” (en/skills/renewal-risk-review/SKILL.md) in this project's skills folder, then apply it to my request.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/renewal-risk-review"
+  }
+}

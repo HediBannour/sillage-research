@@ -1,0 +1,14 @@
+{
+  "title": "Grain Veil",
+  "summary": "Un grain de pellicule posé sur ce que vous voulez, en CSS seul. Il casse les bandes d'un dégradé et donne une matière à un aplat.",
+  "line": "Du grain sur n'importe quoi, en CSS",
+  "group": "texture",
+  "rank": 33,
+  "tags": ["css", "image"],
+  "when": "Une photo trop lisse, un dégradé qui fait des bandes, une section qui manque de matière.",
+  "avoid": "Au-dessus d'un texte courant ou d'un tableau : le grain y mange le contraste. Mettez le texte à côté, pas dessous.",
+  "detail": "Un seul carré de bruit, dessiné une fois par le navigateur puis répété, sans fichier à charger. En vie, il saute d'une place à l'autre douze fois par seconde : rien n'est redessiné.",
+  "a11y": "Le grain est masqué aux lecteurs d'écran et laisse passer les clics. Il disparaît quand la personne demande plus de contraste, et se fige en mouvement réduit.",
+  "usage": "<GrainVeil><img src={photo} alt=\"\" /></GrainVeil>",
+  "mini": {"fill": true}
+}

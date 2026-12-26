@@ -1,0 +1,14 @@
+{
+  "title": "Progressive Reasoning Steps",
+  "summary": "Ce que fait un modèle avant de répondre, sur une seule ligne qui se renouvelle. Une fois fini, elle devient un résumé que l'on ouvre.",
+  "line": "Une ligne qui avance, un détail qui s'ouvre",
+  "group": "travail",
+  "rank": 25,
+  "tags": ["attente", "statut", "clavier"],
+  "when": "Une réponse qui demande plus de trois secondes et passe par plusieurs recherches.",
+  "avoid": "Une attente courte : l'indicateur clignoterait. Un travail avec des outils et des durées à comparer : Trace Waterfall.",
+  "detail": "Une étape remplace l'autre au même endroit, donc la réponse ne descend pas pendant qu'on la lit. Le détail n'est jamais ouvert de force.",
+  "a11y": "L'étape en cours est annoncée. Le bouton dit s'il est ouvert et ce qu'il contrôle ; replié, le détail sort du parcours clavier.",
+  "usage": "<ReasoningSteps steps={steps} thinking={thinking} seconds={12} />",
+  "mini": { "width": 366, "zoom": 0.9 }
+}

@@ -1,0 +1,47 @@
+/* image-zoom-in — l'image avance vers son sujet, dans un cadre qui ne bouge pas. */
+:root {
+  --image-zoom-in-duration: 900ms; /* lent à l'aller */
+  --image-zoom-in-back: var(--sr-dur-slow, 380ms); /* plus vif au retour */
+  --image-zoom-in-scale: 1.06;
+}
+.image-zoom-in {
+  position: relative;
+  overflow: clip;
+}
+/* --at : le point important de l'image. C'est vers lui que l'on avance, pas vers le centre. */
+.image-zoom-in > img {
+  transform-origin: var(--at, 50% 50%);
+  transition: scale var(--image-zoom-in-back) var(--sr-ease-move, ease-in-out);
+}
+.image-zoom-in:is(:hover, :focus-visible, [data-on]) > img {
+  scale: var(--image-zoom-in-scale);
+  transition: scale var(--image-zoom-in-duration) var(--sr-ease-enter, ease-out);
+}
+/* data-hint : ce que fera le clic. Toujours présent pour la lecture d'écran et sur écran tactile. */
+@media (hover: hover) {
+  .image-zoom-in > [data-hint] {
+    opacity: 0;
+    translate: 0 6px;
+    transition:
+      opacity var(--sr-dur-quick, 150ms) linear,
+      translate var(--sr-dur-base, 230ms) var(--sr-ease-enter, ease-out);
+  }
+  .image-zoom-in:is(:hover, :focus-visible, [data-on]) > [data-hint] {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .image-zoom-in > img {
+    scale: none !important;
+  }
+  .image-zoom-in > [data-hint] {
+    translate: none;
+  }
+}
+[data-motion="reduce"] .image-zoom-in > img {
+  scale: none !important;
+}
+[data-motion="reduce"] .image-zoom-in > [data-hint] {
+  translate: none;
+}

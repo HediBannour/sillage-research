@@ -1,0 +1,16 @@
+{
+  "title": "Spread Chart",
+  "summary": "Toutes les mesures, pas leur moyenne. On déplace la limite acceptée, et l'on lit combien de mesures la dépassent.",
+  "line": "Les pires attentes ne se cachent plus",
+  "group": "comparer",
+  "rank": 34,
+  "span": 2,
+  "tags": ["mesure", "geste", "pointeur", "clavier"],
+  "when": "Des durées, des montants, des tailles : dès que la moyenne ne dit pas ce que vivent les gens les moins bien servis.",
+  "avoid": "Suivre une valeur dans le temps : Line Chart. Comparer des catégories : Bar Chart.",
+  "detail": "p95 est la valeur que 95 mesures sur 100 ne dépassent pas : le chiffre à suivre pour un service. Quelques mesures géantes n'écrasent pas les autres : passé un point, elles partagent la dernière colonne, qui le dit. Le réglage log montre des écarts du simple au centuple.",
+  "a11y": "Les colonnes et la limite se règlent aux flèches, chacune avec sa phrase. La part qui passe et le nombre au-delà sont écrits sous le graphique.",
+  "keyboard": [["← →", "Colonne voisine, ou limite d'un cran"], ["Page ↑ ↓", "Limite de six crans"], ["Début, Fin", "D'un bout à l'autre"], ["Échap", "Revenir au repos"]],
+  "usage": "<SpreadChart title=\"Temps de réponse\" data={times} noun=\"appels\" defaultLimit={1000} format={duration} />",
+  "mini": { "width": 720, "zoom": 0.9 }
+}

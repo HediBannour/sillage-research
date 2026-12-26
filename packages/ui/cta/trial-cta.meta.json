@@ -1,0 +1,17 @@
+{
+  "title": "Trial CTA",
+  "summary": "Un bouton de prix qui dit la somme due aujourd'hui, puis la date et le montant de la suite.",
+  "line": "La somme du jour, et la date de la suite",
+  "group": "engagement",
+  "rank": 10,
+  "span": 1,
+  "tags": ["formulaire", "pointeur", "clavier"],
+  "when": "Au moment de choisir un abonnement, surtout s'il commence par un essai.",
+  "avoid": "Comparer plusieurs offres : la grille de prix vient avant. Un prix sur devis.",
+  "detail": "Au survol du bouton, le trait descend d'une date à l'autre : on voit ce que l'on accepte. Le rappel avant la fin de l'essai n'est écrit que si vous l'envoyez vraiment.",
+  "a11y": "Le calendrier de l'essai est relié au bouton : un lecteur d'écran le lit avec lui. Le nombre de places est annoncé quand il change. Les dates s'écrivent dans la langue demandée.",
+  "keyboard": [["Flèches", "Changent le rythme de paiement"], ["Tab", "Va aux places, puis au bouton"]],
+  "ux": {"note": "Dans l'Union européenne, un bouton qui engage un paiement doit le dire sans ambiguïté. Ici, la somme du jour est dans le bouton, et la suivante a sa date. Si votre essai devient payant tout seul, faites relire ces mots par un juriste.", "source": {"label": "Directive 2011/83/UE, article 8", "href": "https://www.legislation.gov.uk/eudr/2011/83/article/8"}},
+  "usage": "<TrialCta price={{ month: 12, year: 120 }} onStart={start} />",
+  "mini": {"width": 440}
+}

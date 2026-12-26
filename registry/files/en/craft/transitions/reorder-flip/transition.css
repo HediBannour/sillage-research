@@ -1,0 +1,46 @@
+/* reorder-flip — the order changes, each row slides to its new place. No measuring: two ranks are enough. */
+:root {
+  --reorder-flip-duration: var(--sr-dur-slow, 380ms);
+  --reorder-flip-gap: 0px; /* space between two rows, if there is any */
+}
+/* --from and --to: the old rank and the new one. The rows all have the same height. */
+.reorder-flip > * {
+  --reorder-flip-way: calc(var(--from, 0) - var(--to, 0));
+  position: relative;
+  /* The row that goes the furthest passes in front of the others. */
+  z-index: max(var(--from, 0) - var(--to, 0), var(--to, 0) - var(--from, 0));
+}
+/* data-turn alternates a and b on every sort: that is what restarts the animation. */
+.reorder-flip[data-turn="a"] > * {
+  animation: reorder-flip-a var(--reorder-flip-duration) var(--sr-ease-move, ease-in-out);
+}
+.reorder-flip[data-turn="b"] > * {
+  animation: reorder-flip-b var(--reorder-flip-duration) var(--sr-ease-move, ease-in-out);
+}
+@keyframes reorder-flip-a {
+  from {
+    translate: 0 calc(var(--reorder-flip-way) * (100% + var(--reorder-flip-gap)));
+  }
+}
+@keyframes reorder-flip-b {
+  from {
+    translate: 0 calc(var(--reorder-flip-way) * (100% + var(--reorder-flip-gap)));
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .reorder-flip[data-turn] > * {
+    animation: none;
+  }
+}
+[data-motion="reduce"] .reorder-flip[data-turn] > * {
+  animation: none;
+}
+
+/* Expected HTML:
+
+<ol class="reorder-flip" data-turn="a">
+  <li style="--from: 2; --to: 0">Lyon</li>
+  <li style="--from: 0; --to: 1">Nantes</li>
+  <li style="--from: 1; --to: 2">Lille</li>
+</ol>
+*/

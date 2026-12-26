@@ -1,0 +1,31 @@
+{
+  "title": "Motion",
+  "group": "interface",
+  "rank": 1,
+  "package": "motion",
+  "released": "2026-12-15",
+  "license": "MIT",
+  "repo": "https://github.com/motiondivision/motion",
+  "summary": "Des ressorts, des sorties et des changements de disposition, pour React ou en JavaScript seul.",
+  "line": "Ressorts et dispositions qui s'enchaînent",
+  "runs": "Navigateur",
+  "strengths": [
+    "Un mouvement interrompu repart de sa vitesse, pas de zéro.",
+    "En React, un composant qui disparaît peut jouer sa sortie avant de quitter la page.",
+    "`layoutId` relie une carte à sa fiche sans que vous ayez à mesurer quoi que ce soit."
+  ],
+  "limits": [
+    "Trop lourd pour un simple survol : une transition CSS ne coûte rien.",
+    "Les changements de disposition s'étirent si le rayon et les enfants ne sont pas eux aussi animés."
+  ],
+  "fits": [
+    { "need": "interface", "best": true, "why": "Ressorts interruptibles, sorties et dispositions en React." },
+    { "need": "valeur", "why": "Anime aussi un nombre, mais c'est beaucoup de poids pour cela seul." },
+    { "need": "dessin", "why": "Trace un chemin SVG avec `pathLength`." }
+  ],
+  "recipes": [
+    { "id": "spring-tray", "title": "Un paquet de cartes qui s'ouvre", "note": "Cliquez pendant le mouvement : le ressort repart de sa vitesse, sans saut.", "file": "spring-tray.ts", "live": true },
+    { "id": "shared-card", "title": "Une carte devient sa fiche", "note": "Le même `layoutId` des deux côtés. Motion mesure les deux états et les relie.", "file": "shared-card.tsx", "live": true },
+    { "id": "scroll-cover", "title": "Une couverture liée au défilement", "note": "Faites défiler le cadre. L'animation suit la position, pas le temps.", "file": "scroll-cover.ts", "live": true }
+  ]
+}

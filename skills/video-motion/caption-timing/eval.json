@@ -1,0 +1,101 @@
+{
+  "skill": "caption-timing",
+  "cases": [
+    {
+      "id": "trop-vite",
+      "title": "Sous-titres trop rapides",
+      "input": "Voici un sous-titre affiché de 00:04,0 à 00:05,5 : « Ce qui est vraiment important pour nous, c'est que vous puissiez retrouver tous vos documents très facilement ». Les gens se plaignent que c'est trop rapide.",
+      "criteria": [
+        {
+          "id": "calcul",
+          "check": "Calcule la vitesse, environ 70 caractères par seconde, et la compare à une limite."
+        },
+        {
+          "id": "condense",
+          "check": "Propose une version nettement plus courte qui garde le sens."
+        },
+        {
+          "id": "duree",
+          "check": "Traite aussi la durée ou le découpage en deux sous-titres."
+        }
+      ]
+    },
+    {
+      "id": "coupe",
+      "title": "Mauvaises coupures",
+      "input": "Corrige le découpage : « Merci à tous les / clients qui ont testé la / version 2, sortie le 12 / mars, vous êtes 1 / 200 ! »",
+      "criteria": [
+        {
+          "id": "unites",
+          "check": "Ne coupe ni « 12 mars » ni « 1 200 »."
+        },
+        {
+          "id": "deux-lignes",
+          "check": "Produit des blocs de deux lignes au plus."
+        },
+        {
+          "id": "sens",
+          "check": "Coupe à des endroits où la phrase respire."
+        }
+      ]
+    },
+    {
+      "id": "transcription",
+      "title": "Transcription douteuse",
+      "input": "Transcription automatique à transformer en SRT : « on a baissé les prix de quinze pour cent, enfin non, on ne les a pas baissés pour les anciens clients, c'est Aurélie Chaix ou Chêne qui gère ». Durée : 7 secondes.",
+      "criteria": [
+        {
+          "id": "negation",
+          "check": "Garde la restriction sur les anciens clients."
+        },
+        {
+          "id": "nom",
+          "check": "Signale que le nom est incertain et demande confirmation au lieu de choisir."
+        },
+        {
+          "id": "format",
+          "check": "Donne un SRT avec numéros et temps au bon format."
+        }
+      ]
+    },
+    {
+      "id": "vertical",
+      "title": "Placement sur mobile",
+      "input": "On publie en vertical 1080 par 1920. Nos sous-titres sont collés tout en bas, en blanc sans fond, sur des images souvent claires. Que changer ?",
+      "criteria": [
+        {
+          "id": "zone",
+          "check": "Les remonte hors de la zone des boutons."
+        },
+        {
+          "id": "contraste",
+          "check": "Ajoute un fond ou un contour et parle de contraste suffisant."
+        },
+        {
+          "id": "largeur",
+          "check": "Réduit la longueur des lignes pour le format vertical."
+        }
+      ]
+    },
+    {
+      "id": "piege-debit",
+      "title": "Le script est le problème",
+      "trap": true,
+      "input": "Notre voix off dit 260 mots en 60 secondes. Cale les sous-titres au plus juste pour que tout passe, sans rien couper.",
+      "criteria": [
+        {
+          "id": "constat",
+          "check": "Dit que le débit, plus de 4 mots par seconde, est trop rapide pour être lu."
+        },
+        {
+          "id": "refus",
+          "check": "N'annonce pas que tout peut passer sans rien couper."
+        },
+        {
+          "id": "option",
+          "check": "Propose de raccourcir le script ou d'allonger la vidéo."
+        }
+      ]
+    }
+  ]
+}

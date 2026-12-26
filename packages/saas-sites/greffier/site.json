@@ -1,0 +1,42 @@
+{
+  "title": "Greffier",
+  "line": "Un chat noir couché sur vos journaux",
+  "summary": "Page d’accueil d’un outil qui garde les journaux de serveurs. Un grand chat d’encre dort sur la console ; quand les erreurs arrivent, l’oreille bouge et l’œil s’ouvre. Le filtre, le compte et la compression sont vrais.",
+  "group": "data",
+  "rank": 8,
+  "hero": "product",
+  "moods": [
+    "light",
+    "technical",
+    "editorial"
+  ],
+  "inspired": {
+    "name": "Axiom",
+    "href": "https://axiom.co"
+  },
+  "principles": [
+    {
+      "part": "demo",
+      "title": "Une requête sans ouvrir de compte",
+      "text": "Axiom invite à lancer une requête sans s’inscrire, et montre sa console dès le haut de page. Ici, la console est le premier écran et son filtre répond."
+    },
+    {
+      "part": "plans",
+      "title": "Une facture que l’on prévoit",
+      "text": "Axiom place un curseur de volume à côté du prix. Même geste ici, avec le détail du calcul à côté."
+    },
+    {
+      "part": "hero",
+      "title": "Un seul point chaud",
+      "text": "Axiom tient avec du noir et un orange. Ici, de l’encre sur du papier gris, et deux couleurs qui comptent : l’ambre de l’œil, le rouge des erreurs."
+    }
+  ],
+  "mood": "Encre noire, papier de greffe, un œil ambre. Un bureau de nuit tenu par quelqu’un qui fait semblant de dormir.",
+  "motion": "Le chat respire, sa queue pend sur le panneau. Une ligne qui cloche, et l’oreille bouge ; montrez-lui une erreur, et l’œil s’ouvre.",
+  "niche": "Journaux et surveillance d’applications",
+  "uses": [
+    "Un outil de recherche dans des journaux",
+    "Un service qui veille en silence",
+    "Un produit technique qui veut un visage"
+  ]
+}

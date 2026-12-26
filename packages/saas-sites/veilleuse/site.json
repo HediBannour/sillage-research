@@ -1,0 +1,41 @@
+{
+  "title": "Veilleuse",
+  "line": "La maison dort, la tâche veille",
+  "summary": "Page d’accueil d’un service de tâches de fond. Le code d’un côté, sa vie de l’autre : essais, échecs, attentes qui doublent. Derrière, une maison sous la neige dont la seule fenêtre allumée suit la tâche.",
+  "group": "automation",
+  "rank": 9,
+  "hero": "terminal",
+  "moods": [
+    "dark",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Trigger.dev",
+    "href": "https://trigger.dev"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "L’activité derrière les mots",
+      "text": "Trigger.dev incline un tableau d’exécutions, avec statuts et durées, derrière son titre. Ici, l’activité tient dans une fenêtre : elle baisse quand on attend, s’avive quand on essaie."
+    },
+    {
+      "part": "demo",
+      "title": "Le code d’un côté, ce qu’il fait de l’autre",
+      "text": "Sa page explique chaque capacité par un extrait de code et son effet. Ici, on change un nombre dans le code et la nuit se recalcule."
+    },
+    {
+      "part": "plans",
+      "title": "L’attente ne se paie pas",
+      "text": "La référence ne facture que l’exécution, et le montre avec une tâche endormie. Ici, le compteur a sa ligne à zéro pour les attentes."
+    }
+  ],
+  "mood": "Ardoise, neige, une lampe jaune. Trois heures du matin, mais tranquille.",
+  "motion": "La neige tombe, la fenêtre respire. Les essais s’espacent sous les yeux, puis tout se calme.",
+  "niche": "Tâches de fond et files d’attente",
+  "uses": [
+    "Un service de tâches planifiées",
+    "Un outil pour développeurs où le temps compte",
+    "Une page de surveillance qui rassure"
+  ]
+}

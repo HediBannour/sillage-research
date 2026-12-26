@@ -1,0 +1,14 @@
+{
+  "title": "Chapter Stack",
+  "summary": "Des feuilles qui se posent l'une sur l'autre au défilement. La tranche de chacune reste visible, comme dans un dossier.",
+  "line": "Des feuilles qui se posent l'une sur l'autre",
+  "group": "defilement",
+  "rank": 40,
+  "tags": ["defilement", "liste"],
+  "when": "Trois à six idées de même poids, qui méritent chacune un écran.",
+  "avoid": "Une longue liste : chaque feuille coûte un écran. Et des textes de longueurs très inégales, la feuille a une hauteur fixe.",
+  "detail": "La feuille couverte recule et s'assombrit à peine. Sans ce recul, on croit que la page a sauté ; trop fort, on regarde l'effet au lieu de la feuille qui arrive.",
+  "a11y": "Une liste ordonnée de titres et de textes. Rien n'est caché ni retenu : la page défile à son allure. En mouvement réduit, les feuilles se posent sans reculer.",
+  "usage": "<ChapterStack chapters={chapters} className=\"mx-auto max-w-6xl px-6\" />",
+  "mini": {"fill": true, "zoom": 0.6}
+}

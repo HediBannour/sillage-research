@@ -1,0 +1,26 @@
+{
+  "title": "Cohort Retention Chart",
+  "summary": "Combien de clients restent, mois après mois, sans le faux plongeon des périodes inachevées.",
+  "tags": [
+    "mesure",
+    "clavier"
+  ],
+  "when": "Juger si un produit retient ses clients, et si les cohortes récentes font mieux que les anciennes.",
+  "avoid": "Moins de trois cohortes, ou des cohortes de moins de trente clients : les pourcentages sautent, montrer les effectifs.",
+  "detail": "La dernière mesure de chaque ligne porte sur un mois en cours. Elle est hachurée et sort de la moyenne, qui est pondérée par la taille des cohortes. C'est l'erreur la plus fréquente dans ces tableaux.",
+  "a11y": "C'est un vrai tableau, avec en-têtes de lignes et de colonnes. Chaque case atteinte se lit en phrase complète : période, taux, effectif.",
+  "keyboard": [
+    [
+      "Flèches",
+      "Case voisine"
+    ],
+    [
+      "Début, Fin",
+      "Première ou dernière case de la ligne"
+    ]
+  ],
+  "usage": "<CohortRetentionChart title=\"Rétention mensuelle\" data={cohorts} lastIsPartial />",
+  "line": "Qui reste, mois après mois",
+  "group": "suivre",
+  "rank": 40
+}

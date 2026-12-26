@@ -1,0 +1,30 @@
+{
+  "name": "@sillage/showcase",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "dev:en": "vite --mode en",
+    "build": "node ../../scripts/build-site.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@sillage/telemetry": "workspace:*",
+    "@fontsource-variable/sofia-sans": "^5.3.1",
+    "@fontsource/commit-mono": "^5.3.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "three": "0.188.0",
+    "wouter": "^3.13.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.4.5"
+  }
+}

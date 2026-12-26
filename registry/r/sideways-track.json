@@ -1,0 +1,116 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sideways-track",
+  "type": "registry:component",
+  "title": "Sideways Track",
+  "description": "Défiler vers le bas fait avancer une rangée de côté, au même pas que le doigt.",
+  "categories": [
+    "sections",
+    "defilement",
+    "clavier",
+    "liste"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/sections/sideways-track.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/sections/sideways-track.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useImperativeHandle, useRef, useState, type ComponentProps, type CSSProperties, type FocusEvent, type ReactNode } from \"react\";\nimport { usePassage } from \"@/hooks/sillage/use-passage\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\nimport { scrollPort } from \"@/lib/sillage/scroll-port\";\n\nexport interface SidewaysPanel {\n  id: string;\n  title: string;\n  text?: string;\n  /** L'image ou la scène du panneau. Elle glisse un peu moins vite que lui. */\n  scene: ReactNode;\n}\n\nexport interface SidewaysTrackProps extends Omit<ComponentProps<\"section\">, \"title\"> {\n  /** Titre de la section, premier élément de la rangée. */\n  title: string;\n  /** Une phrase sous le titre. */\n  text?: string;\n  /** Quatre à dix panneaux, dans l'ordre de lecture. */\n  panels: readonly SidewaysPanel[];\n  className?: string;\n}\n\n/** Défiler vers le bas fait avancer une rangée de côté, au même pas que le doigt. */\nexport function SidewaysTrack({ title, text, panels, className = \"\", style, ref, ...rest }: SidewaysTrackProps) {\n  const track = useRef<HTMLElement>(null);\n  const row = useRef<HTMLDivElement>(null);\n  useImperativeHandle(ref, () => track.current as HTMLElement, []);\n  const reduced = useReducedMotion(track);\n  /** Ce que la rangée doit parcourir, en pixels. */\n  const [run, setRun] = useState<number | null>(null);\n\n  useEffect(() => {\n    const el = row.current;\n    const frame = el?.parentElement;\n    if (!el || !frame || reduced) return;\n    const measure = () => setRun(Math.max(0, el.scrollWidth - frame.clientWidth));\n    const observer = new ResizeObserver(measure);\n    observer.observe(el);\n    observer.observe(frame);\n    return () => observer.disconnect();\n  }, [reduced, panels.length]);\n  usePassage(track, ({ hold }, el) => el.style.setProperty(\"--at\", String(hold)));\n\n  /** Au clavier, l'élément atteint peut être hors du cadre : la page défile jusqu'à lui. */\n  const follow = (event: FocusEvent) => {\n    const el = track.current;\n    const frame = row.current?.parentElement;\n    if (!el || !frame || reduced || !run) return;\n    // Le navigateur a pu faire défiler le cadre lui-même : il n'a rien à y faire.\n    frame.scrollTo({ left: 0, behavior: \"instant\" });\n    const [one, box] = [event.target.getBoundingClientRect(), frame.getBoundingClientRect()];\n    if (one.left >= box.left && one.right <= box.right) return;\n    const rtl = getComputedStyle(el).direction === \"rtl\";\n    const by = one.left + one.width / 2 - (box.left + box.width / 2);\n    const port = scrollPort(el);\n    // Jamais au-delà des deux bouts : la section se détacherait du cadre.\n    const passed = (port?.getBoundingClientRect().top ?? 0) - el.getBoundingClientRect().top;\n    (port ?? window).scrollBy({ top: Math.max(0, Math.min(run, passed + (rtl ? -by : by))) - passed, behavior: \"instant\" });\n  };\n\n  const list = (\n    <>\n      <div className=\"grid w-[min(26rem,78cqw)] shrink-0 snap-center content-center pe-6\">\n        <h2 className=\"text-(length:--sr-text-3xl)/[var(--sr-display-leading)] font-medium tracking-tight text-balance\">{title}</h2>\n        {text && <p className=\"mt-4 text-(--sr-ink-2)\">{text}</p>}\n      </div>\n      <ul className=\"grid grid-flow-col grid-rows-[minmax(0,1fr)_auto_auto] gap-x-4\">\n        {panels.map((panel, i) => (\n          <li key={panel.id} className=\"row-span-3 grid w-[min(30rem,78cqw)] snap-center grid-rows-subgrid\" style={{ \"--i\": i } as CSSProperties}>\n            <div className=\"relative min-h-0 overflow-hidden rounded-(--sr-radius-panel) bg-(--sr-card)\">\n              <div className=\"absolute inset-y-0 -inset-x-[12%] [translate:calc((var(--at,0)*var(--count)_-_var(--i)_-_0.5)*1.4%)_0] rtl:[translate:calc((var(--at,0)*var(--count)_-_var(--i)_-_0.5)*-1.4%)_0]\">{panel.scene}</div>\n            </div>\n            <h3 className=\"mt-4 font-medium\">{panel.title}</h3>\n            {panel.text && <p className=\"mt-1 text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2)\">{panel.text}</p>}\n          </li>\n        ))}\n      </ul>\n    </>\n  );\n  const vars = { \"--count\": panels.length } as CSSProperties;\n  if (reduced)\n    return (\n      <section {...rest} ref={track} className={`[:where(&)]:relative [:where(&)]:w-full text-(--sr-ink) ${className}`} style={{ ...vars, ...style }}>\n        <div tabIndex={0} role=\"group\" aria-label={title} className=\"flex h-[min(38rem,86svh)] snap-x overflow-x-auto p-6 [container-type:inline-size] -outline-offset-2 sm:p-10\">{list}</div>\n      </section>\n    );\n  return (\n    // Un pixel vers le bas vaut un pixel de côté : la main garde son allure.\n    <section {...rest} ref={track} onFocus={follow} className={`[:where(&)]:relative [:where(&)]:w-full text-(--sr-ink) ${className}`} style={{ ...vars, height: `calc(var(--story-view, 100svh) + ${run === null ? `${panels.length * 26}rem` : `${run}px`})`, ...style }}>\n      <div className=\"sticky top-0 flex flex-col overflow-hidden [container-type:inline-size]\" style={{ height: \"var(--story-view, 100dvh)\" }}>\n        <div ref={row} className=\"flex min-h-0 w-max flex-1 p-6 pb-10 will-change-transform [translate:calc(var(--at,0)*var(--run)*-1px)_0] sm:p-10 sm:pb-14 rtl:[translate:calc(var(--at,0)*var(--run)*1px)_0]\" style={{ \"--run\": run ?? 0 } as CSSProperties}>\n          {list}\n        </div>\n        <span aria-hidden=\"true\" className=\"absolute inset-x-6 bottom-5 h-px bg-(--sr-rule-strong) sm:inset-x-10 sm:bottom-7\">\n          <span className=\"block h-full origin-left bg-(--sr-ink) [scale:var(--at,0)_1] rtl:origin-right\" />\n        </span>\n      </div>\n    </section>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/scroll-port.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/scroll-port.ts",
+      "content": "/**\n * Le cadre qui défile autour d'un élément. `null` : c'est la page.\n * Un `overflow` posé sur html ou body vaut pour la page entière, sauf si les deux en portent un.\n */\nexport function scrollPort(el: HTMLElement): HTMLElement | null {\n  const { body, documentElement: html } = document;\n  for (let port = el.parentElement; port && port !== html; port = port.parentElement) {\n    if (port === body && getComputedStyle(html).overflowY === \"visible\") return null;\n    if (/(auto|scroll)/.test(getComputedStyle(port).overflowY) && (port !== body || port.scrollHeight > port.clientHeight + 1)) return port;\n  }\n  return null;\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-passage.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-passage.ts",
+      "content": "import { useEffect, useRef, type RefObject } from \"react\";\nimport { scrollPort } from \"@/lib/sillage/scroll-port\";\n\n/** Où en est un élément dans le cadre qui défile autour de lui. */\nexport interface Passage {\n  /** Sa traversée : 0 quand il va entrer par le bas, 1 quand il vient de sortir par le haut. */\n  cross: number;\n  /** Sa tenue, s'il est plus haut que le cadre : 0 quand son haut arrive en haut, 1 quand son bas arrive en bas. */\n  hold: number;\n  /** Hauteur du cadre, en pixels. */\n  view: number;\n}\n\n/**\n * Appelle `paint` quand le défilement déplace l'élément, une fois par image au plus.\n * Rien ne repasse par React : `paint` pose une variable CSS, et le navigateur fait le reste.\n */\nexport function usePassage(ref: RefObject<HTMLElement | null>, paint: (at: Passage, el: HTMLElement) => void) {\n  const latest = useRef(paint);\n  useEffect(() => {\n    latest.current = paint;\n  });\n  useEffect(() => {\n    const el = ref.current;\n    if (!el) return;\n    const port = scrollPort(el);\n    let frame = 0;\n    const read = () => {\n      frame = 0;\n      const box = el.getBoundingClientRect();\n      const top = port ? port.getBoundingClientRect().top : 0;\n      const view = port ? port.clientHeight : window.innerHeight;\n      const share = (value: number) => Math.round(Math.max(0, Math.min(1, value)) * 10_000) / 10_000;\n      latest.current({ cross: share((top + view - box.top) / (view + box.height)), hold: share((top - box.top) / Math.max(1, box.height - view)), view }, el);\n    };\n    const ask = () => {\n      frame ||= requestAnimationFrame(read);\n    };\n    const observer = new ResizeObserver(ask);\n    observer.observe(el);\n    if (port) observer.observe(port);\n    // En capture, on entend la page comme n'importe quel cadre.\n    window.addEventListener(\"scroll\", ask, { capture: true, passive: true });\n    window.addEventListener(\"resize\", ask);\n    return () => {\n      window.removeEventListener(\"scroll\", ask, { capture: true });\n      window.removeEventListener(\"resize\", ask);\n      observer.disconnect();\n      cancelAnimationFrame(frame);\n    };\n  }, [ref]);\n}\n\n/** De 0 à 1 entre deux moments, avec un départ et une arrivée doux. */\nexport function between(at: number, from: number, to: number): number {\n  const t = Math.max(0, Math.min(1, (at - from) / (to - from)));\n  return t * t * (3 - 2 * t);\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * Vrai si le système demande moins de mouvement, ou si l'élément vit sous un\n * conteneur `data-motion=\"reduce\"`. Se met à jour si l'un des deux change.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-display-leading": "1",
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-3xl": "clamp(2.75rem, 1.2rem + 5.4vw, 5.5rem)",
+        "--sr-radius-panel": "14px",
+        "--sr-card": "#f2f2f4",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-card": "#f2f2f4",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-card": "#111114",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)"
+      }
+    }
+  },
+  "meta": {
+    "family": "sections",
+    "group": "Au défilement",
+    "file": "packages/ui/sections/sideways-track.tsx",
+    "export": "SidewaysTrack",
+    "line": "On descend, la rangée avance de côté",
+    "when": "Une suite qui se lit de gauche à droite : des phases, une frise, un parcours, une collection.",
+    "avoid": "Des éléments que l'on compare : il faut les voir ensemble. Et au-delà de dix, on se demande quand cela finit.",
+    "weight": {
+      "first": 2
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "description": "Titre de la section, premier élément de la rangée."
+      },
+      {
+        "name": "text",
+        "type": "string",
+        "required": false,
+        "description": "Une phrase sous le titre."
+      },
+      {
+        "name": "panels",
+        "type": "readonly SidewaysPanel[]",
+        "required": true,
+        "description": "Quatre à dix panneaux, dans l'ordre de lecture."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "SidewaysPanel",
+        "code": "interface SidewaysPanel {\n  id: string;\n  title: string;\n  text?: string;\n  /** L'image ou la scène du panneau. Elle glisse un peu moins vite que lui. */\n  scene: ReactNode;\n}"
+      }
+    ],
+    "usage": "<SidewaysTrack title=\"Un mois de Lune\" panels={phases} />",
+    "prompt": "Ajoute SidewaysTrack (Sillage Research) à ce projet React 19 et Tailwind v4. Défiler vers le bas fait avancer une rangée de côté, au même pas que le doigt.\nFichier : packages/ui/sections/sideways-track.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/sideways-track\nImport : import { SidewaysTrack } from \"@/components/sillage/sections/sideways-track\"\nProps : title: string; text?: string; panels: readonly SidewaysPanel[]; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Une suite qui se lit de gauche à droite : des phases, une frise, un parcours, une collection.\nÀ éviter : Des éléments que l'on compare : il faut les voir ensemble. Et au-delà de dix, on se demande quand cela finit.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- ceux d'origine"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Answer Feedback",
+  "summary": "L'avis sur une réponse d'agent. Il part au premier clic ; la question « pourquoi ? » vient après, et ne pas y répondre n'efface rien.",
+  "line": "L'avis part d'abord, la raison ensuite",
+  "group": "dialogue",
+  "rank": 52,
+  "tags": ["statut", "formulaire", "clavier"],
+  "when": "Sous chaque réponse d'un assistant, quand quelqu'un lit vraiment les avis pour corriger la suite.",
+  "avoid": "Une note de satisfaction après un achat : ici, on juge une réponse, pas un service. Personne ne lira les avis : ne les demandez pas.",
+  "detail": "Un avis négatif est enregistré avant la question. Si la personne s'en va sans dire pourquoi, vous savez quand même que la réponse était à revoir.",
+  "a11y": "Deux boutons à bascule nommés, réunis sous « Votre avis sur cette réponse ». La confirmation et l'échec sont annoncés. Le panneau rend le focus au bouton qui l'a ouvert.",
+  "keyboard": [["Espace", "Donner ou retirer son avis"], ["Échap", "Fermer le panneau, l'avis reste"]],
+  "usage": "<AnswerFeedback value={feedback} onChange={save} reasons={REASONS} />",
+  "mini": { "width": 400, "zoom": 0.82 }
+}

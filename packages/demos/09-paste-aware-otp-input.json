@@ -1,0 +1,14 @@
+{
+  "title": "Paste-Aware OTP Input",
+  "group": "saisie",
+  "component": "otp-input",
+  "line": "Six cases, un seul collage",
+  "inspiration": "Stripe et Coinbase : le code reçu par message, collé d'un coup.",
+  "why": [
+    "Coller « 482 913 » ou « Code : 482913 » remplit tout : on ne nettoie rien à la main.",
+    "Le code proposé par le téléphone arrive au bon endroit.",
+    "L'erreur garde les chiffres : on corrige la case, on ne recommence pas."
+  ],
+  "use": "Un code de quatre à huit chiffres, reçu ailleurs et recopié ici.",
+  "avoid": "Un mot de passe ou un identifiant long : les cases gêneraient."
+}

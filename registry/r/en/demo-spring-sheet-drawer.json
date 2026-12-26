@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-spring-sheet-drawer",
+  "type": "registry:item",
+  "title": "Spring Sheet Drawer",
+  "description": "A panel you throw, not one you open",
+  "categories": [
+    "demos",
+    "navigation"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/sheet-drawer"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Navigation and anchored transitions",
+    "file": "packages/demos/02-spring-sheet-drawer.json",
+    "component": "sheet-drawer",
+    "inspiration": "Apple Maps and iOS: the sheet with several heights, pulled with the thumb.",
+    "why": [
+      "The original content stays visible behind: you have not left your page.",
+      "The momentum of the finger decides the stop, so a small quick gesture is enough.",
+      "Three useful heights instead of open or closed: preview, reading, full."
+    ],
+    "when": "A detail to look at while keeping the background in sight, above all on a phone.",
+    "avoid": "A long form or a serious decision: a page or a dialog is safer.",
+    "prompt": "Recreate the “Spring Sheet Drawer” gesture with the sheet-drawer component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/sheet-drawer\nWhy it works:\n- The original content stays visible behind: you have not left your page.\n- The momentum of the finger decides the stop, so a small quick gesture is enough.\n- Three useful heights instead of open or closed: preview, reading, full.\nUse it for: A detail to look at while keeping the background in sight, above all on a phone.\nAvoid it for: A long form or a serious decision: a page or a dialog is safer.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "indicator-stretch",
+  "type": "registry:item",
+  "title": "Indicator stretch",
+  "description": "Est-ce la même sélection qui s'est déplacée ?",
+  "categories": [
+    "transitions",
+    "css",
+    "navigation",
+    "clavier"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/indicator-stretch/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/indicator-stretch.css",
+      "content": "/* indicator-stretch — la sélection se déplace : le bord d'attaque part devant, l'autre le rejoint. */\n@property --indicator-start {\n  syntax: \"<percentage>\";\n  inherits: true;\n  initial-value: 0%;\n}\n@property --indicator-end {\n  syntax: \"<percentage>\";\n  inherits: true;\n  initial-value: 0%;\n}\n:root {\n  --indicator-lead: calc(var(--sr-dur-base, 230ms) * 0.8);\n  --indicator-trail: calc(var(--sr-dur-base, 230ms) * 1.45);\n  --indicator-radius: 5px;\n}\n.indicator-stretch {\n  position: relative;\n  /* --index et --count : segments de largeur égale. Sinon, poser start et end directement. */\n  --indicator-start: calc(var(--index, 0) / var(--count, 1) * 100%);\n  --indicator-end: calc(100% - (var(--index, 0) + 1) / var(--count, 1) * 100%);\n  transition:\n    --indicator-start var(--indicator-trail) var(--sr-ease-enter, ease-out),\n    --indicator-end var(--indicator-lead) var(--sr-ease-enter, ease-out);\n}\n/* Vers le début : les deux bords échangent leur rôle. */\n.indicator-stretch[data-direction=\"back\"] {\n  transition:\n    --indicator-start var(--indicator-lead) var(--sr-ease-enter, ease-out),\n    --indicator-end var(--indicator-trail) var(--sr-ease-enter, ease-out);\n}\n/* Copie des libellés aux couleurs de la sélection, découpée par l'indicateur :\n   le texte change de couleur exactement là où passe le bord. */\n.indicator-stretch > [data-overlay] {\n  position: absolute;\n  inset: 0;\n  pointer-events: none;\n  clip-path: inset(0 var(--indicator-end) 0 var(--indicator-start) round var(--indicator-radius));\n}\n.indicator-stretch:dir(rtl) > [data-overlay] {\n  clip-path: inset(0 var(--indicator-start) 0 var(--indicator-end) round var(--indicator-radius));\n}\n@media (prefers-reduced-motion: reduce) {\n  .indicator-stretch,\n  .indicator-stretch[data-direction=\"back\"] {\n    transition: none;\n  }\n}\n[data-motion=\"reduce\"] .indicator-stretch {\n  transition: none;\n}\n\n/* HTML attendu :\n\n<!-- Au clic : mettre à jour --index, et data-direction selon le sens du déplacement. -->\n<div class=\"indicator-stretch\" style=\"--index: 0; --count: 3\" data-direction=\"forward\">\n  <div role=\"radiogroup\" aria-label=\"Période\">\n    <button role=\"radio\" aria-checked=\"true\">Jour</button>\n    <button role=\"radio\" aria-checked=\"false\">Semaine</button>\n    <button role=\"radio\" aria-checked=\"false\">Mois</button>\n  </div>\n  <div data-overlay aria-hidden=\"true\"><span>Jour</span><span>Semaine</span><span>Mois</span></div>\n</div>\n*/\n"
+    }
+  ],
+  "docs": "Un fichier CSS, à importer une fois : sillage/transitions/indicator-stretch.css. Le HTML attendu est à la fin.",
+  "meta": {
+    "family": "transitions",
+    "group": "Changements d'état",
+    "file": "craft/transitions/indicator-stretch/transition.css",
+    "line": "Le repère suit le choix",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--indicator-lead",
+        "value": "calc(var(--sr-dur-base, 230ms) * 0.8)",
+        "description": ""
+      },
+      {
+        "name": "--indicator-trail",
+        "value": "calc(var(--sr-dur-base, 230ms) * 1.45)",
+        "description": ""
+      },
+      {
+        "name": "--indicator-radius",
+        "value": "5px",
+        "description": ""
+      }
+    ],
+    "usage": "<!-- Au clic : mettre à jour --index, et data-direction selon le sens du déplacement. -->\n<div class=\"indicator-stretch\" style=\"--index: 0; --count: 3\" data-direction=\"forward\">\n  <div role=\"radiogroup\" aria-label=\"Période\">\n    <button role=\"radio\" aria-checked=\"true\">Jour</button>\n    <button role=\"radio\" aria-checked=\"false\">Semaine</button>\n    <button role=\"radio\" aria-checked=\"false\">Mois</button>\n  </div>\n  <div data-overlay aria-hidden=\"true\"><span>Jour</span><span>Semaine</span><span>Mois</span></div>\n</div>",
+    "prompt": "Applique la transition « Indicator stretch » de Sillage Research à l'élément concerné. Elle répond à cette question : Est-ce la même sélection qui s'est déplacée ?\nFichier : craft/transitions/indicator-stretch/transition.css\nInstallation : npx shadcn@latest add HediBannour/sillage-research/indicator-stretch\nVariables : --indicator-lead, --indicator-trail, --indicator-radius\nRéglages choisis :\n{{reglages}}\nGarde le bloc prefers-reduced-motion.",
+    "defaults": "- --indicator-lead : calc(var(--sr-dur-base, 230ms) * 0.8)\n- --indicator-trail : calc(var(--sr-dur-base, 230ms) * 1.45)\n- --indicator-radius : 5px"
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "launch-sequence",
+  "type": "registry:item",
+  "title": "Un lancement que l'on peut tenir",
+  "description": "Organise un lancement en ordre inverse, à partir du résultat attendu et de la capacité réelle, avec un public prioritaire, un message par canal, des répétitions, un plan si tout tombe et une mesure à J+7. Utiliser quand on annonce un produit, une version ou une offre, seul ou à deux ou trois. Ne pas utiliser pour une campagne permanente, ni si le produit n'a encore été essayé par personne.",
+  "categories": [
+    "skills",
+    "marketing"
+  ],
+  "files": [
+    {
+      "path": "skills/marketing/launch-sequence/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/launch-sequence/SKILL.md",
+      "content": "---\nname: launch-sequence\ndescription: Organise un lancement en ordre inverse, à partir du résultat attendu et de la capacité réelle, avec un public prioritaire, un message par canal, des répétitions, un plan si tout tombe et une mesure à J+7. Utiliser quand on annonce un produit, une version ou une offre, seul ou à deux ou trois. Ne pas utiliser pour une campagne permanente, ni si le produit n'a encore été essayé par personne.\nmetadata:\n  domain: marketing\n  version: \"1.0\"\n---\n\n# Un lancement que l'on peut tenir\n\nUn lancement échoue rarement par manque d'idées. Il échoue parce que douze canaux ont été promis à deux personnes, et que personne ne répondait aux messages le jour même.\n\n## Quand l'activer\n\n- « On lance le 15 », nouvelle version, ouverture des ventes.\n\n## Quand ne pas l'activer\n\n- Aucune personne extérieure n'a encore utilisé le produit : dix essais accompagnés d'abord.\n- Une fuite d'acquisition permanente : `search-intent-brief` ou `ad-angle-matrix`.\n\n## Procédure\n\n### 1. Écrire le résultat et son seuil\n\n« 30 comptes qui importent un fichier en sept jours. » Pas « de la visibilité ». Ajouter le seuil bas, sous lequel on change de message, pas de canal.\n\n### 2. Nommer les dix premiers\n\nDix personnes ou lieux, avec leur nom. Si la liste ne vient pas, le public n'est pas choisi. **Le lancement commence avec eux**, en privé, une à deux semaines avant.\n\n### 3. Compter les heures\n\nHeures disponibles par personne jusqu'au jour J, moins un tiers. Chaque canal a un coût réel : rédaction, visuels, **et réponses**. Garder deux ou trois canaux, ceux où le public est déjà et où l'on peut répondre toute la journée.\n\n### 4. Un message, plusieurs entrées\n\nUne phrase commune. Pour chaque canal, une entrée différente :\n\n| Canal | Entrée |\n|---|---|\n| Clients et inscrits | Ce que cela change pour eux, avec le geste à faire |\n| Communauté | Ce que vous avez appris en le faisant, et une question sincère |\n| Réseau social | Le produit en marche, sans introduction |\n| Presse, lettres | Pourquoi maintenant, pour leurs lecteurs |\n\nRespecter les règles de chaque communauté : une annonce déguisée se paie longtemps.\n\n### 5. Remonter le calendrier depuis le jour J\n\n- **J−10** : page prête, parcours d'achat essayé par une personne extérieure.\n- **J−7** : messages écrits, relus, programmés. Plus aucune nouveauté dans le produit.\n- **J−3** : répétition complète, paiement compris, sur téléphone.\n- **J−1** : rien, sauf vérifier. C'est la marge.\n- **Jour J** : un canal à la fois, deux heures d'écart. Une personne ne fait que répondre.\n- **J+1 à J+7** : remercier, corriger la première gêne citée, le dire publiquement.\n\n### 6. Écrire le plan de panne\n\nQui décide d'arrêter ? Page de secours, message prêt, moyen de prendre les adresses si le paiement tombe. Une phrase chacun.\n\n### 7. Lire à J+7\n\nRésultat face au seuil, source des **bons** comptes et non des visites, trois phrases entendues plusieurs fois, une décision. Pour aller plus loin : `campaign-postmortem`.\n\n### 8. Rendre\n\nLe résultat et son seuil, les dix premiers, les canaux gardés **et ceux refusés avec la raison**, le calendrier avec des noms, les messages, le plan de panne.\n\n## Exemples\n\n### Réussi : deux personnes, deux canaux\n\n> 34 heures à deux, moins un tiers : 22. Gardés : la liste de 410 inscrits et un forum de métier où l'un répond depuis un an. Refusés : vidéo, presse, quatre réseaux. Seuil : 25 imports en sept jours, 10 au plus bas.\n\nLe refus écrit évite de rouvrir le débat à J−3.\n\n### Réussi : reporter\n\n> À J−7, la personne extérieure n'arrive pas à payer sur téléphone. Report de six jours, annoncé simplement aux inscrits.\n\nUn report coûte moins qu'un jour J où l'on ne peut pas payer.\n\n### Contre-exemple : partout le même jour\n\n> Neuf canaux à 9 h, le même texte, un compte à rebours et « Plus que 48 h » sans raison. Deux personnes, 140 messages sans réponse.\n\nL'urgence est inventée et les gens intéressés n'ont trouvé personne.\n\n## Limites et modes d'échec\n\n- Le premier jour donne beaucoup de curieux. Ne pas en déduire la suite.\n- Les dates chargées de votre secteur changent tout : vérifier les salons, vacances et clôtures.\n- Un petit lancement répété tous les deux mois bat souvent un grand lancement annuel.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Marketing",
+    "domain": "marketing",
+    "file": "skills/marketing/launch-sequence/SKILL.md",
+    "evals": "skills/marketing/launch-sequence/eval.json",
+    "cases": 5,
+    "prompt": "Installe le skill « launch-sequence » (skills/marketing/launch-sequence/SKILL.md) dans le dossier de skills de ce projet, puis applique-le à ma demande.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/launch-sequence"
+  }
+}

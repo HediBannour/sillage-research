@@ -1,0 +1,64 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dialog-lift",
+  "type": "registry:item",
+  "title": "Dialog lift",
+  "description": "What do I have to decide before going on?",
+  "categories": [
+    "transitions",
+    "css",
+    "clavier"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/dialog-lift/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/dialog-lift.css",
+      "content": "/* dialog-lift — a decision interrupts the page: the dialog rises and settles, the page darkens. */\n:root {\n  --dialog-lift-in: var(--sr-dur-base, 230ms);\n  --dialog-lift-out: var(--sr-dur-quick, 150ms);\n  --dialog-lift-rise: var(--sr-shift-3, 16px);\n  --dialog-lift-scale: 0.97;\n  --dialog-lift-veil: rgb(0 0 0 / 0.6);\n}\n.dialog-lift {\n  margin: auto;\n  opacity: 0;\n  translate: 0 calc(var(--dialog-lift-rise) * 0.4); /* it leaves by a shorter way than it came */\n  scale: var(--dialog-lift-scale);\n  transition:\n    opacity var(--dialog-lift-out) linear,\n    translate var(--dialog-lift-out) var(--sr-ease-exit, ease-out),\n    scale var(--dialog-lift-out) var(--sr-ease-exit, ease-out),\n    overlay var(--dialog-lift-out) allow-discrete,\n    display var(--dialog-lift-out) allow-discrete;\n}\n.dialog-lift[open] {\n  opacity: 1;\n  translate: 0 0;\n  scale: 1;\n  transition-duration: var(--dialog-lift-in);\n  transition-timing-function: linear, var(--sr-ease-enter, ease-out), var(--sr-ease-enter, ease-out), linear, linear;\n}\n@starting-style {\n  .dialog-lift[open] {\n    opacity: 0;\n    translate: 0 var(--dialog-lift-rise);\n    scale: var(--dialog-lift-scale);\n  }\n}\n.dialog-lift::backdrop {\n  background: var(--dialog-lift-veil);\n  opacity: 0;\n  transition:\n    opacity var(--dialog-lift-out) linear,\n    overlay var(--dialog-lift-out) allow-discrete,\n    display var(--dialog-lift-out) allow-discrete;\n}\n.dialog-lift[open]::backdrop {\n  opacity: 1;\n  transition-duration: var(--dialog-lift-in);\n}\n@starting-style {\n  .dialog-lift[open]::backdrop {\n    opacity: 0;\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  :root {\n    --dialog-lift-rise: 0px;\n    --dialog-lift-scale: 1;\n  }\n}\n[data-motion=\"reduce\"] .dialog-lift {\n  --dialog-lift-rise: 0px;\n  --dialog-lift-scale: 1;\n}\n\n/* Expected HTML:\n\n<!-- Open with showModal(): held focus, Esc and inert page come with it. -->\n<dialog class=\"dialog-lift\" aria-labelledby=\"title\">\n  <h2 id=\"title\">Delete the project “North workshop”?</h2>\n  <p>Its 42 files will be erased in 30 days.</p>\n  <form method=\"dialog\">\n    <button value=\"cancel\" autofocus>Keep the project</button>\n    <button value=\"delete\">Delete</button>\n  </form>\n</dialog>\n*/\n"
+    }
+  ],
+  "docs": "One CSS file, to import once: sillage/transitions/dialog-lift.css. The expected HTML is at the end.",
+  "meta": {
+    "family": "transitions",
+    "group": "Entrances",
+    "file": "craft/transitions/dialog-lift/transition.css",
+    "line": "The question comes to the front",
+    "needs": [
+      {
+        "what": "Exit played above the page",
+        "since": "Chrome and Edge 117",
+        "without": "It still plays, but passes under any element placed higher."
+      }
+    ],
+    "variables": [
+      {
+        "name": "--dialog-lift-in",
+        "value": "var(--sr-dur-base, 230ms)",
+        "description": ""
+      },
+      {
+        "name": "--dialog-lift-out",
+        "value": "var(--sr-dur-quick, 150ms)",
+        "description": ""
+      },
+      {
+        "name": "--dialog-lift-rise",
+        "value": "var(--sr-shift-3, 16px)",
+        "description": ""
+      },
+      {
+        "name": "--dialog-lift-scale",
+        "value": "0.97",
+        "description": ""
+      },
+      {
+        "name": "--dialog-lift-veil",
+        "value": "rgb(0 0 0 / 0.6)",
+        "description": ""
+      }
+    ],
+    "usage": "<!-- Open with showModal(): held focus, Esc and inert page come with it. -->\n<dialog class=\"dialog-lift\" aria-labelledby=\"title\">\n  <h2 id=\"title\">Delete the project “North workshop”?</h2>\n  <p>Its 42 files will be erased in 30 days.</p>\n  <form method=\"dialog\">\n    <button value=\"cancel\" autofocus>Keep the project</button>\n    <button value=\"delete\">Delete</button>\n  </form>\n</dialog>",
+    "prompt": "Apply the Sillage Research transition “Dialog lift” to the element concerned. It answers this question: What do I have to decide before going on?\nFile: craft/transitions/dialog-lift/transition.css\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/dialog-lift\nVariables: --dialog-lift-in, --dialog-lift-out, --dialog-lift-rise, --dialog-lift-scale, --dialog-lift-veil\nChosen settings:\n{{reglages}}\nKeep the prefers-reduced-motion block.",
+    "defaults": "- --dialog-lift-in: var(--sr-dur-base, 230ms)\n- --dialog-lift-out: var(--sr-dur-quick, 150ms)\n- --dialog-lift-rise: var(--sr-shift-3, 16px)\n- --dialog-lift-scale: 0.97\n- --dialog-lift-veil: rgb(0 0 0 / 0.6)"
+  }
+}

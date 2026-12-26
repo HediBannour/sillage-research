@@ -1,0 +1,41 @@
+{
+  "title": "Tamis",
+  "line": "La liste brute d’un côté, les bons noms de l’autre",
+  "summary": "Page d’accueil d’un outil de prospection. Six cent quarante grains, un par ligne du fichier, tombent à travers trois tamis : métier, taille, rôle. À gauche la liste brute, à droite ceux qui restent, et les comptes sont exacts.",
+  "group": "sales",
+  "rank": 4,
+  "hero": "compare",
+  "moods": [
+    "light",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Apollo",
+    "href": "https://www.apollo.io"
+  },
+  "principles": [
+    {
+      "part": "demo",
+      "title": "Trois couches qui se tiennent",
+      "text": "Apollo résume son produit en trois couches reliées. Ici, les couches sont des tamis superposés, et l’on voit ce que chacune arrête."
+    },
+    {
+      "part": "hero",
+      "title": "Un jaune qui désigne",
+      "text": "Un seul jaune acide, sur une page sobre, montre où agir. Ici, il désigne l’or : les trous ouverts et les noms gardés."
+    },
+    {
+      "part": "foot",
+      "title": "Finir en très grand",
+      "text": "Un chiffre immense occupe le bas de sa page. Ici, c’est le nom, aussi large que l’écran, posé sur le sable."
+    }
+  ],
+  "mood": "Du sable, du noir de fer, un jaune de grain. Un titre trapu, comme au pochoir sur un sac.",
+  "motion": "Un seul geste : on verse, tout tombe, les tas se forment. Changer un trou reverse la liste depuis le haut.",
+  "niche": "Prospection et tri de listes commerciales",
+  "uses": [
+    "Un outil de recherche de clients",
+    "Un filtre de candidatures ou de fournisseurs",
+    "Un produit qui vaut par ce qu’il écarte"
+  ]
+}

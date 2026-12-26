@@ -1,0 +1,156 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "toast-stack",
+  "type": "registry:component",
+  "title": "Toast Stack",
+  "description": "Des messages brefs, empilés dans un coin. La pile s'écarte quand on s'en approche, et le temps s'arrête.",
+  "categories": [
+    "interactions",
+    "attente",
+    "pointeur",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/toast-stack.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/toast-stack.tsx",
+      "content": "\"use client\";\n\nimport { useCallback, useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type ComponentProps, type FocusEvent, type KeyboardEvent, type PointerEvent } from \"react\";\n\nexport type ToastTone = \"info\" | \"good\" | \"bad\";\n\nexport interface Toast {\n  id: string;\n  /** Ce qui vient de se passer, en une phrase courte. */\n  title: string;\n  /** Une précision, si elle aide à décider. */\n  detail?: string;\n  tone?: ToastTone;\n  /** Une seule action : annuler, réessayer, voir. */\n  action?: { label: string; onClick: () => void };\n  /**\n   * Durée à l'écran, en millisecondes. 0 : reste jusqu'à sa fermeture.\n   * @default 6000\n   */\n  duration?: number;\n}\n\nexport interface ToastStackProps extends Omit<ComponentProps<\"section\">, \"aria-label\" | \"children\" | \"onBlur\" | \"onFocus\" | \"onPointerEnter\" | \"onPointerLeave\"> {\n  /** Du plus ancien au plus récent. */\n  toasts: readonly Toast[];\n  /** Appelé quand un message part, seul ou chassé par la personne. */\n  onDismiss: (id: string) => void;\n  /**\n   * Coin de l'écran.\n   * @default \"bottom-end\"\n   */\n  position?: \"bottom-end\" | \"bottom-center\" | \"top-end\";\n  /**\n   * Nombre de messages visibles quand la pile est fermée.\n   * @default 3\n   */\n  visible?: number;\n  /** Reste dans le parent positionné au lieu de flotter au-dessus de la page. */\n  contained?: boolean;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = { region: \"Notifications\", close: \"Fermer\" };\nconst GAP = 10;\nconst PEEK = 12;\nconst AWAY = 90;\n/** Temps de lecture garanti à un message qui repasse devant, après avoir attendu derrière un plus récent. */\nconst AGAIN = 2500;\n\n/** La liste et ses deux gestes. À placer une fois, au sommet de l'application. */\nexport function useToasts(initial: readonly Toast[] = []) {\n  const [toasts, setToasts] = useState<readonly Toast[]>(initial);\n  const count = useRef(0);\n  const dismiss = useCallback((id: string) => setToasts((all) => all.filter((t) => t.id !== id)), []);\n  const push = useCallback((toast: Omit<Toast, \"id\">) => {\n    count.current += 1;\n    const id = `toast-${count.current}`;\n    setToasts((all) => [...all, { ...toast, id }]);\n    return id;\n  }, []);\n  return { toasts, push, dismiss };\n}\n\n/** Place de chaque message, du plus récent (0) au plus ancien : empilés, ou écartés quand on s'en approche. */\nexport function layout(heights: readonly number[], open: boolean, visible: number): { y: number; scale: number; height: number; shown: boolean }[] {\n  const front = heights[0] ?? 0;\n  let below = 0;\n  return heights.map((height, i) => {\n    const place = open\n      ? { y: below, scale: 1, height, shown: true }\n      : { y: i * PEEK, scale: Math.max(0.8, 1 - i * 0.05), height: i === 0 ? height : front, shown: i < visible };\n    below += height + GAP;\n    return place;\n  });\n}\n\n/** Des messages brefs, empilés. La pile s'écarte au survol ou au focus, et le temps s'arrête. */\nexport function ToastStack({ toasts, onDismiss, position = \"bottom-end\", visible = 3, contained = false, labels, className = \"\", ref, ...rest }: ToastStackProps) {\n  const text = { ...LABELS, ...labels };\n  const root = useRef<HTMLElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLElement, []);\n  const list = useRef<HTMLOListElement>(null);\n  const origin = useRef<Element | null>(null);\n  const [near, setOpen] = useState(false);\n  const open = near && toasts.length > 0;\n  const [heights, setHeights] = useState<Record<string, number>>({});\n  const newest = [...toasts].reverse();\n  const top = position === \"top-end\";\n  const places = layout(newest.map((t) => heights[t.id] ?? 64), open, visible);\n  const total = open ? places.reduce((sum, p) => sum + p.height + GAP, -GAP) : (places[0]?.height ?? 0) + Math.min(visible - 1, Math.max(0, newest.length - 1)) * PEEK;\n\n  const measure = useCallback((id: string, height: number) => setHeights((all) => (all[id] === height ? all : { ...all, [id]: height })), []);\n  // Dans la couche du dessus, un message reste visible devant une fenêtre ouverte. Une fenêtre plus récente l'a recouvert : il repasse devant.\n  const last = toasts.at(-1)?.id;\n  useLayoutEffect(() => {\n    const el = root.current;\n    if (!el?.popover) return;\n    if (el.matches(\":popover-open\") && document.querySelector(\"dialog:modal\")) el.hidePopover();\n    el.showPopover();\n  }, [last, contained]);\n  // Le bouton qui avait le focus vient de partir avec son message : le suivant le reçoit, ou l'endroit d'où l'on venait.\n  const dismiss = (id: string, refocus: boolean) => {\n    onDismiss(id);\n    if (toasts.length <= 1) setOpen(false);\n    if (refocus) requestAnimationFrame(() => (list.current?.querySelector<HTMLElement>(\"button\") ?? (origin.current instanceof HTMLElement ? origin.current : null))?.focus());\n  };\n  const onBlur = (event: FocusEvent) => !event.currentTarget.contains(event.relatedTarget) && setOpen(false);\n\n  const corner = { \"bottom-end\": \"bottom-0 end-0\", \"bottom-center\": \"bottom-0 left-1/2 -translate-x-1/2\", \"top-end\": \"top-0 end-0\" }[position];\n  return (\n    <section\n      {...rest}\n      ref={root}\n      popover={contained ? undefined : \"manual\"}\n      aria-label={text.region}\n      onPointerEnter={(e) => e.pointerType === \"mouse\" && setOpen(true)}\n      onPointerLeave={() => setOpen(false)}\n      onFocus={(e) => {\n        if (!e.currentTarget.contains(e.relatedTarget)) origin.current = e.relatedTarget;\n        setOpen(true);\n      }}\n      onBlur={onBlur}\n      className={`${contained ? \"absolute\" : \"fixed inset-auto m-0 overflow-visible border-0 bg-transparent\"} ${corner} z-50 [:where(&)]:w-[min(23rem,100%)] p-4 text-(--sr-ink) ${toasts.length === 0 ? \"pointer-events-none\" : \"\"} ${className}`}\n    >\n      {/* La zone annoncée existe avant le premier message : sinon, il ne serait pas lu. */}\n      <ol ref={list} aria-live=\"polite\" className=\"relative transition-[height] duration-(--sr-dur-slow) ease-(--sr-ease-enter)\" style={{ height: Math.max(0, total) }}>\n        {newest.map((toast, i) => {\n          const place = places[i];\n          return place ? <Message key={toast.id} toast={toast} place={place} depth={i} top={top} open={open} close={text.close} onMeasure={measure} onDismiss={dismiss} /> : null;\n        })}\n      </ol>\n    </section>\n  );\n}\n\ninterface MessageProps {\n  toast: Toast;\n  place: ReturnType<typeof layout>[number];\n  depth: number;\n  top: boolean;\n  open: boolean;\n  close: string;\n  onMeasure: (id: string, height: number) => void;\n  onDismiss: (id: string, refocus: boolean) => void;\n}\n\nfunction Message({ toast, place, depth, top, open, close, onMeasure, onDismiss }: MessageProps) {\n  const { id, title, detail, tone = \"info\", action, duration = 6000 } = toast;\n  const inner = useRef<HTMLDivElement>(null);\n  const [born, setBorn] = useState(false);\n  const [gone, setGone] = useState<\"no\" | \"time\" | \"swipe\">(\"no\");\n  const [pull, setPull] = useState<number | null>(null);\n  const start = useRef(0);\n  const left = useRef(duration);\n  const focused = useRef(false);\n\n  useLayoutEffect(() => {\n    const el = inner.current;\n    if (!el) return;\n    const observer = new ResizeObserver(() => onMeasure(id, el.offsetHeight + 2));\n    observer.observe(el);\n    onMeasure(id, el.offsetHeight + 2);\n    const frame = requestAnimationFrame(() => setBorn(true));\n    return () => {\n      observer.disconnect();\n      cancelAnimationFrame(frame);\n    };\n  }, [id, onMeasure]);\n\n  const leave = (how: \"time\" | \"swipe\") => {\n    focused.current = inner.current?.parentElement?.contains(document.activeElement) ?? false;\n    setGone(how);\n  };\n  // La pile ouverte arrête le temps ; il reprend là où il en était. Caché derrière un autre, un message ne part pas sans avoir été relu.\n  const hidden = depth > 0;\n  useEffect(() => {\n    if (duration === 0 || open || gone !== \"no\") return;\n    const since = Date.now();\n    const timer = hidden ? undefined : setTimeout(() => leave(\"time\"), left.current);\n    return () => {\n      clearTimeout(timer);\n      left.current = Math.max(hidden ? Math.min(AGAIN, duration) : 900, left.current - (Date.now() - since));\n    };\n  }, [duration, open, gone, hidden]);\n  useEffect(() => {\n    if (gone === \"no\") return;\n    const timer = setTimeout(() => onDismiss(id, focused.current), 190);\n    return () => clearTimeout(timer);\n  });\n\n  const grab = (event: PointerEvent<HTMLLIElement>) => {\n    if (event.button !== 0 || (event.target as Element).closest(\"button\")) return;\n    start.current = event.clientX;\n    setPull(0);\n    event.currentTarget.setPointerCapture(event.pointerId);\n  };\n  const drop = () => {\n    if (pull !== null && Math.abs(pull) > AWAY) leave(\"swipe\");\n    else setPull(null);\n  };\n  const keys = (event: KeyboardEvent) => {\n    if (event.key !== \"Escape\") return;\n    event.preventDefault();\n    event.stopPropagation();\n    leave(\"time\");\n  };\n\n  const sign = top ? 1 : -1;\n  const y = !born ? -sign * 24 : gone === \"time\" && depth === 0 ? -sign * 12 : place.y * sign;\n  const x = gone === \"swipe\" ? Math.sign(pull ?? 1) * 420 : (pull ?? 0);\n  const seen = born && gone === \"no\" && place.shown;\n  return (\n    <li\n      role={tone === \"bad\" ? \"alert\" : undefined}\n      onPointerDown={grab}\n      onPointerMove={(e) => pull !== null && gone === \"no\" && setPull(e.clientX - start.current)}\n      onPointerUp={drop}\n      onPointerCancel={() => setPull(null)}\n      onKeyDown={keys}\n      inert={!place.shown || (!open && depth > 0)}\n      className={`absolute inset-x-0 overflow-hidden rounded-(--sr-radius-panel) border border-(--sr-rule-strong) bg-(--sr-card) text-(--sr-ink) shadow-(--sr-float) touch-pan-y ${top ? \"top-0 origin-top\" : \"bottom-0 origin-bottom\"}`}\n      style={{\n        zIndex: 100 - depth,\n        height: place.height,\n        opacity: seen ? 1 : 0,\n        transform: `translate(${x}px, ${y}px) scale(${place.scale})`,\n        transition: pull !== null && gone === \"no\" ? \"none\" : \"transform var(--sr-dur-slow) var(--sr-ease-enter), opacity var(--sr-dur-quick) linear, height var(--sr-dur-slow) var(--sr-ease-enter)\",\n      }}\n    >\n      <div ref={inner} className=\"flex items-start gap-3 p-4 transition-opacity duration-(--sr-dur-quick)\" style={{ opacity: open || depth === 0 ? 1 : 0 }}>\n        <Sign tone={tone} />\n        <div className=\"min-w-0 flex-1 text-(length:--sr-text-sm)/[1.45]\">\n          <p className=\"font-medium\">{title}</p>\n          {detail && <p className=\"mt-0.5 text-(--sr-ink-2)\">{detail}</p>}\n        </div>\n        {action && (\n          <button\n            type=\"button\"\n            onClick={() => {\n              action.onClick();\n              leave(\"time\");\n            }}\n            className=\"-my-1.5 min-h-8 shrink-0 rounded-(--sr-radius-control) border border-(--sr-edge) px-3 text-(length:--sr-text-sm)/[1.45] font-medium outline-(--sr-mark) outline-offset-2 hover:bg-(--sr-lift) focus-visible:outline-2\"\n          >\n            {action.label}\n          </button>\n        )}\n        <button type=\"button\" aria-label={`${close}\\u00a0: ${title}`} onClick={() => leave(\"time\")} className=\"-m-1.5 grid size-8 shrink-0 place-items-center rounded-(--sr-radius-control) text-(--sr-ink-2) outline-(--sr-mark) hover:bg-(--sr-lift) hover:text-(--sr-ink) focus-visible:outline-2\">\n          <svg viewBox=\"0 0 16 16\" className=\"size-4\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" aria-hidden=\"true\">\n            <path d=\"M4.5 4.5l7 7M11.5 4.5l-7 7\" />\n          </svg>\n        </button>\n      </div>\n    </li>\n  );\n}\n\n/** Un signe différent par ton : la couleur n'est jamais seule. */\nfunction Sign({ tone }: { tone: ToastTone }) {\n  return (\n    <svg viewBox=\"0 0 16 16\" className={`mt-0.5 size-4 shrink-0 ${{ info: \"text-(--sr-ink-2)\", good: \"text-(--sr-good)\", bad: \"text-(--sr-bad)\" }[tone]}`} fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.6\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n      {tone === \"good\" && <path d=\"M3 8.5l3.5 3.5L13 4.5\" />}\n      {tone === \"bad\" && <path d=\"M8 2.2 14.5 13.5H1.5ZM8 6.5v3.2M8 11.7v.1\" />}\n      {tone === \"info\" && <path d=\"M8 14A6 6 0 1 0 8 2a6 6 0 0 0 0 12ZM8 7.5v3.5M8 5v.1\" />}\n    </svg>\n  );\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-quick": "150ms",
+        "--sr-dur-slow": "380ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-good": "#176b41",
+        "--sr-bad": "#b32d16",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-good": "#176b41",
+        "--sr-bad": "#b32d16",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-good": "#63cf97",
+        "--sr-bad": "#ff8a70",
+        "--sr-float": "0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -16px rgb(0 0 0 / 0.9)"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms",
+          "--sr-dur-slow": "120ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms",
+        "--sr-dur-slow": "120ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Dire ce qui se passe",
+    "file": "packages/ui/interactions/toast-stack.tsx",
+    "export": "ToastStack",
+    "line": "Les messages s'empilent, puis s'écartent",
+    "when": "Confirmer une action déjà faite, avec de quoi l'annuler : archivé, envoyé, enregistré.",
+    "avoid": "Une erreur qui bloque la suite : la dire là où elle se corrige. Une question : c'est un dialogue.",
+    "weight": {
+      "first": 2.6
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "toasts",
+        "type": "readonly Toast[]",
+        "required": true,
+        "description": "Du plus ancien au plus récent."
+      },
+      {
+        "name": "onDismiss",
+        "type": "(id: string) => void",
+        "required": true,
+        "description": "Appelé quand un message part, seul ou chassé par la personne."
+      },
+      {
+        "name": "position",
+        "type": "\"bottom-end\" | \"bottom-center\" | \"top-end\"",
+        "required": false,
+        "default": "\"bottom-end\"",
+        "description": "Coin de l'écran."
+      },
+      {
+        "name": "visible",
+        "type": "number",
+        "required": false,
+        "default": "3",
+        "description": "Nombre de messages visibles quand la pile est fermée."
+      },
+      {
+        "name": "contained",
+        "type": "boolean",
+        "required": false,
+        "description": "Reste dans le parent positionné au lieu de flotter au-dessus de la page."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "Toast",
+        "code": "interface Toast {\n  id: string;\n  /** Ce qui vient de se passer, en une phrase courte. */\n  title: string;\n  /** Une précision, si elle aide à décider. */\n  detail?: string;\n  tone?: ToastTone;\n  /** Une seule action : annuler, réessayer, voir. */\n  action?: { label: string; onClick: () => void };\n  /**\n   * Durée à l'écran, en millisecondes. 0 : reste jusqu'à sa fermeture.\n   * @default 6000\n   */\n  duration?: number;\n}"
+      },
+      {
+        "name": "ToastTone",
+        "code": "type ToastTone = \"info\" | \"good\" | \"bad\";"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = { region: \"Notifications\", close: \"Fermer\" };"
+      }
+    ],
+    "usage": "const { toasts, push, dismiss } = useToasts();\n<ToastStack toasts={toasts} onDismiss={dismiss} />",
+    "prompt": "Ajoute ToastStack (Sillage Research) à ce projet React 19 et Tailwind v4. Des messages brefs, empilés dans un coin. La pile s'écarte quand on s'en approche, et le temps s'arrête.\nFichier : packages/ui/interactions/toast-stack.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/toast-stack\nImport : import { ToastStack } from \"@/components/sillage/interactions/toast-stack\"\nProps : toasts: readonly Toast[]; onDismiss: (id: string) => void; position?: \"bottom-end\" | \"bottom-center\" | \"top-end\"; visible?: number; contained?: boolean; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Confirmer une action déjà faite, avec de quoi l'annuler : archivé, envoyé, enregistré.\nÀ éviter : Une erreur qui bloque la suite : la dire là où elle se corrige. Une question : c'est un dialogue.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- position : \"bottom-end\"\n- visible : 3"
+  }
+}

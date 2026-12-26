@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="fr" data-mode="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Sillage Research</title>
+    <meta name="description" content="Composants React, effets WebGL, transitions CSS, pages entières et skills pour agents. Gratuit, licence MIT." />
+    <meta name="theme-color" content="#050505" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="manifest" href="/site.webmanifest" />
+    <script>
+      // Avant le premier rendu : évite un éclair de mauvais thème ou de mauvaise marque.
+      try {
+        const s = JSON.parse(localStorage.getItem("sillage-view") || "{}");
+        const data = document.documentElement.dataset;
+        if (s.mode === "light") data.mode = "light";
+        if (s.motion === "reduce") data.motion = "reduce";
+        const brand = localStorage.getItem("sillage-brand-css");
+        if (brand) {
+          const sheet = new CSSStyleSheet();
+          sheet.replaceSync(brand);
+          document.adoptedStyleSheets = [sheet];
+        }
+      } catch {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

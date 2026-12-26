@@ -1,0 +1,56 @@
+/* label-swap — un bouton change de libellé sans changer de largeur. */
+:root {
+  --label-swap-in: var(--sr-dur-base, 230ms);
+  --label-swap-out: var(--sr-dur-quick, 150ms);
+  --label-swap-shift: var(--sr-shift-2, 8px);
+}
+.label-swap {
+  display: inline-grid;
+  align-items: center;
+  justify-items: center;
+  overflow: clip;
+}
+/* Tous les libellés occupent la même case : la largeur est celle du plus long. */
+.label-swap > * {
+  grid-area: 1 / 1;
+  opacity: 0;
+  visibility: hidden;
+  translate: 0 var(--label-swap-shift);
+  transition:
+    opacity var(--label-swap-out) var(--sr-ease-exit, ease-out),
+    translate var(--label-swap-out) var(--sr-ease-exit, ease-out),
+    visibility 0s var(--label-swap-out);
+}
+/* Les libellés déjà passés sortent par le haut : le sens de lecture est celui du temps. */
+.label-swap > :has(~ [data-on]) {
+  translate: 0 calc(-1 * var(--label-swap-shift));
+}
+.label-swap > [data-on] {
+  opacity: 1;
+  visibility: visible;
+  translate: 0 0;
+  transition:
+    opacity var(--label-swap-in) var(--sr-ease-enter, ease-out) 50ms,
+    translate var(--label-swap-in) var(--sr-ease-enter, ease-out) 50ms,
+    visibility 0s;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --label-swap-shift: 0px;
+  }
+}
+[data-motion="reduce"] .label-swap {
+  --label-swap-shift: 0px;
+}
+
+/* HTML attendu :
+
+<!-- Déplacer l'attribut data-on d'un libellé à l'autre. -->
+<button type="submit">
+  <span class="label-swap">
+    <span data-on>Enregistrer</span>
+    <span>Enregistrement</span>
+    <span>Enregistré</span>
+  </span>
+</button>
+*/

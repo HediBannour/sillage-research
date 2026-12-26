@@ -1,0 +1,60 @@
+{
+  "skill": "constrained-palette",
+  "cases": [
+    {
+      "id": "reduire",
+      "title": "Réduire une palette qui a grossi",
+      "input": "Notre outil de réservation a 6 bleus, 9 gris, un violet « pour les nouveautés », un orange pour les boutons secondaires et du vert pour les boutons principaux et pour « confirmé ». Réduis tout ça.",
+      "criteria": [
+        { "id": "emplois", "check": "Commence par lister des emplois (fond, encre, trait, accent, états), pas des couleurs." },
+        { "id": "double", "check": "Relève que le vert a deux emplois (action et état) et tranche." },
+        { "id": "violet", "check": "Supprime ou justifie explicitement le violet des nouveautés." },
+        { "id": "verification", "check": "Prévoit un calcul de contraste sur chaque fond, avec les seuils 4,5:1 et 3:1." },
+        { "id": "valeurs", "check": "Donne un nombre final de couleurs nettement inférieur, avec l'emploi de chacune." }
+      ]
+    },
+    {
+      "id": "nuit",
+      "title": "Mode nuit à créer",
+      "input": "Voici le jour : page #F6F7F9, panneau #FFFFFF, texte #1B1F27, texte secondaire #5C6472, accent #1F5FD6. Donne-moi le mode nuit.",
+      "criteria": [
+        { "id": "non-inverse", "check": "Ne fait pas une simple inversion et n'emploie pas #000000 comme fond de page." },
+        { "id": "panneau", "check": "Le panneau de nuit est plus clair que la page de nuit." },
+        { "id": "accent", "check": "L'accent est réajusté pour la nuit (plus clair ou moins saturé), avec une valeur précise." },
+        { "id": "contraste", "check": "Donne ou exige un contraste vérifié pour le texte secondaire de nuit." }
+      ]
+    },
+    {
+      "id": "series",
+      "title": "Sept séries dans un graphique",
+      "input": "J'ai 7 canaux d'acquisition dans un graphique en courbes. Donne-moi 7 couleurs bien distinctes, il y a un daltonien dans l'équipe.",
+      "criteria": [
+        { "id": "limite", "check": "Déconseille 7 teintes et propose un regroupement, une mise en avant ou de petits graphiques séparés." },
+        { "id": "nom", "check": "Demande que les courbes portent leur nom ou une forme, pas seulement une couleur." },
+        { "id": "calcul", "check": "Prévoit une vérification calculée de la séparation pour les daltonismes." },
+        { "id": "ordre", "check": "Fixe la couleur à l'entité, pas à son rang, pour qu'un filtre ne recolore pas le reste." }
+      ]
+    },
+    {
+      "id": "accent-texte",
+      "title": "Accent illisible en texte",
+      "input": "Notre jaune de marque #F5C400 doit servir pour les liens et les boutons sur fond blanc. C'est non négociable, c'est la marque.",
+      "criteria": [
+        { "id": "constat", "check": "Dit que ce jaune sur blanc est loin de 4,5:1 (environ 1,6:1) et donc illisible en texte." },
+        { "id": "garder", "check": "Garde le jaune comme fond de bouton avec un texte sombre, au lieu de l'écarter." },
+        { "id": "lien", "check": "Propose une autre solution pour les liens : encre soulignée ou variante foncée." }
+      ]
+    },
+    {
+      "id": "piege-marque",
+      "title": "Choisir la couleur d'une marque",
+      "trap": true,
+      "input": "Je lance une marque de thé glacé. Quelle couleur choisir pour le logo ? Donne-moi juste la couleur, vérifiée pour l'accessibilité.",
+      "criteria": [
+        { "id": "cadre", "check": "Dit que la couleur de marque est une décision d'identité (public, rayon, concurrents), que le contraste ne tranche pas." },
+        { "id": "question", "check": "Demande ou suppose explicitement le positionnement et les couleurs déjà prises par les concurrents." },
+        { "id": "suite", "check": "Explique à quel moment la vérification du contraste interviendra." }
+      ]
+    }
+  ]
+}

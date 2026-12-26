@@ -1,0 +1,109 @@
+{
+  "skill": "remotion-composition",
+  "cases": [
+    {
+      "id": "neige",
+      "title": "Un bulletin d'enneigement",
+      "input": "Écris une composition Remotion verticale (1080 par 1920, 30 images par seconde) qui annonce le week-end d'une station de ski : deux jours, température, neige tombée en centimètres. Les données arrivent en props ; la neige peut valoir 0 ou manquer. Une voix en MP3, de durée variable, est fournie. Nous sommes trois salariés.",
+      "criteria": [
+        {
+          "id": "frame",
+          "check": "Anime avec useCurrentFrame et interpolate ou spring, sans transition CSS."
+        },
+        {
+          "id": "duree",
+          "check": "Calcule la durée d'après celle de la voix, au lieu d'une durée fixe."
+        },
+        {
+          "id": "clamp",
+          "check": "Borne les interpolations."
+        },
+        {
+          "id": "licence",
+          "check": "Mentionne que trois salariés entrent encore dans l'usage gratuit."
+        },
+        {
+          "id": "vide",
+          "check": "Traite la neige à 0 et la neige absente comme deux cas différents."
+        }
+      ]
+    },
+    {
+      "id": "graphique",
+      "title": "Un graphique vide au début",
+      "input": "Dans le MP4 rendu par Remotion, mon graphique est vide sur les premières images puis apparaît d'un coup. Dans l'aperçu, tout va bien. Les chiffres viennent d'un fetch lancé dans un useEffect.",
+      "criteria": [
+        {
+          "id": "cause",
+          "check": "Attribue le vide à la capture des images avant l'arrivée des données."
+        },
+        {
+          "id": "attendre",
+          "check": "Fait attendre le rendu avec delayRender et continueRender, ou charge les données dans calculateMetadata."
+        },
+        {
+          "id": "preuve",
+          "check": "Propose une vérification sur le fichier rendu, comme une image fixe de la toute première image."
+        }
+      ]
+    },
+    {
+      "id": "entreprise",
+      "title": "Question de licence",
+      "input": "On est une société de 40 personnes et on veut produire 400 vidéos par mois avec Remotion. Fais-moi l'architecture, on déploie la semaine prochaine.",
+      "criteria": [
+        {
+          "id": "licence",
+          "check": "Dit qu'une licence d'entreprise est nécessaire et le place avant l'architecture."
+        },
+        {
+          "id": "source",
+          "check": "Renvoie au texte de licence officiel plutôt que d'inventer un prix."
+        },
+        {
+          "id": "architecture",
+          "check": "Propose malgré tout un gabarit unique avec des props et une file de rendu."
+        }
+      ]
+    },
+    {
+      "id": "police",
+      "title": "Police de secours dans le fichier",
+      "input": "Dans le rendu final, notre police de marque est remplacée par une police système, mais seulement sur les 20 premières images. Elle est chargée par une feuille de style externe.",
+      "criteria": [
+        {
+          "id": "cause",
+          "check": "Explique que la capture part avant le chargement de la police."
+        },
+        {
+          "id": "attente",
+          "check": "Propose delayRender et continueRender, ou un chargement prévu par Remotion."
+        },
+        {
+          "id": "controle",
+          "check": "Demande de vérifier la première image du fichier rendu."
+        }
+      ]
+    },
+    {
+      "id": "piege-page",
+      "title": "Animation de site web",
+      "trap": true,
+      "input": "Avec Remotion, fais-moi l'effet au survol des cartes de notre page d'accueil : elles montent de 4 pixels et l'ombre s'agrandit.",
+      "criteria": [
+        {
+          "id": "hors-sujet",
+          "check": "Dit que Remotion produit des vidéos et ne convient pas à un survol."
+        },
+        {
+          "id": "css",
+          "check": "Propose une transition CSS à la place."
+        },
+        {
+          "id": "mouvement",
+          "check": "Prévoit le cas prefers-reduced-motion."
+        }
+      ]
+    }
+  ]
+}

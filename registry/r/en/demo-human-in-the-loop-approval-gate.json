@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-human-in-the-loop-approval-gate",
+  "type": "registry:item",
+  "title": "Human-in-the-Loop Approval Gate",
+  "description": "The agent stops and says what it is about to do",
+  "categories": [
+    "demos",
+    "agents"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/approval-card"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "AI and agent interfaces",
+    "file": "packages/demos/14-human-in-the-loop-approval-gate.json",
+    "component": "approval-card",
+    "inspiration": "affectUI and Claude Code: approval asked before an action that commits you.",
+    "why": [
+      "The consequence is written plainly before the button: what changes, where, and whether you can go back.",
+      "Refusing lets you say why, and the agent sets off again with an instruction.",
+      "An irreversible action asks for a long press: a stray click approves nothing."
+    ],
+    "when": "A send, a deletion, an expense, a deployment.",
+    "avoid": "Every file read: after enough confirmations, people stop reading.",
+    "prompt": "Recreate the “Human-in-the-Loop Approval Gate” gesture with the approval-card component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/approval-card\nWhy it works:\n- The consequence is written plainly before the button: what changes, where, and whether you can go back.\n- Refusing lets you say why, and the agent sets off again with an instruction.\n- An irreversible action asks for a long press: a stray click approves nothing.\nUse it for: A send, a deletion, an expense, a deployment.\nAvoid it for: Every file read: after enough confirmations, people stop reading.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

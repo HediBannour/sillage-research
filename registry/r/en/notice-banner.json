@@ -1,0 +1,136 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "notice-banner",
+  "type": "registry:component",
+  "title": "Notice Banner",
+  "description": "A message at the top of the application: incident, declined payment, planned outage. One at a time, the most serious in front.",
+  "categories": [
+    "interactions",
+    "statut",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/notice-banner.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/notice-banner.tsx",
+      "content": "\"use client\";\n\nimport { useImperativeHandle, useRef, useState, type ComponentProps, type ReactNode } from \"react\";\n\nexport type NoticeTone = \"bad\" | \"warn\" | \"info\" | \"good\";\n\nexport interface Notice {\n  id: string;\n  /** `bad`: it blocks. `warn`: it will block. `info`: good to know. `good`: it is settled. */\n  tone: NoticeTone;\n  /** What is going on, then what it changes for the person. One sentence, two at most. */\n  text: ReactNode;\n  /** What can be done about it. With `href`, it is a link. */\n  action?: { label: string; href?: string; onClick?: () => void };\n  /** The cause is still there: no close button. The message leaves when you take it off the list. */\n  sticky?: boolean;\n}\n\nexport interface NoticeBannerProps extends Omit<ComponentProps<\"section\">, \"aria-label\" | \"children\"> {\n  /** The current messages. The most serious goes first; when equally serious, your order is kept. */\n  notices: readonly Notice[];\n  /** Closed by the person. It is up to you to remember it was read, so as not to show it again tomorrow. */\n  onDismiss: (id: string) => void;\n  /** Interface texts. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  region: \"Service messages\",\n  bad: \"Incident\",\n  warn: \"Warning\",\n  info: \"Information\",\n  good: \"Resolved\",\n  place: (at: number, of: number) => `${at} of ${of}`,\n  next: \"next message\",\n  close: \"Close this message\",\n};\n\nconst RANK: Record<NoticeTone, number> = { bad: 0, warn: 1, info: 2, good: 3 };\nconst LOOK: Record<NoticeTone, { box: string; icon: string; path: string }> = {\n  bad: { box: \"bg-(--sr-bad-wash)\", icon: \"text-(--sr-bad)\", path: \"M8 1.8a6.2 6.2 0 1 1 0 12.4A6.2 6.2 0 0 1 8 1.8ZM8 4.9v3.8M8 11v.1\" },\n  warn: { box: \"bg-(--sr-warn-wash)\", icon: \"text-(--sr-warn)\", path: \"M8 2.2 14.5 13.5h-13ZM8 6.5v3.2M8 11.7v.1\" },\n  info: { box: \"bg-(--sr-card)\", icon: \"text-(--sr-ink-2)\", path: \"M8 1.8a6.2 6.2 0 1 1 0 12.4A6.2 6.2 0 0 1 8 1.8ZM8 7.4v3.8M8 4.9V5\" },\n  good: { box: \"bg-(--sr-good-wash)\", icon: \"text-(--sr-good)\", path: \"M8 1.8a6.2 6.2 0 1 1 0 12.4A6.2 6.2 0 0 1 8 1.8ZM5.2 8.2l2 2 3.7-4.1\" },\n};\n\n/** The most serious first. When equally serious, the order received. */\nexport function bySeverity(notices: readonly Notice[]): Notice[] {\n  return [...notices].sort((a, b) => RANK[a.tone] - RANK[b.tone]);\n}\n\nconst BUTTON = \"inline-flex min-h-9 items-center rounded-(--sr-radius-control) px-2.5 font-medium outline-(--sr-mark) -outline-offset-2 hover:bg-(--sr-rule) focus-visible:outline-2 pointer-coarse:min-h-11\";\n\n/** What everyone needs to know, at the top of the application. One message at a time, the most serious in front. */\nexport function NoticeBanner({ notices, onDismiss, labels, className = \"\", ref, ...rest }: NoticeBannerProps) {\n  const words = { ...LABELS, ...labels };\n  const root = useRef<HTMLElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLElement, []);\n  const all = bySeverity(notices);\n  const first = all[0];\n  /** The message the person went to read. It holds as long as nothing more serious comes in. */\n  const [read, setRead] = useState<{ id: string; behind: string } | null>(null);\n  const at = Math.max(0, read && read.behind === first?.id ? all.findIndex((one) => one.id === read.id) : 0);\n  const current = all[at];\n  // The first message comes with the page: only the later ones fade in.\n  const [opening] = useState(first?.id);\n\n  const close = () => {\n    if (!current) return;\n    const left = all.filter((one) => one !== current);\n    const next = left[at % left.length];\n    setRead(next && left[0] ? { id: next.id, behind: left[0].id } : null);\n    onDismiss(current.id);\n    // The close button may have left with its message. The focus stays in this spot, and tabbing starts again from here.\n    requestAnimationFrame(() => document.activeElement === document.body && root.current?.focus({ preventScroll: true }));\n  };\n\n  const Action = current?.action?.href ? \"a\" : \"button\";\n  return (\n    <section {...rest} ref={root} tabIndex={-1} aria-label={current && words.region} className={`[:where(&)]:w-full text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) outline-(--sr-mark) -outline-offset-2 focus-visible:outline-2 ${className}`}>\n      <div className={current && `flex items-start gap-3 py-1.5 ps-4 pe-2 transition-colors duration-(--sr-dur-base) ${LOOK[current.tone].box}`}>\n        {current && (\n          <svg viewBox=\"0 0 16 16\" className={`mt-2.5 size-4 shrink-0 pointer-coarse:mt-3.5 ${LOOK[current.tone].icon}`} fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.4\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n            <path d={LOOK[current.tone].path} />\n          </svg>\n        )}\n        <div className={current && \"flex min-w-0 flex-1 flex-wrap items-center gap-x-3\"}>\n          {/* Both live regions exist before the first message: otherwise, it would not be read. */}\n          {([\"alert\", \"status\"] as const).map((role) => (\n            <div key={role} role={role} className=\"min-w-0 flex-1 basis-60 empty:sr-only\">\n              {current && (current.tone === \"bad\") === (role === \"alert\") && (\n                <p key={current.id} className={`py-2 text-pretty pointer-coarse:py-3 ${current.id === opening ? \"\" : \"[transition:opacity_var(--sr-dur-base)] starting:opacity-0\"}`}>\n                  <span className=\"sr-only\">{`${words[current.tone]}: `}</span>\n                  {current.text}\n                </p>\n              )}\n            </div>\n          ))}\n          {current && (current.action || all.length > 1) && (\n            <div className=\"-ms-2.5 flex flex-wrap items-center gap-x-1\">\n              {current.action && (\n                <Action {...(current.action.href ? { href: current.action.href } : { type: \"button\" as const })} onClick={current.action.onClick} className={`${BUTTON} underline decoration-(--sr-edge) underline-offset-4 hover:decoration-current`}>\n                  {current.action.label}\n                </Action>\n              )}\n              {all.length > 1 && first && (\n                <button\n                  type=\"button\"\n                  aria-label={`${words.place(at + 1, all.length)}, ${words.next}`}\n                  onClick={() => setRead({ id: (all[(at + 1) % all.length] as Notice).id, behind: first.id })}\n                  className={`${BUTTON} gap-1.5 text-(--sr-ink-2) tabular-nums hover:text-(--sr-ink)`}\n                >\n                  <bdi>{words.place(at + 1, all.length)}</bdi>\n                  <svg viewBox=\"0 0 16 16\" className=\"size-3.5 rtl:-scale-x-100\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.6\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n                    <path d=\"m6 3 5 5-5 5\" />\n                  </svg>\n                </button>\n              )}\n            </div>\n          )}\n        </div>\n        {current && !current.sticky && (\n          <button type=\"button\" aria-label={words.close} onClick={close} className={`${BUTTON} text-(--sr-ink-2) hover:text-(--sr-ink) pointer-coarse:px-3.5`}>\n            <svg viewBox=\"0 0 16 16\" className=\"size-4\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" aria-hidden=\"true\">\n              <path d=\"m4 4 8 8M12 4l-8 8\" />\n            </svg>\n          </button>\n        )}\n      </div>\n    </section>\n  );\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-radius-control": "8px",
+        "--sr-dur-base": "230ms",
+        "--sr-card": "#f2f2f4",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-good": "#176b41",
+        "--sr-good-wash": "#e1f3e8",
+        "--sr-warn": "#7d5200",
+        "--sr-warn-wash": "#fbeed2",
+        "--sr-bad": "#b32d16",
+        "--sr-bad-wash": "#fce8e3"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-card": "#f2f2f4",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-good": "#176b41",
+        "--sr-good-wash": "#e1f3e8",
+        "--sr-warn": "#7d5200",
+        "--sr-warn-wash": "#fbeed2",
+        "--sr-bad": "#b32d16",
+        "--sr-bad-wash": "#fce8e3"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-card": "#111114",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-good": "#63cf97",
+        "--sr-good-wash": "#10241a",
+        "--sr-warn": "#f0b64f",
+        "--sr-warn-wash": "#2a2010",
+        "--sr-bad": "#ff8a70",
+        "--sr-bad-wash": "#2d1510"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-base": "100ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-base": "100ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Say what is going on",
+    "file": "packages/ui/interactions/notice-banner.tsx",
+    "export": "NoticeBanner",
+    "line": "The most serious goes first",
+    "when": "Something affects the whole application, and the person has nothing to do with it: outage, maintenance, a subscription coming to an end.",
+    "avoid": "Responding to what the person just did: a brief message is enough, with Toast Stack. Something new to sell: this banner loses its value the day it is used for that.",
+    "weight": {
+      "first": 1.6
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "notices",
+        "type": "readonly Notice[]",
+        "required": true,
+        "description": "The current messages. The most serious goes first; when equally serious, your order is kept."
+      },
+      {
+        "name": "onDismiss",
+        "type": "(id: string) => void",
+        "required": true,
+        "description": "Closed by the person. It is up to you to remember it was read, so as not to show it again tomorrow."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Interface texts."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "Notice",
+        "code": "interface Notice {\n  id: string;\n  /** `bad`: it blocks. `warn`: it will block. `info`: good to know. `good`: it is settled. */\n  tone: NoticeTone;\n  /** What is going on, then what it changes for the person. One sentence, two at most. */\n  text: ReactNode;\n  /** What can be done about it. With `href`, it is a link. */\n  action?: { label: string; href?: string; onClick?: () => void };\n  /** The cause is still there: no close button. The message leaves when you take it off the list. */\n  sticky?: boolean;\n}"
+      },
+      {
+        "name": "NoticeTone",
+        "code": "type NoticeTone = \"bad\" | \"warn\" | \"info\" | \"good\";"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  region: \"Service messages\",\n  bad: \"Incident\",\n  warn: \"Warning\",\n  info: \"Information\",\n  good: \"Resolved\",\n  place: (at: number, of: number) => `${at} of ${of}`,\n  next: \"next message\",\n  close: \"Close this message\",\n};"
+      }
+    ],
+    "usage": "<NoticeBanner notices={notices} onDismiss={markAsRead} />",
+    "prompt": "Add NoticeBanner (Sillage Research) to this React 19 and Tailwind v4 project. A message at the top of the application: incident, declined payment, planned outage. One at a time, the most serious in front.\nFile: packages/ui/interactions/notice-banner.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/notice-banner\nImport: import { NoticeBanner } from \"@/components/sillage/interactions/notice-banner\"\nProps: notices: readonly Notice[]; onDismiss: (id: string) => void; labels?: Partial<typeof LABELS>; className?: string\nChosen settings:\n{{reglages}}\nUse it when: Something affects the whole application, and the person has nothing to do with it: outage, maintenance, a subscription coming to an end.\nAvoid it when: Responding to what the person just did: a brief message is enough, with Toast Stack. Something new to sell: this banner loses its value the day it is used for that.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- the original ones"
+  }
+}

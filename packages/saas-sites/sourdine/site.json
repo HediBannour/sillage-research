@@ -1,0 +1,41 @@
+{
+  "title": "Sourdine",
+  "line": "Le chien aboie, la réunion passe",
+  "summary": "Page d’accueil d’un filtre de bruit pour les appels. Le son entre à gauche avec le chien et la perceuse, traverse une sourdine de métal que l’on déplace, et ressort à droite : la voix seule, séparée par un vrai calcul.",
+  "group": "collab",
+  "rank": 9,
+  "hero": "compare",
+  "moods": [
+    "light",
+    "minimal"
+  ],
+  "inspired": {
+    "name": "Krisp",
+    "href": "https://krisp.ai"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Le bruit a un nom",
+      "text": "Sous sa grande onde violette, Krisp aligne des boutons de bruits, dont un chien qui aboie. Ici, le chien, la perceuse et le café sont des personnages, et l’on peut les endormir."
+    },
+    {
+      "part": "demo",
+      "title": "Une onde, avant et après",
+      "text": "Son essai tient dans un cadre : on met du bruit, l’onde change. Ici, l’onde traverse toute la page, et la sourdine se déplace au doigt."
+    },
+    {
+      "part": "features",
+      "title": "Dire ce que fait la machine",
+      "text": "Krisp présente un seul moteur derrière trois produits. Ici, ce moteur est décrit en quatre gestes, et c’est celui de la page."
+    }
+  ],
+  "mood": "Papier clair, vert de cour intérieure, métal poli. Le soulagement quand la perceuse s’arrête.",
+  "motion": "Le son coule de gauche à droite. Les voisins ne bougent que lorsqu’ils font du bruit.",
+  "niche": "Réduction de bruit pour appels et réunions",
+  "uses": [
+    "Un filtre audio ou un outil d’appel",
+    "Un service qui se juge en comparant",
+    "Un matériel ou un logiciel de confort"
+  ]
+}

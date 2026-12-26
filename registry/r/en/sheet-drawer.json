@@ -1,0 +1,173 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sheet-drawer",
+  "type": "registry:component",
+  "title": "Spring Sheet Drawer",
+  "description": "A sheet that rises from the bottom, settles at several heights and keeps the momentum of the finger.",
+  "categories": [
+    "interactions",
+    "geste",
+    "clavier",
+    "navigation"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/sheet-drawer.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/sheet-drawer.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useImperativeHandle, useRef, type ComponentProps, type KeyboardEvent, type PointerEvent, type ReactNode } from \"react\";\nimport { usePageHold } from \"@/hooks/sillage/use-page-hold\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\nimport { openDialog } from \"@/lib/sillage/open-dialog\";\nimport { spring } from \"@/lib/sillage/spring\";\n\nexport interface SheetDrawerProps extends Omit<ComponentProps<\"dialog\">, \"aria-label\" | \"children\" | \"onCancel\" | \"onKeyDown\" | \"open\" | \"tabIndex\"> {\n  open: boolean;\n  onOpenChange: (open: boolean) => void;\n  /** Title of the sheet, read on opening. */\n  label: string;\n  children: ReactNode;\n  /**\n   * Heights where the sheet settles, as a share of the screen, from lowest to highest.\n   * @default [0.42, 0.92]\n   */\n  detents?: readonly number[];\n  /**\n   * Opening height: a rank in `detents`.\n   * @default 0\n   */\n  start?: number;\n  /**\n   * Stiffness of the spring. Higher, the sheet answers more sharply.\n   * @default 320\n   */\n  stiffness?: number;\n  /** Stays in the positioned parent instead of covering the screen. */\n  contained?: boolean;\n  /** Interface texts. */\n  labels?: Partial<typeof LABELS>;\n  /** Classes of the sheet itself: its width, its background. */\n  className?: string;\n}\n\nconst LABELS = { handle: \"Change the height: up and down arrows\" };\nconst DETENTS = [0.42, 0.92] as const;\n/** Height of the handle. */\nconst GRIP = \"1.75rem\";\n\n/** A sheet pulled up from the bottom, which settles at several heights and keeps the momentum of the finger. */\nexport function SheetDrawer({ open, onOpenChange, label, children, detents = DETENTS, start = 0, stiffness = 320, contained = false, labels, className = \"\", ref, ...rest }: SheetDrawerProps) {\n  const words = { ...LABELS, ...labels };\n  const dialog = useRef<HTMLDialogElement>(null);\n  useImperativeHandle(ref, () => dialog.current as HTMLDialogElement, []);\n  const sheet = useRef<HTMLDivElement>(null);\n  const veil = useRef<HTMLDivElement>(null);\n  const body = useRef<HTMLDivElement>(null);\n  const reduced = useReducedMotion(dialog);\n  usePageHold(open && !contained);\n  // Visible height, in pixels. The gesture writes in the style: no React render during the movement.\n  const height = useRef(0);\n  const at = useRef(start);\n  const moving = useRef(false);\n  const stop = useRef(() => {});\n  const grip = useRef<{ y: number; from: number; last: number; time: number; speed: number; moved: boolean } | null>(null);\n  const dragged = useRef(false);\n\n  const top = detents.at(-1) ?? 1;\n  const room = () => dialog.current?.clientHeight ?? 0;\n  const paint = (value: number) => {\n    height.current = value;\n    const full = room() * top;\n    // Beyond the last height, the sheet resists like a rubber band.\n    const shown = value > full ? full + (value - full) * 0.16 : value;\n    if (sheet.current) sheet.current.style.transform = `translateY(calc(100% - ${shown.toFixed(1)}px))`;\n    if (veil.current) veil.current.style.opacity = String(Math.min(1, Math.max(0, value / Math.max(1, full))));\n  };\n  /** Settled, the sheet only scrolls its visible part: the last line can be reached at any height. On the way, it is full. */\n  const fill = (share: number) => {\n    if (body.current) body.current.style.height = `calc(${((share / top) * 100).toFixed(2)}% - ${GRIP})`;\n  };\n  const go = (to: number, velocity = 0, done?: () => void) => {\n    stop.current();\n    fill(top);\n    const land = () => {\n      moving.current = false;\n      done?.();\n    };\n    if (reduced) {\n      paint(to);\n      return land();\n    }\n    moving.current = true;\n    stop.current = spring({ from: height.current, to, velocity, stiffness, onFrame: paint, onRest: land });\n  };\n  const settle = (rank: number, velocity = 0) => {\n    at.current = Math.max(0, Math.min(detents.length - 1, rank));\n    sheet.current?.setAttribute(\"data-detent\", String(at.current));\n    const share = detents[at.current] ?? 0.5;\n    go(room() * share, velocity, () => {\n      // The screen may have rotated on the way.\n      paint(room() * share);\n      fill(share);\n    });\n  };\n  const resize = () => {\n    if (dialog.current?.open && !grip.current && !moving.current) paint(room() * (detents[at.current] ?? 0.5));\n  };\n  const actions = useRef({ go, settle, paint, resize });\n  useEffect(() => {\n    actions.current = { go, settle, paint, resize };\n  });\n\n  useEffect(() => {\n    const el = dialog.current;\n    if (!el) return;\n    if (open && !el.open) {\n      openDialog(el, contained);\n      // Focus goes to the sheet, not to its handle: the title is read, and nothing gets a frame on opening.\n      el.focus({ preventScroll: true });\n      actions.current.paint(0);\n      actions.current.settle(start);\n    } else if (open) {\n      // Opened again while it was going down: it goes back up.\n      actions.current.settle(start);\n    } else if (el.open) actions.current.go(0, 0, () => el.close());\n  }, [open, contained, start]);\n  useEffect(() => {\n    const el = dialog.current;\n    if (!el) return;\n    // Rotation of the screen, virtual keyboard: the sheet keeps its relative height.\n    const observer = new ResizeObserver(() => actions.current.resize());\n    observer.observe(el);\n    return () => {\n      observer.disconnect();\n      stop.current();\n    };\n  }, []);\n\n  const grab = (e: PointerEvent<HTMLDivElement>) => {\n    if (e.button !== 0 || !e.isPrimary) return;\n    stop.current();\n    moving.current = false;\n    dragged.current = false;\n    // The pointer is held by what it touches: a simple click on the handle stays a click.\n    (e.target instanceof Element ? e.target : e.currentTarget).setPointerCapture(e.pointerId);\n    grip.current = { y: e.clientY, from: height.current, last: e.clientY, time: e.timeStamp, speed: 0, moved: false };\n  };\n  const pull = (e: PointerEvent) => {\n    const g = grip.current;\n    if (!g) return;\n    if (!g.moved) {\n      if (Math.abs(e.clientY - g.y) < 4) return;\n      g.moved = dragged.current = true;\n      fill(top);\n    }\n    const gap = Math.max(1, e.timeStamp - g.time);\n    g.speed = g.speed * 0.4 + ((g.last - e.clientY) / gap) * 1000 * 0.6;\n    g.last = e.clientY;\n    g.time = e.timeStamp;\n    paint(Math.max(0, g.from + g.y - e.clientY));\n  };\n  const drop = (e: PointerEvent) => {\n    const g = grip.current;\n    grip.current = null;\n    if (!g) return;\n    if (!g.moved || e.type === \"pointercancel\") return settle(at.current);\n    // Where the sheet would go if it were left to run: that point chooses the height, not the position of the finger.\n    const speed = e.timeStamp - g.time > 80 ? 0 : g.speed;\n    const aim = (height.current + speed * 0.18) / Math.max(1, room());\n    const lowest = detents[0] ?? 0.4;\n    if (aim < lowest * 0.55) {\n      // If the parent refuses the closing, the sheet comes back by itself to its first height.\n      settle(0, speed);\n      return onOpenChange(false);\n    }\n    const near = detents.reduce((best, d, i) => (Math.abs(d - aim) < Math.abs((detents[best] ?? 0) - aim) ? i : best), 0);\n    settle(near, speed);\n  };\n  const keys = (e: KeyboardEvent) => {\n    if (e.key === \"ArrowUp\") settle(at.current + 1);\n    else if (e.key === \"ArrowDown\") {\n      if (at.current === 0) onOpenChange(false);\n      else settle(at.current - 1);\n    } else return;\n    e.preventDefault();\n  };\n\n  return (\n    <dialog\n      {...rest}\n      ref={dialog}\n      tabIndex={-1}\n      aria-label={label}\n      onCancel={(e) => {\n        // A file picker canceled, inside the sheet, sends the same event: it does not close it.\n        if (e.target !== e.currentTarget) return;\n        e.preventDefault();\n        onOpenChange(false);\n      }}\n      onKeyDown={(e) => {\n        if (e.key !== \"Escape\" || e.defaultPrevented) return;\n        e.preventDefault();\n        e.stopPropagation();\n        onOpenChange(false);\n      }}\n      className={`${contained ? \"absolute\" : \"fixed\"} inset-0 z-40 m-0 size-full max-h-none max-w-none overflow-clip bg-transparent p-0 text-(--sr-ink) outline-none backdrop:bg-transparent`}\n    >\n      <div ref={veil} aria-hidden=\"true\" onClick={() => onOpenChange(false)} className=\"absolute inset-0 bg-(--sr-veil) opacity-0\" />\n      {/* On its way down it no longer answers: a double press would make the same choice twice. */}\n      <div ref={sheet} inert={!open} className={`absolute inset-x-0 bottom-0 mx-auto flex [:where(&)]:max-w-xl flex-col rounded-t-[1.25rem] border border-b-0 border-(--sr-rule-strong) bg-(--sr-card) will-change-transform ${className}`} style={{ height: `${top * 100}%`, transform: \"translateY(100%)\" }}>\n        <div onPointerDown={grab} onPointerMove={pull} onPointerUp={drop} onPointerCancel={drop} className=\"shrink-0 cursor-grab touch-none active:cursor-grabbing\">\n          <button type=\"button\" aria-label={words.handle} onKeyDown={keys} onClick={() => !dragged.current && settle(at.current === detents.length - 1 ? 0 : at.current + 1)} className=\"group mx-auto grid h-7 w-24 cursor-[inherit] place-items-center rounded-full outline-(--sr-mark) -outline-offset-4 focus-visible:outline-2\">\n            <span aria-hidden=\"true\" className=\"h-1 w-9 rounded-full bg-(--sr-edge) transition-colors duration-(--sr-dur-quick) group-hover:bg-(--sr-ink-2) forced-colors:bg-[ButtonText]\" />\n          </button>\n        </div>\n        <div ref={body} className=\"min-h-0 shrink-0 overflow-y-auto overscroll-contain pb-[env(safe-area-inset-bottom)]\" style={{ height: `calc(100% - ${GRIP})` }}>{children}</div>\n      </div>\n    </dialog>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-page-hold.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-page-hold.ts",
+      "content": "import { useLayoutEffect } from \"react\";\n\nlet holds = 0;\nlet before = { overflow: \"\", gutter: \"\" };\n\nfunction hold() {\n  holds++;\n  if (holds > 1) return;\n  const { style, clientWidth } = document.documentElement;\n  before = { overflow: style.overflow, gutter: style.scrollbarGutter };\n  // The scrollbar goes away, its place stays taken: nothing shifts.\n  if (window.innerWidth > clientWidth) style.scrollbarGutter = \"stable\";\n  style.overflow = \"hidden\";\n}\nfunction release() {\n  holds--;\n  if (holds > 0) return;\n  const { style } = document.documentElement;\n  style.overflow = before.overflow;\n  style.scrollbarGutter = before.gutter;\n}\n\n/** Holds the page behind a dialog: it no longer scrolls as long as one of them is open. */\nexport function usePageHold(active: boolean) {\n  useLayoutEffect(() => {\n    if (!active) return;\n    hold();\n    return release;\n  }, [active]);\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * True if the system asks for less motion, or if the element lives under a\n * `data-motion=\"reduce\"` container. Updates if either one changes.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/open-dialog.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/open-dialog.ts",
+      "content": "/**\n * Opens a dialog above the page, or set inside it (`contained`).\n * In an inert zone, it shows and nothing else: `show()` there would take the focus away from the field the person is typing in.\n */\nexport function openDialog(el: HTMLDialogElement, contained = false) {\n  if (el.closest(\"[inert]\")) el.open = true;\n  else if (contained) el.show();\n  else el.showModal();\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/spring.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/spring.ts",
+      "content": "/**\n * spring: a spring calculated frame by frame, which starts with the momentum of the finger.\n * A CSS curve always starts from a standstill; here, letting go fast and letting go slowly give two different movements.\n */\nexport interface SpringOptions {\n  from: number;\n  to: number;\n  /** Momentum at the start, in units per second. */\n  velocity?: number;\n  /** The stiffer it is, the faster it goes. 320 by default. */\n  stiffness?: number;\n  /** 1: no bounce. 0.8: a slight overshoot. */\n  damping?: number;\n  onFrame: (value: number) => void;\n  onRest?: () => void;\n}\n\n/** Launches the spring. The function returned stops it where it is. */\nexport function spring({ from, to, velocity = 0, stiffness = 320, damping = 0.86, onFrame, onRest }: SpringOptions): () => void {\n  let value = from;\n  let speed = velocity;\n  let last = 0;\n  let frame = 0;\n  const drag = 2 * damping * Math.sqrt(stiffness);\n  const tick = (now: number) => {\n    // Short, fixed steps: the movement is the same at 60 and at 120 frames per second.\n    let left = Math.min(last ? (now - last) / 1000 : 1 / 60, 0.05);\n    last = now;\n    for (; left > 0; left -= 1 / 240) {\n      speed += (stiffness * (to - value) - drag * speed) / 240;\n      value += speed / 240;\n    }\n    if (Math.abs(to - value) < 0.4 && Math.abs(speed) < 12) {\n      onFrame(to);\n      onRest?.();\n      return;\n    }\n    onFrame(value);\n    frame = requestAnimationFrame(tick);\n  };\n  frame = requestAnimationFrame(tick);\n  return () => cancelAnimationFrame(frame);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-veil": "rgb(5 5 6 / 0.72)",
+        "--sr-dur-quick": "150ms",
+        "--sr-card": "#f2f2f4",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-card": "#f2f2f4",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-card": "#111114",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Open and close",
+    "file": "packages/ui/interactions/sheet-drawer.tsx",
+    "export": "SheetDrawer",
+    "line": "Pull, let go: it keeps the momentum",
+    "when": "On mobile, a detail that goes with what is behind it: a place on a map, a line in a list.",
+    "avoid": "A long form, or a serious decision: a page or a dialog suits them better.",
+    "weight": {
+      "first": 2.6
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": true,
+        "description": "True when it is open."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "required": true,
+        "description": "Called when the person opens or closes it."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Title of the sheet, read on opening."
+      },
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": true,
+        "description": "The content."
+      },
+      {
+        "name": "detents",
+        "type": "readonly number[]",
+        "required": false,
+        "default": "[0.42, 0.92]",
+        "description": "Heights where the sheet settles, as a share of the screen, from lowest to highest."
+      },
+      {
+        "name": "start",
+        "type": "number",
+        "required": false,
+        "default": "0",
+        "description": "Opening height: a rank in `detents`."
+      },
+      {
+        "name": "stiffness",
+        "type": "number",
+        "required": false,
+        "default": "320",
+        "description": "Stiffness of the spring. Higher, the sheet answers more sharply."
+      },
+      {
+        "name": "contained",
+        "type": "boolean",
+        "required": false,
+        "description": "Stays in the positioned parent instead of covering the screen."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Interface texts."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes of the sheet itself: its width, its background."
+      }
+    ],
+    "types": [
+      {
+        "name": "LABELS",
+        "code": "const LABELS = { handle: \"Change the height: up and down arrows\" };"
+      }
+    ],
+    "usage": "<SheetDrawer open={open} onOpenChange={setOpen} label=\"Quayside workshop\">\n  <Details />\n</SheetDrawer>",
+    "prompt": "Add SheetDrawer (Sillage Research) to this React 19 and Tailwind v4 project. A sheet that rises from the bottom, settles at several heights and keeps the momentum of the finger.\nFile: packages/ui/interactions/sheet-drawer.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/sheet-drawer\nImport: import { SheetDrawer } from \"@/components/sillage/interactions/sheet-drawer\"\nProps: open: boolean; onOpenChange: (open: boolean) => void; label: string; children: ReactNode; detents?: readonly number[]; start?: number; stiffness?: number; contained?: boolean; labels?: Partial<typeof LABELS>; className?: string\nChosen settings:\n{{reglages}}\nUse it when: On mobile, a detail that goes with what is behind it: a place on a map, a line in a list.\nAvoid it when: A long form, or a serious decision: a page or a dialog suits them better.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- detents: [0.42, 0.92]\n- start: 0\n- stiffness: 320"
+  }
+}

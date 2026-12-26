@@ -1,0 +1,48 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "badge-pop",
+  "type": "registry:item",
+  "title": "Badge pop",
+  "description": "Is this new since a moment ago?",
+  "categories": [
+    "transitions",
+    "css",
+    "statut"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/badge-pop/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/badge-pop.css",
+      "content": "/* badge-pop — the badge grows from the point where it is attached. It greets a rise, never a drop. */\n:root {\n  --badge-pop-duration: var(--sr-dur-slow, 380ms);\n  --badge-pop-from: 0.4; /* starting size */\n  --badge-pop-origin: 0% 100%; /* corner turned toward the icon */\n}\n.badge-pop {\n  transform-origin: var(--badge-pop-origin);\n  transition:\n    scale var(--sr-dur-quick, 150ms) var(--sr-ease-exit, ease-out),\n    opacity var(--sr-dur-quick, 150ms) linear;\n}\n/* To replay when the number goes up: change the element's key, it will be created again. */\n.badge-pop[data-up] {\n  animation: badge-pop-in var(--badge-pop-duration) var(--sr-ease-settle, ease-out);\n}\n.badge-pop[data-empty] {\n  scale: var(--badge-pop-from);\n  opacity: 0;\n}\n@keyframes badge-pop-in {\n  from {\n    scale: var(--badge-pop-from);\n  }\n}\n@media (prefers-reduced-motion: reduce) {\n  .badge-pop,\n  .badge-pop[data-up] {\n    animation: none;\n    transition: none;\n  }\n}\n[data-motion=\"reduce\"] .badge-pop {\n  animation: none;\n  transition: none;\n}\n\n/* Expected HTML:\n\n<button type=\"button\" aria-label=\"Messages, 4 unread\">\n  <svg aria-hidden=\"true\"></svg>\n  <span class=\"badge-pop\" data-up aria-hidden=\"true\">4</span>\n</button>\n*/\n"
+    }
+  ],
+  "docs": "One CSS file, to import once: sillage/transitions/badge-pop.css. The expected HTML is at the end.",
+  "meta": {
+    "family": "transitions",
+    "group": "Gestures",
+    "file": "craft/transitions/badge-pop/transition.css",
+    "line": "The badge pops when the count goes up",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--badge-pop-duration",
+        "value": "var(--sr-dur-slow, 380ms)",
+        "description": ""
+      },
+      {
+        "name": "--badge-pop-from",
+        "value": "0.4",
+        "description": "starting size"
+      },
+      {
+        "name": "--badge-pop-origin",
+        "value": "0% 100%",
+        "description": "corner turned toward the icon"
+      }
+    ],
+    "usage": "<button type=\"button\" aria-label=\"Messages, 4 unread\">\n  <svg aria-hidden=\"true\"></svg>\n  <span class=\"badge-pop\" data-up aria-hidden=\"true\">4</span>\n</button>",
+    "prompt": "Apply the Sillage Research transition “Badge pop” to the element concerned. It answers this question: Is this new since a moment ago?\nFile: craft/transitions/badge-pop/transition.css\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/badge-pop\nVariables: --badge-pop-duration, --badge-pop-from, --badge-pop-origin\nChosen settings:\n{{reglages}}\nKeep the prefers-reduced-motion block.",
+    "defaults": "- --badge-pop-duration: var(--sr-dur-slow, 380ms)\n- --badge-pop-from: 0.4\n- --badge-pop-origin: 0% 100%"
+  }
+}

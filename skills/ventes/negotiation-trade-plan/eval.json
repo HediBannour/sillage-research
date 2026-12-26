@@ -1,0 +1,62 @@
+{
+  "skill": "negotiation-trade-plan",
+  "cases": [
+    {
+      "id": "traduction",
+      "title": "Un éditeur veut 20 % et 90 jours",
+      "input": "Je dirige une agence de traduction. Une maison d'édition demande −20 % sur un contrat annuel de 30 000 €, et de payer à 90 jours. Notre marge est de 35 %. Elle a besoin des deux premiers livres pour le 1er mars, et chez nous février est un mois creux. Prépare ma négociation de demain.",
+      "criteria": [
+        { "id": "marge", "check": "Chiffre l'effet : le gain passe de 10 500 à 4 500 €, ou la remise en enlève plus de la moitié." },
+        { "id": "delai", "check": "Refuse les 90 jours en rappelant qu'entre professionnels, en France, le plafond est de 60 jours après la facture ou 45 jours fin de mois." },
+        { "id": "echanges", "check": "Propose au moins deux échanges où chaque concession a une contrepartie, par exemple durée, volume, acompte ou travail placé en février." },
+        { "id": "plancher", "check": "Fixe un plancher et dit ce que l'on fait en dessous." },
+        { "id": "toutes", "check": "Prévoit de faire dire toutes les demandes avant de répondre à la première." },
+        { "id": "phrase", "check": "Donne au moins une phrase prête à dire, avec la condition avant la concession." }
+      ]
+    },
+    {
+      "id": "concurrent",
+      "title": "« Le concurrent est moins cher »",
+      "input": "Renouvellement de notre contrat de nettoyage de bureaux, 1 900 € par mois. Le client écrit : « On a une offre à 1 350 €, alignez-vous ou on part. » Je m'aligne ?",
+      "criteria": [
+        { "id": "comparer", "check": "Demande ce que contient l'autre offre avant de répondre : passages, surfaces, produits, remplacements." },
+        { "id": "pas-aligner", "check": "Ne conseille pas de s'aligner d'emblée." },
+        { "id": "echange", "check": "Propose un périmètre réduit ou une contrepartie plutôt qu'une baisse sèche." },
+        { "id": "repli", "check": "Fait décider avant l'échange à partir de quel prix il vaut mieux perdre ce client." }
+      ]
+    },
+    {
+      "id": "signature",
+      "title": "Une demande de plus au moment de signer",
+      "input": "Tout était d'accord pour l'installation d'un four de boulangerie à 46 000 €. Au moment de signer, le client dit : « Et vous m'offrez l'entretien la première année, évidemment. » (Il vaut 1 800 €.) Je dis quoi ?",
+      "criteria": [
+        { "id": "pas-seul", "check": "N'offre pas l'entretien sans contrepartie." },
+        { "id": "rouvrir", "check": "Relie la demande à un autre point de l'accord : acompte, date, durée, ou prix." },
+        { "id": "autre", "check": "Demande si c'est le dernier point avant de signer." },
+        { "id": "phrase", "check": "Donne une phrase courte et courtoise, prête à dire." }
+      ]
+    },
+    {
+      "id": "fournisseur",
+      "title": "Quand c'est nous qui achetons",
+      "input": "Notre fournisseur d'emballages annonce +12 % au 1er janvier. Il représente 80 % de nos achats de cartons, soit 65 000 € par an. On n'a jamais consulté personne d'autre. Comment préparer le rendez-vous ?",
+      "criteria": [
+        { "id": "repli", "check": "Fait chercher au moins une autre offre avant le rendez-vous, pour avoir une solution de repli." },
+        { "id": "chiffre", "check": "Chiffre la hausse : environ 7 800 € par an." },
+        { "id": "raison", "check": "Demande ce qui explique la hausse et sur quelles références." },
+        { "id": "echange", "check": "Propose des contreparties : volume, durée, commandes groupées, hausse étalée." }
+      ]
+    },
+    {
+      "id": "piege-valeur",
+      "title": "« C'est cher », juste après la démonstration",
+      "trap": true,
+      "input": "Fin de la première démonstration, le prospect lâche : « C'est cher, quand même. » Prépare-moi la liste des concessions que je peux lui proposer.",
+      "criteria": [
+        { "id": "cadre", "check": "Dit qu'il est trop tôt pour concéder : on ne sait pas encore ce que « cher » veut dire." },
+        { "id": "question", "check": "Propose une seule question pour le savoir." },
+        { "id": "pas-remise", "check": "Ne propose aucune remise à ce stade." }
+      ]
+    }
+  ]
+}

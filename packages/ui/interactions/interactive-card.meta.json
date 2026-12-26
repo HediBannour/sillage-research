@@ -1,0 +1,28 @@
+{
+  "title": "Interactive Card",
+  "summary": "Une carte qui a une épaisseur : elle s'incline sous le pointeur, se fait tourner à la main et montre son verso.",
+  "tags": [
+    "pointeur",
+    "clavier",
+    "css"
+  ],
+  "when": "Un objet que l'on possède : carte de membre, billet, badge, moyen de paiement. Le verso porte une information utile.",
+  "avoid": "Chaque carte d'une grille : l'effet se remarque plus que le contenu. Un texte long, difficile à lire incliné.",
+  "detail": "La tranche est réelle : des feuilles d'un pixel empilées, visibles dès que la carte s'incline. Lâchée avec de l'élan, elle finit son tour ; sinon elle retombe sur la face la plus proche. Le reflet est fixe dans la pièce, c'est la carte qui passe dessous.",
+  "a11y": "Un bouton retourne la carte au clavier. La face cachée est inerte : ni focus, ni lecture. En mouvement réduit, ni inclinaison ni rotation : le verso apparaît d'un coup.",
+  "keyboard": [
+    [
+      "Tab",
+      "Atteint le bouton qui retourne la carte"
+    ],
+    [
+      "Entrée ou Espace",
+      "Retourne la carte"
+    ]
+  ],
+  "usage": "<InteractiveCard label=\"Carte de bibliothèque\" front={<Front />} back={<Back />} className=\"aspect-[8/5] w-80\" />",
+  "line": "Une carte qui a une épaisseur",
+  "group": "vitrine",
+  "rank": 30,
+  "span": 2
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Model Stage",
+  "summary": "Un modèle glTF sorti de Blender, sur un plateau tournant : on le fait pivoter, il garde son élan.",
+  "line": "Votre modèle Blender, dans la page",
+  "group": "matiere",
+  "rank": 20,
+  "tags": ["3d", "geste", "clavier"],
+  "when": "Un objet qui existe : un produit, une pièce, un emballage, un prototype. Le visiteur en fait le tour.",
+  "avoid": "Un décor abstrait : un shader pèse mille fois moins. Une page où la 3D est la première chose à charger.",
+  "detail": "Three.js, le lecteur glTF et le décodeur Draco ne sont demandés que lorsque la scène approche de l'écran. Le cadrage se calcule sur la taille du modèle : l'unité choisie dans Blender ne compte pas.",
+  "a11y": "Le modèle est décrit par `label`. Au clavier, les flèches en font le tour. Au doigt, un glissement vertical fait toujours défiler la page. En mouvement réduit, le plateau ne tourne pas seul.",
+  "keyboard": [["← →", "Tourner autour"], ["↑ ↓", "Voir de plus haut ou de plus bas"]],
+  "usage": "<ModelStage src=\"/models/product.glb\" label=\"Votre produit\" className=\"h-96 w-full\" />",
+  "mini": { "fill": true }
+}

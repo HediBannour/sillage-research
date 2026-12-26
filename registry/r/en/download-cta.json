@@ -1,0 +1,153 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "download-cta",
+  "type": "registry:component",
+  "title": "Download CTA",
+  "description": "A download button that offers the right version and keeps every other one a single gesture away.",
+  "categories": [
+    "cta",
+    "pointeur",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/cta/download-cta.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/cta/download-cta.tsx",
+      "content": "\"use client\";\n\nimport { useState, useSyncExternalStore, type ComponentProps } from \"react\";\n\nexport type DownloadPlatform = \"mac\" | \"windows\" | \"linux\" | \"ios\" | \"android\";\n\nexport interface DownloadBuild {\n  id: DownloadPlatform;\n  /** The name of the system, as the person knows it. */\n  name: string;\n  /** Required version and file size: “macOS 14 or later, 84 MB”. */\n  detail: string;\n  href: string;\n}\n\nexport interface DownloadCtaProps extends Omit<ComponentProps<\"div\">, \"children\"> {\n  /** Every version. The first is used when the system is not recognized. */\n  builds: readonly [DownloadBuild, ...DownloadBuild[]];\n  /** Forces a system instead of detecting it. */\n  platform?: DownloadPlatform;\n  /** Called when a download starts. */\n  onDownload?: (id: DownloadPlatform) => void;\n  /** Interface texts. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  download: (name: string) => `Download for ${name}`,\n  systems: \"Your system\",\n  started: \"The download is starting.\",\n  again: \"Nothing yet? Start again\",\n};\nconst MARKS: Record<DownloadPlatform, string> = {\n  mac: \"M3 4.5h14v9H3zM1.5 16h17\",\n  windows: \"M3.5 3.5h6v6h-6zm7 0h6v6h-6zm-7 7h6v6h-6zm7 0h6v6h-6z\",\n  linux: \"M3 4h14v12H3zM6 8l2.5 2L6 12m4.5 0H14\",\n  ios: \"M6 2.5h8v15H6zM9 15.5h2\",\n  android: \"M5 9.5a5 5 0 0 1 10 0V15H5zM6.5 3.5 8 5.5m5.5-2L12 5.5M8 8v.1M12 8v.1\",\n};\n\n/** The person's system, as best their browser can tell. */\nexport function detectPlatform(): DownloadPlatform | null {\n  const said = \"userAgentData\" in navigator ? (navigator.userAgentData as { platform?: string }).platform : undefined;\n  const text = `${said ?? \"\"} ${navigator.userAgent}`;\n  if (/android/i.test(text)) return \"android\";\n  // An iPad introduces itself as a Mac: only the touch screen gives it away.\n  if (/iphone|ipad|ipod/i.test(text) || (/mac/i.test(text) && navigator.maxTouchPoints > 1)) return \"ios\";\n  if (/win/i.test(text)) return \"windows\";\n  if (/mac/i.test(text)) return \"mac\";\n  return /linux|cros|x11/i.test(text) ? \"linux\" : null;\n}\nconst never = () => () => {};\n\n/** A download button that offers the right version and keeps every other one a single gesture away. */\nexport function DownloadCta({ builds, platform, onDownload, labels, className = \"\", ...rest }: DownloadCtaProps) {\n  const words = { ...LABELS, ...labels };\n  const seen = useSyncExternalStore(never, detectPlatform, () => null);\n  const [picked, setPicked] = useState<DownloadPlatform | null>(null);\n  const [started, setStarted] = useState(0);\n  const wish = picked ?? platform ?? seen;\n  const build = builds.find((one) => one.id === wish) ?? builds[0];\n  const leave = () => {\n    setStarted((n) => n + 1);\n    onDownload?.(build.id);\n  };\n  return (\n    <div {...rest} className={`[:where(&)]:w-full [:where(&)]:max-w-sm text-(--sr-ink) ${className}`}>\n      <a href={build.href} download onClick={leave} className=\"group/get flex min-h-16 items-center gap-4 overflow-hidden rounded-(--sr-radius-panel) bg-(--sr-mark) py-3 ps-5 pe-6 text-(--sr-on-mark) outline-(--sr-mark) outline-offset-2 transition-[background-color,scale] duration-(--sr-dur-tap) hover:bg-(--sr-mark-hover) focus-visible:outline-2 active:scale-[0.99] forced-colors:border\">\n        <svg viewBox=\"0 0 24 24\" className=\"size-7 shrink-0\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.8\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n          {/* The arrow lands in its tray when the file starts: the gesture counted, even before the browser's own bar. */}\n          <path key={started} d=\"M12 3.5v10m-4-4 4 4 4-4\" className={`transition-[translate] duration-(--sr-dur-base) ease-(--sr-ease-enter) group-hover/get:translate-y-[2px] ${started ? \"[transition:translate_var(--sr-dur-slow)_var(--sr-ease-settle),opacity_var(--sr-dur-quick)] starting:translate-y-[-14px] starting:opacity-0\" : \"\"}`} />\n          <path d=\"M4 16.5v3h16v-3\" />\n        </svg>\n        <span key={build.id} className=\"min-w-0 [transition:translate_var(--sr-dur-base)_var(--sr-ease-enter),opacity_var(--sr-dur-base)] starting:translate-y-(--sr-shift-2) starting:opacity-0\">\n          <span className=\"block text-(length:--sr-text-lg)/[1.4] leading-snug font-medium\">{words.download(build.name)}</span>\n          <span className=\"block text-(length:--sr-text-sm)/[1.45] opacity-75\">{build.detail}</span>\n        </span>\n      </a>\n      <fieldset className=\"mt-4\">\n        <legend className=\"sr-only\">{words.systems}</legend>\n        <div className=\"flex flex-wrap gap-1.5\">\n          {builds.map((one) => (\n            <button key={one.id} type=\"button\" aria-pressed={one.id === build.id} onClick={() => setPicked(one.id)} className=\"flex min-h-11 items-center gap-2 rounded-(--sr-radius-control) border border-(--sr-rule) px-3 text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2) outline-(--sr-mark) outline-offset-2 transition-colors duration-(--sr-dur-quick) hover:border-(--sr-rule-strong) hover:text-(--sr-ink) focus-visible:outline-2 aria-pressed:border-(--sr-mark) aria-pressed:text-(--sr-ink)\">\n              <svg viewBox=\"0 0 20 20\" className=\"size-5\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.4\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\"><path d={MARKS[one.id]} /></svg>\n              {one.name}\n            </button>\n          ))}\n        </div>\n      </fieldset>\n      <p role=\"status\" className=\"mt-3 min-h-6 text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2)\">\n        {started > 0 && <>{words.started} <a href={build.href} download className=\"text-(--sr-ink) underline decoration-(--sr-edge) underline-offset-4 outline-(--sr-mark) hover:decoration-(--sr-ink) focus-visible:outline-2\">{words.again}</a></>}\n      </p>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-lg": "1.1875rem",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-tap": "90ms",
+        "--sr-dur-quick": "150ms",
+        "--sr-dur-base": "230ms",
+        "--sr-dur-slow": "380ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-ease-settle": "linear( 0, 0.041, 0.139, 0.264, 0.397, 0.524, 0.639, 0.737, 0.817, 0.88, 0.929, 0.964, 0.988, 1.004, 1.013, 1.018, 1.02, 1.019, 1.018, 1.015, 1.013, 1.01, 1 )",
+        "--sr-shift-2": "8px",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-mark-hover": "#d2d2d8",
+        "--sr-on-mark": "#050505"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms",
+          "--sr-dur-base": "100ms",
+          "--sr-dur-slow": "120ms",
+          "--sr-ease-settle": "linear",
+          "--sr-shift-2": "0px"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms",
+        "--sr-dur-base": "100ms",
+        "--sr-dur-slow": "120ms",
+        "--sr-ease-settle": "linear",
+        "--sr-shift-2": "0px"
+      }
+    }
+  },
+  "meta": {
+    "family": "cta",
+    "group": "In this page",
+    "file": "packages/ui/cta/download-cta.tsx",
+    "export": "DownloadCta",
+    "line": "The right version first, the others beside it",
+    "when": "An app to install, in two to five versions.",
+    "avoid": "A single version: a link is enough. A web app: invite people to open it, not to download it.",
+    "ux": {
+      "note": "Detection is sometimes wrong: not every browser says which system it runs on. So the other versions stay in plain sight, never tucked behind a link.",
+      "source": {
+        "label": "MDN, “Navigator.userAgentData”",
+        "href": "https://developer.mozilla.org/en-US/docs/Web/API/Navigator/userAgentData"
+      }
+    },
+    "weight": {
+      "first": 1.6
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "builds",
+        "type": "readonly [DownloadBuild, ...DownloadBuild[]]",
+        "required": true,
+        "description": "Every version. The first is used when the system is not recognized."
+      },
+      {
+        "name": "platform",
+        "type": "DownloadPlatform",
+        "required": false,
+        "description": "Forces a system instead of detecting it."
+      },
+      {
+        "name": "onDownload",
+        "type": "(id: DownloadPlatform) => void",
+        "required": false,
+        "description": "Called when a download starts."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Interface texts."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "DownloadBuild",
+        "code": "interface DownloadBuild {\n  id: DownloadPlatform;\n  /** The name of the system, as the person knows it. */\n  name: string;\n  /** Required version and file size: “macOS 14 or later, 84 MB”. */\n  detail: string;\n  href: string;\n}"
+      },
+      {
+        "name": "DownloadPlatform",
+        "code": "type DownloadPlatform = \"mac\" | \"windows\" | \"linux\" | \"ios\" | \"android\";"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  download: (name: string) => `Download for ${name}`,\n  systems: \"Your system\",\n  started: \"The download is starting.\",\n  again: \"Nothing yet? Start again\",\n};"
+      }
+    ],
+    "usage": "<DownloadCta builds={builds} />",
+    "prompt": "Add DownloadCta (Sillage Research) to this React 19 and Tailwind v4 project. A download button that offers the right version and keeps every other one a single gesture away.\nFile: packages/ui/cta/download-cta.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/download-cta\nImport: import { DownloadCta } from \"@/components/sillage/cta/download-cta\"\nProps: builds: readonly [DownloadBuild, ...DownloadBuild[]]; platform?: DownloadPlatform; onDownload?: (id: DownloadPlatform) => void; labels?: Partial<typeof LABELS>; className?: string\nChosen settings:\n{{reglages}}\nUse it when: An app to install, in two to five versions.\nAvoid it when: A single version: a link is enough. A web app: invite people to open it, not to download it.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- the original ones"
+  }
+}

@@ -1,0 +1,42 @@
+{
+  "title": "Scrupule",
+  "line": "L’assistant qui pèse ses mots",
+  "summary": "Page d’accueil d’un assistant prudent. Un trébuchet d’apothicaire pèse chaque réponse : les preuves s’ajoutent grain par grain, et l’assistant se tait tant que le plateau n’a pas penché.",
+  "group": "ai",
+  "rank": 1,
+  "hero": "editorial",
+  "moods": [
+    "light",
+    "editorial",
+    "minimal"
+  ],
+  "inspired": {
+    "name": "Anthropic",
+    "href": "https://www.anthropic.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "La raison d’être avant le produit",
+      "text": "Anthropic ouvre sur une phrase de trois lignes, la moitié en gras, avant de montrer quoi que ce soit. Ici, la promesse occupe la page et le produit attend dessous."
+    },
+    {
+      "part": "demo",
+      "title": "Une seule image, très contrastée",
+      "text": "Sa page claire est coupée par une grande plage noire, un seul titre au milieu. Ici, la balance tient ce rôle : un seul dessin, au centre de l’argument."
+    },
+    {
+      "part": "features",
+      "title": "Peu de mots, tous porteurs",
+      "text": "La page de référence compte trois cents mots environ. La charte de Scrupule tient en six courtes entrées, et la pesée en montre trois à l’œuvre : dire le doute, refuser en face, rendre la main."
+    }
+  ],
+  "mood": "Une pierre grise et verte, un romain ancien, un instrument de laiton. Le calme d’une officine.",
+  "motion": "Le fléau hésite, penche, se stabilise. Rien d’autre ne bouge.",
+  "niche": "Assistant d’intelligence artificielle pour métiers exigeants",
+  "uses": [
+    "Un assistant qui doit inspirer confiance",
+    "Un cabinet, un laboratoire ou un service de conseil",
+    "Une page de principes que l’on a envie de lire"
+  ]
+}

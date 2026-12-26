@@ -1,0 +1,14 @@
+{
+  "title": "Swipe Row",
+  "summary": "Une ligne que l'on pousse pour agir. L'action se nomme avant de partir, et rien ne part avant que le doigt se lève.",
+  "line": "Pousser la ligne, c'est agir",
+  "group": "rangement",
+  "rank": 54,
+  "tags": ["geste", "liste", "clavier"],
+  "when": "Trier vite une liste sur téléphone : archiver, marquer comme fait, retirer.",
+  "avoid": "Une action que l'on ne peut pas défaire. Une ligne qui défile déjà de côté.",
+  "detail": "L'étiquette change de couleur au moment exact où relâcher agirait. Revenir en deçà annule. Du côté sans action, la ligne résiste au lieu de rester inerte. Un lien ou un bouton placé dans la ligne reste cliquable.",
+  "a11y": "Les mêmes actions existent en boutons, visibles au survol et au focus. Le glissement laisse le défilement vertical de la page intact.",
+  "usage": "<SwipeRow forward={{ label: \"Fait\", tone: \"good\", onAct: done }}>Relire le devis</SwipeRow>",
+  "mini": { "width": 330, "zoom": 1 }
+}

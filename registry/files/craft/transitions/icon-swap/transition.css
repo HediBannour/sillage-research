@@ -1,0 +1,53 @@
+/* icon-swap — une icône en remplace une autre au même endroit : l'action a changé d'état. */
+:root {
+  --icon-swap-in: var(--sr-dur-base, 230ms);
+  --icon-swap-out: var(--sr-dur-quick, 150ms);
+  --icon-swap-scale: 0.5;
+  --icon-swap-blur: 3px;
+}
+.icon-swap {
+  display: inline-grid;
+  place-items: center;
+}
+.icon-swap > * {
+  grid-area: 1 / 1;
+  opacity: 0;
+  scale: var(--icon-swap-scale);
+  filter: blur(var(--icon-swap-blur));
+  transition:
+    opacity var(--icon-swap-out) linear,
+    scale var(--icon-swap-out) var(--sr-ease-exit, ease-out),
+    filter var(--icon-swap-out) linear;
+}
+/* L'arrivante attend un tiers de la sortie : les deux tracés ne se lisent jamais ensemble. */
+.icon-swap > [data-on] {
+  opacity: 1;
+  scale: 1;
+  filter: blur(0);
+  transition:
+    opacity var(--icon-swap-in) linear calc(var(--icon-swap-out) * 0.33),
+    scale var(--icon-swap-in) var(--sr-ease-settle, ease-out) calc(var(--icon-swap-out) * 0.33),
+    filter var(--icon-swap-in) linear calc(var(--icon-swap-out) * 0.33);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --icon-swap-scale: 1;
+    --icon-swap-blur: 0px;
+  }
+}
+[data-motion="reduce"] .icon-swap {
+  --icon-swap-scale: 1;
+  --icon-swap-blur: 0px;
+}
+
+/* HTML attendu :
+
+<!-- data-on désigne l'icône visible. Le nom du bouton change avec elle. -->
+<button type="button" aria-label="Copier le lien">
+  <span class="icon-swap" aria-hidden="true">
+    <svg data-on viewBox="0 0 16 16"><!-- copier --></svg>
+    <svg viewBox="0 0 16 16"><!-- coche --></svg>
+  </span>
+</button>
+<span class="sr-only" role="status"></span>
+*/

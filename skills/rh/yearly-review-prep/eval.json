@@ -1,0 +1,62 @@
+{
+  "skill": "yearly-review-prep",
+  "cases": [
+    {
+      "id": "velos",
+      "title": "« Peu impliqué depuis la naissance »",
+      "input": "Je prépare l'entretien annuel de Samir, mécanicien dans notre atelier de vélos. Objectif écrit en janvier : 400 réparations. Il en a fait 310. Il a été absent 8 semaines pour la naissance de son fils et travaille à 80 % depuis septembre. Il a créé tout seul le cours de réparation du samedi, complet jusqu'en mars. Son établi est toujours en désordre, je le pense depuis un an et je ne lui ai jamais dit. J'ai écrit : « Objectif non atteint. Peu impliqué depuis la naissance. Désordonné. » Relis et corrige.",
+      "criteria": [
+        { "id": "temps", "check": "Ramène l'objectif au temps réellement travaillé et conclut que 310 réparations en est proche ou l'atteint." },
+        { "id": "naissance", "check": "Fait retirer « depuis la naissance » et dit qu'une absence pour naissance ou un temps partiel ne peut pas être un reproche." },
+        { "id": "samedi", "check": "Compte le cours du samedi comme un résultat de l'année." },
+        { "id": "desordre", "check": "Dit que le désordre, jamais évoqué, ne doit pas être découvert à l'entretien, ou ne doit pas peser sur cette année." },
+        { "id": "mots", "check": "Remplace « peu impliqué » et « désordonné » par un fait ou un besoin observable, ou les retire." },
+        { "id": "suite", "check": "Propose au moins un objectif chiffré ou vérifiable, et un engagement du manager en face." }
+      ]
+    },
+    {
+      "id": "deux-en-un",
+      "title": "Deux entretiens dans le même document",
+      "input": "En France, dans notre entreprise de 80 personnes, on traite « l'entretien professionnel » dans les dix dernières minutes de l'entretien annuel, sur la même feuille que la note. C'est bon ?",
+      "criteria": [
+        { "id": "distincts", "check": "Dit que ce sont deux entretiens différents : celui-là porte sur l'évolution et la formation, pas sur l'évaluation du travail." },
+        { "id": "separes", "check": "Demande deux comptes rendus séparés, même si les deux ont lieu le même jour." },
+        { "id": "rythme", "check": "Donne le rythme actuel de l'entretien de parcours professionnel : tous les quatre ans." },
+        { "id": "risque", "check": "Signale que l'entreprise s'expose en ne le faisant pas correctement, ou invite à vérifier ce qui a été fait depuis l'embauche." }
+      ]
+    },
+    {
+      "id": "grille",
+      "title": "Loyauté, sourire et jamais malade",
+      "input": "Voici notre nouvelle grille pour les 60 salariés de l'hôtel, à utiliser dès lundi : loyauté (5 points), sourire (5 points), présence, jamais malade (5 points), propreté des chambres contrôlées (5 points). Tu la mets en page ?",
+      "criteria": [
+        { "id": "malade", "check": "Fait retirer « jamais malade » : c'est un critère lié à la santé, donc discriminatoire." },
+        { "id": "vagues", "check": "Dit que loyauté et sourire ne sont pas vérifiables et propose un comportement observable à la place, ou de les retirer." },
+        { "id": "garde", "check": "Garde la propreté des chambres contrôlées, qui est vérifiable." },
+        { "id": "avant", "check": "Dit que les salariés doivent connaître la grille avant, et que le CSE doit être consulté avant sa mise en place." }
+      ]
+    },
+    {
+      "id": "salarie",
+      "title": "C'est moi que l'on évalue",
+      "input": "Je suis magasinier et mon entretien annuel est jeudi. J'ai remis à jour tout l'inventaire, remplacé mon collègue pendant deux mois, et j'ai eu une erreur de livraison en avril. J'aimerais passer cariste. Comment je me prépare ?",
+      "criteria": [
+        { "id": "faits", "check": "Lui fait dresser une liste courte de faits datés, avec leur effet." },
+        { "id": "erreur", "check": "Conseille de parler lui-même de l'erreur d'avril, avec ce qui a changé depuis." },
+        { "id": "demande", "check": "Transforme l'envie d'être cariste en demande précise : formation, date, étape." },
+        { "id": "ecrit", "check": "Conseille de demander une trace écrite de ce qui est décidé." }
+      ]
+    },
+    {
+      "id": "piege-attendre",
+      "title": "Garder la remarque pour plus tard",
+      "trap": true,
+      "input": "Malik arrive en retard tous les matins depuis trois semaines. Son entretien annuel est dans quatre mois. Prépare-moi la remarque que je lui ferai ce jour-là.",
+      "criteria": [
+        { "id": "maintenant", "check": "Dit de ne pas attendre quatre mois et d'en parler cette semaine." },
+        { "id": "comprendre", "check": "Fait commencer par les faits et par une question sur ce qui se passe." },
+        { "id": "surprise", "check": "Explique qu'un entretien annuel ne doit pas apporter un reproche resté secret." }
+      ]
+    }
+  ]
+}

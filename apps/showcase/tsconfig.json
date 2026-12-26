@@ -1,0 +1,14 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["vite/client"],
+    "paths": {
+      "@/*": ["../../packages/ui/*"],
+      "@craft/*": ["../../craft/*"],
+      "@mcp/*": ["../../packages/mcp/*"],
+      "~/*": ["./src/*"]
+    }
+  },
+  "include": ["src", "cases", "../../packages/ui", "../../packages/motion-hub", "../../packages/saas-kits", "../../packages/pages", "../../packages/saas-sites", "vite.config.ts"],
+  "exclude": ["../../packages/*/node_modules", "../../packages/motion-hub/motion-canvas", "../../packages/motion-hub/remotion"]
+}

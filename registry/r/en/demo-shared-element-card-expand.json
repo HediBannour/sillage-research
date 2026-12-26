@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-shared-element-card-expand",
+  "type": "registry:item",
+  "title": "Shared-Element Card Expand",
+  "description": "The card becomes the page, then a card again",
+  "categories": [
+    "demos",
+    "navigation"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/expanding-card"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Navigation and anchored transitions",
+    "file": "packages/demos/06-shared-element-card-expand.json",
+    "component": "expanding-card",
+    "inspiration": "Apple's App Store: the card of the day that opens up in full.",
+    "why": [
+      "It is the same object that grows: you know where you come from and where you will land.",
+      "The title and the image keep their relative place, the eye has nothing to look for again.",
+      "Closing retraces the path and gives focus back to the card."
+    ],
+    "when": "A list of contents that people browse, then read one by one.",
+    "avoid": "A dense table: opening a row in full screen would lose the comparison.",
+    "prompt": "Recreate the “Shared-Element Card Expand” gesture with the expanding-card component from Sillage Research.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/expanding-card\nWhy it works:\n- It is the same object that grows: you know where you come from and where you will land.\n- The title and the image keep their relative place, the eye has nothing to look for again.\n- Closing retraces the path and gives focus back to the card.\nUse it for: A list of contents that people browse, then read one by one.\nAvoid it for: A dense table: opening a row in full screen would lose the comparison.\nChosen settings:\n{{reglages}}",
+    "defaults": "- the original ones"
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "title": "Marquee Select",
+  "summary": "Une grille où l'on prend plusieurs éléments d'un geste, comme sur un bureau : cadre à la souris, appuis au doigt, flèches au clavier.",
+  "line": "Tracer un cadre, tout prendre",
+  "group": "rangement",
+  "rank": 58,
+  "span": 2,
+  "tags": ["geste", "liste", "clavier", "image"],
+  "when": "Des photos, des fichiers, des vignettes à trier par paquets : ranger, télécharger, supprimer.",
+  "avoid": "Des lignes à comparer : Data Grid a ses cases. Un seul choix parmi quelques-uns : Choice Cards.",
+  "detail": "Au doigt, il n'y a pas de cadre : un glissement fait défiler la page, et chaque appui prend ou lâche une vignette. Un geste de souris copié sur un téléphone bloquerait la lecture.",
+  "a11y": "Une liste à choix multiple : chaque élément dit son nom et s'il est pris. Une seule étape de tabulation pour toute la grille, et le compte est annoncé.",
+  "keyboard": [["Flèches", "Aller d'un élément à l'autre"], ["Espace", "Prendre ou lâcher"], ["Maj + flèches", "Prendre jusque-là"], ["Ctrl ou Cmd + A", "Tout prendre"], ["Échap", "Ne plus rien prendre"]],
+  "usage": "<MarqueeSelect label=\"Photos\" items={photos} value={picked} onChange={setPicked}>{(photo) => <img src={photo.src} alt=\"\" />}</MarqueeSelect>",
+  "mini": { "width": 656, "zoom": 1 }
+}

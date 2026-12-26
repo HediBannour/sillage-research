@@ -1,0 +1,14 @@
+{
+  "title": "Magnetic File Dropzone",
+  "group": "confiance",
+  "component": "magnetic-dropzone",
+  "line": "La zone s'avance vers le fichier",
+  "inspiration": "Kobra et Dropbox : le dépôt qui réagit avant que l'on lâche.",
+  "why": [
+    "La zone attire le fichier : on sait qu'il sera accepté avant de lâcher.",
+    "Un format refusé le dit pendant le survol, pas après l'envoi.",
+    "Le même endroit s'ouvre au clic et au clavier : le glisser n'est jamais obligatoire."
+  ],
+  "use": "Importer un ou plusieurs fichiers depuis un ordinateur.",
+  "avoid": "Un téléphone, où l'on ne glisse pas de fichier : un bouton suffit."
+}

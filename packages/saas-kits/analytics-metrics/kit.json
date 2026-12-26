@@ -1,0 +1,18 @@
+{
+  "title": "Analytics & Metrics SaaS",
+  "rank": 2,
+  "line": "Lire son activité, trouver où l’on perd du monde, agir sur les bons clients",
+  "summary": "Un tableau de bord d’abonnements : quatre mesures que l’on ouvre d’un clic, l’entonnoir d’inscription, la rétention par mois d’arrivée et la liste des clients. Les filtres recalculent tout.",
+  "states": [
+    { "id": "live", "label": "Normal" },
+    { "id": "loading", "label": "Chargement" },
+    { "id": "empty", "label": "Compte neuf" },
+    { "id": "error", "label": "Panne" }
+  ],
+  "launch": [
+    "Montez `<App />` sur une route qui occupe toute la fenêtre.",
+    "Écrivez `load()` sur le modèle de `Load`, dans `source.ts` : elle reçoit les filtres et rend un objet `Metrics`. Tout l’écran en découle, aucun autre fichier n’appelle votre serveur.",
+    "Si votre base ne garde que des journées brutes, `measure()` les transforme en mesures : appelez-la côté serveur. Sinon, remplacez-la par vos requêtes.",
+    "Pour un nouvel indicateur, ajoutez une ligne à `MEASURES`, avec son calcul : la bande, la courbe et l’export suivent. Donnez votre source avec `<App load={…} />`, puis supprimez `sample.ts`."
+  ]
+}

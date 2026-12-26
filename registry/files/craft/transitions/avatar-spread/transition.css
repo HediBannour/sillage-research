@@ -1,0 +1,57 @@
+/* avatar-spread — la pile s'ouvre comme un éventail de cartes, et chaque personne a un nom. */
+:root {
+  --avatar-spread-duration: var(--sr-dur-base, 230ms);
+  --avatar-spread-overlap: 12px; /* recouvrement au repos */
+  --avatar-spread-open: 20px; /* écart gagné entre deux personnes, pile ouverte */
+  --avatar-spread-step: 18ms;
+}
+/* La place de l'éventail ouvert est réservée : la pile ne pousse rien, le pointeur ne la perd pas. --n est le nombre de personnes. */
+.avatar-spread {
+  display: inline-flex;
+  padding-inline-end: calc((var(--n, 1) - 1) * var(--avatar-spread-open));
+}
+.avatar-spread > * {
+  position: relative;
+  transition: translate var(--avatar-spread-duration) var(--sr-ease-enter, ease-out) calc(var(--i, 0) * var(--avatar-spread-step));
+}
+.avatar-spread > * + * {
+  margin-inline-start: calc(var(--avatar-spread-overlap) * -1);
+}
+.avatar-spread:is(:hover, :focus-within, [data-on]) > * {
+  translate: calc(var(--i, 0) * var(--avatar-spread-open)) 0;
+}
+.avatar-spread:dir(rtl):is(:hover, :focus-within, [data-on]) > * {
+  translate: calc(var(--i, 0) * var(--avatar-spread-open) * -1) 0;
+}
+/* data-name : le nom, écrit sous la personne une fois la pile ouverte. */
+.avatar-spread > [data-name]::after {
+  content: attr(data-name);
+  position: absolute;
+  inset-block-start: calc(100% + 6px);
+  inset-inline-start: 50%;
+  translate: -50% 0;
+  white-space: nowrap;
+  opacity: 0;
+  transition: opacity var(--sr-dur-quick, 150ms) linear;
+}
+.avatar-spread:is(:hover, :focus-within, [data-on]) > [data-name]::after {
+  opacity: 1;
+  transition-delay: calc(var(--avatar-spread-duration) * 0.6);
+}
+@media (prefers-reduced-motion: reduce) {
+  .avatar-spread > * {
+    transition: none;
+  }
+}
+[data-motion="reduce"] .avatar-spread > * {
+  transition: none;
+}
+
+/* HTML attendu :
+
+<div class="avatar-spread" style="--n: 3" tabindex="0" role="img" aria-label="Avec Nadia, Omar et Lise">
+  <span style="--i: 0" data-name="Nadia">N</span>
+  <span style="--i: 1" data-name="Omar">O</span>
+  <span style="--i: 2" data-name="Lise">L</span>
+</div>
+*/

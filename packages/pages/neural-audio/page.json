@@ -1,0 +1,29 @@
+{
+  "title": "Neural Audio Engine",
+  "line": "Un moteur de voix, devant un mur sculpté par la phrase que l'on entend",
+  "summary": "Une page bordeaux et pêche où le son se voit et s'écoute. Une vraie voix est calculée dans le navigateur, sans enregistrement ni fichier. Les mêmes nombres creusent un mur éclairé en lumière rasante : un sillon par harmonique, une bosse par voyelle.",
+  "group": "tech",
+  "rank": 5,
+  "niche": "Synthèse vocale, musique et son dans les applications",
+  "direction": "Bas-relief d'argile bordeaux, une seule lampe très basse, un titre rond et large qui tient toute la largeur.",
+  "craft": [
+    "Un chant de synthèse complet : une corde, un souffle, cinq résonances par voyelle prises dans un tableau publié, et l'écho d'une pièce.",
+    "Le relief et le son lisent le même tableau. Pendant l'écoute, la lampe est posée sur la note en cours et court avec elle.",
+    "Trois voix pour une seule mélodie : quand on passe de la basse au soprano, les sillons s'écartent et le mur se remodèle.",
+    "Un triangle des voyelles à jouer au doigt ou au clavier, avec la hauteur et le souffle. Le mur s'écrit en direct."
+  ],
+  "change": [
+    "La mélodie : le tableau `SONG`, en secondes, demi-tons et voyelles. `PHRASE` donne la durée jouée.",
+    "Les voix : `VOICES`, avec la note la plus basse et cinq voyelles de dix nombres.",
+    "Les couleurs, à deux endroits : la constante `PALETTE` et les cinq teintes de la fonction `tint` du nuanceur.",
+    "La profondeur du relief : les facteurs `0.66` et `0.03` de la fonction `relief`."
+  ],
+  "palette": [
+    { "role": "Mur", "value": "#4a1026" },
+    { "role": "Ombre", "value": "#24060f" },
+    { "role": "Texte", "value": "#ffe3d3" },
+    { "role": "Lumière et boutons", "value": "#ff9d7a" }
+  ],
+  "fonts": [{ "family": "Unbounded Variable", "role": "Tout le texte, du trait fin au titre plein" }],
+  "sources": [{ "label": "Résonances des voyelles chantées : manuel de Csound, annexe D", "href": "https://csound.com/docs/manual/MiscFormants.html" }]
+}

@@ -1,0 +1,43 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "sillage-shadcn",
+  "type": "registry:style",
+  "title": "Sillage aux couleurs de shadcn",
+  "description": "Les pièces de Sillage Research prennent les couleurs et l'arrondi du projet : --background, --primary, --border, --radius…",
+  "categories": [
+    "foundation"
+  ],
+  "css": {
+    "@layer base": {
+      "html, .light, .dark": {
+        "--sr-paper": "var(--background)",
+        "--sr-side": "var(--sidebar, var(--background))",
+        "--sr-surface": "var(--card)",
+        "--sr-card": "var(--muted)",
+        "--sr-lift": "var(--accent)",
+        "--sr-ink": "var(--foreground)",
+        "--sr-ink-2": "var(--muted-foreground)",
+        "--sr-ink-3": "var(--muted-foreground)",
+        "--sr-rule": "var(--border)",
+        "--sr-rule-strong": "color-mix(in oklab, var(--foreground) 24%, transparent)",
+        "--sr-edge": "color-mix(in oklab, var(--foreground) 48%, var(--background))",
+        "--sr-mark": "var(--primary)",
+        "--sr-mark-hover": "color-mix(in oklab, var(--primary) 88%, var(--background))",
+        "--sr-on-mark": "var(--primary-foreground)",
+        "--sr-mark-wash": "color-mix(in oklab, var(--primary) 12%, var(--background))",
+        "--sr-radius-inner": "calc(var(--radius) * 0.4)",
+        "--sr-radius-control": "calc(var(--radius) * 0.8)",
+        "--sr-radius-panel": "calc(var(--radius) * 1.4)"
+      }
+    }
+  },
+  "docs": "Les effets, les états et les graphiques gardent leurs couleurs : elles portent un sens.",
+  "meta": {
+    "family": "foundation",
+    "file": "registry/r/sillage-shadcn.json",
+    "line": "Les pièces prennent le thème shadcn du projet",
+    "when": "Un projet shadcn qui a déjà ses couleurs et son arrondi.",
+    "avoid": "Un projet sans les variables de shadcn : les pièces n'auraient plus de couleurs.",
+    "prompt": "Relie les pièces de Sillage Research aux couleurs et à l'arrondi de ce projet shadcn.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/sillage-shadcn\nVérifie ensuite une pièce en clair et en sombre."
+  }
+}

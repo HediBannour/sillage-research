@@ -1,0 +1,41 @@
+{
+  "title": "Bouture",
+  "line": "Une relation prend racine, ou pourrit",
+  "summary": "Page d’accueil d’un logiciel de relation client. Une bouture pousse dans un verre d’eau pendant qu’un contact franchit les mêmes étapes. On règle la fréquence des messages : trop d’eau, et la tige pourrit, formule à l’appui.",
+  "group": "sales",
+  "rank": 3,
+  "hero": "split",
+  "moods": [
+    "light",
+    "editorial"
+  ],
+  "inspired": {
+    "name": "HubSpot",
+    "href": "https://www.hubspot.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Admettre que c’est difficile",
+      "text": "HubSpot écrit en toutes lettres que faire grandir une entreprise est dur. Ici, la page le montre : la même plante réussit ou meurt selon un seul réglage."
+    },
+    {
+      "part": "features",
+      "title": "Une case par métier",
+      "text": "Ses cartes séparent marketing, vente et service. Ici, chaque case montre un soin : le bon jour, un seul arrosoir, la sortie, la suite après l’achat."
+    },
+    {
+      "part": "end",
+      "title": "Finir au grand air",
+      "text": "Sa page se termine sur un large pan de couleur et une dernière invitation. Ici, un titre qui prend toute la largeur, et une feuille coupée, prête à mettre en eau."
+    }
+  ],
+  "mood": "Une pêche claire, un vert de jeune feuille, la lumière à travers un verre. Un rebord de cuisine au printemps.",
+  "motion": "Les racines sortent, la tige monte, une feuille s’ouvre, et le feuillage respire à peine. Tout suit le rythme choisi.",
+  "niche": "Relation client pour petites équipes",
+  "uses": [
+    "Un outil de lettres et de relances",
+    "Un commerce qui vit de ses clients fidèles",
+    "Un service où trop en faire nuit"
+  ]
+}

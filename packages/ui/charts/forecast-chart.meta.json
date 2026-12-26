@@ -1,0 +1,16 @@
+{
+  "title": "Forecast Chart",
+  "summary": "Ce qui est mesuré, puis ce qui est probable. L'éventail s'ouvre à mesure que l'on sait moins.",
+  "line": "Mesuré, puis probable, jamais mélangés",
+  "group": "suivre",
+  "rank": 22,
+  "span": 2,
+  "tags": ["mesure", "pointeur", "clavier"],
+  "when": "Une prévision qui sert à décider : une trésorerie, un stock, une charge.",
+  "avoid": "Une simple droite prolongée : sans bornes calculées, l'éventail serait une invention.",
+  "detail": "La phrase donne deux dates : quand le seuil devient possible, quand il devient presque sûr. Une seule date ferait croire à une certitude.",
+  "a11y": "Les flèches lisent chaque point, en disant s'il est mesuré ou prévu, avec ses bornes. Le prévu est en pointillé.",
+  "keyboard": [["← →", "Point précédent, suivant"], ["Échap", "Revenir au résumé"]],
+  "usage": "<ForecastChart title=\"Trésorerie\" data={months} target={{ value: 60000, label: \"Machine\" }} />",
+  "mini": { "width": 690, "zoom": 1 }
+}

@@ -1,0 +1,15 @@
+{
+  "title": "Inline Edit",
+  "summary": "Un texte que l'on corrige où il est, titre ou paragraphe. Il ne change ni de taille, ni de place, ni de lignes.",
+  "line": "Corriger là où on lit",
+  "group": "champs",
+  "rank": 44,
+  "tags": ["formulaire", "texte", "clavier"],
+  "when": "Le nom d'un projet, une description, une note : un texte que l'on relit souvent et que l'on retouche parfois.",
+  "avoid": "Plusieurs champs liés qui s'enregistrent ensemble : un formulaire. Un prix ou un droit d'accès : une étape qui demande confirmation.",
+  "detail": "Le curseur se pose sur la lettre que vous avez visée. On clique sur la faute, et on la corrige, sans repartir de la fin de la ligne.",
+  "a11y": "Le texte est un bouton qui dit ce qu'il modifie. L'enregistrement et l'échec sont annoncés. Si l'envoi échoue, le texte tapé revient dans le champ.",
+  "keyboard": [["Entrée", "Modifier, puis enregistrer"], ["Ctrl ou Cmd + Entrée", "Enregistrer un texte de plusieurs lignes"], ["Échap", "Laisser le texte comme il était"]],
+  "usage": "<h2 className=\"text-2xl\"><InlineEdit label=\"Nom du projet\" value={name} onSave={rename} /></h2>",
+  "mini": { "width": 300, "zoom": 1.1 }
+}

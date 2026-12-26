@@ -1,0 +1,16 @@
+{
+  "title": "Code Block",
+  "summary": "Un extrait de code que l'on lit, que l'on déplie et dont on choisit les lignes. « Copier » n'emporte qu'elles.",
+  "line": "Choisir des lignes, copier celles-là",
+  "group": "dialogue",
+  "rank": 14,
+  "span": 2,
+  "tags": ["texte", "clavier", "pointeur"],
+  "when": "Un agent répond avec du code, une documentation montre un exemple, un journal cite un fichier.",
+  "avoid": "Un code que l'on modifie : il faut un éditeur. Une comparaison avant et après : Diff Review.",
+  "detail": "Les mots du langage s'effacent et ce que l'auteur a écrit ressort. Deux couleurs suffisent : les textes et les valeurs. Neuf familles de langages sont lues sans aucune bibliothèque.",
+  "a11y": "Le code est une zone nommée que les flèches font défiler. Les lignes choisies sont annoncées, et les numéros ne partent ni dans la copie ni à la lecture.",
+  "keyboard": [["Maj + ↑ ↓", "Choisir des lignes"], ["Échap", "Ne plus rien choisir"], ["← →", "Faire défiler une longue ligne"]],
+  "usage": "<CodeBlock code={code} lang=\"tsx\" name=\"src/refunds.tsx\" marks=\"4, 8-11\" />",
+  "mini": { "width": 690, "zoom": 1 }
+}

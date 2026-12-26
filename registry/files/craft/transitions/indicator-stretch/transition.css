@@ -1,0 +1,64 @@
+/* indicator-stretch — la sélection se déplace : le bord d'attaque part devant, l'autre le rejoint. */
+@property --indicator-start {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+@property --indicator-end {
+  syntax: "<percentage>";
+  inherits: true;
+  initial-value: 0%;
+}
+:root {
+  --indicator-lead: calc(var(--sr-dur-base, 230ms) * 0.8);
+  --indicator-trail: calc(var(--sr-dur-base, 230ms) * 1.45);
+  --indicator-radius: 5px;
+}
+.indicator-stretch {
+  position: relative;
+  /* --index et --count : segments de largeur égale. Sinon, poser start et end directement. */
+  --indicator-start: calc(var(--index, 0) / var(--count, 1) * 100%);
+  --indicator-end: calc(100% - (var(--index, 0) + 1) / var(--count, 1) * 100%);
+  transition:
+    --indicator-start var(--indicator-trail) var(--sr-ease-enter, ease-out),
+    --indicator-end var(--indicator-lead) var(--sr-ease-enter, ease-out);
+}
+/* Vers le début : les deux bords échangent leur rôle. */
+.indicator-stretch[data-direction="back"] {
+  transition:
+    --indicator-start var(--indicator-lead) var(--sr-ease-enter, ease-out),
+    --indicator-end var(--indicator-trail) var(--sr-ease-enter, ease-out);
+}
+/* Copie des libellés aux couleurs de la sélection, découpée par l'indicateur :
+   le texte change de couleur exactement là où passe le bord. */
+.indicator-stretch > [data-overlay] {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  clip-path: inset(0 var(--indicator-end) 0 var(--indicator-start) round var(--indicator-radius));
+}
+.indicator-stretch:dir(rtl) > [data-overlay] {
+  clip-path: inset(0 var(--indicator-start) 0 var(--indicator-end) round var(--indicator-radius));
+}
+@media (prefers-reduced-motion: reduce) {
+  .indicator-stretch,
+  .indicator-stretch[data-direction="back"] {
+    transition: none;
+  }
+}
+[data-motion="reduce"] .indicator-stretch {
+  transition: none;
+}
+
+/* HTML attendu :
+
+<!-- Au clic : mettre à jour --index, et data-direction selon le sens du déplacement. -->
+<div class="indicator-stretch" style="--index: 0; --count: 3" data-direction="forward">
+  <div role="radiogroup" aria-label="Période">
+    <button role="radio" aria-checked="true">Jour</button>
+    <button role="radio" aria-checked="false">Semaine</button>
+    <button role="radio" aria-checked="false">Mois</button>
+  </div>
+  <div data-overlay aria-hidden="true"><span>Jour</span><span>Semaine</span><span>Mois</span></div>
+</div>
+*/

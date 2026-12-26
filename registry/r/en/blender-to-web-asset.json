@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "blender-to-web-asset",
+  "type": "registry:item",
+  "title": "From Blender to the page",
+  "description": "Prepares a Blender object for a web page with a budget of weight, triangles and textures set in advance, a controlled glTF export and a check in the real page. Use when a model is too heavy, black, distorted or tiny once in the browser, or before starting a model meant for the web. Do not use for a still image rendered in Blender, or for a purely mathematical effect.",
+  "categories": [
+    "skills",
+    "design"
+  ],
+  "files": [
+    {
+      "path": "en/skills/blender-to-web-asset/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/blender-to-web-asset/SKILL.md",
+      "content": "---\nname: blender-to-web-asset\ndescription: Prepares a Blender object for a web page with a budget of weight, triangles and textures set in advance, a controlled glTF export and a check in the real page. Use when a model is too heavy, black, distorted or tiny once in the browser, or before starting a model meant for the web. Do not use for a still image rendered in Blender, or for a purely mathematical effect.\nmetadata:\n  domain: design\n  version: \"1.0\"\n  translated-from: \"fr-9a3d93911778\"\n---\n\n# From Blender to the page\n\nA model for the web is not a lightened render model: it is an object designed to load in two seconds and be seen at a single size.\n\n## When to use it\n\n- “The GLB weighs 48 MB”, “it shows up all black”, “we have an object to show in 3D on the page”.\n\n## When not to use it\n\n- The object does not turn and reacts to nothing: a rendered image is more beautiful and a hundred times lighter.\n- Noise, wave, halo: that is a shader, see `shader-in-product`.\n\n## Procedure\n\n### 1. Ask what the 3D is for\n\nTurning around a product, choosing a material, understanding an assembly. If the answer is “to look modern”, suggest the image.\n\n### 2. Set the budget before opening Blender\n\n| Element | Main object | Secondary object |\n|---|---|---|\n| Compressed file | 1 MB | 200 KB |\n| Triangles | 50,000 to 100,000 | 5,000 to 20,000 |\n| Textures | 1 or 2 at 1024 | 1 at 512 |\n| Materials | 4 | 1 |\n\n### 3. Clean up in Blender\n\n- Apply rotation and scale, one real meter for one meter, origin at the intended center of rotation.\n- Apply the modifiers, delete what is never seen (undersides, inner screws).\n- Merge what shares a material: one draw call per material and per object.\n- Materials in **Principled BSDF** only. Noise and ramp nodes do not export: bake them into a texture.\n- Fine relief: a baked normal map, not triangles.\n\n### 4. Export as GLB\n\nBinary format, normals and UVs checked, cameras and lights unchecked, Draco compression if the geometry makes up most of the weight. If it is the textures, converting them to WebP or KTX2 changes far more.\n\n### 5. Look at what the file contains\n\n```bash\nnpx @gltf-transform/cli inspect model.glb\nnpx @gltf-transform/cli optimize model.glb output.glb --compress draco --texture-compress webp\n```\n\nRead the triangles, the size of the textures, the number of materials. Compare with the budget **before** blaming the page.\n\n### 6. Check in the page\n\n| Symptom | Usual cause |\n|---|---|\n| All black | No light or environment, or metal with nothing to reflect |\n| Washed out or too dark | Color space or tone mapping |\n| Tiny or giant | Scale not applied |\n| Missing faces | Flipped normals |\n| Long empty wait | Nothing to look at while it loads |\n\nTry it on an average phone, not only on the computer used for modeling.\n\n### 7. Plan for what is not the 3D\n\nA still image during loading, without WebGL and in reduced motion. A description in text. Rendering on demand: nothing is redrawn when nothing moves.\n\n### 8. Deliver\n\nThe budget, the measurements before and after, the file, the export settings, and the devices really tried.\n\n## Examples\n\n### Good: 48 MB turned into 900 KB\n\n> Inspection: 2.1 million triangles, 1.6 of them in invisible screws, and five textures at 4096. Screws deleted, relief baked into normals, two textures at 1024 in WebP, Draco. Result: 74,000 triangles, 900 KB.\n\nThe measurement pointed to the screws. Nobody would have looked for them.\n\n### Good: giving up on 3D\n\n> A bottle seen from the front, without rotation, in the middle of a sales page. Answer: a Blender render in AVIF, 90 KB, sharp on every screen.\n\n### Counterexample: export and hope\n\n> The render model is exported as is, procedural materials included. It arrives gray, weighs 60 MB and freezes the phone. A loading indicator is added.\n\nThe indicator decorates the problem.\n\n## Limits and failure modes\n\n- The budgets assume one object per page. A full scene has to be loaded in pieces.\n- Draco reduces the download, not the memory nor the decompression time.\n- Glass and translucent materials are expensive and differ from one engine to another: try them early.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Design and motion",
+    "domain": "design",
+    "file": "en/skills/blender-to-web-asset/SKILL.md",
+    "evals": "skills/design/blender-to-web-asset/eval.json",
+    "cases": 5,
+    "prompt": "Install the skill “blender-to-web-asset” (en/skills/blender-to-web-asset/SKILL.md) in this project's skills folder, then apply it to my request.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/blender-to-web-asset"
+  }
+}

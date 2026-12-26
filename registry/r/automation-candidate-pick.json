@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "automation-candidate-pick",
+  "type": "registry:item",
+  "title": "Quoi automatiser d'abord",
+  "description": "Choisit quelle tâche répétitive automatiser en premier, en mesurant le temps réel, les exceptions et le coût d'une erreur, puis en simplifiant avant d'outiller et en gardant une sortie manuelle. Utiliser quand une équipe veut « mettre de l'IA » ou des automatisations, quand une tâche se répète chaque semaine, ou quand une automatisation existante casse sans bruit. Ne pas utiliser pour documenter une procédure, ni pour décider de supprimer un poste.",
+  "categories": [
+    "skills",
+    "ops"
+  ],
+  "files": [
+    {
+      "path": "skills/ops/automation-candidate-pick/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/automation-candidate-pick/SKILL.md",
+      "content": "---\nname: automation-candidate-pick\ndescription: Choisit quelle tâche répétitive automatiser en premier, en mesurant le temps réel, les exceptions et le coût d'une erreur, puis en simplifiant avant d'outiller et en gardant une sortie manuelle. Utiliser quand une équipe veut « mettre de l'IA » ou des automatisations, quand une tâche se répète chaque semaine, ou quand une automatisation existante casse sans bruit. Ne pas utiliser pour documenter une procédure, ni pour décider de supprimer un poste.\nmetadata:\n  domain: ops\n  version: \"1.0\"\n---\n\n# Quoi automatiser d'abord\n\nOn automatise volontiers la tâche la plus agaçante. Il faudrait automatiser celle qui revient souvent, se passe toujours pareil, et où l'erreur se voit. Ce sont rarement les mêmes.\n\n## Quand l'activer\n\n- « On perd un temps fou à… », projet d'automatisation, choix entre plusieurs idées.\n\n## Quand ne pas l'activer\n\n- La tâche n'a pas de règle écrite : `process-runbook` d'abord.\n- La tâche ne devrait pas exister. La supprimer est la meilleure automatisation.\n\n## Procédure\n\n### 1. Observer, pas demander\n\nRegarder la tâche trois fois, avec la personne qui la fait. Noter durée, interruptions, vérifications, et surtout les « ah, sauf quand… ». Les estimations de mémoire se trompent souvent du simple au double.\n\n### 2. Remplir la fiche\n\n| Mesure | Question |\n|---|---|\n| Fréquence | Combien de fois par mois ? |\n| Durée | Minutes de travail, attente non comprise |\n| Exceptions | Part des cas qui sortent de la règle |\n| Entrée | Toujours au même format ? |\n| Coût d'une erreur | Gêne, argent, ou tort à une personne ? |\n| Détection | Combien de temps avant que l'on s'en aperçoive ? |\n\n### 3. Calculer sans se mentir\n\nGain annuel = fréquence × durée × part sans exception × 12. Retirer la **surveillance** (compter 10 à 20 % du gain) et l'entretien. Diviser le coût de mise en place par le gain mensuel : au-delà d'un an, passer à la suivante.\n\n### 4. Écarter d'abord\n\n- Plus de 30 % d'exceptions : simplifier la règle, pas l'outil.\n- Erreur grave **et** détectée tard : garder une personne.\n- Moins de deux heures par mois : une liste à cocher suffit.\n- Décision sur une personne (embauche, sanction, crédit) : règles légales propres.\n\n### 5. Simplifier avant d'outiller\n\nSupprimer les étapes que personne ne lit, demander l'information au bon format dès le départ, décider une fois pour toutes les cas flous. Souvent, la moitié du gain est là, le lendemain, gratuitement.\n\n### 6. Choisir l'outil le plus simple\n\nUn réglage existant, puis une formule, puis une automatisation sans code, puis un script, puis un modèle de langage. Un modèle sert quand l'entrée est du **texte libre** ; il est un mauvais choix pour additionner.\n\n### 7. Démarrer en double\n\nDeux semaines : l'automatisation propose, la personne compare. On passe au réel quand l'écart est connu. Ensuite : une alerte si elle **ne tourne pas**, un journal lisible, un bouton d'arrêt, et le mode manuel écrit.\n\n### 8. Rendre\n\nLes fiches comparées, le choix et ceux écartés avec leur raison, la simplification, l'outil, le plan de deux semaines, la personne responsable.\n\n## Exemples\n\n### Réussi : la tâche discrète\n\n> L'équipe voulait automatiser les devis (4 h par mois, 60 % d'exceptions). Mesure : le renommage des photos de chantier prend 11 h par mois, 3 % d'exceptions, erreur visible aussitôt. Un script de vingt lignes. Les devis attendront un modèle unique.\n\n### Réussi : supprimer\n\n> Un rapport hebdomadaire de 3 heures. Ses six destinataires : personne ne l'ouvre depuis avril. Arrêté.\n\n### Contre-exemple : l'agent pour tout\n\n> « Un agent IA gère les remboursements de bout en bout. » 40 % de cas particuliers, erreurs vues au bilan, trois mois plus tard.\n\nLa tâche la moins adaptée a reçu l'outil le plus autonome.\n\n## Limites et modes d'échec\n\n- Un gain de temps n'est pas une économie tant que l'on ne dit pas à quoi sert le temps libéré.\n- Une automatisation crée une dépendance à celui qui l'a écrite : deux personnes doivent pouvoir la réparer.\n- Dire tôt aux personnes concernées ce qui change pour elles. Elles connaissent les exceptions.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Opérations",
+    "domain": "ops",
+    "file": "skills/ops/automation-candidate-pick/SKILL.md",
+    "evals": "skills/ops/automation-candidate-pick/eval.json",
+    "cases": 5,
+    "prompt": "Installe le skill « automation-candidate-pick » (skills/ops/automation-candidate-pick/SKILL.md) dans le dossier de skills de ce projet, puis applique-le à ma demande.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/automation-candidate-pick"
+  }
+}

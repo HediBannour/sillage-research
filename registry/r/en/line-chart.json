@@ -1,0 +1,196 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "line-chart",
+  "type": "registry:component",
+  "title": "Line Chart",
+  "description": "Several trends, named at the end of their line. A button brings them to the same base to compare their pace.",
+  "categories": [
+    "charts",
+    "mesure",
+    "pointeur",
+    "clavier"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/charts/line-chart.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/charts/line-chart.tsx",
+      "content": "\"use client\";\n\nimport { useId, useState, type ComponentProps } from \"react\";\nimport { useProbe } from \"@/hooks/sillage/use-probe\";\nimport { feetOf, heightOf, INKED, lineOf, scaleOf, spreadOf, writerIn, type PlotPoint } from \"@/lib/sillage/plot\";\n\nexport interface LineDatum {\n  /** Name of the mark: “week 12”. */\n  label: string;\n  /** One value per series, in order. `null` when it is missing: the line breaks off. */\n  values: readonly (number | null)[];\n}\n\nexport interface LineEvent {\n  /** Rank of the mark concerned. */\n  at: number;\n  label: string;\n}\n\nexport interface LineChartProps extends Omit<ComponentProps<\"figure\">, \"aria-labelledby\" | \"children\" | \"title\"> {\n  title: string;\n  /** Name of the series. The first three have a color, the next ones stay gray, in the background. */\n  series: readonly string[];\n  /** One mark per row, from oldest to newest. */\n  data: readonly LineDatum[];\n  /** What happened: a price rise, an outage. */\n  events?: readonly LineEvent[];\n  /** Writes the values and the ticks. By default, the number as the language writes it. */\n  format?: (value: number) => string;\n  /**\n   * Brings every series to 100 at the start: you compare growth, not size.\n   * @default false\n   */\n  defaultIndexed?: boolean;\n  /** @default 240 */\n  height?: number;\n  note?: string;\n  /** Interface texts. */\n  labels?: Partial<typeof LABELS>;\n  /** @default \"en-US\" */\n  locale?: string;\n  className?: string;\n}\n\nconst LABELS = {\n  browse: (title: string) => `Browse the values: ${title}`,\n  indexed: \"Same start, base 100\",\n  missing: \"no data\",\n  empty: \"No data for this period.\",\n};\n\nconst LINE_PAINTS = [\"var(--sr-series-1)\", \"var(--sr-series-2)\", \"var(--sr-series-3)\"];\nconst paintOf = (rank: number) => LINE_PAINTS[rank] ?? \"var(--sr-series-0)\";\n\n/** Several trends, named at the end of their line. A button brings them to the same base to compare their pace. */\nexport function LineChart({ title, series, data, events = [], format, defaultIndexed = false, height = 240, note, labels, locale = \"en-US\", className = \"\", ...rest }: LineChartProps) {\n  const words = { ...LABELS, ...labels };\n  const id = useId();\n  const [indexed, setIndexed] = useState(defaultIndexed);\n  const write = format ?? writerIn(locale);\n  const round = writerIn(locale, 0);\n  const lines = series.map((name, s) => {\n    const values = data.map((d) => d.values[s] ?? null);\n    // The base is the first value that is not zero: growth cannot be compared with zero.\n    const base = values.find((v) => v !== null && v !== 0) ?? 1;\n    return { name, values: indexed ? values.map((v) => (v === null ? null : (v / base) * 100)) : values };\n  });\n  const flat = lines.flatMap((l) => l.values.filter((v) => v !== null));\n  const { low, high, marks, gutter } = scaleOf(indexed ? [...flat, 100] : flat, locale, indexed ? undefined : format);\n  const last = data.length - 1;\n  const x = (i: number) => (last > 0 ? (i / last) * 100 : 50);\n  const say = (v: number | null | undefined) => (v === null || v === undefined ? words.missing : indexed ? round(v) : write(v));\n  const { at, bind } = useProbe({ count: data.length, label: words.browse(title), read: (i) => `${data[i]?.label ?? \"\"}: ${lines.map((l) => `${l.name} ${say(l.values[i])}`).join(\", \")}` });\n  // The names at the end of the lines move apart if they touch: one line of text between two.\n  const ends = spreadOf(lines.map((l) => heightOf(l.values.findLast((v) => v !== null) ?? low, low, high)), (16 / height) * 100);\n  const here = at === null ? null : events.find((e) => e.at === at);\n  return (\n    <figure {...rest} className={`text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`} aria-labelledby={id}>\n      <div className=\"flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1\">\n        <figcaption id={id} className=\"text-(length:--sr-text-base)/[1.55] font-medium\">{title}</figcaption>\n        {flat.length > 0 && (\n          <label className=\"flex min-h-8 cursor-pointer items-center gap-2 text-(--sr-ink-2) hover:text-(--sr-ink) has-checked:text-(--sr-ink)\">\n            <input type=\"checkbox\" checked={indexed} onChange={(e) => setIndexed(e.target.checked)} className=\"size-4 accent-(--sr-mark)\" />\n            {words.indexed}\n          </label>\n        )}\n      </div>\n      {flat.length === 0 ? (\n        <p className=\"mt-4 border-t border-(--sr-rule) py-6 text-(--sr-ink-2)\">{words.empty}</p>\n      ) : (\n        <>\n          <p aria-hidden=\"true\" className=\"mt-1 h-6 truncate text-(--sr-ink-2)\">\n            {at !== null && (\n              <>\n                <bdi>{data[at]?.label}</bdi>\n                {lines.map((l, i) => <span key={l.name} className=\"ps-4 tabular-nums\"><span className={`me-1.5 inline-block size-2 rounded-full ${INKED}`} style={{ background: paintOf(i) }} /><bdi className=\"text-(--sr-ink)\">{say(l.values[at])}</bdi></span>)}\n                {here && <span className=\"ps-4\">{here.label}</span>}\n              </>\n            )}\n          </p>\n          <div dir=\"ltr\" className=\"mt-4 pe-24\" style={{ paddingInlineStart: gutter }}>\n            <div {...bind} className=\"relative touch-pan-y rounded-(--sr-radius-inner) outline-(--sr-mark) outline-offset-4 focus-visible:outline-2\" style={{ height }}>\n              {marks.map((t) => (\n                <span key={t.at} aria-hidden=\"true\" className={`absolute inset-x-0 border-t ${t.at === (indexed ? 100 : 0) ? \"border-(--sr-edge)\" : \"border-(--sr-rule)\"}`} style={{ top: `${heightOf(t.at, low, high)}%` }}>\n                  <span className=\"absolute end-full -translate-y-1/2 pe-3 text-(length:--sr-text-xs)/[1.4] whitespace-nowrap text-(--sr-ink-3) tabular-nums\">{t.text}</span>\n                </span>\n              ))}\n              {events.map((e) => (\n                <span key={`${e.at}${e.label}`} aria-hidden=\"true\" className=\"absolute inset-y-0 border-s border-dashed border-(--sr-edge)\" style={{ left: `${x(e.at)}%` }}>\n                  <span className={`absolute top-0.5 px-1.5 text-(length:--sr-text-xs)/[1.4] whitespace-nowrap ${x(e.at) > 65 ? \"end-0\" : \"\"} ${at === e.at ? \"text-(--sr-ink)\" : \"text-(--sr-ink-2)\"}`}>{e.label}</span>\n                </span>\n              ))}\n              <svg viewBox=\"0 0 100 100\" preserveAspectRatio=\"none\" aria-hidden=\"true\" className=\"absolute inset-0 size-full overflow-visible transition-[clip-path] duration-(--sr-dur-scene) ease-(--sr-ease-move) [clip-path:inset(-10%_-2%)] starting:[clip-path:inset(-10%_102%_-10%_-2%)]\" fill=\"none\">\n                {/* The gray ones first: a background line never passes in front of a followed line. */}\n                {lines.map((l, i) => ({ ...l, i })).reverse().map(({ name, values, i }) => (\n                  <path key={name} d={lineOf(values.map((v, k): PlotPoint | null => (v === null ? null : [x(k), heightOf(v, low, high)])))} stroke={paintOf(i)} strokeWidth={i < LINE_PAINTS.length ? 2 : 1.25} strokeLinejoin=\"round\" strokeLinecap=\"round\" vectorEffect=\"non-scaling-stroke\" />\n                ))}\n              </svg>\n              {at !== null && <span aria-hidden=\"true\" className=\"absolute inset-y-0 w-px bg-(--sr-ink-3)\" style={{ left: `${x(at)}%` }} />}\n              {at !== null && lines.map((l, i) => {\n                const v = l.values[at];\n                return v === null || v === undefined ? null : <span key={l.name} aria-hidden=\"true\" className={`absolute size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full outline-2 outline-(--sr-paper) ${INKED}`} style={{ left: `${x(at)}%`, top: `${heightOf(v, low, high)}%`, background: paintOf(i) }} />;\n              })}\n              {lines.map((l, i) => (\n                <span key={l.name} className={`absolute start-full flex -translate-y-1/2 items-center gap-1.5 ps-3 text-(length:--sr-text-xs)/[1.4] whitespace-nowrap ${i < LINE_PAINTS.length ? \"\" : \"text-(--sr-ink-2)\"}`} style={{ top: `${ends[i] ?? 0}%` }}>\n                  <span aria-hidden=\"true\" className={`h-0.5 w-2.5 rounded-full ${INKED}`} style={{ background: paintOf(i) }} />\n                  {l.name}\n                </span>\n              ))}\n            </div>\n            <p aria-hidden=\"true\" className=\"relative mt-2 h-4 text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-2)\">{feetOf(last).map((i) => <span key={i} className=\"absolute whitespace-nowrap\" style={{ left: `${x(i)}%`, translate: `${-x(i)}%` }}>{data[i]?.label}</span>)}</p>\n          </div>\n        </>\n      )}\n      {note && <p className=\"mt-4 text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-2)\">{note}</p>}\n    </figure>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-probe.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-probe.ts",
+      "content": "import { useState, type KeyboardEvent, type PointerEvent } from \"react\";\n\nexport interface ProbeOptions {\n  /** Number of points or columns. */\n  count: number;\n  /** Name of the reading, “Browse the measures: Orders”. */\n  label: string;\n  /** Sentence read for a rank. */\n  read: (index: number) => string;\n  /** True for columns: the finger aims at an interval, not a point. */\n  bands?: boolean;\n}\n\n/** Read a chart point by point, with the mouse, a finger or the arrow keys. To be set on the plotted area. */\nexport function useProbe({ count, label, read, bands = false }: ProbeOptions) {\n  const [at, setAt] = useState<number | null>(null);\n  const clamp = (i: number) => Math.max(0, Math.min(count - 1, i));\n  const follow = (event: PointerEvent<HTMLElement>) => {\n    const box = event.currentTarget.getBoundingClientRect();\n    const share = (event.clientX - box.left) / box.width;\n    setAt(clamp(bands ? Math.floor(share * count) : Math.round(share * (count - 1))));\n  };\n  const here = at ?? count - 1;\n  const bind = {\n    role: \"slider\",\n    tabIndex: 0,\n    \"aria-label\": label,\n    \"aria-valuemin\": 0,\n    \"aria-valuemax\": Math.max(0, count - 1),\n    \"aria-valuenow\": here,\n    \"aria-valuetext\": count ? read(here) : undefined,\n    onPointerMove: follow,\n    onPointerDown: follow,\n    // Once the finger is lifted, the value stays readable: it goes away when touching elsewhere, or if the gesture was scrolling the page.\n    onPointerLeave: (event: PointerEvent) => event.pointerType !== \"touch\" && setAt(null),\n    onPointerCancel: () => setAt(null),\n    onBlur: () => setAt(null),\n    onKeyDown: (event: KeyboardEvent) => {\n      if (event.key === \"Escape\") return setAt(null);\n      const next = { ArrowLeft: here - 1, ArrowDown: here - 1, ArrowRight: here + 1, ArrowUp: here + 1, Home: 0, End: count - 1 }[event.key];\n      if (next === undefined) return;\n      event.preventDefault();\n      // The first arrow press shows the last point, it does not skip it.\n      setAt(at === null && event.key.startsWith(\"Arrow\") ? here : clamp(next));\n    },\n  };\n  return { at, setAt, bind };\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/plot.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/plot.ts",
+      "content": "/** plot: the little calculation a chart needs. Everything is expressed as a percentage of the plotted area, so nothing has to be measured. */\n\n/**\n * To be set on what the chart's ink draws with a background: bar, point, cell.\n * Without it, the browser erases it in print, and Windows in high contrast.\n */\nexport const INKED = \"forced-color-adjust-none [print-color-adjust:exact]\";\n\n/**\n * Round ticks that cover the interval: 1, 2 or 5 times a power of ten, and 25, 250…\n * Never 2.5: rounded, 2.5 and 7.5 would be written 3 and 8, wrong ticks.\n * `least` is the smallest step allowed: 1 for things you count.\n */\nexport function ticksOf(low: number, high: number, least = 0): number[] {\n  const span = high - low || Math.abs(high) || 1;\n  const raw = Math.max(span / 4, least);\n  const power = 10 ** Math.floor(Math.log10(raw));\n  const step = ([1, 2, power === 1 ? 5 : 2.5, 5, 10].find((m) => m * power >= raw * 0.999) ?? 10) * power;\n  const first = Math.floor(low / step + 1e-9);\n  const last = Math.ceil(high / step - 1e-9);\n  return Array.from({ length: last - first + 1 }, (_, i) => Number(((first + i) * step).toPrecision(12)));\n}\n\n/** The smallest step that makes sense: the unit if every value is whole. */\nexport const leastOf = (values: readonly number[]) => (values.every(Number.isInteger) ? 1 : 0);\n\n/** A number in full, as this language writes it: that is what you want to read when aiming at a point. */\nexport function writerIn(locale: string, digits = 2): (value: number) => string {\n  const full = new Intl.NumberFormat(locale, { maximumFractionDigits: digits });\n  return (value) => full.format(value);\n}\n\n/** A share from 0 to 1: “12 %” in French, “12%” in English. */\nexport function percentIn(locale: string, digits = 0): (share: number) => string {\n  const full = new Intl.NumberFormat(locale, { style: \"percent\", maximumFractionDigits: digits });\n  return (share) => full.format(share);\n}\n\nexport interface PlotScale {\n  low: number;\n  high: number;\n  marks: { at: number; text: string }[];\n  /** Margin on the left, for the longest tick. */\n  gutter: string;\n}\n\n/**\n * Ticks and how they are written. Without `format`, they are written short as long as that is exact: “12.5K”, but “12,025”.\n * With a `format` that rounds, the step grows until no two ticks are written the same.\n */\nexport function scaleOf(values: readonly number[], locale: string, format?: (value: number) => string): PlotScale {\n  const known = values.filter(Number.isFinite);\n  const [min, max] = known.length ? [Math.min(...known), Math.max(...known)] : [0, 1];\n  const full = writerIn(locale, 6);\n  const short = new Intl.NumberFormat(locale, { notation: \"compact\", maximumFractionDigits: 1 });\n  let least = leastOf(known);\n  for (let turn = 0; ; turn++) {\n    const at = ticksOf(min, max, least);\n    // The largest gives the unit: thousand, million. Short only if no tick loses a digit.\n    const unit = 10 ** (3 * Math.floor(Math.log10(Math.max(1, ...at.map(Math.abs))) / 3));\n    const exact = unit > 1 && at.every((v) => Number.isInteger(Number(((v / unit) * 10).toPrecision(9))) && (v === 0 || Math.abs(v) >= unit));\n    const texts = at.map(format ?? (exact ? (v) => short.format(v) : full));\n    if (turn > 4 || new Set(texts).size === texts.length) {\n      return { low: at[0] ?? 0, high: at.at(-1) ?? 1, marks: at.map((v, i) => ({ at: v, text: texts[i] ?? \"\" })), gutter: gutterOf(texts) };\n    }\n    least = ((at[1] ?? 1) - (at[0] ?? 0)) * 1.5;\n  }\n}\n\n/**\n * Scale where each step multiplies: 100, 1,000, 10,000. For prices or durations that vary a hundredfold.\n * Everything in it is a power of ten: `heightOf(Math.log10(value), low, high)`.\n */\nexport function logScaleOf(values: readonly number[], locale: string, format?: (value: number) => string): PlotScale {\n  const known = values.filter((v) => Number.isFinite(v) && v > 0);\n  const [min, max] = known.length ? [Math.min(...known), Math.max(...known)] : [1, 10];\n  const [from, to] = [Math.floor(Math.log10(min) + 1e-9), Math.ceil(Math.log10(max) - 1e-9)];\n  // About five ticks: the fewer powers there are, the more of their parts are shown.\n  const span = Math.log10(max) - Math.log10(min);\n  const steps = span <= 1.2 ? [1, 2, 5] : span <= 2.4 ? [1, 3] : [1];\n  const all = Array.from({ length: Math.max(1, to - from) + 1 }, (_, i) => steps.map((m) => Number((m * 10 ** (from + i)).toPrecision(12)))).flat();\n  const at = all.slice(all.findLastIndex((v) => v <= min * 1.0001), all.findIndex((v) => v >= max * 0.9999) + 1 || undefined);\n  const shown = at.length > 1 ? at : all.slice(0, 2);\n  const texts = shown.map(format ?? writerIn(locale, 6));\n  return { low: Math.log10(shown[0] ?? 1), high: Math.log10(shown.at(-1) ?? 10), marks: shown.map((v, i) => ({ at: Math.log10(v), text: texts[i] ?? \"\" })), gutter: gutterOf(texts) };\n}\n\n/** Margin the ticks need, from the longest one: “€15,000” does not leave the frame. */\nexport const gutterOf = (labels: readonly string[]) => `${Math.max(2.75, Math.max(0, ...labels.map((l) => l.length)) * 0.45 + 0.75)}rem`;\n\n/** Place of a value between two bounds, as a percentage from the top. */\nexport const heightOf = (value: number, low: number, high: number) => 100 - ((value - low) / (high - low || 1)) * 100;\n\n/** Place of a value between two bounds, as a percentage from the left. */\nexport const acrossOf = (value: number, low: number, high: number) => ((value - low) / (high - low || 1)) * 100;\n\nexport type PlotPoint = readonly [x: number, y: number];\n\n/**\n * Path of a broken line. A missing point cuts the line instead of inventing a value.\n * A single point between two gaps stays visible: a stroke of zero length, which rounded ends draw as a dot.\n */\nexport function lineOf(points: readonly (PlotPoint | null)[]): string {\n  return points\n    .map((p, i) => {\n      if (!p) return \"\";\n      const place = `${p[0].toFixed(2)} ${p[1].toFixed(2)}`;\n      return points[i - 1] ? `L${place}` : points[i + 1] ? `M${place}` : `M${place}h0`;\n    })\n    .join(\"\");\n}\n\n/** Moves labels that are too close apart, without taking them out of the frame: each one keeps its rank, at least `gap` percent from its neighbor. */\nexport function spreadOf(places: readonly number[], gap: number): number[] {\n  const order = places.map((_, i) => i).sort((a, b) => (places[a] ?? 0) - (places[b] ?? 0));\n  const put = [...places];\n  order.forEach((i, rank) => {\n    const above = order[rank - 1];\n    if (above !== undefined) put[i] = Math.max(put[i] ?? 0, (put[above] ?? 0) + gap);\n  });\n  [...order].reverse().forEach((i, rank, back) => {\n    const below = back[rank - 1];\n    put[i] = Math.min(put[i] ?? 0, below === undefined ? 100 : (put[below] ?? 0) - gap);\n  });\n  return put;\n}\n\n/** Ranks written under the axis: the first, the last, and the middle one. Without duplicates when there are few points. */\nexport const feetOf = (last: number, middle = Math.round(last / 2)) => [...new Set([0, middle, last])].filter((i) => i >= 0 && i <= last);\n\n/** Area between two lines of the same length. */\nexport const bandOf = (top: readonly PlotPoint[], bottom: readonly PlotPoint[]) => `${lineOf(top)}${lineOf([...bottom].reverse()).replace(\"M\", \"L\")}Z`;\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-radius-inner": "4px",
+        "--sr-dur-scene": "760ms",
+        "--sr-ease-move": "cubic-bezier(0.6, 0.04, 0.18, 1)",
+        "--sr-paper": "#ffffff",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-series-1": "#1f78b4",
+        "--sr-series-2": "#c94a1c",
+        "--sr-series-3": "#0f7f5e",
+        "--sr-series-0": "#8b8b93"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-paper": "#ffffff",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-series-1": "#1f78b4",
+        "--sr-series-2": "#c94a1c",
+        "--sr-series-3": "#0f7f5e",
+        "--sr-series-0": "#8b8b93"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-paper": "#050505",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-series-1": "#4aa3df",
+        "--sr-series-2": "#ee6a3c",
+        "--sr-series-3": "#2fae86",
+        "--sr-series-0": "#66666d"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-scene": "120ms",
+          "--sr-ease-move": "linear"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-scene": "120ms",
+        "--sr-ease-move": "linear"
+      }
+    }
+  },
+  "meta": {
+    "family": "charts",
+    "group": "Follow over time",
+    "file": "packages/ui/charts/line-chart.tsx",
+    "export": "LineChart",
+    "line": "Sizes, or progressions",
+    "when": "Follow one to three series over time, and find what made them move.",
+    "avoid": "Two measurements in different units on two axes: two charts, or base 100.",
+    "weight": {
+      "first": 3
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "title",
+        "type": "string",
+        "required": true,
+        "description": "Title shown, and name read by a screen reader."
+      },
+      {
+        "name": "series",
+        "type": "readonly string[]",
+        "required": true,
+        "description": "Name of the series. The first three have a color, the next ones stay gray, in the background."
+      },
+      {
+        "name": "data",
+        "type": "readonly LineDatum[]",
+        "required": true,
+        "description": "One mark per row, from oldest to newest."
+      },
+      {
+        "name": "events",
+        "type": "readonly LineEvent[]",
+        "required": false,
+        "description": "What happened: a price rise, an outage."
+      },
+      {
+        "name": "format",
+        "type": "(value: number) => string",
+        "required": false,
+        "description": "Writes the values and the ticks. By default, the number as the language writes it."
+      },
+      {
+        "name": "defaultIndexed",
+        "type": "boolean",
+        "required": false,
+        "default": "false",
+        "description": "Brings every series to 100 at the start: you compare growth, not size."
+      },
+      {
+        "name": "height",
+        "type": "number",
+        "required": false,
+        "default": "240",
+        "description": "Height of the plot, in pixels."
+      },
+      {
+        "name": "note",
+        "type": "string",
+        "required": false,
+        "description": "A line under the plot: the source, the period or a caveat."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Interface texts."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": "\"en-US\"",
+        "description": "Language of numbers and dates."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "LineDatum",
+        "code": "interface LineDatum {\n  /** Name of the mark: “week 12”. */\n  label: string;\n  /** One value per series, in order. `null` when it is missing: the line breaks off. */\n  values: readonly (number | null)[];\n}"
+      },
+      {
+        "name": "LineEvent",
+        "code": "interface LineEvent {\n  /** Rank of the mark concerned. */\n  at: number;\n  label: string;\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  browse: (title: string) => `Browse the values: ${title}`,\n  indexed: \"Same start, base 100\",\n  missing: \"no data\",\n  empty: \"No data for this period.\",\n};"
+      }
+    ],
+    "usage": "<LineChart title=\"Subscribers\" series={[\"Newsletter\", \"Journal\"]} data={weeks} events={[{ at: 4, label: \"New price\" }]} />",
+    "prompt": "Add LineChart (Sillage Research) to this React 19 and Tailwind v4 project. Several trends, named at the end of their line. A button brings them to the same base to compare their pace.\nFile: packages/ui/charts/line-chart.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/line-chart\nImport: import { LineChart } from \"@/components/sillage/charts/line-chart\"\nProps: title: string; series: readonly string[]; data: readonly LineDatum[]; events?: readonly LineEvent[]; format?: (value: number) => string; defaultIndexed?: boolean; height?: number; note?: string; labels?: Partial<typeof LABELS>; locale?: string; className?: string\nChosen settings:\n{{reglages}}\nUse it when: Follow one to three series over time, and find what made them move.\nAvoid it when: Two measurements in different units on two axes: two charts, or base 100.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- defaultIndexed: false\n- height: 240\n- locale: \"en-US\""
+  }
+}

@@ -1,0 +1,142 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "screen-showcase",
+  "type": "registry:component",
+  "title": "Screen Showcase",
+  "description": "A tilted screen straightens up as you scroll, then the page it shows scrolls in turn.",
+  "categories": [
+    "sections",
+    "defilement",
+    "3d",
+    "image"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/sections/screen-showcase.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/sections/screen-showcase.tsx",
+      "content": "\"use client\";\n\nimport { useImperativeHandle, useRef, type ComponentProps, type CSSProperties, type ReactNode } from \"react\";\nimport { between, usePassage } from \"@/hooks/sillage/use-passage\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\n\nexport interface ScreenShowcaseProps extends Omit<ComponentProps<\"section\">, \"children\"> {\n  /** The page to show, in full: a long screenshot or real components. It scrolls inside the screen. */\n  page: ReactNode;\n  /** The same one on a phone. On a narrow screen, this is the one people see. */\n  phone?: ReactNode;\n  /** What the screens show, said in one sentence. */\n  alt: string;\n  /** The address shown at the top of the window. */\n  address?: string;\n  /**\n   * Tilt of the screen before it straightens up, in degrees.\n   * @default 48\n   */\n  recline?: number;\n  /**\n   * Scroll length, in window heights.\n   * @default 2\n   */\n  length?: number;\n  className?: string;\n}\n\n/** A tilted screen straightens up as you scroll, then the page it shows scrolls in turn. */\nexport function ScreenShowcase({ page, phone, alt, address, recline = 48, length = 2, className = \"\", style, ref, ...rest }: ScreenShowcaseProps) {\n  const track = useRef<HTMLElement>(null);\n  useImperativeHandle(ref, () => track.current as HTMLElement, []);\n  const reduced = useReducedMotion(track);\n  usePassage(track, ({ hold, cross, view }, el) => {\n    // It straightens up while it arrives: when the section locks, it is already almost upright.\n    const height = el.offsetHeight;\n    const enter = (cross * (view + height)) / view;\n    el.style.setProperty(\"--up\", String(reduced ? 1 : between(enter, 0.35, 1.25)));\n    el.style.setProperty(\"--run\", String(reduced ? 0 : between(hold, 0.16, 0.94)));\n  });\n  /** The content goes down by what overflows the screen, no more, no less. */\n  const glide = \"[translate:0_calc(var(--run,0)*min(0px,100cqh_-_100%))]\";\n  return (\n    <section {...rest} ref={track} className={`[:where(&)]:relative [:where(&)]:w-full text-(--sr-ink) ${className}`} style={{ \"--recline\": `${recline}deg`, ...(!reduced && { height: `calc(${length + 1} * var(--story-view, 100svh))` }), ...style } as CSSProperties}>\n      <div role=\"img\" aria-label={alt} className={`grid place-items-center overflow-hidden px-6 @container ${reduced ? \"py-10\" : \"sticky top-0 h-(--story-view,100dvh)\"}`}>\n        <div inert className=\"relative grid h-[min(calc(var(--story-view,100svh)*0.8),40rem)] w-full max-w-5xl place-items-center [perspective:1600px]\">\n          <div className={`relative h-full w-full flex-col overflow-hidden rounded-(--sr-radius-panel) border border-(--sr-rule-strong) bg-(--sr-paper) shadow-(--sr-float) [transform-origin:50%_100%] [transform:translateY(calc((1_-_var(--up,0))*6%))_rotateX(calc((1_-_var(--up,0))*var(--recline)))_scale(calc(0.86_+_var(--up,0)*0.14))] ${phone ? \"hidden @2xl:flex\" : \"flex\"}`}>\n            <div className=\"flex h-10 shrink-0 items-center gap-1.5 border-b border-(--sr-rule) bg-(--sr-card) px-4\">\n              {[0, 1, 2].map((i) => <span key={i} className=\"size-2.5 rounded-full bg-(--sr-rule-strong)\" />)}\n              {address && <span className=\"mx-auto max-w-[60%] truncate rounded-(--sr-radius-control) bg-(--sr-paper) px-4 py-1 text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-2)\"><bdi>{address}</bdi></span>}\n            </div>\n            <div className=\"min-h-0 flex-1 overflow-hidden [container-type:size]\"><div className={glide}>{page}</div></div>\n          </div>\n          {phone && (\n            <div className=\"relative aspect-[9/19] h-[92%] overflow-hidden rounded-[2.2rem] border-[6px] border-(--sr-lift) bg-(--sr-paper) shadow-(--sr-float) @2xl:absolute @2xl:end-[4%] @2xl:-bottom-[4%] @2xl:h-[74%] @2xl:[transform:translateY(calc((1_-_var(--up,0))*70%))]\">\n              <div className=\"size-full overflow-hidden [container-type:size]\"><div className={glide}>{phone}</div></div>\n            </div>\n          )}\n        </div>\n      </div>\n    </section>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/scroll-port.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/scroll-port.ts",
+      "content": "/**\n * The frame that scrolls around an element. `null`: it is the page.\n * An `overflow` set on html or body counts for the whole page, unless both carry one.\n */\nexport function scrollPort(el: HTMLElement): HTMLElement | null {\n  const { body, documentElement: html } = document;\n  for (let port = el.parentElement; port && port !== html; port = port.parentElement) {\n    if (port === body && getComputedStyle(html).overflowY === \"visible\") return null;\n    if (/(auto|scroll)/.test(getComputedStyle(port).overflowY) && (port !== body || port.scrollHeight > port.clientHeight + 1)) return port;\n  }\n  return null;\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-passage.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-passage.ts",
+      "content": "import { useEffect, useRef, type RefObject } from \"react\";\nimport { scrollPort } from \"@/lib/sillage/scroll-port\";\n\n/** Where an element stands in the frame that scrolls around it. */\nexport interface Passage {\n  /** Its crossing: 0 when it is about to enter from the bottom, 1 when it has just left through the top. */\n  cross: number;\n  /** Its hold, if it is taller than the frame: 0 when its top reaches the top, 1 when its bottom reaches the bottom. */\n  hold: number;\n  /** Height of the frame, in pixels. */\n  view: number;\n}\n\n/**\n * Calls `paint` when scrolling moves the element, once per frame at most.\n * Nothing goes back through React: `paint` sets a CSS variable, and the browser does the rest.\n */\nexport function usePassage(ref: RefObject<HTMLElement | null>, paint: (at: Passage, el: HTMLElement) => void) {\n  const latest = useRef(paint);\n  useEffect(() => {\n    latest.current = paint;\n  });\n  useEffect(() => {\n    const el = ref.current;\n    if (!el) return;\n    const port = scrollPort(el);\n    let frame = 0;\n    const read = () => {\n      frame = 0;\n      const box = el.getBoundingClientRect();\n      const top = port ? port.getBoundingClientRect().top : 0;\n      const view = port ? port.clientHeight : window.innerHeight;\n      const share = (value: number) => Math.round(Math.max(0, Math.min(1, value)) * 10_000) / 10_000;\n      latest.current({ cross: share((top + view - box.top) / (view + box.height)), hold: share((top - box.top) / Math.max(1, box.height - view)), view }, el);\n    };\n    const ask = () => {\n      frame ||= requestAnimationFrame(read);\n    };\n    const observer = new ResizeObserver(ask);\n    observer.observe(el);\n    if (port) observer.observe(port);\n    // In capture, the page is heard like any other frame.\n    window.addEventListener(\"scroll\", ask, { capture: true, passive: true });\n    window.addEventListener(\"resize\", ask);\n    return () => {\n      window.removeEventListener(\"scroll\", ask, { capture: true });\n      window.removeEventListener(\"resize\", ask);\n      observer.disconnect();\n      cancelAnimationFrame(frame);\n    };\n  }, [ref]);\n}\n\n/** From 0 to 1 between two moments, with a soft start and a soft landing. */\nexport function between(at: number, from: number, to: number): number {\n  const t = Math.max(0, Math.min(1, (at - from) / (to - from)));\n  return t * t * (3 - 2 * t);\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * True if the system asks for less motion, or if the element lives under a\n * `data-motion=\"reduce\"` container. Updates if either one changes.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-xs": "0.8125rem",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-paper": "#ffffff",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-paper": "#ffffff",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-paper": "#050505",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-float": "0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -16px rgb(0 0 0 / 0.9)"
+      }
+    }
+  },
+  "meta": {
+    "family": "sections",
+    "group": "Showreels and projects",
+    "file": "packages/ui/sections/screen-showcase.tsx",
+    "export": "ScreenShowcase",
+    "line": "A screen straightens up, then its page scrolls",
+    "when": "Presenting a site or an app on a launch page: the same page, on a computer and on a phone.",
+    "avoid": "A product with no screen. Two showcases in a row on the same page: the second no longer surprises.",
+    "weight": {
+      "first": 1.7
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "page",
+        "type": "ReactNode",
+        "required": true,
+        "description": "The page to show, in full: a long screenshot or real components. It scrolls inside the screen."
+      },
+      {
+        "name": "phone",
+        "type": "ReactNode",
+        "required": false,
+        "description": "The same one on a phone. On a narrow screen, this is the one people see."
+      },
+      {
+        "name": "alt",
+        "type": "string",
+        "required": true,
+        "description": "What the screens show, said in one sentence."
+      },
+      {
+        "name": "address",
+        "type": "string",
+        "required": false,
+        "description": "The address shown at the top of the window."
+      },
+      {
+        "name": "recline",
+        "type": "number",
+        "required": false,
+        "default": "48",
+        "description": "Tilt of the screen before it straightens up, in degrees."
+      },
+      {
+        "name": "length",
+        "type": "number",
+        "required": false,
+        "default": "2",
+        "description": "Scroll length, in window heights."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [],
+    "usage": "<ScreenShowcase alt=\"The site, on computer and phone\" page={<Page />} phone={<Page />} />",
+    "prompt": "Add ScreenShowcase (Sillage Research) to this React 19 and Tailwind v4 project. A tilted screen straightens up as you scroll, then the page it shows scrolls in turn.\nFile: packages/ui/sections/screen-showcase.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/screen-showcase\nImport: import { ScreenShowcase } from \"@/components/sillage/sections/screen-showcase\"\nProps: page: ReactNode; phone?: ReactNode; alt: string; address?: string; recline?: number; length?: number; className?: string\nChosen settings:\n{{reglages}}\nUse it when: Presenting a site or an app on a launch page: the same page, on a computer and on a phone.\nAvoid it when: A product with no screen. Two showcases in a row on the same page: the second no longer surprises.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- recline: 48\n- length: 2"
+  }
+}

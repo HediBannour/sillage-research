@@ -1,0 +1,41 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "set-assistant",
+  "type": "registry:block",
+  "title": "An assistant that acts",
+  "description": "The conversation, its tools, and approval before each action.",
+  "categories": [
+    "sets"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/en/message-thread",
+    "HediBannour/sillage-research/en/agent-composer",
+    "HediBannour/sillage-research/en/prompt-suggestions",
+    "HediBannour/sillage-research/en/tool-call-card",
+    "HediBannour/sillage-research/en/question-card",
+    "HediBannour/sillage-research/en/approval-card",
+    "HediBannour/sillage-research/en/streaming-citation",
+    "HediBannour/sillage-research/en/answer-feedback",
+    "HediBannour/sillage-research/en/memory-list"
+  ],
+  "docs": "9 pieces installed in components/sillage. Each one has its example on its page.",
+  "meta": {
+    "family": "sets",
+    "file": "sillage.config.json",
+    "line": "The conversation, its tools, and approval before each action.",
+    "pieces": [
+      "message-thread",
+      "agent-composer",
+      "prompt-suggestions",
+      "tool-call-card",
+      "question-card",
+      "approval-card",
+      "streaming-citation",
+      "answer-feedback",
+      "memory-list"
+    ],
+    "when": "A screen that brings together 9 pieces made to work side by side.",
+    "prompt": "Build this screen with 9 pieces from Sillage Research (MIT license), in this React 19 and Tailwind v4 project: an assistant that acts. The conversation, its tools, and approval before each action.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/set-assistant\n- MessageThread, import { MessageThread } from \"@/components/sillage/agent-ui/message-thread\". A conversation with an agent. The question rises to the top, the answer is written below it, and your reading is never pushed around.\n- AgentComposer, import { AgentComposer } from \"@/components/sillage/agent-ui/agent-composer\". An agent's input: the message, the files it carries, what the agent is allowed to do, and the memory it has left.\n- PromptSuggestions, import { PromptSuggestions } from \"@/components/sillage/agent-ui/prompt-suggestions\". Ready-made questions, to start or carry on with an agent. A suggestion with a blank is not sent: it lands in the field, the blank already selected.\n- ToolCallCard, import { ToolCallCard } from \"@/components/sillage/agent-ui/tool-call-card\". A tool call summed up in one line, with its arguments and its result one click away.\n- QuestionCard, import { QuestionCard } from \"@/components/sillage/agent-ui/question-card\". An agent that does not know asks its question, one at a time, with ready-made answers and a line to answer differently.\n- ApprovalCard, import { ApprovalCard } from \"@/components/sillage/agent-ui/approval-card\". The human checkpoint: what the agent is about to touch, then approve, widen, or refuse and say why.\n- StreamingCitation, import { StreamingCitation } from \"@/components/sillage/agent-ui/streaming-citation\". An answer that shows the source of each sentence as it is written, and flags the ones that have none.\n- AnswerFeedback, import { AnswerFeedback } from \"@/components/sillage/agent-ui/answer-feedback\". Feedback on an agent's answer. It is sent on the first click; the question “why?” comes after, and leaving it unanswered erases nothing.\n- MemoryList, import { MemoryList } from \"@/components/sillage/agent-ui/memory-list\". What an assistant remembers about you, how it knows, and the means to correct it or make it forget.\nFirst decide what the person comes to do on this screen, and put it first. Replace the sample data with the project's own, without inventing names or figures. Check the screen at 320 px, with the keyboard, in light and dark.",
+    "defaults": "- the original ones"
+  }
+}

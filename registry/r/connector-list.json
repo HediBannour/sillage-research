@@ -1,0 +1,181 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "connector-list",
+  "type": "registry:component",
+  "title": "Connector List",
+  "description": "Les outils branchés sur un agent et ce qu'il a le droit d'y faire. On branche en lecture seule ; le droit d'écrire se demande à part.",
+  "categories": [
+    "agent-ui",
+    "accord",
+    "liste",
+    "statut"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/agent-ui/connector-list.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/agent-ui/connector-list.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from \"react\";\nimport { keepFocus } from \"@/lib/sillage/keep-focus\";\n\n/** `read` : l'agent consulte. `write` : il peut aussi créer et modifier. */\nexport type ConnectorAccess = \"read\" | \"write\";\n\nexport interface Connector {\n  id: string;\n  /** Le nom du service. */\n  name: string;\n  /** Ce que l'agent y fait, en une phrase. */\n  purpose: string;\n  /** @default \"off\" */\n  state?: \"off\" | \"on\" | \"expired\";\n  /** Ce qui lui est permis. @default \"read\" */\n  access?: ConnectorAccess;\n  /** Le service ne se modifie pas : le choix ne se montre pas. */\n  readOnly?: boolean;\n  /** Le compte branché : « support@caldera.example ». */\n  account?: string;\n  /** Dernier passage de l'agent : « il y a 4 min ». */\n  used?: string;\n  /** Ce qui s'arrêterait sans lui. Débrancher demande alors confirmation. */\n  usedBy?: readonly string[];\n  /** Le logo du service. Sans lui, son initiale. */\n  icon?: ReactNode;\n}\n\nexport interface ConnectorListProps extends Omit<ComponentProps<\"section\">, \"aria-labelledby\" | \"children\"> {\n  /** Titre, au-dessus. */\n  label: string;\n  /** Les services, dans l'ordre où vous voulez qu'on les lise. */\n  items: readonly Connector[];\n  /** Branche, ou rebranche. Toujours en lecture seule : le reste se demande après. Une promesse refusée laisse tout en place. */\n  onConnect: (id: string) => unknown;\n  /** Change ce qui est permis. Donner le droit d'écrire passe par une confirmation, le retirer non. */\n  onAccess: (id: string, access: ConnectorAccess) => unknown;\n  /** Débranche. Si quelque chose s'en sert encore, la liste le dit et demande d'abord. */\n  onDisconnect: (id: string) => unknown;\n  /**\n   * Langue des énumérations.\n   * @default \"fr-FR\"\n   */\n  locale?: string;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  on: (n: number) => (n > 1 ? `${n} branchés` : `${n} branché`),\n  expiredCount: (n: number) => `${n} à rebrancher`,\n  connect: \"Brancher\",\n  again: \"Rebrancher\",\n  leave: \"Débrancher\",\n  access: \"Ce que l’agent peut y faire\",\n  read: \"Lire\",\n  write: \"Lire et écrire\",\n  used: (when: string) => `utilisé ${when}`,\n  expired: \"Accès expiré\\u00a0: l’agent n’y lit plus rien.\",\n  widen: (name: string) => `L’agent pourra créer et modifier dans ${name}, sans repasser par vous.`,\n  allow: \"Autoriser\",\n  stay: \"Rester en lecture\",\n  stops: (list: string, n: number) => (n > 1 ? `${list} s’arrêteront.` : `${list} s’arrêtera.`),\n  keep: \"Garder\",\n  waiting: (name: string) => `${name}\\u00a0: en cours…`,\n  failed: \"Rien n’a changé\\u00a0: le service n’a pas répondu.\",\n};\n\nconst FOCUS = \"outline-(--sr-mark) outline-offset-2 focus-visible:outline-2\";\nconst BUTTON = `min-h-9 rounded-(--sr-radius-control) px-3 font-medium disabled:opacity-45 pointer-coarse:min-h-11 ${FOCUS}`;\nconst QUIET = `${BUTTON} text-(--sr-ink-2) hover:bg-(--sr-lift) hover:text-(--sr-ink)`;\nconst MAIN = `${BUTTON} bg-(--sr-mark) text-(--sr-on-mark) hover:bg-(--sr-mark-hover)`;\n\n/** Les outils branchés sur un agent, et ce qu'il a le droit d'y faire. On branche en lecture seule ; écrire se demande à part. */\nexport function ConnectorList({ label, items, onConnect, onAccess, onDisconnect, locale = \"fr-FR\", labels, className = \"\", ...rest }: ConnectorListProps) {\n  const words = { ...LABELS, ...labels };\n  const id = useId();\n  const count = (state: Connector[\"state\"]) => items.filter((one) => one.state === state).length;\n  const [on, expired] = [count(\"on\"), count(\"expired\")];\n  return (\n    <section {...rest} aria-labelledby={`${id}-label`} className={`[:where(&)]:w-full text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${className}`}>\n      <div className=\"mb-2 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1\">\n        <h3 id={`${id}-label`} className=\"text-(length:--sr-text-base)/[1.55] font-medium\">{label}</h3>\n        <p className=\"text-(--sr-ink-2)\">\n          <bdi>{words.on(on)}</bdi>\n          {expired > 0 && <>, <bdi className=\"text-(--sr-warn)\">{words.expiredCount(expired)}</bdi></>}\n        </p>\n      </div>\n      <ul className=\"divide-y divide-(--sr-rule) border-y border-(--sr-rule)\">\n        {items.map((item) => (\n          <Row key={item.id} item={item} words={words} locale={locale} onConnect={() => onConnect(item.id)} onAccess={(access) => onAccess(item.id, access)} onDisconnect={() => onDisconnect(item.id)} />\n        ))}\n      </ul>\n    </section>\n  );\n}\n\ninterface RowProps {\n  item: Connector;\n  words: typeof LABELS;\n  locale: string;\n  onConnect: () => unknown;\n  onAccess: (access: ConnectorAccess) => unknown;\n  onDisconnect: () => unknown;\n}\nfunction Row({ item, words, locale, onConnect, onAccess, onDisconnect }: RowProps) {\n  const { name, purpose, state = \"off\", access = \"read\", readOnly = false, account, used, usedBy = [], icon } = item;\n  const id = useId();\n  const box = useRef<HTMLLIElement>(null);\n  const alive = useRef(true);\n  /** Une question ouverte sous la ligne. */\n  const [asking, setAsking] = useState<\"widen\" | \"leave\" | null>(null);\n  const [busy, setBusy] = useState(false);\n  const [failed, setFailed] = useState(false);\n  useEffect(() => {\n    alive.current = true;\n    return () => void (alive.current = false);\n  }, []);\n  // Le focus va à la réponse sans conséquence : une touche Entrée restée enfoncée ne débranche rien.\n  useEffect(() => {\n    if (asking) box.current?.querySelector<HTMLElement>(\"[data-safe]\")?.focus();\n  }, [asking]);\n\n  /** Le bouton pressé a pu disparaître : le focus reste sur le service, sauf si la personne est partie ailleurs. */\n  const back = () => keepFocus(() => box.current?.querySelector<HTMLElement>(\"input:checked, button\"));\n  const run = async (work: () => unknown) => {\n    if (busy) return;\n    setBusy(true);\n    setFailed(false);\n    let ok = true;\n    try {\n      await work();\n    } catch {\n      ok = false;\n    }\n    if (!alive.current) return;\n    setBusy(false);\n    setFailed(!ok);\n    setAsking(null);\n    back();\n  };\n  const cancel = () => {\n    setAsking(null);\n    back();\n  };\n  const escape = (event: KeyboardEvent) => {\n    if (event.key !== \"Escape\") return;\n    event.preventDefault();\n    event.stopPropagation();\n    cancel();\n  };\n  const list = new Intl.ListFormat(locale, { type: \"conjunction\" }).format([...usedBy]);\n\n  return (\n    <li ref={box} aria-busy={busy || undefined} className=\"py-3\">\n      <div className=\"flex items-start gap-4\">\n        <span aria-hidden=\"true\" className={`grid size-9 shrink-0 place-items-center rounded-(--sr-radius-control) border border-(--sr-rule-strong) font-medium ${state === \"off\" ? \"text-(--sr-ink-2)\" : \"\"}`}>{icon ?? [...name][0]?.toLocaleUpperCase(locale)}</span>\n        {/* À l'étroit, les réglages passent sous le texte, pas sous le logo. */}\n        <div className=\"flex min-w-0 flex-1 flex-wrap items-start gap-x-4 gap-y-3\">\n          <div className=\"min-w-0 flex-1 basis-56\">\n            <h4 id={`${id}-name`} className=\"font-medium\">{name}</h4>\n            <p className=\"text-(--sr-ink-2)\">{purpose}</p>\n            {state === \"expired\" ? (\n              <p className=\"mt-1 flex items-start gap-2 text-(--sr-warn)\">\n                <svg viewBox=\"0 0 16 16\" className=\"mt-0.5 size-4 shrink-0\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\">\n                  <path d=\"M8 2.2 14.5 13.5H1.5ZM8 6.5v3.2M8 11.7v.1\" />\n                </svg>\n                {words.expired}\n              </p>\n            ) : (\n              state === \"on\" && (account || used) && <p className=\"mt-1 text-(length:--sr-text-xs)/[1.4] wrap-anywhere text-(--sr-ink-2)\">{[account, used && words.used(used)].filter(Boolean).join(\", \")}</p>\n            )}\n          </div>\n          <div className=\"flex flex-wrap items-center gap-2\">\n            {state === \"on\" && !readOnly && (\n              <fieldset disabled={busy} className=\"flex rounded-(--sr-radius-control) border border-(--sr-edge) p-0.5\">\n                <legend className=\"sr-only\">{`${name}\\u00a0: ${words.access}`}</legend>\n                {([\"read\", \"write\"] as const).map((one) => (\n                  <label key={one} className=\"grid min-h-8 cursor-pointer place-items-center rounded-[calc(var(--sr-radius-control)-3px)] px-2.5 text-(--sr-ink-2) transition-colors duration-(--sr-dur-quick) hover:text-(--sr-ink) has-checked:bg-(--sr-mark) has-checked:text-(--sr-on-mark) has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--sr-mark) pointer-coarse:min-h-10\">\n                    <input type=\"radio\" name={`${id}-access`} checked={access === one} onChange={() => (one === \"write\" ? setAsking(\"widen\") : void run(() => onAccess(\"read\")))} className=\"sr-only\" />\n                    {words[one]}\n                  </label>\n                ))}\n              </fieldset>\n            )}\n            {state === \"on\" ? (\n              <button type=\"button\" disabled={busy} aria-describedby={`${id}-name`} onClick={() => (usedBy.length ? setAsking(\"leave\") : void run(onDisconnect))} className={QUIET}>{words.leave}</button>\n            ) : (\n              <button type=\"button\" disabled={busy} aria-describedby={`${id}-name`} onClick={() => void run(onConnect)} className={state === \"expired\" ? MAIN : `${BUTTON} border border-(--sr-edge) hover:bg-(--sr-lift)`}>\n                {state === \"expired\" ? words.again : words.connect}\n              </button>\n            )}\n          </div>\n        </div>\n      </div>\n      {asking && (\n        <div role=\"group\" aria-labelledby={`${id}-ask`} onKeyDown={escape} className=\"mt-3 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 rounded-(--sr-radius-panel) bg-(--sr-card) p-4 [transition:opacity_var(--sr-dur-base),translate_var(--sr-dur-base)_var(--sr-ease-enter)] starting:-translate-y-(--sr-shift-2) starting:opacity-0\">\n          <p id={`${id}-ask`} className=\"min-w-48 flex-1\">{asking === \"widen\" ? words.widen(name) : words.stops(list, usedBy.length)}</p>\n          <div className=\"flex flex-wrap gap-2\">\n            <button type=\"button\" data-safe=\"\" disabled={busy} onClick={cancel} className={QUIET}>{asking === \"widen\" ? words.stay : words.keep}</button>\n            <button type=\"button\" disabled={busy} onClick={() => void run(() => (asking === \"widen\" ? onAccess(\"write\") : onDisconnect()))} className={asking === \"widen\" ? MAIN : `${BUTTON} bg-(--sr-bad-wash) text-(--sr-bad)`}>\n              {asking === \"widen\" ? words.allow : words.leave}\n            </button>\n          </div>\n        </div>\n      )}\n      <p role=\"status\" className={failed ? \"mt-2 text-(--sr-bad)\" : \"sr-only\"}>{failed ? words.failed : busy ? words.waiting(name) : \"\"}</p>\n    </li>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/keep-focus.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/keep-focus.ts",
+      "content": "/**\n * Le bouton pressé peut partir avec ce qu'il a changé, et le clavier retomberait en haut de la page.\n * Pendant une demi-seconde d'images, un focus perdu revient à `target`. Posé ailleurs par la personne, il y reste.\n * Une seule image ne suffit pas : après une attente, React peut redessiner plus tard, et le parent plus tard encore.\n */\nexport function keepFocus(target: () => HTMLElement | null | undefined, frames = 30) {\n  requestAnimationFrame(() => {\n    if (document.activeElement === document.body) target()?.focus({ preventScroll: true });\n    if (frames > 1) keepFocus(target, frames - 1);\n  });\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-quick": "150ms",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-shift-2": "8px",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-warn": "#7d5200",
+        "--sr-bad": "#b32d16",
+        "--sr-bad-wash": "#fce8e3"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-mark-hover": "#33333a",
+        "--sr-on-mark": "#ffffff",
+        "--sr-warn": "#7d5200",
+        "--sr-bad": "#b32d16",
+        "--sr-bad-wash": "#fce8e3"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-mark-hover": "#d2d2d8",
+        "--sr-on-mark": "#050505",
+        "--sr-warn": "#f0b64f",
+        "--sr-bad": "#ff8a70",
+        "--sr-bad-wash": "#2d1510"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms",
+          "--sr-dur-base": "100ms",
+          "--sr-shift-2": "0px"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms",
+        "--sr-dur-base": "100ms",
+        "--sr-shift-2": "0px"
+      }
+    }
+  },
+  "meta": {
+    "family": "agent-ui",
+    "group": "Garder la main",
+    "file": "packages/ui/agent-ui/connector-list.tsx",
+    "export": "ConnectorList",
+    "line": "Lire d'abord, écrire sur demande",
+    "when": "Un agent travaille dans la messagerie, le support ou la comptabilité de quelqu'un, qui doit voir et régler ses accès.",
+    "avoid": "Demander un accord pour une seule action : Approval Card. Choisir entre des modèles : Model Picker.",
+    "weight": {
+      "first": 2.5
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Titre, au-dessus."
+      },
+      {
+        "name": "items",
+        "type": "readonly Connector[]",
+        "required": true,
+        "description": "Les services, dans l'ordre où vous voulez qu'on les lise."
+      },
+      {
+        "name": "onConnect",
+        "type": "(id: string) => unknown",
+        "required": true,
+        "description": "Branche, ou rebranche. Toujours en lecture seule : le reste se demande après. Une promesse refusée laisse tout en place."
+      },
+      {
+        "name": "onAccess",
+        "type": "(id: string, access: ConnectorAccess) => unknown",
+        "required": true,
+        "description": "Change ce qui est permis. Donner le droit d'écrire passe par une confirmation, le retirer non."
+      },
+      {
+        "name": "onDisconnect",
+        "type": "(id: string) => unknown",
+        "required": true,
+        "description": "Débranche. Si quelque chose s'en sert encore, la liste le dit et demande d'abord."
+      },
+      {
+        "name": "locale",
+        "type": "string",
+        "required": false,
+        "default": "\"fr-FR\"",
+        "description": "Langue des énumérations."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "Connector",
+        "code": "interface Connector {\n  id: string;\n  /** Le nom du service. */\n  name: string;\n  /** Ce que l'agent y fait, en une phrase. */\n  purpose: string;\n  /** @default \"off\" */\n  state?: \"off\" | \"on\" | \"expired\";\n  /** Ce qui lui est permis. @default \"read\" */\n  access?: ConnectorAccess;\n  /** Le service ne se modifie pas : le choix ne se montre pas. */\n  readOnly?: boolean;\n  /** Le compte branché : « support@caldera.example ». */\n  account?: string;\n  /** Dernier passage de l'agent : « il y a 4 min ». */\n  used?: string;\n  /** Ce qui s'arrêterait sans lui. Débrancher demande alors confirmation. */\n  usedBy?: readonly string[];\n  /** Le logo du service. Sans lui, son initiale. */\n  icon?: ReactNode;\n}"
+      },
+      {
+        "name": "ConnectorAccess",
+        "code": "type ConnectorAccess = \"read\" | \"write\";"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  on: (n: number) => (n > 1 ? `${n} branchés` : `${n} branché`),\n  expiredCount: (n: number) => `${n} à rebrancher`,\n  connect: \"Brancher\",\n  again: \"Rebrancher\",\n  leave: \"Débrancher\",\n  access: \"Ce que l’agent peut y faire\",\n  read: \"Lire\",\n  write: \"Lire et écrire\",\n  used: (when: string) => `utilisé ${when}`,\n  expired: \"Accès expiré\\u00a0: l’agent n’y lit plus rien.\",\n  widen: (name: string) => `L’agent pourra créer et modifier dans ${name}, sans repasser par vous.`,\n  allow: \"Autoriser\",\n  stay: \"Rester en lecture\",\n  stops: (list: string, n: number) => (n > 1 ? `${list} s’arrêteront.` : `${list} s’arrêtera.`),\n  keep: \"Garder\",\n  waiting: (name: string) => `${name}\\u00a0: en cours…`,\n  failed: \"Rien n’a changé\\u00a0: le service n’a pas répondu.\",\n};"
+      }
+    ],
+    "usage": "<ConnectorList label=\"Outils de l'agent\" items={connectors} onConnect={connect} onAccess={setAccess} onDisconnect={disconnect} />",
+    "prompt": "Ajoute ConnectorList (Sillage Research) à ce projet React 19 et Tailwind v4. Les outils branchés sur un agent et ce qu'il a le droit d'y faire. On branche en lecture seule ; le droit d'écrire se demande à part.\nFichier : packages/ui/agent-ui/connector-list.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/connector-list\nImport : import { ConnectorList } from \"@/components/sillage/agent-ui/connector-list\"\nProps : label: string; items: readonly Connector[]; onConnect: (id: string) => unknown; onAccess: (id: string, access: ConnectorAccess) => unknown; onDisconnect: (id: string) => unknown; locale?: string; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Un agent travaille dans la messagerie, le support ou la comptabilité de quelqu'un, qui doit voir et régler ses accès.\nÀ éviter : Demander un accord pour une seule action : Approval Card. Choisir entre des modèles : Model Picker.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- locale : \"fr-FR\""
+  }
+}

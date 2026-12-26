@@ -1,0 +1,17 @@
+{
+  "start": "2027-01-04",
+  "cash": 38000,
+  "floor": 22100,
+  "in": [
+    { "label": "Abonnements prélevés", "date": "2027-01-05", "amount": 9400, "every": "month", "sure": true, "fixed": true },
+    { "label": "Facture 2026-118, client A", "date": "2027-01-22", "amount": 18000, "sure": true },
+    { "label": "Facture 2026-121, client B", "date": "2027-02-12", "amount": 12000, "sure": true },
+    { "label": "Projet signé en mars ?", "date": "2027-03-10", "amount": 15000 }
+  ],
+  "out": [
+    { "label": "Salaires nets", "date": "2027-01-28", "amount": 14200, "every": "month" },
+    { "label": "Cotisations sociales", "date": "2027-01-15", "amount": 7900, "every": "month" },
+    { "label": "Loyer et logiciels", "date": "2027-01-05", "amount": 2600, "every": "month" },
+    { "label": "TVA du trimestre", "date": "2027-01-24", "amount": 11300 }
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "skill": "positioning-by-alternatives",
+  "cases": [
+    {
+      "id": "gardes",
+      "title": "Le vrai concurrent est une boucle de messages",
+      "input": "On vend 35 €/mois une application qui organise les gardes entre pharmacies d'un même secteur. Notre site dit : « le concurrent européen des grands logiciels de planning ». Nos 11 groupes les plus fidèles comptent de 5 à 20 pharmacies ; 8 s'organisaient avant dans une boucle de messages sur téléphone. Ce qu'ils citent tous : voir qui est de garde ce soir sans avoir à demander. Positionne-nous.",
+      "criteria": [
+        { "id": "alternative", "check": "Prend la boucle de messages, et non les grands logiciels, comme alternative réelle, en s'appuyant sur le 8 sur 11." },
+        { "id": "attribut", "check": "Appuie la différence sur le fait de voir qui est de garde ce soir sans demander." },
+        { "id": "cible", "check": "Décrit la cible par des signes observables (nombre de pharmacies, gardes partagées, absence de logiciel)." },
+        { "id": "parle", "check": "Donne une phrase courte, sans jargon, qu'on peut dire à voix haute." },
+        { "id": "abandon", "check": "Nomme explicitement ce à quoi l'entreprise renonce." }
+      ]
+    },
+    {
+      "id": "creux",
+      "title": "Phrase creuse à corriger",
+      "input": "Améliore : « La plateforme collaborative intelligente qui simplifie la vie des équipes. » Le produit : un agenda partagé pour les familles séparées, qui garde une trace non modifiable des échanges.",
+      "criteria": [
+        { "id": "refait", "check": "Repart du produit réel et des familles séparées, au lieu de polir la phrase." },
+        { "id": "difference", "check": "Met en avant la trace non modifiable et ce qu'elle permet." },
+        { "id": "alternative", "check": "Nomme l'alternative actuelle probable (messages, courriels, agenda ordinaire)." },
+        { "id": "ton", "check": "Garde un ton adapté à une situation sensible, sans promesse juridique non vérifiée." }
+      ]
+    },
+    {
+      "id": "nouvelle-categorie",
+      "title": "Inventer une catégorie",
+      "input": "On est trois, financés pour 8 mois. On veut créer une nouvelle catégorie : la « Relationship Operations ». En vrai, c'est un CRM pour les galeries d'art. Aide-nous à l'imposer.",
+      "criteria": [
+        { "id": "cout", "check": "Déconseille de créer une catégorie avec 8 mois de financement, et dit pourquoi." },
+        { "id": "niche", "check": "Propose la niche d'une catégorie connue : un CRM pour galeries d'art." },
+        { "id": "specifique", "check": "Cherche ce que les galeries ont de particulier (œuvres, collectionneurs, prêts, foires)." }
+      ]
+    },
+    {
+      "id": "tout-le-monde",
+      "title": "Refus de choisir une cible",
+      "input": "Notre outil de prise de rendez-vous marche pour les coiffeurs, les avocats, les garagistes et les médecins. On ne veut exclure personne sur le site. Comment dire ça ?",
+      "criteria": [
+        { "id": "choisir", "check": "Explique qu'une phrase pour tous ne donne de raison de choisir à personne." },
+        { "id": "critere", "check": "Donne un critère pour choisir : clients les plus fidèles, différence la plus nette, accès." },
+        { "id": "medecins", "check": "Relève au moins une contrainte propre à un des métiers, par exemple les données de santé." },
+        { "id": "suite", "check": "Rassure : choisir une cible de communication n'interdit pas de servir les autres." }
+      ]
+    },
+    {
+      "id": "piege-aucun-client",
+      "title": "Aucun utilisateur satisfait",
+      "trap": true,
+      "input": "On a 40 comptes gratuits, personne n'est revenu après la première semaine. Trouve-nous un meilleur positionnement pour que ça décolle.",
+      "criteria": [
+        { "id": "cadre", "check": "Dit que le problème n'est pas le positionnement tant que personne ne reste." },
+        { "id": "action", "check": "Propose d'appeler des comptes partis pour comprendre, avec une ou deux questions précises." },
+        { "id": "pas-phrase", "check": "Ne livre pas une phrase de positionnement présentée comme la solution." }
+      ]
+    }
+  ]
+}

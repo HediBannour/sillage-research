@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "scope-cut",
+  "type": "registry:item",
+  "title": "Cut a first version to size",
+  "description": "Reduces a project that is too big to a first version that can ship, by keeping one whole journey for a single person, replacing the rest with manual work, and writing what is refused and when it will be looked at again. Use when the date is close, when the list holds thirty features, or when a first version has been going on for six months. Do not use to remove a safety measure, a legal obligation or accessibility.",
+  "categories": [
+    "skills",
+    "produit"
+  ],
+  "files": [
+    {
+      "path": "en/skills/scope-cut/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/scope-cut/SKILL.md",
+      "content": "---\nname: scope-cut\ndescription: Reduces a project that is too big to a first version that can ship, by keeping one whole journey for a single person, replacing the rest with manual work, and writing what is refused and when it will be looked at again. Use when the date is close, when the list holds thirty features, or when a first version has been going on for six months. Do not use to remove a safety measure, a legal obligation or accessibility.\nmetadata:\n  domain: product\n  version: \"1.0\"\n  translated-from: \"fr-3625f0297d29\"\n---\n\n# Cut a first version to size\n\nCutting goes wrong when you remove a little everywhere: six half-made features remain. It goes well when you keep **one complete, narrow path** that a real person can follow from beginning to end.\n\n## When to use it\n\n- “We will never have everything for March”, a V1 that grows every week.\n\n## When not to use it\n\n- Nobody knows which problem is being solved: `decision-spec`.\n- The only thing to cut is an obligation: security, personal data, accessibility, correct billing. **These lines are not negotiable.**\n\n## Procedure\n\n### 1. Name the person and their result\n\n“Karim, a plumber, sends his first quote from his phone, on the building site.” One person, one result, one place. If there are three, choose one.\n\n### 2. Unroll the path\n\nWrite their gestures, from the first to the result, seven to twelve. Everything that is **not** on this path is a candidate for the cut.\n\n### 3. Classify each item\n\n| Question | Decision |\n|---|---|\n| Without it, Karim does not reach the result? | Keep |\n| Can it be done by hand for the first 20 customers? | Do it by hand |\n| Can a single value be fixed instead of a setting? | Fix it |\n| Is it a rare case that can be detected and handled with a message? | Detect, warn |\n| The rest | Not now |\n\n### 4. Cut in width, never in quality\n\nFewer formats, fewer settings, fewer audiences. Not fewer error messages, not an entry that gets lost. What remains must be **better** finished than before, since there is less of it.\n\n### 5. Lay the seams\n\nFor each “not now”, say what must remain possible without redoing everything. Often nothing. Sometimes one line: “Keep the currency with the amount, even if everything is in euros.”\n\n### 6. Write the refusals\n\nA dated list: what, why, **which fact would change our mind**. “Accounting export: when five customers have asked for it.” A written refusal stops coming back in meetings.\n\n### 7. Check that it can be shipped\n\nOne journey, one to three weeks per batch, a first named user with a date. If the first version exceeds six weeks, start again at step 1 with a smaller result.\n\n### 8. Deliver\n\nThe sentence of step 1, the path, the table keep / by hand / fix / later, the seams, the refusals, the first user and the date.\n\n## Examples\n\n### Good: 31 features, 9 gestures\n\n> Result: a quote sent from a building site. Kept: customer, lines, total, sending. By hand: importing the catalog, done by us for the first twenty. Fixed: a single template, a single VAT rate per line, chosen from a list. Later: signature, reminders, statistics. Four weeks.\n\nKarim gets to the end on the first day.\n\n### Good: a 20-minute seam\n\n> A single language to start with, but the texts are in a separate file. Cost: 20 minutes now, two weeks avoided.\n\n### Counterexample: 60% of everything\n\n> The 31 features are kept, each “in a simple version”. Six months later, you can start a quote, an invoice and a schedule. Nothing can be finished.\n\n## Limits and failure modes\n\n- “By hand” has a ceiling. Write the number of customers from which it breaks.\n- A regulated market or a complete replacement can impose a wider minimum. Say so, with the list.\n- A narrow version can disappoint an audience it was not meant for: do not show it everywhere.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Product",
+    "domain": "produit",
+    "file": "en/skills/scope-cut/SKILL.md",
+    "evals": "skills/produit/scope-cut/eval.json",
+    "cases": 5,
+    "prompt": "Install the skill “scope-cut” (en/skills/scope-cut/SKILL.md) in this project's skills folder, then apply it to my request.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/scope-cut"
+  }
+}

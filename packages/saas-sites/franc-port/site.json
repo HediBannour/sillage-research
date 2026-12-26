@@ -1,0 +1,40 @@
+{
+  "title": "Franc-port",
+  "line": "La taxe est dans le timbre",
+  "summary": "Page d’accueil d’un service qui vend à votre place et s’occupe de la TVA. On décolle des timbres de huit pays : à gauche la pile de formulaires monte, à droite un seul colis part, et chaque somme suit le vrai taux du pays.",
+  "group": "commerce",
+  "rank": 3,
+  "hero": "compare",
+  "moods": [
+    "light"
+  ],
+  "inspired": {
+    "name": "Lemon Squeezy",
+    "href": "https://www.lemonsqueezy.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Une phrase, une couleur",
+      "text": "Lemon Squeezy tient son premier écran sur une phrase et un aplat. Ici, la phrase prend toute la largeur sur un vert d’eau, puis cède aussitôt la place à deux comptoirs."
+    },
+    {
+      "part": "demo",
+      "title": "Partout dans le monde, en vrai",
+      "text": "Leur promesse tient en un mot, vendre partout. La démonstration la prend au sérieux : on choisit les pays, et l’on voit côte à côte ce qu’il faudrait remplir et ce qu’il en reste."
+    },
+    {
+      "part": "faq",
+      "title": "Les questions en pleine page",
+      "text": "Sous son titre, leur page n’est plus qu’une liste de questions numérotées. Ici, on les pose à un guichet, et la réponse revient comme dans une conversation."
+    }
+  ],
+  "mood": "Vert d’eau, encre violette et timbres de toutes les couleurs. Un bureau de poste un jour sans file.",
+  "motion": "Un timbre se décolle, tombe sur le colis, et le cachet frappe. Les formulaires s’empilent un peu de travers, exprès.",
+  "niche": "Vente de produits numériques et TVA",
+  "uses": [
+    "Un service qui encaisse et déclare à la place du vendeur",
+    "Un outil de facturation pour plusieurs pays",
+    "Une page qui compare avant et après"
+  ]
+}

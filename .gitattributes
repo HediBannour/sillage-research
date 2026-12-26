@@ -1,0 +1,24 @@
+* text=auto eol=lf
+
+*.glb binary
+*.jpg binary
+*.mp4 binary
+*.png binary
+*.webp binary
+
+# Écrits par « pnpm catalog » : GitHub les replie dans une revue et ne les compte pas dans les langages.
+/registry.json linguist-generated
+/registry/** linguist-generated
+/llms.txt linguist-generated
+/llms-full.txt linguist-generated
+/THIRD_PARTY_LICENSES.md linguist-generated
+/packages/ui/index.ts linguist-generated
+/pnpm-lock.yaml linguist-generated
+/en/llms.txt linguist-generated
+/en/skills/README.md linguist-generated
+/en/skills/*/scripts/** linguist-generated
+/en/skills/*/assets/** linguist-generated
+/skills/README.md linguist-generated
+/craft/transitions/README*.md linguist-generated
+/packages/demos/README*.md linguist-generated
+/packages/ui/*/README*.md linguist-generated

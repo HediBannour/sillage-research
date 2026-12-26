@@ -1,0 +1,15 @@
+{
+  "title": "Bar Chart",
+  "summary": "Des colonnes posées sur zéro. Celle que l'on vise écrit sa valeur au-dessus d'elle, les autres s'effacent.",
+  "line": "La valeur se lit sur la colonne",
+  "group": "comparer",
+  "rank": 5,
+  "tags": ["mesure", "pointeur", "clavier"],
+  "when": "Comparer une même quantité entre trois et trente catégories, ou d'un mois à l'autre.",
+  "avoid": "Des parts d'un tout : Stacked Bar Chart. Une tendance sur plus de trente points : Line Chart.",
+  "detail": "L'axe part toujours de zéro, même si toutes les valeurs sont proches. Une colonne se lit à sa longueur : couper le bas la fait mentir.",
+  "a11y": "Le graphique se parcourt aux flèches, chaque colonne est lue avec son nom et sa valeur.",
+  "keyboard": [["← →", "Colonne précédente, suivante"], ["Début, Fin", "Première, dernière"], ["Échap", "Revenir au repos"]],
+  "usage": "<BarChart title=\"Commandes par mois\" data={months} target={{ value: 400, label: \"Objectif\" }} />",
+  "mini": { "width": 330, "zoom": 1 }
+}

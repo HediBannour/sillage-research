@@ -1,0 +1,51 @@
+name: Un défaut · A bug
+description: Une pièce, un kit, un skill ou le site ne fait pas ce qu'il devrait. A piece, a kit, a skill or the site doesn't do what it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        En français ou en anglais. In French or in English.
+
+        Une faille de sécurité ne se décrit pas ici : onglet **Security**, puis « Report a vulnerability ». Le message reste privé.
+
+        Please don't describe a security vulnerability here: **Security** tab, then “Report a vulnerability”. The message stays private.
+  - type: input
+    id: piece
+    attributes:
+      label: Quelle pièce ? Which piece?
+      description: Son nom, comme dans l'adresse de sa page. Its name, as in the page address.
+      placeholder: border-beam
+    validations:
+      required: true
+  - type: textarea
+    id: constat
+    attributes:
+      label: Que se passe-t-il, et qu'attendiez-vous ? What happens, and what did you expect?
+      description: Une capture ou quelques secondes d'écran aident. Retirez-en toute information personnelle. A screenshot or a short recording helps. Remove any personal information first.
+    validations:
+      required: true
+  - type: textarea
+    id: refaire
+    attributes:
+      label: Comment le refaire ? How can we see it?
+      description: Le lien de la page, avec vos réglages, suffit souvent. Sinon, le plus petit code qui montre le défaut. The link to the page, with your settings, is often enough. Otherwise, the smallest code that shows the bug.
+    validations:
+      required: true
+  - type: input
+    id: contexte
+    attributes:
+      label: Navigateur, appareil, cadre. Browser, device, framework
+      placeholder: Safari 18.2, iPhone 15, Next.js 16
+    validations:
+      required: true
+  - type: dropdown
+    id: voie
+    attributes:
+      label: Comment l'avez-vous prise ? How did you get it?
+      options:
+        - Copy Code
+        - Copy Prompt
+        - shadcn CLI
+        - MCP
+        - Vue sur le site, seen on the site

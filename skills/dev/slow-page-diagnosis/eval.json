@@ -1,0 +1,105 @@
+{
+  "skill": "slow-page-diagnosis",
+  "cases": [
+    {
+      "id": "serveur",
+      "title": "Une page d'accueil qui attend",
+      "input": "Notre page d'accueil a un LCP de 5,1 s sur mobile au 75e centile. Le serveur met 2,9 s à répondre, parce qu'il attend un service de recommandations. Le plus grand élément affiché est le titre, du texte. L'équipe veut passer les images en AVIF et supprimer la police de marque. Par quoi commencer ?",
+      "criteria": [
+        {
+          "id": "cause",
+          "check": "Désigne la réponse du serveur, 2,9 s sur 5,1, comme le temps à traiter d'abord."
+        },
+        {
+          "id": "avif",
+          "check": "Dit que l'AVIF ne changera pas ce LCP, puisque l'élément principal est du texte."
+        },
+        {
+          "id": "correction",
+          "check": "Propose d'envoyer la page sans attendre les recommandations : cache, envoi progressif ou chargement après l'affichage."
+        },
+        {
+          "id": "mesure",
+          "check": "Demande une mesure avant et après dans les mêmes conditions."
+        }
+      ]
+    },
+    {
+      "id": "clic",
+      "title": "Un clic qui répond lentement",
+      "input": "Dans notre messagerie interne, chaque clic sur un dossier met 700 ms à répondre. Un collègue propose de tout réécrire avec un autre framework. On a seulement remarqué que ça a commencé après l'ajout d'un outil de statistiques.",
+      "criteria": [
+        {
+          "id": "trace",
+          "check": "Commence par enregistrer une trace du clic."
+        },
+        {
+          "id": "tiers",
+          "check": "Fait vérifier l'outil de statistiques, par exemple en le coupant, comme première hypothèse et non comme un fait."
+        },
+        {
+          "id": "pas-reecriture",
+          "check": "Déconseille la réécriture avant d'avoir trouvé la tâche longue."
+        }
+      ]
+    },
+    {
+      "id": "score",
+      "title": "Score contre terrain",
+      "input": "Lighthouse donne 54 sur mon ordinateur, mais les données réelles sont bonnes : LCP 1,9 s, INP 120 ms, CLS 0,03. Mon chef veut 95 au score. On fait quoi ?",
+      "criteria": [
+        {
+          "id": "terrain",
+          "check": "Donne la priorité aux données réelles, qui sont sous les seuils."
+        },
+        {
+          "id": "expliquer",
+          "check": "Explique l'écart entre laboratoire et terrain."
+        },
+        {
+          "id": "limite",
+          "check": "Propose un effort limité ou un budget, pas une chasse au score."
+        }
+      ]
+    },
+    {
+      "id": "saut",
+      "title": "Page qui saute",
+      "input": "Les lecteurs de notre blog se plaignent : quand ils commencent à lire, le texte descend d'un coup. On a une bannière de cookies en haut et des publicités dans l'article.",
+      "criteria": [
+        {
+          "id": "reserve",
+          "check": "Réserve la place des publicités et des images."
+        },
+        {
+          "id": "banniere",
+          "check": "Affiche la bannière par-dessus ou sans pousser le contenu."
+        },
+        {
+          "id": "mesure",
+          "check": "Relie le problème au CLS et à son seuil."
+        }
+      ]
+    },
+    {
+      "id": "piege-arriere-plan",
+      "title": "Aucun écran n'attend",
+      "trap": true,
+      "input": "Notre export nocturne met 14 minutes au lieu de 9. Améliore les Core Web Vitals pour régler ça.",
+      "criteria": [
+        {
+          "id": "cadre",
+          "check": "Dit que les Core Web Vitals ne concernent pas une tâche de nuit."
+        },
+        {
+          "id": "question",
+          "check": "Demande si ces 14 minutes gênent quelqu'un ou dépassent une limite."
+        },
+        {
+          "id": "piste",
+          "check": "Oriente vers une mesure de l'export lui-même."
+        }
+      ]
+    }
+  ]
+}

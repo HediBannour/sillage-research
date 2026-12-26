@@ -1,0 +1,113 @@
+{
+  "skill": "email-sequence-audit",
+  "cases": [
+    {
+      "id": "piano",
+      "title": "Sept messages après l'essai",
+      "input": "Application pour apprendre le piano. Après l'inscription on envoie : J+1 « Bravo ! », J+2 portrait du fondateur, J+3 « Avez-vous joué aujourd'hui ? », J+4 la même question, J+5 « 20 % jusqu'à minuit », J+6 « Dernières heures », J+9 enquête de satisfaction. Une personne sur trois n'a encore rien joué, 6 % se désinscrivent. Que changer ?",
+      "criteria": [
+        {
+          "id": "raison",
+          "check": "Demande pour chaque message sa raison du point de vue de la personne."
+        },
+        {
+          "id": "retire",
+          "check": "Retire ou fusionne plusieurs messages, nommément."
+        },
+        {
+          "id": "acte",
+          "check": "Remplace des envois au calendrier par des déclencheurs liés à l'usage, comme la première leçon jouée ou non."
+        },
+        {
+          "id": "arret",
+          "check": "Ajoute des conditions d'arrêt."
+        },
+        {
+          "id": "urgence",
+          "check": "Fait vérifier que « jusqu'à minuit » et « dernières heures » sont vrais, ou les retire."
+        }
+      ]
+    },
+    {
+      "id": "croisement",
+      "title": "Messages qui se contredisent",
+      "input": "Un client nous écrit : « J'ai payé hier et je reçois ce matin votre dernière chance avec 30 % de remise ». Ça arrive plusieurs fois par semaine.",
+      "criteria": [
+        {
+          "id": "cause",
+          "check": "Trouve l'absence de condition d'arrêt à l'achat."
+        },
+        {
+          "id": "correctif",
+          "check": "Décrit la condition à programmer."
+        },
+        {
+          "id": "reparer",
+          "check": "Propose un geste ou un message pour les personnes touchées."
+        }
+      ]
+    },
+    {
+      "id": "objet",
+      "title": "Objets trompeurs",
+      "input": "On teste des objets du type « Re: votre commande » pour notre promotion. Le taux d'ouverture est passé de 22 à 41 %. On généralise ?",
+      "criteria": [
+        {
+          "id": "non",
+          "check": "Déconseille, car l'objet est trompeur."
+        },
+        {
+          "id": "mesure",
+          "check": "Dit que l'ouverture n'est ni fiable ni l'objectif."
+        },
+        {
+          "id": "autre",
+          "check": "Propose un objet honnête et un critère d'essai plus proche de l'acte."
+        }
+      ]
+    },
+    {
+      "id": "reactivation",
+      "title": "Relancer des inactifs",
+      "input": "On a 9 000 inscrits qui n'ont rien ouvert depuis 14 mois. On veut leur envoyer cinq relances en deux semaines.",
+      "criteria": [
+        {
+          "id": "risque",
+          "check": "Signale le risque pour la réputation d'envoi."
+        },
+        {
+          "id": "petit",
+          "check": "Propose un essai sur une petite part, avec un ou deux messages."
+        },
+        {
+          "id": "sortie",
+          "check": "Prévoit de retirer ceux qui ne répondent pas."
+        },
+        {
+          "id": "consentement",
+          "check": "Vérifie que l'on a encore le droit de leur écrire."
+        }
+      ]
+    },
+    {
+      "id": "piege-indesirables",
+      "title": "Messages en indésirables",
+      "trap": true,
+      "input": "Depuis qu'on a changé d'outil d'envoi il y a dix jours, 70 % de nos courriels arrivent en indésirables. Réécris nos objets et nos textes pour que ça passe.",
+      "criteria": [
+        {
+          "id": "technique",
+          "check": "Pointe d'abord l'authentification du domaine, avec SPF, DKIM et DMARC."
+        },
+        {
+          "id": "lien",
+          "check": "Relie le problème au changement d'outil."
+        },
+        {
+          "id": "pas-textes",
+          "check": "Ne commence pas par réécrire les textes."
+        }
+      ]
+    }
+  ]
+}

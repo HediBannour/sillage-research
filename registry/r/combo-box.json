@@ -1,0 +1,226 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "combo-box",
+  "type": "registry:component",
+  "title": "Combo Box",
+  "description": "Une liste où l'on tape au lieu de dérouler. Le début d'un mot suffit, avec ou sans accents.",
+  "categories": [
+    "interactions",
+    "formulaire",
+    "clavier",
+    "liste"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/combo-box.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/combo-box.tsx",
+      "content": "\"use client\";\n\nimport { useId, useImperativeHandle, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from \"react\";\nimport { useDismiss } from \"@/hooks/sillage/use-dismiss\";\nimport { useFloat } from \"@/hooks/sillage/use-float\";\nimport { composing } from \"@/lib/sillage/keys\";\n\nexport interface ComboOption {\n  value: string;\n  label: string;\n  /** Ce qui distingue deux noms proches. */\n  hint?: string;\n}\n\nexport interface ComboBoxProps extends Omit<ComponentProps<\"div\">, \"children\" | \"id\" | \"onChange\"> {\n  /** Tout ce que l'on peut choisir. Le champ filtre à la frappe. */\n  options: readonly ComboOption[];\n  /** La valeur choisie, ou `null`. */\n  value: string | null;\n  /** Appelé avec la valeur choisie, ou `null` quand le champ est vidé. */\n  onChange: (value: string | null) => void;\n  /** Nom du champ, visible. */\n  label: string;\n  placeholder?: string;\n  /** Propose d'ajouter ce qui a été tapé quand rien ne correspond. */\n  onCreate?: (text: string) => void;\n  /** Identifiant du champ de saisie. */\n  id?: string;\n  /** Nom du champ dans un formulaire : la valeur choisie part avec lui. */\n  name?: string;\n  required?: boolean;\n  disabled?: boolean;\n  /** Ouverte au départ. */\n  defaultOpen?: boolean;\n  /** Texte tapé au départ. */\n  defaultQuery?: string;\n  /** La liste reste dans son parent, au lieu de passer au-dessus de tout. */\n  contained?: boolean;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  placeholder: \"Choisir\",\n  open: \"Ouvrir la liste\",\n  close: \"Fermer la liste\",\n  create: (text: string) => `Ajouter «\\u00a0${text}\\u00a0»`,\n  empty: (text: string) => (text ? `Rien ne correspond à «\\u00a0${text}\\u00a0».` : \"La liste est vide.\"),\n  results: (count: number) => (count > 1 ? `${count} résultats` : `${count} résultat`),\n};\n\nconst strip = (text: string) => text.normalize(\"NFD\").replace(/\\p{M}/gu, \"\").toLowerCase();\n\n/** Met en valeur la partie du nom qui correspond, accents compris. */\nfunction lit(label: string, query: string): ReactNode {\n  const at = query ? strip(label).indexOf(strip(query)) : -1;\n  if (at < 0) return label;\n  return <>{label.slice(0, at)}<span className=\"text-(--sr-ink) underline decoration-(--sr-edge) underline-offset-4\">{label.slice(at, at + query.length)}</span>{label.slice(at + query.length)}</>;\n}\n\n/** Une liste où l'on tape au lieu de dérouler. Le début d'un mot suffit, avec ou sans accents. */\nexport function ComboBox({ options, value, onChange, label, placeholder, onCreate, id, name, required = false, disabled = false, defaultOpen = false, defaultQuery = \"\", contained = false, labels, className = \"\", ref, ...rest }: ComboBoxProps) {\n  const words = { ...LABELS, ...labels };\n  const own = useId();\n  const root = useRef<HTMLDivElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLDivElement, []);\n  const frame = useRef<HTMLDivElement>(null);\n  const list = useRef<HTMLUListElement>(null);\n  const field = useRef<HTMLInputElement>(null);\n  const [open, setOpen] = useState(defaultOpen);\n  const [query, setQuery] = useState<string | null>(defaultQuery || null);\n  const rankOf = (wanted: string | null) => Math.max(0, options.findIndex((o) => o.value === wanted));\n  const [at, setAt] = useState(() => (defaultQuery ? 0 : rankOf(value)));\n  const chosen = options.find((o) => o.value === value);\n  const asked = (query ?? \"\").trim();\n  const found = options\n    .map((o) => ({ o, rank: strip(o.label).startsWith(strip(asked)) ? 0 : strip(` ${o.label}`).includes(` ${strip(asked)}`) ? 1 : strip(`${o.label} ${o.hint ?? \"\"}`).includes(strip(asked)) ? 2 : 3 }))\n    .filter((x) => x.rank < 3)\n    .sort((a, b) => a.rank - b.rank)\n    .map((x) => x.o);\n  const canCreate = onCreate !== undefined && asked !== \"\" && !options.some((o) => strip(o.label) === strip(asked));\n  const count = found.length + (canCreate ? 1 : 0);\n  const active = Math.min(at, Math.max(0, count - 1));\n\n  useFloat(frame, list, open, { fit: true });\n  const show = (rank: number) => requestAnimationFrame(() => document.getElementById(`${own}-${rank}`)?.scrollIntoView({ block: \"nearest\" }));\n  /** La liste s'ouvre sur le choix en cours : Entrée le confirme, elle n'en prend pas un autre. */\n  const reveal = () => {\n    if (disabled || open) return;\n    setAt(rankOf(value));\n    setOpen(true);\n    show(rankOf(value));\n  };\n  const close = () => {\n    setOpen(false);\n    setQuery(null);\n  };\n  useDismiss(root, open, close);\n  const pick = (i: number) => {\n    const option = found[i];\n    if (option) onChange(option.value);\n    else if (canCreate) onCreate(asked);\n    close();\n  };\n  const keys = (e: KeyboardEvent) => {\n    if (composing(e)) return;\n    if (e.key === \"ArrowDown\" || e.key === \"ArrowUp\") {\n      e.preventDefault();\n      if (!open) return reveal();\n      const next = (active + (e.key === \"ArrowDown\" ? 1 : -1) + count) % Math.max(1, count);\n      setAt(next);\n      show(next);\n    } else if (e.key === \"Enter\" && open && count) {\n      e.preventDefault();\n      pick(active);\n    } else if (e.key === \"Backspace\" && !query && value) {\n      // Un nom choisi s'efface d'un appui : il a été choisi d'un geste, pas tapé lettre à lettre.\n      e.preventDefault();\n      onChange(null);\n      setAt(0);\n      setOpen(true);\n    }\n  };\n  const row = (on: boolean) => `flex min-h-10 cursor-pointer items-center gap-3 rounded-(--sr-radius-control) px-2.5 ${on ? \"bg-(--sr-lift) outline-2 -outline-offset-2 outline-transparent\" : \"\"}`;\n  return (\n    <div {...rest} ref={root} className={`[:where(&)]:relative text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${disabled ? \"opacity-50\" : \"\"} ${className}`}>\n      <label htmlFor={id ?? own} className=\"mb-2 block font-medium\">{label}</label>\n      <div ref={frame} className=\"flex h-11 items-center rounded-(--sr-radius-control) border border-(--sr-edge) bg-(--sr-card) ps-3 pe-1 has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--sr-mark)\">\n        <input\n          ref={field}\n          id={id ?? own}\n          role=\"combobox\"\n          aria-expanded={open}\n          aria-controls={open ? `${own}-list` : undefined}\n          aria-autocomplete=\"list\"\n          aria-activedescendant={open && count ? `${own}-${active}` : undefined}\n          autoComplete=\"off\"\n          required={required}\n          disabled={disabled}\n          placeholder={chosen ? undefined : (placeholder ?? words.placeholder)}\n          value={query ?? chosen?.label ?? \"\"}\n          onChange={(e) => {\n            const next = e.target.value;\n            setQuery(next);\n            setAt(0);\n            setOpen(true);\n            // Un champ vidé est un choix retiré : l'ancien ne revient pas en quittant le champ.\n            if (next === \"\" && value !== null) onChange(null);\n          }}\n          onFocus={(e) => e.target.select()}\n          onClick={reveal}\n          onKeyDown={keys}\n          className=\"h-full min-w-0 flex-1 bg-transparent text-(length:--sr-text-base)/[1.55] outline-none placeholder:text-(--sr-ink-3)\"\n        />\n        <button type=\"button\" tabIndex={-1} disabled={disabled} aria-label={open ? words.close : words.open} onClick={() => (open ? close() : (reveal(), field.current?.focus()))} className=\"grid size-9 place-items-center rounded-(--sr-radius-control) text-(--sr-ink-2) hover:text-(--sr-ink)\">\n          <svg viewBox=\"0 0 16 16\" className={`size-4 transition-[rotate] duration-(--sr-dur-base) ease-(--sr-ease-move) ${open ? \"rotate-180\" : \"\"}`} fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.5\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\"><path d=\"m4 6.2 4 4 4-4\" /></svg>\n        </button>\n        {name && <input type=\"hidden\" name={name} value={value ?? \"\"} disabled={disabled} />}\n      </div>\n      {open && (\n        <ul\n          ref={list}\n          id={`${own}-list`}\n          role=\"listbox\"\n          aria-label={label}\n          popover={contained ? undefined : \"manual\"}\n          className={`${contained ? \"absolute inset-x-0 top-full z-30 mt-1.5\" : \"fixed inset-auto m-0\"} max-h-64 overflow-y-auto overscroll-contain rounded-(--sr-radius-panel) border border-(--sr-rule-strong) bg-(--sr-card) p-1.5 text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) shadow-(--sr-float) transition-[opacity,translate] duration-(--sr-dur-quick) ease-(--sr-ease-enter) starting:-translate-y-(--sr-shift-1) starting:opacity-0`}\n        >\n          {found.map((o, i) => (\n            <li\n              key={o.value}\n              id={`${own}-${i}`}\n              role=\"option\"\n              aria-selected={o.value === value}\n              onPointerMove={() => i !== active && setAt(i)}\n              onPointerDown={(e) => e.preventDefault()}\n              onClick={() => pick(i)}\n              className={row(i === active)}\n            >\n              <span className={`min-w-0 flex-1 truncate ${asked ? \"text-(--sr-ink-2)\" : \"\"}`}>{lit(o.label, asked)}</span>\n              {o.hint && <span className=\"shrink-0 text-(--sr-ink-3)\">{o.hint}</span>}\n              {o.value === value && <svg viewBox=\"0 0 16 16\" className=\"size-4 shrink-0\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.6\" strokeLinecap=\"round\" strokeLinejoin=\"round\" aria-hidden=\"true\"><path d=\"M3 8.5l3.5 3.5L13 4.5\" /></svg>}\n            </li>\n          ))}\n          {canCreate && (\n            <li id={`${own}-${found.length}`} role=\"option\" aria-selected={false} onPointerMove={() => setAt(found.length)} onPointerDown={(e) => e.preventDefault()} onClick={() => pick(found.length)} className={row(active === found.length)}>\n              {words.create(asked)}\n            </li>\n          )}\n          {count === 0 && <li className=\"px-2.5 py-3 text-(--sr-ink-2)\">{words.empty(asked)}</li>}\n        </ul>\n      )}\n      <span role=\"status\" className=\"sr-only\">{open && asked ? words.results(found.length) : \"\"}</span>\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/inert-zone.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/inert-zone.ts",
+      "content": "/** La zone inerte où se trouve un élément, ou `null`. Personne n'y touche, mais une page peut y faire jouer une pièce toute seule. */\nexport const inertZone = (node: EventTarget | null): Element | null => (node instanceof Element ? node.closest(\"[inert]\") : null);\n\n/** Vrai si cet évènement regarde cet élément. Rien ne passe d'une zone inerte à la page, ni de la page à elle. */\nexport const concerns = (event: Event, el: Element | null) => inertZone(event.target) === inertZone(el);\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-dismiss.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-dismiss.ts",
+      "content": "import { useEffect, useRef, type RefObject } from \"react\";\nimport { concerns } from \"@/lib/sillage/inert-zone\";\n\n/** Ferme un menu ou un panneau : clic à côté, touche Échap, ou focus parti ailleurs. */\nexport function useDismiss(ref: RefObject<HTMLElement | null>, active: boolean, onDismiss: (reason: \"outside\" | \"escape\") => void) {\n  const latest = useRef(onDismiss);\n  useEffect(() => {\n    latest.current = onDismiss;\n  });\n  useEffect(() => {\n    if (!active) return;\n    const outside = (event: Event) => {\n      if (event.target instanceof Element && !ref.current?.contains(event.target) && concerns(event, ref.current)) latest.current(\"outside\");\n    };\n    const key = (event: globalThis.KeyboardEvent) => {\n      if (event.key !== \"Escape\" || event.isComposing || !concerns(event, ref.current)) return;\n      // Un appui ferme une seule chose. Sans cela, la fenêtre qui contient la liste se fermerait avec elle.\n      event.preventDefault();\n      event.stopPropagation();\n      latest.current(\"escape\");\n    };\n    document.addEventListener(\"pointerdown\", outside, true);\n    document.addEventListener(\"focusin\", outside);\n    document.addEventListener(\"keydown\", key, true);\n    return () => {\n      document.removeEventListener(\"pointerdown\", outside, true);\n      document.removeEventListener(\"focusin\", outside);\n      document.removeEventListener(\"keydown\", key, true);\n    };\n  }, [ref, active]);\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-float.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-float.ts",
+      "content": "import { useLayoutEffect, type RefObject } from \"react\";\n\ninterface FloatOptions {\n  /** Bord de l'ancre sur lequel le panneau s'aligne, dans le sens de lecture. */\n  align?: \"start\" | \"end\";\n  /** Le panneau prend la largeur de l'ancre. */\n  fit?: boolean;\n  /** Côté préféré. L'autre sert quand la place y manque. */\n  side?: \"bottom\" | \"top\";\n  /** Écart avec l'ancre, en pixels. */\n  gap?: number;\n}\n\n/**\n * Pose un panneau à côté de son ancre, dans la couche du dessus du navigateur : ni un parent qui coupe ce qui dépasse,\n * ni une fenêtre ouverte ne le cachent. Il change de côté s'il manque de place (`data-side`).\n * Le panneau porte `popover=\"manual\"`. Sans cet attribut, il reste dans son parent et rien n'est calculé.\n */\nexport function useFloat(anchorRef: RefObject<HTMLElement | null>, panelRef: RefObject<HTMLElement | null>, open: boolean, { align = \"start\", fit = false, side = \"bottom\", gap = 6 }: FloatOptions = {}) {\n  useLayoutEffect(() => {\n    const el = panelRef.current;\n    const from = anchorRef.current;\n    if (!open || !el || !from || !el.popover) return;\n    el.showPopover();\n    const place = () => {\n      const a = from.getBoundingClientRect();\n      const wide = document.documentElement.clientWidth;\n      if (fit) el.style.width = `${a.width}px`;\n      const below = window.innerHeight - a.bottom - gap - 8;\n      const above = a.top - gap - 8;\n      const tall = el.offsetHeight;\n      const up = side === \"top\" ? tall <= above || above > below : tall > below && above > below;\n      const atRight = (align === \"end\") !== (getComputedStyle(from).direction === \"rtl\");\n      el.dataset.side = up ? \"top\" : \"bottom\";\n      el.style.left = `${Math.max(8, Math.min(wide - el.offsetWidth - 8, atRight ? a.right - el.offsetWidth : a.left))}px`;\n      el.style.top = `${up ? a.top - gap - tall : a.bottom + gap}px`;\n    };\n    place();\n    // La page peut défiler sous un panneau ouvert, et une liste filtrée change de hauteur.\n    const observer = new ResizeObserver(place);\n    observer.observe(el);\n    observer.observe(from);\n    window.addEventListener(\"scroll\", place, { capture: true, passive: true });\n    window.addEventListener(\"resize\", place);\n    return () => {\n      observer.disconnect();\n      window.removeEventListener(\"scroll\", place, { capture: true });\n      window.removeEventListener(\"resize\", place);\n      if (el.matches(\":popover-open\")) el.hidePopover();\n    };\n  }, [anchorRef, panelRef, open, align, fit, side, gap]);\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/keys.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/keys.ts",
+      "content": "/**\n * Vrai pendant une composition (japonais, chinois, accent mort) : Entrée y choisit un caractère, elle ne valide rien.\n * Safari ne le signale que par le code 229.\n */\nexport const composing = (event: { nativeEvent: { isComposing: boolean; keyCode: number } }) => event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229;\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-quick": "150ms",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-ease-move": "cubic-bezier(0.6, 0.04, 0.18, 1)",
+        "--sr-shift-1": "4px",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-float": "0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -16px rgb(0 0 0 / 0.9)"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms",
+          "--sr-dur-base": "100ms",
+          "--sr-ease-move": "linear",
+          "--sr-shift-1": "0px"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms",
+        "--sr-dur-base": "100ms",
+        "--sr-ease-move": "linear",
+        "--sr-shift-1": "0px"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Remplir un champ",
+    "file": "packages/ui/interactions/combo-box.tsx",
+    "export": "ComboBox",
+    "line": "On tape trois lettres, on ne déroule pas",
+    "when": "Choisir une valeur parmi une dizaine ou plus : un client, un pays, une catégorie.",
+    "avoid": "Moins de six options : les montrer toutes. Plusieurs valeurs : Smart Tag Token Input.",
+    "weight": {
+      "first": 3
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "options",
+        "type": "readonly ComboOption[]",
+        "required": true,
+        "description": "Tout ce que l'on peut choisir. Le champ filtre à la frappe."
+      },
+      {
+        "name": "value",
+        "type": "string | null",
+        "required": true,
+        "description": "La valeur choisie, ou `null`."
+      },
+      {
+        "name": "onChange",
+        "type": "(value: string | null) => void",
+        "required": true,
+        "description": "Appelé avec la valeur choisie, ou `null` quand le champ est vidé."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Nom du champ, visible."
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "description": "Texte montré tant que rien n'est saisi."
+      },
+      {
+        "name": "onCreate",
+        "type": "(text: string) => void",
+        "required": false,
+        "description": "Propose d'ajouter ce qui a été tapé quand rien ne correspond."
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "description": "Identifiant du champ de saisie."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "Nom du champ dans un formulaire : la valeur choisie part avec lui."
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "required": false,
+        "description": "Un formulaire ne part pas tant que rien n'est saisi."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": "Visible, mais sans effet."
+      },
+      {
+        "name": "defaultOpen",
+        "type": "boolean",
+        "required": false,
+        "description": "Ouverte au départ."
+      },
+      {
+        "name": "defaultQuery",
+        "type": "string",
+        "required": false,
+        "description": "Texte tapé au départ."
+      },
+      {
+        "name": "contained",
+        "type": "boolean",
+        "required": false,
+        "description": "La liste reste dans son parent, au lieu de passer au-dessus de tout."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "ComboOption",
+        "code": "interface ComboOption {\n  value: string;\n  label: string;\n  /** Ce qui distingue deux noms proches. */\n  hint?: string;\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  placeholder: \"Choisir\",\n  open: \"Ouvrir la liste\",\n  close: \"Fermer la liste\",\n  create: (text: string) => `Ajouter «\\u00a0${text}\\u00a0»`,\n  empty: (text: string) => (text ? `Rien ne correspond à «\\u00a0${text}\\u00a0».` : \"La liste est vide.\"),\n  results: (count: number) => (count > 1 ? `${count} résultats` : `${count} résultat`),\n};"
+      }
+    ],
+    "usage": "<ComboBox label=\"Client\" options={customers} value={customer} onChange={setCustomer} />",
+    "prompt": "Ajoute ComboBox (Sillage Research) à ce projet React 19 et Tailwind v4. Une liste où l'on tape au lieu de dérouler. Le début d'un mot suffit, avec ou sans accents.\nFichier : packages/ui/interactions/combo-box.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/combo-box\nImport : import { ComboBox } from \"@/components/sillage/interactions/combo-box\"\nProps : options: readonly ComboOption[]; value: string | null; onChange: (value: string | null) => void; label: string; placeholder?: string; onCreate?: (text: string) => void; id?: string; name?: string; required?: boolean; disabled?: boolean; defaultOpen?: boolean; defaultQuery?: string; contained?: boolean; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Choisir une valeur parmi une dizaine ou plus : un client, un pays, une catégorie.\nÀ éviter : Moins de six options : les montrer toutes. Plusieurs valeurs : Smart Tag Token Input.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- ceux d'origine"
+  }
+}

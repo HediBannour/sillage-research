@@ -1,0 +1,41 @@
+{
+  "title": "Volute",
+  "line": "Une coquille à faire tourner sous la lampe",
+  "summary": "Page d’accueil d’un atelier de 3D pour le web. Une grande volute de nacre tourne en plein cadre ; on la prend, on change sa matière, sa lampe et sa forme, et l’irisation se recalcule.",
+  "group": "design",
+  "rank": 4,
+  "hero": "shader",
+  "moods": [
+    "light",
+    "futuristic"
+  ],
+  "inspired": {
+    "name": "Spline",
+    "href": "https://spline.design"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "La scène fait le titre",
+      "text": "Spline encadre le mot « 3D » comme un objet sélectionné, puis montre son éditeur aussitôt. Ici, l’objet remplit l’écran et se prend dès la première seconde."
+    },
+    {
+      "part": "demo",
+      "title": "Peu de commandes, de vrais effets",
+      "text": "Sa page suit une même scène du modèle à la mise en ligne. Ici, forme, matière, lumière et croissance agissent sur la même volute, sans rien recharger."
+    },
+    {
+      "part": "extra",
+      "title": "Expliquer d’où vient la beauté",
+      "text": "La référence promet tout le nécessaire pour la 3D. Cette page préfère montrer la physique : l’épaisseur d’un film de savon, et la couleur qu’elle donne."
+    }
+  ],
+  "mood": "Un matin d’atelier, vert d’eau et reflets de coquillage. Rien de noir, rien de fluo.",
+  "motion": "La volute se balance très lentement et suit la main. La bulle, plus bas, ne change que si l’on règle son épaisseur.",
+  "niche": "Création de scènes 3D pour le web",
+  "uses": [
+    "Un outil de 3D ou de rendu",
+    "Un bijoutier, un parfumeur, un verrier",
+    "Une page dont l’objet doit se tourner"
+  ]
+}

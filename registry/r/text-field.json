@@ -1,0 +1,233 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "text-field",
+  "type": "registry:component",
+  "title": "Text Field",
+  "description": "Un champ de saisie. L'erreur attend que l'on ait fini, dit ce qui manque, et s'en va dès que c'est corrigé.",
+  "categories": [
+    "interactions",
+    "formulaire",
+    "clavier",
+    "texte"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/text-field.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/text-field.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useId, useRef, useState, type ComponentProps, type FormEvent, type PointerEvent, type ReactNode } from \"react\";\n\ntype Field = HTMLInputElement | HTMLTextAreaElement;\n\nexport interface TextFieldProps extends Omit<ComponentProps<\"div\">, \"autoFocus\" | \"children\" | \"id\" | \"inputMode\" | \"onChange\"> {\n  /** Nom du champ, toujours visible. */\n  label: string;\n  /** Le texte saisi. */\n  value: string;\n  /** Appelé à chaque frappe. */\n  onChange: (value: string) => void;\n  /**\n   * Nature de la saisie. Elle choisit le clavier du téléphone ; `password` ajoute le bouton qui montre.\n   * @default \"text\"\n   */\n  type?: \"text\" | \"email\" | \"password\" | \"url\" | \"tel\" | \"search\";\n  /**\n   * Plus d'une : la hauteur de départ d'un texte long. Le champ grandit avec lui.\n   * @default 1\n   */\n  lines?: number;\n  /** L'aide, sous le champ. Une erreur prend sa place : rien ne saute. */\n  hint?: ReactNode;\n  /** Ce qui manque à cette valeur, ou `null`. Dit une fois la saisie quittée, retiré dès que c'est corrigé. */\n  check?: (value: string) => string | null;\n  /** Le refus du serveur. La première frappe l'efface. */\n  error?: string | null;\n  /** Une correction à proposer une fois la saisie quittée, ou `null`. `nearMail` repère une adresse mal tapée. */\n  suggest?: (value: string) => string | null;\n  /** Caractères acceptés. Au-delà, rien n'est coupé : le champ le dit. */\n  max?: number;\n  /** Texte fixe avant la saisie, « https:// ». Collé avec la valeur, il n'est pas doublé. */\n  before?: string;\n  /** Texte fixe après la saisie, « € ». */\n  after?: string;\n  /** Écrit « facultatif » à côté du nom. */\n  optional?: boolean;\n  placeholder?: string;\n  autoComplete?: string;\n  /** Clavier du téléphone, quand `type` ne suffit pas. */\n  inputMode?: ComponentProps<\"input\">[\"inputMode\"];\n  autoFocus?: boolean;\n  /** Identifiant du champ. */\n  id?: string;\n  /** Nom du champ dans un formulaire. */\n  name?: string;\n  required?: boolean;\n  disabled?: boolean;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  optional: \"facultatif\",\n  missing: \"À remplir.\",\n  tooLong: (max: number) => `${max} caractères au plus. Rien n’a été coupé.`,\n  meant: (text: string) => `Vouliez-vous dire ${text}\\u00a0?`,\n  show: \"Voir\",\n  hide: \"Masquer\",\n  caps: \"Les majuscules sont verrouillées.\",\n};\n\nconst MAILS = [\"gmail.com\", \"outlook.com\", \"outlook.fr\", \"hotmail.com\", \"hotmail.fr\", \"yahoo.com\", \"yahoo.fr\", \"icloud.com\", \"orange.fr\", \"wanadoo.fr\", \"laposte.net\", \"free.fr\", \"live.fr\", \"proton.me\"];\n\n/** Nombre de fautes de frappe entre deux mots : lettre en trop, oubliée, changée, ou deux lettres inversées. */\nfunction slips(a: string, b: string): number {\n  let older: number[] = [];\n  let old = Array.from({ length: b.length + 1 }, (_, i) => i);\n  for (let i = 1; i <= a.length; i++) {\n    const row = [i];\n    for (let j = 1; j <= b.length; j++) {\n      const swapped = i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1] ? (older[j - 2] ?? 99) + 1 : 99;\n      row[j] = Math.min((old[j] ?? 99) + 1, (row[j - 1] ?? 99) + 1, (old[j - 1] ?? 99) + (a[i - 1] === b[j - 1] ? 0 : 1), swapped);\n    }\n    [older, old] = [old, row];\n  }\n  return old[b.length] ?? 99;\n}\n/** « lea@gmial.com » : « lea@gmail.com ». `null` si le domaine est connu, ou ne ressemble à aucun de ceux qui le sont. */\nexport function nearMail(value: string, domains: readonly string[] = MAILS): string | null {\n  const at = value.lastIndexOf(\"@\");\n  const given = value.slice(at + 1).trim().toLowerCase();\n  if (at < 1 || given === \"\" || domains.includes(given)) return null;\n  // gmail n'existe qu'en .com : « gmail.fr » est une faute, alors que « yahoo.it » n'en est pas une.\n  const [near] = given.startsWith(\"gmail.\") ? [\"gmail.com\"] : domains.filter((d) => slips(given, d) <= (d.length > 8 ? 2 : 1)).sort((a, b) => slips(given, a) - slips(given, b));\n  return near ? value.slice(0, at + 1) + near : null;\n}\n\nconst count = (text: string) => [...text].length;\n\n/** Un champ de saisie. L'erreur attend que l'on ait fini, dit ce qui manque, et s'en va dès que c'est corrigé. */\nexport function TextField({ label, value, onChange, type = \"text\", lines = 1, hint, check, error = null, suggest, max, before = \"\", after = \"\", optional = false, placeholder, autoComplete, inputMode, autoFocus = false, id, name, required = false, disabled = false, labels, className = \"\", ...rest }: TextFieldProps) {\n  const words = { ...LABELS, ...labels };\n  const own = useId();\n  const field = useRef<Field>(null);\n  /** La saisie a été quittée : elle peut être jugée. Une valeur déjà là au départ l'est tout de suite. */\n  const [judged, setJudged] = useState(value !== \"\");\n  /** Ce que le navigateur reproche à une valeur, dans sa langue. */\n  const [native, setNative] = useState({ of: \"\", text: \"\" });\n  const [server, setServer] = useState({ error, gone: false });\n  if (server.error !== error) setServer({ error, gone: false });\n  const [visible, setVisible] = useState(false);\n  const [caps, setCaps] = useState(false);\n\n  const size = count(value);\n  const over = max !== undefined && size > max;\n  // Un champ facultatif laissé vide n'est jamais en faute.\n  const faultOf = (text: string) => (text === \"\" ? null : max !== undefined && count(text) > max ? words.tooLong(max) : (check?.(text) ?? null));\n  const fault = faultOf(value);\n  const problem = (server.gone ? null : error) ?? (over ? fault : null) ?? (judged ? (fault ?? (native.of === value && native.text ? native.text : null)) : null);\n  const idea = judged && !problem && value !== \"\" ? (suggest?.(value) ?? null) : null;\n\n  // Le formulaire qui contient le champ ne part pas tant qu'il est en faute.\n  useEffect(() => field.current?.setCustomValidity(fault ?? \"\"), [fault]);\n  // Un mot de passe repart caché : c'est à cette condition que le navigateur propose de le retenir.\n  useEffect(() => {\n    const form = field.current?.form;\n    if (!visible || !form) return;\n    const cover = () => setVisible(false);\n    form.addEventListener(\"submit\", cover);\n    return () => form.removeEventListener(\"submit\", cover);\n  }, [visible]);\n\n  const read = (el: Field, text: string) => {\n    el.setCustomValidity(faultOf(text) ?? \"\");\n    setNative({ of: text, text: el.validity.valueMissing ? words.missing : el.validationMessage });\n    return el.validity.valid;\n  };\n  const change = (el: Field) => {\n    let next = el.value;\n    if (before && next.startsWith(before)) next = next.slice(before.length);\n    if (after && next.endsWith(after)) next = next.slice(0, -after.length).trimEnd();\n    if (error) setServer({ error, gone: true });\n    // Corrigé : le reproche s'en va. Le suivant attendra que l'on ait de nouveau fini.\n    if (read(el, next)) setJudged(false);\n    onChange(next);\n  };\n  const refused = (event: FormEvent<Field>) => {\n    const el = event.currentTarget;\n    // Le reproche s'écrit sous le champ. La bulle du navigateur, elle, disparaît toute seule.\n    event.preventDefault();\n    read(el, value);\n    setJudged(true);\n    const first = [...(el.form?.elements ?? [])].find((e) => e.matches(\"input, textarea, select\") && !(e as Field).validity.valid);\n    if (first === el) el.focus();\n  };\n\n  const shared = {\n    id: id ?? own,\n    name,\n    value,\n    placeholder,\n    autoComplete,\n    inputMode,\n    autoFocus,\n    required,\n    disabled,\n    \"data-field\": \"\",\n    \"aria-invalid\": problem ? true : undefined,\n    \"aria-describedby\": [before && `${own}-before`, after && `${own}-after`, `${own}-help`].filter(Boolean).join(\" \"),\n    onInvalid: refused,\n    onBlur: (e: { currentTarget: Field }) => {\n      setCaps(false);\n      if (value === \"\") return;\n      read(e.currentTarget, value);\n      setJudged(true);\n    },\n  };\n  const look = \"min-w-0 flex-1 bg-transparent px-3 text-start outline-none placeholder:text-(--sr-ink-3) pointer-coarse:text-(length:--sr-text-base)/[1.55]\";\n  const plain = (type === \"text\" || type === \"search\") && ![\"url\", \"email\", \"tel\"].includes(inputMode ?? \"\");\n  return (\n    <div {...rest} className={`[:where(&)]:w-full text-(length:--sr-text-sm)/[1.45] text-(--sr-ink) ${disabled ? \"opacity-50\" : \"\"} ${className}`}>\n      <div className=\"mb-2 flex items-baseline justify-between gap-4\">\n        <label htmlFor={id ?? own} className=\"font-medium\">{label}</label>\n        {optional && <span className=\"text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-2)\">{words.optional}</span>}\n      </div>\n      <div\n        // Une adresse, un numéro ou un mot de passe s'écrivent de gauche à droite dans toutes les langues.\n        dir={plain ? undefined : \"ltr\"}\n        onPointerDown={(e: PointerEvent) => {\n          if (!(e.target instanceof HTMLSpanElement)) return;\n          e.preventDefault();\n          field.current?.focus();\n        }}\n        className={`flex cursor-text items-stretch rounded-(--sr-radius-control) border bg-(--sr-card) has-[[data-field]:focus-visible]:outline-2 has-[[data-field]:focus-visible]:outline-offset-2 has-[[data-field]:focus-visible]:outline-(--sr-mark) ${problem ? \"border-(--sr-bad)\" : \"border-(--sr-edge)\"}`}\n      >\n        {before && <span id={`${own}-before`} className=\"-me-2.5 flex items-center ps-3 text-(--sr-ink-2) select-none\">{before}</span>}\n        {lines > 1 ? (\n          <textarea {...shared} ref={(el) => void (field.current = el)} rows={lines} onChange={(e) => change(e.currentTarget)} className={`${look} field-sizing-content max-h-80 resize-none py-2.5 leading-5`} style={{ minHeight: `calc(${lines}lh + 1.25rem)` }} />\n        ) : (\n          <input\n            {...shared}\n            ref={(el) => void (field.current = el)}\n            type={type === \"password\" && visible ? \"text\" : type}\n            {...(plain ? {} : { autoCapitalize: \"none\", autoCorrect: \"off\", spellCheck: false })}\n            onChange={(e) => change(e.currentTarget)}\n            onKeyUp={(e) => type === \"password\" && setCaps(e.getModifierState(\"CapsLock\"))}\n            className={`${look} h-11 ${plain ? \"\" : \"rtl:text-right\"}`}\n          />\n        )}\n        {after && <span id={`${own}-after`} className=\"-ms-2.5 flex items-center pe-3 text-(--sr-ink-2) select-none\">{after}</span>}\n        {type === \"password\" && (\n          <button\n            type=\"button\"\n            disabled={disabled}\n            aria-label={`${visible ? words.hide : words.show}\\u00a0: ${label}`}\n            // Le curseur reste où il était dans le mot de passe.\n            onPointerDown={(e) => e.preventDefault()}\n            onClick={() => {\n              const el = field.current;\n              const [from, to] = [el?.selectionStart ?? 0, el?.selectionEnd ?? 0];\n              setVisible(!visible);\n              if (el && document.activeElement === el) requestAnimationFrame(() => el.setSelectionRange(from, to));\n            }}\n            className=\"m-1 min-w-20 cursor-pointer rounded-[calc(var(--sr-radius-control)-3px)] px-3 text-(length:--sr-text-xs)/[1.4] font-medium text-(--sr-ink-2) outline-(--sr-mark) hover:bg-(--sr-lift) hover:text-(--sr-ink) focus-visible:outline-2\"\n          >\n            {visible ? words.hide : words.show}\n          </button>\n        )}\n      </div>\n      <div className=\"mt-1.5 flex min-h-5 gap-4 text-(length:--sr-text-xs)/[1.4] leading-5 text-(--sr-ink-2)\">\n        <div id={`${own}-help`} className=\"min-w-0 flex-1\">\n          <span aria-live=\"polite\">\n            {problem ? (\n              <span className=\"text-(--sr-bad)\">{problem}</span>\n            ) : idea ? (\n              <button\n                type=\"button\"\n                onClick={() => {\n                  onChange(idea);\n                  setJudged(false);\n                  field.current?.focus();\n                }}\n                className=\"-my-2.5 rounded-(--sr-radius-inner) py-2.5 text-start text-(--sr-ink) underline decoration-(--sr-edge) underline-offset-4 outline-(--sr-mark) -outline-offset-2 hover:decoration-current focus-visible:outline-2\"\n              >\n                {words.meant(idea)}\n              </button>\n            ) : (\n              caps && words.caps\n            )}\n          </span>\n          {!problem && !idea && !caps && hint}\n        </div>\n        {max !== undefined && size >= max * 0.8 && <bdi className={`shrink-0 tabular-nums ${over ? \"font-medium text-(--sr-bad)\" : \"\"}`}>{size} / {max}</bdi>}\n      </div>\n    </div>\n  );\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-radius-inner": "4px",
+        "--sr-radius-control": "8px",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-bad": "#b32d16"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-card": "#f2f2f4",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-bad": "#b32d16"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-card": "#111114",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-bad": "#ff8a70"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Remplir un champ",
+    "file": "packages/ui/interactions/text-field.tsx",
+    "export": "TextField",
+    "line": "L'erreur attend que vous ayez fini",
+    "when": "Une adresse mail, un mot de passe, un prix, un message : tout ce qui se tape au clavier.",
+    "avoid": "Une valeur à prendre dans une liste : Combo Box. Un code reçu par SMS : OTP Input. Un nombre que l'on ajuste : Number Stepper.",
+    "weight": {
+      "first": 2.2
+    },
+    "needs": [
+      {
+        "what": "Champ qui grandit avec le texte",
+        "since": "Chrome et Edge 123, Firefox 152, Safari 26.2",
+        "without": "Il garde sa hauteur et défile."
+      }
+    ],
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Nom du champ, toujours visible."
+      },
+      {
+        "name": "value",
+        "type": "string",
+        "required": true,
+        "description": "Le texte saisi."
+      },
+      {
+        "name": "onChange",
+        "type": "(value: string) => void",
+        "required": true,
+        "description": "Appelé à chaque frappe."
+      },
+      {
+        "name": "type",
+        "type": "\"text\" | \"email\" | \"password\" | \"url\" | \"tel\" | \"search\"",
+        "required": false,
+        "default": "\"text\"",
+        "description": "Nature de la saisie. Elle choisit le clavier du téléphone ; `password` ajoute le bouton qui montre."
+      },
+      {
+        "name": "lines",
+        "type": "number",
+        "required": false,
+        "default": "1",
+        "description": "Plus d'une : la hauteur de départ d'un texte long. Le champ grandit avec lui."
+      },
+      {
+        "name": "hint",
+        "type": "ReactNode",
+        "required": false,
+        "description": "L'aide, sous le champ. Une erreur prend sa place : rien ne saute."
+      },
+      {
+        "name": "check",
+        "type": "(value: string) => string | null",
+        "required": false,
+        "description": "Ce qui manque à cette valeur, ou `null`. Dit une fois la saisie quittée, retiré dès que c'est corrigé."
+      },
+      {
+        "name": "error",
+        "type": "string | null",
+        "required": false,
+        "description": "Le refus du serveur. La première frappe l'efface."
+      },
+      {
+        "name": "suggest",
+        "type": "(value: string) => string | null",
+        "required": false,
+        "description": "Une correction à proposer une fois la saisie quittée, ou `null`. `nearMail` repère une adresse mal tapée."
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "required": false,
+        "description": "Caractères acceptés. Au-delà, rien n'est coupé : le champ le dit."
+      },
+      {
+        "name": "before",
+        "type": "string",
+        "required": false,
+        "description": "Texte fixe avant la saisie, « https:// ». Collé avec la valeur, il n'est pas doublé."
+      },
+      {
+        "name": "after",
+        "type": "string",
+        "required": false,
+        "description": "Texte fixe après la saisie, « € »."
+      },
+      {
+        "name": "optional",
+        "type": "boolean",
+        "required": false,
+        "description": "Écrit « facultatif » à côté du nom."
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "required": false,
+        "description": "Texte montré tant que rien n'est saisi."
+      },
+      {
+        "name": "autoComplete",
+        "type": "string",
+        "required": false,
+        "description": "Ce que le navigateur peut proposer, comme pour un champ natif."
+      },
+      {
+        "name": "inputMode",
+        "type": "ComponentProps<\"input\">[\"inputMode\"]",
+        "required": false,
+        "description": "Clavier du téléphone, quand `type` ne suffit pas."
+      },
+      {
+        "name": "autoFocus",
+        "type": "boolean",
+        "required": false,
+        "description": "Prend le focus à l'arrivée."
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "required": false,
+        "description": "Identifiant du champ."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "Nom du champ dans un formulaire."
+      },
+      {
+        "name": "required",
+        "type": "boolean",
+        "required": false,
+        "description": "Un formulaire ne part pas tant que rien n'est saisi."
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "required": false,
+        "description": "Visible, mais sans effet."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  optional: \"facultatif\",\n  missing: \"À remplir.\",\n  tooLong: (max: number) => `${max} caractères au plus. Rien n’a été coupé.`,\n  meant: (text: string) => `Vouliez-vous dire ${text}\\u00a0?`,\n  show: \"Voir\",\n  hide: \"Masquer\",\n  caps: \"Les majuscules sont verrouillées.\",\n};"
+      }
+    ],
+    "usage": "<TextField label=\"Adresse mail\" type=\"email\" value={mail} onChange={setMail} suggest={nearMail} />",
+    "prompt": "Ajoute TextField (Sillage Research) à ce projet React 19 et Tailwind v4. Un champ de saisie. L'erreur attend que l'on ait fini, dit ce qui manque, et s'en va dès que c'est corrigé.\nFichier : packages/ui/interactions/text-field.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/text-field\nImport : import { TextField } from \"@/components/sillage/interactions/text-field\"\nProps : label: string; value: string; onChange: (value: string) => void; type?: \"text\" | \"email\" | \"password\" | \"url\" | \"tel\" | \"search\"; lines?: number; hint?: ReactNode; check?: (value: string) => string | null; error?: string | null; suggest?: (value: string) => string | null; max?: number; before?: string; after?: string; optional?: boolean; placeholder?: string; autoComplete?: string; inputMode?: ComponentProps<\"input\">[\"inputMode\"]; autoFocus?: boolean; id?: string; name?: string; required?: boolean; disabled?: boolean; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : Une adresse mail, un mot de passe, un prix, un message : tout ce qui se tape au clavier.\nÀ éviter : Une valeur à prendre dans une liste : Combo Box. Un code reçu par SMS : OTP Input. Un nombre que l'on ajuste : Number Stepper.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- type : \"text\"\n- lines : 1"
+  }
+}

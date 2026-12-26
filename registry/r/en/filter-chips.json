@@ -1,0 +1,160 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "filter-chips",
+  "type": "registry:component",
+  "title": "Magnetic Filter Chips",
+  "description": "Filters that gather at the front when you turn them on, and lean slightly toward the pointer.",
+  "categories": [
+    "interactions",
+    "formulaire",
+    "pointeur",
+    "liste"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/filter-chips.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/filter-chips.tsx",
+      "content": "\"use client\";\n\nimport { useImperativeHandle, useLayoutEffect, useRef, type ComponentProps, type PointerEvent, type ReactNode } from \"react\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\n\nexport interface FilterChip {\n  id: string;\n  label: string;\n  /** Results this filter would leave. */\n  count?: number;\n  icon?: ReactNode;\n}\n\nexport interface FilterChipsProps extends Omit<ComponentProps<\"div\">, \"aria-label\" | \"children\" | \"onChange\" | \"role\"> {\n  /** The filters, with the number of results each one would leave. */\n  options: readonly FilterChip[];\n  /** Identifiers of the active filters. */\n  value: readonly string[];\n  /** Called with the active filters after the gesture. */\n  onChange: (value: string[]) => void;\n  /** What is being filtered, for screen readers. */\n  label: string;\n  /**\n   * Pull toward the pointer, in pixels. 0 to turn it off.\n   * @default 4\n   */\n  pull?: number;\n  /**\n   * Puts the active filters first.\n   * @default true\n   */\n  gather?: boolean;\n  /** Name of the field in a form. Each active filter leaves under this name. */\n  name?: string;\n  /** Interface texts. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = { clear: \"Clear all\" };\n\n/** Filters that gather at the front when activated, and lean toward the pointer. */\nexport function FilterChips({ options, value, onChange, label, pull = 4, gather = true, name, labels, className = \"\", ref, ...rest }: FilterChipsProps) {\n  const words = { ...LABELS, ...labels };\n  const root = useRef<HTMLDivElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLDivElement, []);\n  const places = useRef(new Map<string, { x: number; y: number }>());\n  const reduced = useReducedMotion(root);\n  const on = (id: string) => value.includes(id);\n  const sorted = gather ? [...options.filter((o) => on(o.id)), ...options.filter((o) => !on(o.id))] : options;\n\n  // A chip that changes rank slides to its new place, instead of appearing there.\n  useLayoutEffect(() => {\n    const base = root.current?.getBoundingClientRect();\n    if (!base) return;\n    for (const el of root.current?.querySelectorAll<HTMLElement>(\"[data-chip]\") ?? []) {\n      const key = el.dataset.chip ?? \"\";\n      const now = { x: el.offsetLeft, y: el.offsetTop };\n      const old = places.current.get(key);\n      if (old && !reduced && (old.x !== now.x || old.y !== now.y))\n        el.animate({ transform: [`translate(${old.x - now.x}px, ${old.y - now.y}px)`, \"none\"] }, { duration: 320, easing: \"cubic-bezier(0.16, 0.84, 0.32, 1)\" });\n      places.current.set(key, now);\n    }\n  }, [value, options, gather, reduced]);\n\n  const lean = (e: PointerEvent<HTMLElement>) => {\n    if (reduced || pull === 0 || e.pointerType !== \"mouse\") return;\n    const box = e.currentTarget.getBoundingClientRect();\n    e.currentTarget.style.translate = `${(((e.clientX - box.left) / box.width - 0.5) * 2 * pull).toFixed(1)}px ${(((e.clientY - box.top) / box.height - 0.5) * 2 * pull).toFixed(1)}px`;\n  };\n  const straighten = (e: PointerEvent<HTMLElement>) => (e.currentTarget.style.translate = \"\");\n  const clear = () => {\n    // The button disappears with the last filter: focus moves to the first chip, it is not lost.\n    root.current?.querySelector<HTMLElement>(\"[data-chip]\")?.focus();\n    onChange([]);\n  };\n\n  return (\n    <div {...rest} ref={root} role=\"group\" aria-label={label} className={`[:where(&)]:relative flex flex-wrap items-center gap-2 ${className}`}>\n      {sorted.map((o) => (\n        <button\n          key={o.id}\n          type=\"button\"\n          data-chip={o.id}\n          aria-pressed={on(o.id)}\n          onClick={() => onChange(on(o.id) ? value.filter((v) => v !== o.id) : [...value, o.id])}\n          onPointerMove={lean}\n          onPointerLeave={straighten}\n          className=\"flex min-h-9 items-center gap-2 rounded-full border border-(--sr-rule-strong) px-3.5 text-(length:--sr-text-sm)/[1.45] font-medium whitespace-nowrap text-(--sr-ink-2) outline-(--sr-mark) outline-offset-2 [transition:translate_var(--sr-dur-base)_var(--sr-ease-enter),scale_var(--sr-dur-tap),background-color_var(--sr-dur-quick),color_var(--sr-dur-quick),border-color_var(--sr-dur-quick)] hover:border-(--sr-edge) hover:text-(--sr-ink) focus-visible:outline-2 active:scale-(--sr-press) aria-pressed:border-(--sr-mark) aria-pressed:bg-(--sr-mark) aria-pressed:text-(--sr-on-mark) forced-colors:aria-pressed:bg-[Highlight] forced-colors:aria-pressed:text-[HighlightText]\"\n        >\n          {o.icon}\n          {o.label}\n          {o.count !== undefined && <span className=\"font-normal tabular-nums opacity-70\">{o.count}</span>}\n        </button>\n      ))}\n      {value.length > 0 && (\n        <button type=\"button\" onClick={clear} className=\"min-h-9 rounded-full px-2.5 text-(length:--sr-text-sm)/[1.45] text-(--sr-ink-2) underline decoration-(--sr-rule-strong) underline-offset-4 outline-(--sr-mark) [transition:opacity_var(--sr-dur-base)] hover:text-(--sr-ink) focus-visible:outline-2 starting:opacity-0\">\n          {words.clear}\n        </button>\n      )}\n      {name && value.map((id) => <input key={id} type=\"hidden\" name={name} value={id} />)}\n    </div>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * True if the system asks for less motion, or if the element lives under a\n * `data-motion=\"reduce\"` container. Updates if either one changes.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-text-sm": "0.875rem",
+        "--sr-dur-tap": "90ms",
+        "--sr-dur-quick": "150ms",
+        "--sr-dur-base": "230ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-press": "0.97",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-rule-strong": "rgb(0 0 0 / 0.22)",
+        "--sr-edge": "#87878e",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-rule-strong": "rgb(255 255 255 / 0.18)",
+        "--sr-edge": "#67676e",
+        "--sr-mark": "#f5f5f7",
+        "--sr-on-mark": "#050505"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms",
+          "--sr-dur-base": "100ms",
+          "--sr-press": "1"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms",
+        "--sr-dur-base": "100ms",
+        "--sr-press": "1"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Choosing and adjusting",
+    "file": "packages/ui/interactions/filter-chips.tsx",
+    "export": "FilterChips",
+    "line": "Active filters go first",
+    "when": "Four to twelve filters that add up, above a list or a map.",
+    "avoid": "A single choice: a segmented control better says that only one answer is possible.",
+    "weight": {
+      "first": 1.5
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "options",
+        "type": "readonly FilterChip[]",
+        "required": true,
+        "description": "The filters, with the number of results each one would leave."
+      },
+      {
+        "name": "value",
+        "type": "readonly string[]",
+        "required": true,
+        "description": "Identifiers of the active filters."
+      },
+      {
+        "name": "onChange",
+        "type": "(value: string[]) => void",
+        "required": true,
+        "description": "Called with the active filters after the gesture."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "What is being filtered, for screen readers."
+      },
+      {
+        "name": "pull",
+        "type": "number",
+        "required": false,
+        "default": "4",
+        "description": "Pull toward the pointer, in pixels. 0 to turn it off."
+      },
+      {
+        "name": "gather",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Puts the active filters first."
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "required": false,
+        "description": "Name of the field in a form. Each active filter leaves under this name."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Interface texts."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "FilterChip",
+        "code": "interface FilterChip {\n  id: string;\n  label: string;\n  /** Results this filter would leave. */\n  count?: number;\n  icon?: ReactNode;\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = { clear: \"Clear all\" };"
+      }
+    ],
+    "usage": "<FilterChips label=\"Filter the workshops\" options={options} value={filters} onChange={setFilters} />",
+    "prompt": "Add FilterChips (Sillage Research) to this React 19 and Tailwind v4 project. Filters that gather at the front when you turn them on, and lean slightly toward the pointer.\nFile: packages/ui/interactions/filter-chips.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/filter-chips\nImport: import { FilterChips } from \"@/components/sillage/interactions/filter-chips\"\nProps: options: readonly FilterChip[]; value: readonly string[]; onChange: (value: string[]) => void; label: string; pull?: number; gather?: boolean; name?: string; labels?: Partial<typeof LABELS>; className?: string\nChosen settings:\n{{reglages}}\nUse it when: Four to twelve filters that add up, above a list or a map.\nAvoid it when: A single choice: a segmented control better says that only one answer is possible.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- pull: 4\n- gather: true"
+  }
+}

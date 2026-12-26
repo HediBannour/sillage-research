@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "context-budget-plan",
+  "type": "registry:item",
+  "title": "The context budget",
+  "description": "Decides what an agent must have in mind, in what order and at what moment, with a budget in tokens, documents loaded on demand and notes to resume from, instead of giving it everything. Use when an agent forgets its instructions, costs a lot, slows down at the end of a task or quotes old files. Do not use to choose a model or to write the definition of a tool.",
+  "categories": [
+    "skills",
+    "dev"
+  ],
+  "files": [
+    {
+      "path": "en/skills/context-budget-plan/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/context-budget-plan/SKILL.md",
+      "content": "---\nname: context-budget-plan\ndescription: Decides what an agent must have in mind, in what order and at what moment, with a budget in tokens, documents loaded on demand and notes to resume from, instead of giving it everything. Use when an agent forgets its instructions, costs a lot, slows down at the end of a task or quotes old files. Do not use to choose a model or to write the definition of a tool.\nmetadata:\n  domain: dev\n  version: \"1.0\"\n  translated-from: \"fr-2d25263def0d\"\n---\n\n# The context budget\n\nAn agent does not read better because it is given more. Each useless document dilutes the instructions and is paid for on every turn. Context is a workbench, not a cupboard.\n\n## When to use it\n\n- “It followed the rules at first, not anymore”, a bill that doubles, answers based on an outdated file.\n\n## When not to use it\n\n- A tool returns unclear errors: `agent-tool-contract`.\n- The task fits in one short exchange.\n\n## Procedure\n\n### 1. Weigh what is in it\n\nRecord the tokens by family, for a turn **at the start** and a turn **at the end**:\n\n| Family | Start | End | What is it for? |\n|---|---|---|---|\n| Instructions | | | |\n| Tool definitions | | | |\n| Attached documents | | | |\n| Tool results | | | |\n| Conversation | | | |\n\nMost often, the tool results take up half and are of no use after two turns.\n\n### 2. Sort by lifespan\n\n- **Always useful**: goal, blocking rules, expected format. Short, at the top, stable.\n- **Useful now**: the current file, the latest error.\n- **Useful once**: a search, a log. Keep its conclusion, not its content.\n- **Perhaps useful**: do not load it. Give the **path** and one line of description.\n\n### 3. Set a budget\n\nExample: instructions 5%, tools 10%, documents 25%, work 45%, reserve 15%. The reserve is there to finish cleanly. Act at 70% full, not at 98%.\n\n### 4. Load on demand\n\nA table of contents of twenty lines replaces twenty documents. The agent opens what it needs, by section. Check that it **does open** it: an index nobody follows is noise.\n\n### 5. Cut tool results at the source\n\nPaginate, filter, return only the useful fields. Keep the end of an error log, not its beginning. Write large results to a file and return only the summary and the path.\n\n### 6. Write the state outside the conversation\n\nA short file, kept up to date: goal, decisions made **and why**, done, left to do, traps found. If the conversation stops, another one picks up by reading this file. Test: could a new person continue?\n\n### 7. Keep the start stable\n\nServices that cache the beginning of the context charge less for what does not change. Instructions and tools first, in the same order, without a date or a counter. What varies comes after.\n\n### 8. Check\n\nDo the same task again before and after. Compare success, tokens, duration. A budget that saves 60% and fails one time in five is a loss.\n\n### 9. Deliver\n\nThe weighing, the budget, the list “always, on demand, never”, the template of the state file, the measurement before and after.\n\n## Examples\n\n### Good: 180,000 tokens turned into 46,000\n\n> Weighing: 96,000 tokens of search results never read again. The search now writes to a file and returns ten lines. The style rules go from 14,000 to 1,800, with a link to the detail. Success: 9 out of 10 before, 9 out of 10 after.\n\nSuccess is measured on both sides.\n\n### Good: picking up without loss\n\n> `STATUS.md`: “Decided: keep the old format until March, because two customers still import it.” The new session does not suggest removing it again.\n\nThe reason saves reopening the debate.\n\n### Counterexample: giving everything just in case\n\n> The forty pages of the internal guide, the whole repository and the complete history are pasted in the first message.\n\nThe agent quotes page 31, which is outdated, and forgets the rule on page 2.\n\n## Limits and failure modes\n\n- Summarizing loses details. Keep the exact values separately: identifiers, figures, quotations.\n- Token counts vary with the model: measure with the one that will be used.\n- A short context does not excuse a vague instruction.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Development",
+    "domain": "dev",
+    "file": "en/skills/context-budget-plan/SKILL.md",
+    "evals": "skills/dev/context-budget-plan/eval.json",
+    "cases": 5,
+    "prompt": "Install the skill “context-budget-plan” (en/skills/context-budget-plan/SKILL.md) in this project's skills folder, then apply it to my request.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/context-budget-plan"
+  }
+}

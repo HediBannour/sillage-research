@@ -1,0 +1,42 @@
+{
+  "title": "Répit",
+  "line": "L’assistance, une personne à la fois",
+  "summary": "Page d’accueil d’une boîte d’assistance au calme. La file est un fil à linge : répondre décroche un linge, le fil remonte, le vent se calme. La lettre se remplit avec le nom, l’objet et le bon accord.",
+  "group": "sales",
+  "rank": 6,
+  "hero": "editorial",
+  "moods": [
+    "light",
+    "editorial",
+    "minimal"
+  ],
+  "inspired": {
+    "name": "Zendesk",
+    "href": "https://www.zendesk.com"
+  },
+  "principles": [
+    {
+      "part": "demo",
+      "title": "Les mots du client dans l’image",
+      "text": "Zendesk pose la bulle d’un client sur la photo d’une personne au casque. Ici, chaque linge est une demande, et ses mots s’ouvrent sous le fil."
+    },
+    {
+      "part": "hero",
+      "title": "Une action dès l’arrivée",
+      "text": "Un champ attend une adresse dans son premier écran. Ici, c’est une vraie demande qui attend, et l’on y répond sans compte ni formulaire."
+    },
+    {
+      "part": "features",
+      "title": "Une seule famille de couleur",
+      "text": "Un vert vif et un vert sombre suffisent à toute sa page. Ici, trois violets font le linge, l’encre et les boutons ; rien ne clignote en rouge."
+    }
+  ],
+  "mood": "Un lilas de fin de journée, un romain léger, beaucoup de ciel. On baisse la voix en arrivant.",
+  "motion": "Le linge se gonfle au rythme d’une respiration, quatorze par minute, puis six quand la file est vide.",
+  "niche": "Assistance aux clients par courriel",
+  "uses": [
+    "Une boîte commune pour une petite équipe",
+    "Un service qui promet une heure de réponse",
+    "Une page qui doit rassurer avant de vendre"
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "title": "Tandem",
+  "line": "Personne ne pédale seul",
+  "summary": "Page d’accueil d’un service qui réunit un indépendant et son client. Ils sont sur le même vélo : chacun pédale à son tour, l’étape se paie quand les deux ont poussé, et l’argent voyage dans la sacoche.",
+  "group": "commerce",
+  "rank": 9,
+  "hero": "product",
+  "moods": [
+    "light"
+  ],
+  "inspired": {
+    "name": "Contra",
+    "href": "https://contra.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "L’ouvrage autour du titre",
+      "text": "Contra plante sa phrase au centre d’un mur de travaux, tous différents. Ici, il n’y a qu’un ouvrage, mais il avance : une route, cinq bornes, et deux personnes qui pédalent sous le titre."
+    },
+    {
+      "part": "demo",
+      "title": "Payé sans commission",
+      "text": "Contra le dit juste sous sa recherche : rien n’est prélevé sur la paie. Ici, la somme est posée dans la sacoche avant le départ et arrive entière ; le forfait du client est affiché à côté."
+    },
+    {
+      "part": "proof",
+      "title": "Deux publics, une seule page",
+      "text": "Contra s’adresse tour à tour aux indépendants et aux entreprises. Ici, ils ne se quittent pas : les preuves vont par paires, et chacun raconte la sienne."
+    }
+  ],
+  "mood": "Un lilas clair, un vélo corail, du soleil sur la route. Le lundi où l’on a trouvé la bonne personne.",
+  "motion": "Les jambes, la chaîne et les roues tournent au juste rapport, et seulement quand quelqu’un pousse. Arrivé, on s’arrête.",
+  "niche": "Travail indépendant et paiement par étapes",
+  "uses": [
+    "Une plateforme de mise en relation",
+    "Un outil de contrat et d’acompte",
+    "Un studio qui travaille avec ses clients"
+  ]
+}

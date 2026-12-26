@@ -1,0 +1,14 @@
+{
+  "title": "Run Budget",
+  "summary": "Ce qu'un agent a le droit de dépenser, ce qu'il a dépensé, et où il finira à ce rythme.",
+  "line": "Dépensé, prévu, permis",
+  "group": "controle",
+  "rank": 50,
+  "tags": ["mesure", "accord", "statut"],
+  "when": "Un agent autonome qui consomme de l'argent, du temps ou des appels.",
+  "avoid": "Un simple quota mensuel : une ligne suffit. Un agent sans limite : la barre n'aurait pas de sens.",
+  "detail": "La prévision est hachurée et peut dépasser la limite : on est prévenu avant l'arrêt, pas au moment où l'agent s'arrête au milieu du travail.",
+  "a11y": "Chaque limite est un instrument de mesure lu en une phrase : dépensé, permis, prévu. Un dépassement est écrit, pas seulement coloré.",
+  "usage": "<RunBudget lines={limits} rule=\"À la limite, l'agent s'arrête et demande.\" onRaise={raise} />",
+  "mini": { "width": 366, "zoom": 0.9 }
+}

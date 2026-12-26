@@ -1,0 +1,82 @@
+/* curtain-slide — a curtain passes and the view has changed behind it. It goes in the direction of the journey. */
+:root {
+  --curtain-slide-duration: var(--sr-dur-scene, 760ms);
+  --curtain-slide-color: color-mix(in oklab, var(--sr-ink, #111) 16%, var(--sr-paper, white)); /* dull: a whole screen must not flash */
+  --curtain-slide-way: 1; /* 1 to go forward, -1 to go back */
+}
+.curtain-slide {
+  display: grid;
+  overflow: clip;
+}
+.curtain-slide > * {
+  grid-area: 1 / 1;
+  position: relative;
+}
+.curtain-slide > :not([data-on]) {
+  visibility: hidden;
+}
+/* data-was: the view being left. Without it, on first display, no curtain. */
+.curtain-slide:has(> [data-was]) > [data-on] {
+  animation: curtain-slide-arrive var(--curtain-slide-duration);
+}
+.curtain-slide > [data-was] {
+  animation: curtain-slide-leave var(--curtain-slide-duration);
+}
+.curtain-slide:has(> [data-was]) > [data-on]::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  visibility: visible;
+  pointer-events: none;
+  background: var(--curtain-slide-color);
+  translate: calc(var(--curtain-slide-way) * 101%) 0;
+  animation: curtain-slide-pass var(--curtain-slide-duration) var(--sr-ease-move, ease-in-out);
+}
+/* The curtain stops for a moment, whole: that is when the view changes. */
+@keyframes curtain-slide-pass {
+  from {
+    translate: calc(var(--curtain-slide-way) * -101%) 0;
+  }
+  46%,
+  54% {
+    translate: 0 0;
+  }
+}
+@keyframes curtain-slide-arrive {
+  from,
+  50% {
+    visibility: hidden;
+  }
+  50.01% {
+    visibility: visible;
+  }
+}
+@keyframes curtain-slide-leave {
+  from,
+  50% {
+    visibility: visible;
+  }
+  50.01% {
+    visibility: hidden;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .curtain-slide > *,
+  .curtain-slide:has(> [data-was]) > [data-on]::after {
+    animation: none !important;
+  }
+}
+[data-motion="reduce"] .curtain-slide > *,
+[data-motion="reduce"] .curtain-slide > [data-on]::after {
+  animation: none !important;
+}
+
+/* Expected HTML:
+
+<div class="curtain-slide" style="--curtain-slide-way: 1">
+  <section data-was>Cart</section>
+  <section data-on>Delivery</section>
+  <section>Payment</section>
+</div>
+*/

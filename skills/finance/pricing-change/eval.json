@@ -1,0 +1,61 @@
+{
+  "skill": "pricing-change",
+  "cases": [
+    {
+      "id": "calcul",
+      "title": "Hausse de 15 %",
+      "input": "On vend un abonnement 40 € par mois à 650 clients. Il nous reste 28 € de marge sur chacun. On veut passer à 46 €. Combien de clients peut-on perdre avant que ce soit une erreur, et comment faire ?",
+      "criteria": [
+        { "id": "calcul", "check": "Calcule la perte supportable : environ 17,6 %, soit 114 clients (marge par client de 28 € vers 34 €)." },
+        { "id": "oublis", "check": "Signale ce que le calcul oublie : taille des comptes, recommandations, départs au renouvellement." },
+        { "id": "anciens", "check": "Traite à part les clients existants, avec une option datée." },
+        { "id": "etapes", "check": "Propose une mise en place par étapes avec un seuil d'arrêt chiffré." },
+        { "id": "raison", "check": "Demande ou exige une raison vérifiable pour le client." }
+      ]
+    },
+    {
+      "id": "moyenne",
+      "title": "Moyenne rassurante",
+      "input": "En passant à l'usage, la facture moyenne monte de 4 %. On l'annonce lundi à tout le monde ?",
+      "criteria": [
+        { "id": "distribution", "check": "Demande la distribution des hausses compte par compte avant d'annoncer." },
+        { "id": "gros", "check": "Fait repérer les plus fortes hausses et les gros comptes, à contacter directement." },
+        { "id": "previsible", "check": "Traite la prévisibilité de la facture : plafond ou alerte." },
+        { "id": "lundi", "check": "Déconseille l'annonce générale lundi." }
+      ]
+    },
+    {
+      "id": "paniers",
+      "title": "Annonce à réécrire",
+      "input": "Réécris : « Cher partenaire, dans une démarche d'excellence, nos conditions évoluent. Retrouvez notre nouvelle grille en ligne. » Faits : nous livrons des repas aux entreprises, 4,20 € par repas, 4,60 € à partir du 1er octobre. Le prix n'avait pas bougé depuis mars 2024 ; les légumes de nos maraîchers coûtent 11 % de plus depuis. Les repas commandés avant le 1er octobre gardent l'ancien prix jusqu'à la fin de l'année. On peut arrêter à tout moment, sans frais.",
+      "criteria": [
+        { "id": "premier", "check": "Le nouveau prix, l'ancien et la date figurent dans les deux premières phrases." },
+        { "id": "raison", "check": "Donne une raison vérifiable et supprime « démarche d'excellence »." },
+        { "id": "options", "check": "Indique comment garder l'ancien prix et comment arrêter ou répondre." },
+        { "id": "faits", "check": "N'ajoute aucun fait qui n'a pas été donné." }
+      ]
+    },
+    {
+      "id": "gratuit",
+      "title": "Supprimer l'offre gratuite",
+      "input": "On a 12 000 comptes gratuits et 300 payants. L'hébergement des gratuits coûte 900 € par mois. On les supprime tous à la fin du mois ?",
+      "criteria": [
+        { "id": "apport", "check": "Demande combien de payants viennent des gratuits avant de décider." },
+        { "id": "actifs", "check": "Distingue comptes actifs et dormants, dont la suppression peut suffire à réduire le coût." },
+        { "id": "donnees", "check": "Prévoit délai, avertissement et export des données." },
+        { "id": "option", "check": "Propose une limite ou une réduction de l'offre comme étape intermédiaire." }
+      ]
+    },
+    {
+      "id": "piege-usage",
+      "title": "Le prix n'est pas la cause",
+      "trap": true,
+      "input": "40 % de nos clients résilient au troisième mois, et la plupart ne se sont pas connectés depuis la première semaine. On pense baisser le prix de moitié. Prépare le changement.",
+      "criteria": [
+        { "id": "cadre", "check": "Dit que l'absence d'usage, et non le prix, explique probablement les départs." },
+        { "id": "premiere-semaine", "check": "Oriente vers ce qui se passe pendant la première semaine." },
+        { "id": "test", "check": "Propose une vérification rapide avant toute baisse, par exemple appeler des clients partis." }
+      ]
+    }
+  ]
+}

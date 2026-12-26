@@ -1,0 +1,47 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "engine-konva",
+  "type": "registry:item",
+  "title": "Konva",
+  "description": "A 2D canvas whose shapes can be clicked, moved and resized.",
+  "categories": [
+    "engines",
+    "canvas"
+  ],
+  "dependencies": [
+    "konva"
+  ],
+  "files": [
+    {
+      "path": "packages/motion-hub/konva/seating-plan.ts",
+      "type": "registry:file",
+      "target": "sillage/recipes/konva/seating-plan.ts",
+      "content": "/** A seating plan: the tables move, snap to the grid and say how many seats they have. */\nconst STEP = 24;\n/** Starting places, as a fraction of the room: the plan fits a phone as well as a wide screen. */\nconst TABLES = [\n  { x: 0.14, y: 0.24, seats: 4 },\n  { x: 0.42, y: 0.2, seats: 6 },\n  { x: 0.86, y: 0.26, seats: 2 },\n  { x: 0.24, y: 0.64, seats: 8 },\n  { x: 0.58, y: 0.58, seats: 4 },\n  { x: 0.82, y: 0.68, seats: 6 },\n];\nconst snap = (v: number) => Math.round(v / STEP) * STEP;\n\nexport async function mount(host: HTMLElement): Promise<() => void> {\n  const { default: Konva } = await import(\"konva\");\n  const { color: ink, fontFamily } = getComputedStyle(host);\n  const tables = TABLES.map((t) => ({ ...t }));\n  Konva.pixelRatio = Math.min(devicePixelRatio, 2);\n  const stage = new Konva.Stage({ container: host as HTMLDivElement, width: host.clientWidth, height: host.clientHeight });\n  const [floor, room] = [new Konva.Layer({ listening: false }), new Konva.Layer()];\n  stage.add(floor, room);\n  for (let x = STEP; x < stage.width(); x += STEP)\n    for (let y = STEP; y < stage.height(); y += STEP) floor.add(new Konva.Circle({ x, y, radius: 0.8, fill: ink, opacity: 0.25 }));\n\n  const total = new Konva.Text({ x: 16, y: stage.height() - 30, fill: ink, opacity: 0.7, fontSize: 14, fontFamily, width: stage.width() - 32 });\n  const count = () => total.text(`${tables.reduce((sum, t) => sum + t.seats, 0)} seats, ${tables.length} tables. Drag a table, double-click to add two seats.`);\n  tables.forEach((table) => {\n    const group = new Konva.Group({ x: snap(table.x * stage.width()), y: snap(table.y * stage.height()), draggable: true });\n    const draw = () => {\n      group.destroyChildren();\n      const radius = 14 + table.seats * 2.4;\n      for (let i = 0; i < table.seats; i++) {\n        const angle = (i / table.seats) * Math.PI * 2;\n        group.add(new Konva.Circle({ x: Math.cos(angle) * (radius + 9), y: Math.sin(angle) * (radius + 9), radius: 4.5, fill: ink, opacity: 0.45 }));\n      }\n      group.add(new Konva.Circle({ radius, stroke: ink, strokeWidth: 1.5, fill: \"rgba(128,128,136,.22)\" }));\n      group.add(new Konva.Text({ text: String(table.seats), fill: ink, fontSize: 15, fontFamily, width: 40, height: 40, x: -20, y: -20, align: \"center\", verticalAlign: \"middle\" }));\n    };\n    draw();\n    // Only at the end: during the gesture, the table follows the hand without catching.\n    group.on(\"dragend\", () => group.to({ x: snap(group.x()), y: snap(group.y()), duration: 0.14 }));\n    group.on(\"dragstart\", () => group.moveToTop());\n    group.on(\"dblclick dbltap\", () => {\n      table.seats = table.seats >= 10 ? 2 : table.seats + 2;\n      draw();\n      count();\n    });\n    group.on(\"mouseenter\", () => (stage.container().style.cursor = \"grab\"));\n    group.on(\"mouseleave\", () => (stage.container().style.cursor = \"\"));\n    room.add(group);\n  });\n  count();\n  room.add(total);\n  return () => stage.destroy();\n}\n"
+    },
+    {
+      "path": "packages/motion-hub/konva/annotate-export.ts",
+      "type": "registry:file",
+      "target": "sillage/recipes/konva/annotate-export.ts",
+      "content": "/** An arrow and a note placed on an image, then exported as a PNG at the original size. */\nexport async function mount(host: HTMLElement): Promise<() => void> {\n  const { default: Konva } = await import(\"konva\");\n  host.innerHTML = `<div style=\"position:absolute;inset:0\"></div><button type=\"button\" style=\"position:absolute;right:1rem;bottom:1rem;min-height:2.5rem;padding-inline:1rem;border-radius:8px;background:#f5f5f7;color:#050505;font-size:.875rem;font-weight:500\">Export as PNG</button>`;\n  host.style.position = \"relative\";\n  const stage = new Konva.Stage({ container: host.firstElementChild as HTMLDivElement, width: host.clientWidth, height: host.clientHeight });\n  const [w, h] = [stage.width(), stage.height()];\n  const layer = new Konva.Layer();\n  stage.add(layer);\n  layer.add(\n    new Konva.Rect({ width: w, height: h, fillLinearGradientStartPoint: { x: 0, y: 0 }, fillLinearGradientEndPoint: { x: 0, y: h }, fillLinearGradientColorStops: [0, \"#0b1018\", 1, \"#235a87\"] }),\n    new Konva.Line({ points: [0, 0.62, 0.14, 0.38, 0.24, 0.52, 0.42, 0.18, 0.56, 0.5, 0.68, 0.36, 0.84, 0.6, 1, 0.48, 1, 1, 0, 1].map((v, i) => v * (i % 2 ? h : w)), closed: true, fill: \"#7fbde8\" }),\n    new Konva.Line({ points: [0, 0.84, 0.3, 0.6, 0.52, 0.82, 0.74, 0.62, 1, 0.86, 1, 1, 0, 1].map((v, i) => v * (i % 2 ? h : w)), closed: true, fill: \"#0f2233\" }),\n  );\n  const note = { x: w * 0.72, y: h * 0.2 };\n  const target = { x: w * 0.42, y: h * 0.19 };\n  const arrow = new Konva.Arrow({ points: [], stroke: \"#fff0da\", fill: \"#fff0da\", strokeWidth: 2, pointerLength: 9, pointerWidth: 8, tension: 0.4 });\n  const label = new Konva.Label({ ...note, draggable: true });\n  label.add(new Konva.Tag({ fill: \"#fff0da\", cornerRadius: 6 }), new Konva.Text({ text: \"Summit, 2,847 m\", padding: 10, fontSize: 15, fontFamily: getComputedStyle(host).fontFamily, fill: \"#0b1018\" }));\n  const tip = new Konva.Circle({ ...target, radius: 13, stroke: \"#fff0da\", strokeWidth: 1.5, fill: \"rgba(255,240,218,.12)\", draggable: true });\n  const link = () => {\n    const [from, to] = [label.position(), tip.position()];\n    arrow.points([from.x - 6, from.y + 18, (from.x + to.x) / 2, Math.min(from.y, to.y) - 8, to.x + 16, to.y - 4]);\n  };\n  link();\n  label.on(\"dragmove\", link);\n  tip.on(\"dragmove\", link);\n  layer.add(arrow, tip, label);\n  const button = host.querySelector(\"button\") as HTMLButtonElement;\n  button.onclick = async () => {\n    // pixelRatio enlarges the vector rendering: the text stays sharp, even on an image twice as large.\n    const file = (await stage.toBlob({ pixelRatio: 2 })) as Blob;\n    const link = Object.assign(document.createElement(\"a\"), { href: URL.createObjectURL(file), download: \"annotation.png\" });\n    link.click();\n    setTimeout(() => URL.revokeObjectURL(link.href), 1000);\n    button.textContent = `Exported, ${Math.round(file.size / 1024)} KB`;\n  };\n  return () => {\n    stage.destroy();\n    host.replaceChildren();\n  };\n}\n"
+    }
+  ],
+  "meta": {
+    "family": "engines",
+    "group": "Canvas, vectors and 3D",
+    "file": "packages/motion-hub/konva/fiche.json",
+    "homepage": "https://github.com/konvajs/konva",
+    "license": "MIT",
+    "version": "10.14.0",
+    "line": "A canvas whose shapes can be handled",
+    "limits": [
+      "A canvas is silent for a screen reader. Double it with a list or with buttons.",
+      "Text is hard to edit in it: you have to lay a real field on top."
+    ],
+    "recipes": [
+      "A seating plan",
+      "Annotate an image, then export it"
+    ],
+    "prompt": "Use Konva (MIT, https://github.com/konvajs/konva) in this project. A 2D canvas whose shapes can be clicked, moved and resized.\nInstall: npm install konva@10.14.0. Load it on demand with import(), never in the first file of the page.\nGood to know:\n- A canvas is silent for a screen reader. Double it with a list or with buttons.\n- Text is hard to edit in it: you have to lay a real field on top.\nStarting recipe: {{recette}}\nRespect prefers-reduced-motion and stop every loop when the element leaves the screen.",
+    "defaults": "A seating plan (packages/motion-hub/konva/seating-plan.ts)"
+  }
+}

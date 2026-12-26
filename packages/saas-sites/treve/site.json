@@ -1,0 +1,42 @@
+{
+  "title": "Trêve",
+  "line": "Le même temps libre, en lacs plutôt qu’en flaques",
+  "summary": "Page d’accueil d’un agenda qui défend les heures calmes. Deux semaines côte à côte, dessinées comme une vieille carte : le temps libre y est de l’eau, et un petit algorithme rassemble les flaques selon ce que l’on préfère.",
+  "group": "work",
+  "rank": 9,
+  "hero": "compare",
+  "moods": [
+    "light",
+    "technical",
+    "editorial"
+  ],
+  "inspired": {
+    "name": "Reclaim",
+    "href": "https://reclaim.ai"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "La semaine est l’argument",
+      "text": "Reclaim montre d’emblée une vraie semaine, réunions grises et blocs de concentration verts. Ici, il y en a deux : la même, avant et après, avec la même quantité d’eau."
+    },
+    {
+      "part": "demo",
+      "title": "Ce qui bouge, ce qui ne bouge pas",
+      "text": "Ses blocs souples sont en pointillés, les autres sont pleins. Ici, les rendez-vous de clients sont foncés et restent en place, les réunions claires se déplacent."
+    },
+    {
+      "part": "extra",
+      "title": "Défendre plutôt qu’optimiser",
+      "text": "Ses titres parlent de défendre le temps de concentration et d’empêcher les interruptions. Ici, une réunion d’une demi-heure se promène dans un après-midi, et son vrai coût se compte."
+    }
+  ],
+  "mood": "Une carte marine ancienne en vert d’eau, des rives tremblées, un bateau dès qu’il y a assez de fond.",
+  "motion": "Les flaques se vident, les lacs se remplissent, les réunions glissent. Au repos, l’eau respire à peine.",
+  "niche": "Agenda et protection du temps de travail",
+  "uses": [
+    "Un agenda qui place les réunions",
+    "Un outil de bien-être au travail",
+    "Un produit qui compare un avant et un après mesurables"
+  ]
+}

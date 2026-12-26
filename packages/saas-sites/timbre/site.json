@@ -1,0 +1,41 @@
+{
+  "title": "Timbre",
+  "line": "Une phrase a déjà sa voix",
+  "summary": "Page d’accueil d’une voix de synthèse. La phrase fait le tour d’un anneau, chaque lettre à sa force, et la lecture l’allume ; au clic, l’appareil la dit pour de vrai. Quatre voix sont des timbres-poste que l’écoute oblitère.",
+  "group": "ai",
+  "rank": 8,
+  "hero": "split",
+  "moods": [
+    "light",
+    "minimal"
+  ],
+  "inspired": {
+    "name": "ElevenLabs",
+    "href": "https://elevenlabs.io"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Une voix est un objet que l’on touche",
+      "text": "ElevenLabs aligne des disques colorés, un par voix, avec un bouton au milieu. Ici, un seul grand anneau, tiré des lettres de la phrase."
+    },
+    {
+      "part": "extra",
+      "title": "Choisir en écoutant",
+      "text": "Chez la référence, on passe d’une voix à l’autre d’un geste. Ici, quatre timbres dentelés, quatre manières de dire la même chose."
+    },
+    {
+      "part": "features",
+      "title": "Un usage par colonne",
+      "text": "La référence sépare ses métiers en onglets. Ici, six usages en une phrase chacun, du livre lu à l’arrêt de train."
+    }
+  ],
+  "mood": "Blanc et framboise, lettres larges, papier de timbre. Gai sans être enfantin.",
+  "motion": "L’anneau s’allume lettre après lettre et se soulève là où passe la voix. Le son ne vient qu’au clic.",
+  "niche": "Synthèse vocale",
+  "uses": [
+    "Un service de voix ou de doublage",
+    "Un lecteur de livres ou d’articles",
+    "Une radio, un podcast"
+  ]
+}

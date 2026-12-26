@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-morphing-breadcrumb",
+  "type": "registry:item",
+  "title": "Morphing Breadcrumb",
+  "description": "Le chemin se replie sans perdre le fil",
+  "categories": [
+    "demos",
+    "navigation"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/morphing-breadcrumb"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Navigation et transitions ancrées",
+    "file": "packages/demos/04-morphing-breadcrumb.json",
+    "component": "morphing-breadcrumb",
+    "inspiration": "Arc et le Finder : le chemin qui garde le début et la fin.",
+    "why": [
+      "Le lieu où l'on est ne disparaît jamais, même dans une fenêtre étroite.",
+      "Les niveaux repliés s'ouvrent dans un menu, à l'endroit exact où ils se trouvaient.",
+      "Un niveau montre aussi ses voisins : on passe à côté sans remonter d'un cran."
+    ],
+    "when": "Une arborescence de trois niveaux ou plus, que l'on remonte souvent.",
+    "avoid": "Un site à deux niveaux : un simple lien de retour suffit.",
+    "prompt": "Reproduis le geste « Morphing Breadcrumb » avec le composant morphing-breadcrumb de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/morphing-breadcrumb\nPourquoi il fonctionne :\n- Le lieu où l'on est ne disparaît jamais, même dans une fenêtre étroite.\n- Les niveaux repliés s'ouvrent dans un menu, à l'endroit exact où ils se trouvaient.\n- Un niveau montre aussi ses voisins : on passe à côté sans remonter d'un cran.\nÀ utiliser : Une arborescence de trois niveaux ou plus, que l'on remonte souvent.\nÀ éviter : Un site à deux niveaux : un simple lien de retour suffit.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

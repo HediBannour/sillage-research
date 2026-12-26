@@ -1,0 +1,15 @@
+{
+  "title": "Dither Image",
+  "summary": "Une image imprimée avec l'encre de la page : points de journal, grains, lignes de gravure ou caractères. Une loupe lui rend ses couleurs.",
+  "line": "Une photo, à l'encre de la page",
+  "group": "matiere",
+  "rank": 22,
+  "span": 2,
+  "tags": ["shader", "image", "pointeur"],
+  "when": "Des photos venues de partout, à réunir sous une même encre : une équipe, des articles, un en-tête sans couleur.",
+  "avoid": "Une image dont on doit lire un détail : un produit à acheter, une capture d'écran, un visage à reconnaître.",
+  "detail": "L'encre suit le thème : sur une page noire, ce sont les parties claires qui s'impriment ; sur une page blanche, les sombres. La même photo reste donc un positif dans les deux cas.",
+  "a11y": "La vraie image reste sous l'impression, avec sa description. En mouvement réduit, elle apparaît d'un coup et la loupe suit le doigt sans inertie. Sans carte graphique, l'image s'affiche normalement.",
+  "usage": "<DitherImage src=\"/equipe.jpg\" alt=\"L'équipe devant l'atelier\" className=\"aspect-[4/3] w-full\" />",
+  "mini": { "fill": true }
+}

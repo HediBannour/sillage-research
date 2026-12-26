@@ -1,0 +1,50 @@
+/* button-shimmer — a glint crosses the button once, when the pointer arrives. */
+:root {
+  --button-shimmer-duration: 700ms;
+  --button-shimmer-angle: 105deg;
+  --button-shimmer-light: color-mix(in oklab, var(--sr-on-veil, white) 28%, transparent);
+}
+.button-shimmer {
+  position: relative;
+  overflow: clip;
+  isolation: isolate;
+}
+.button-shimmer::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  translate: -100% 0;
+  mix-blend-mode: plus-lighter; /* light is added: a light button brightens, it does not darken */
+  background: linear-gradient(var(--button-shimmer-angle), transparent 25%, var(--button-shimmer-light) 50%, transparent 75%);
+}
+/* At rest, the glint is outside the button. Leaving the button sends it back without replaying it. */
+.button-shimmer:is(:focus-visible, [data-on])::after {
+  animation: button-shimmer-pass var(--button-shimmer-duration) var(--sr-ease-move, ease-in-out);
+}
+@media (hover: hover) {
+  .button-shimmer:hover::after {
+    animation: button-shimmer-pass var(--button-shimmer-duration) var(--sr-ease-move, ease-in-out);
+  }
+}
+.button-shimmer:disabled::after {
+  display: none;
+}
+@keyframes button-shimmer-pass {
+  to {
+    translate: 100% 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .button-shimmer::after {
+    display: none;
+  }
+}
+[data-motion="reduce"] .button-shimmer::after {
+  display: none;
+}
+
+/* Expected HTML:
+
+<button class="button-shimmer" type="button">Book my seat</button>
+*/

@@ -1,0 +1,28 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "dependency-adoption-check",
+  "type": "registry:item",
+  "title": "Adopt a dependency, or not",
+  "description": "Assesses a library before adopting it, with verified facts (license, upkeep, real weight, attack surface, cost of leaving) and a comparison with “writing it yourself” and “doing nothing”. Use when someone proposes adding a package, changing libraries, or when a dependency looks abandoned. Do not use for a minor update of a package already in place.",
+  "categories": [
+    "skills",
+    "dev"
+  ],
+  "files": [
+    {
+      "path": "en/skills/dependency-adoption-check/SKILL.md",
+      "type": "registry:file",
+      "target": "~/.claude/skills/dependency-adoption-check/SKILL.md",
+      "content": "---\nname: dependency-adoption-check\ndescription: Assesses a library before adopting it, with verified facts (license, upkeep, real weight, attack surface, cost of leaving) and a comparison with “writing it yourself” and “doing nothing”. Use when someone proposes adding a package, changing libraries, or when a dependency looks abandoned. Do not use for a minor update of a package already in place.\nmetadata:\n  domain: dev\n  version: \"1.0\"\n  translated-from: \"fr-a045a4c570f0\"\n---\n\n# Adopt a dependency, or not\n\nA dependency is added in ten seconds and removed in three weeks. The question is not “is it good?” but “what happens if it stops?”.\n\n## When to use it\n\n- “We could take this library”, a choice between two packages, a latest version that is three years old.\n\n## When not to use it\n\n- A patch update: read the changelog and run the tests.\n- Choosing a hosted service that will hold customer data: add `dpa-review`.\n\n## Procedure\n\n### 1. Write the need in one line\n\n“Format dates in three languages.” If the line contains two “and”s, there may be two needs, one of which the platform already covers.\n\n### 2. Set out three options\n\n1. **Nothing**: does the platform or an existing dependency already do it?\n2. **Write it**: how many lines, which difficult cases? Time zones, cryptography, parsing formats: no. A debounce: yes.\n3. **Adopt it**.\n\n### 3. Check the name, before any installation\n\nA name invented by an assistant, or one letter away from the real one, may have been registered by someone malicious. Start from the official repository to find the name of the package, never the other way round. Installing is already executing: read the install scripts first, with `npm view <package> scripts`.\n\n### 4. Check, at the source and with the date\n\n| Fact | Where to look | Stop signal |\n|---|---|---|\n| License | The `LICENSE` file of the repository, not the badge | Missing, or incompatible with your use |\n| Upkeep | Latest version, answers to recent issues | Open vulnerabilities without an answer |\n| People | How many publish | Only one, on a critical package |\n| Weight | Measured in **your** build, with your imports | Exceeds the page budget |\n| Dependencies | `npm ls --all` in the trial branch, full tree | Dozens of them for a small function |\n| Installation | Scripts run at install time | Unknown script that downloads something |\n| Security | `npm audit`, OSV database | Vulnerability exploitable in your use |\n\nThe number of stars is not in the table: it measures fame.\n\n**No license file means all rights reserved.** You may read it, not copy it.\n\n### 5. Try the difficult case\n\nNot the README example: your worst case. One hour, in a branch thrown away afterward, installed with `--ignore-scripts`. Note what surprised you.\n\n### 6. Estimate the way out\n\nHow many files will import it? If more than five, put it behind a module of your own, with your vocabulary. When the day comes, a single file changes.\n\n### 7. Deliver\n\nA recommendation in one sentence, the three options, the table with the dates of the checks, the result of the trial, the cost of leaving, and **what would change the decision**.\n\n## Examples\n\n### Good: do not adopt\n\n> Need: copy a text. Suggested: a 4 KB package. The platform has `navigator.clipboard.writeText`. The “nothing” option wins, six lines including the failure case.\n\n### Good: adopt with a fence\n\n> Need: rich text editor. Writing it: no. Two candidates checked on the same day. Chosen: the one that three people publish. Enclosed in `editor/`, imported by a single file. Alert noted: if no version comes out for a year, we reassess.\n\nThe exit condition is written on the day of entry.\n\n### Counterexample: popularity\n\n> “40,000 stars, everyone uses it, let's go.”\n\nLicense not read, weight not measured, latest version not looked at. Nothing here is an argument for this project.\n\n## Limits and failure modes\n\n- A library without activity may simply be **finished**. Look at the open issues before concluding.\n- License compatibility may require legal advice, especially for a distributed product.\n- Facts age: redo an assessment more than six months old before relying on it.\n"
+    }
+  ],
+  "meta": {
+    "family": "skills",
+    "group": "Development",
+    "domain": "dev",
+    "file": "en/skills/dependency-adoption-check/SKILL.md",
+    "evals": "skills/dev/dependency-adoption-check/eval.json",
+    "cases": 5,
+    "prompt": "Install the skill “dependency-adoption-check” (en/skills/dependency-adoption-check/SKILL.md) in this project's skills folder, then apply it to my request.\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/dependency-adoption-check"
+  }
+}

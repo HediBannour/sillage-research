@@ -1,0 +1,157 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "reel-player",
+  "type": "registry:component",
+  "title": "Reel Player",
+  "description": "Un showreel en chapitres. Le temps se voit, on saute d'un travail à l'autre, et une touche arrête tout.",
+  "categories": [
+    "sections",
+    "image",
+    "clavier",
+    "attente"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/sections/reel-player.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/sections/reel-player.tsx",
+      "content": "\"use client\";\n\nimport { useEffect, useImperativeHandle, useRef, useState, type ComponentProps, type CSSProperties, type KeyboardEvent, type ReactNode } from \"react\";\nimport { useReducedMotion } from \"@/hooks/sillage/use-reduced-motion\";\n\nexport interface ReelChapter {\n  id: string;\n  title: string;\n  /** Le client, l'année, ou ce qu'il faut regarder. */\n  text?: string;\n  /** Durée du chapitre. Par défaut, celle du lecteur. */\n  seconds?: number;\n  /** Une vidéo muette, une image ou une scène. Une animation CSS suit la pause si elle finit par `var(--reel)` : `animation: tourne 3s linear infinite var(--reel)`. */\n  scene: ReactNode;\n}\n\nexport interface ReelPlayerProps extends Omit<ComponentProps<\"section\">, \"children\" | \"aria-label\" | \"onKeyDown\"> {\n  /** Trois à huit chapitres. */\n  chapters: readonly ReelChapter[];\n  /** Nom du showreel, lu par un lecteur d'écran. */\n  label: string;\n  /**\n   * Durée d'un chapitre, en secondes.\n   * @default 5\n   */\n  seconds?: number;\n  /**\n   * Part seul quand il entre à l'écran. Jamais si la personne a demandé moins de mouvement.\n   * @default true\n   */\n  autoPlay?: boolean;\n  /** Appelé à chaque changement de chapitre. */\n  onChapter?: (id: string) => void;\n  /** Textes de l'interface. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  play: \"Lire\",\n  pause: \"Mettre en pause\",\n  chapters: \"Chapitres\",\n  chapter: (title: string, at: number, count: number) => `${title}, ${at} sur ${count}`,\n};\n\n/** Un showreel en chapitres. Le temps se voit, on saute d'un travail à l'autre, et une touche arrête tout. */\nexport function ReelPlayer({ chapters, label, seconds = 5, autoPlay = true, onChapter, labels, className = \"\", style, ref, ...rest }: ReelPlayerProps) {\n  const words = { ...LABELS, ...labels };\n  const root = useRef<HTMLElement>(null);\n  const layer = useRef<HTMLDivElement>(null);\n  const bar = useRef<HTMLSpanElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLElement, []);\n  const reduced = useReducedMotion(root);\n  const [chosen, setAt] = useState(0);\n  /** Le chapitre que l'on quitte : il reste dessous le temps que le suivant le couvre. */\n  const [from, setFrom] = useState<{ index: number; way: number } | null>(null);\n  /** Ce que la personne a demandé. Tant qu'elle n'a rien demandé, le lecteur décide. */\n  const [asked, setAsked] = useState<boolean | null>(null);\n  const [seen, setSeen] = useState(false);\n  const wanted = asked ?? (autoPlay && !reduced);\n  const playing = wanted && seen;\n  const count = chapters.length;\n  // La liste peut raccourcir pendant la lecture.\n  const at = Math.min(chosen, Math.max(0, count - 1));\n  const time = (chapters[at]?.seconds ?? seconds) * 1000;\n  const clock = useRef<Animation>(null);\n\n  const go = (to: number, way: number) => {\n    const next = (to + count) % count;\n    if (next === at) return;\n    setFrom({ index: at, way });\n    setAt(next);\n    const id = chapters[next]?.id;\n    if (id) onChapter?.(id);\n  };\n  const latest = useRef(go);\n  useEffect(() => {\n    latest.current = go;\n  });\n\n  useEffect(() => {\n    if (!root.current) return;\n    const observer = new IntersectionObserver(([e]) => setSeen(e?.isIntersecting ?? false), { threshold: 0.4 });\n    observer.observe(root.current);\n    return () => observer.disconnect();\n  }, []);\n  useEffect(() => {\n    // La barre du chapitre est aussi l'horloge : pleine, elle appelle le suivant.\n    const run = bar.current?.animate({ scale: [\"0 1\", \"1 1\"] }, { duration: time, fill: \"both\", iterations: count > 1 ? 1 : Infinity });\n    if (!run) return;\n    run.pause();\n    run.onfinish = () => latest.current(at + 1, 1);\n    clock.current = run;\n    return () => run.cancel();\n  }, [at, time, count]);\n  useEffect(() => {\n    const films = layer.current?.querySelectorAll(\"video\") ?? [];\n    const turn = () => {\n      const run = playing && !document.hidden;\n      if (run) clock.current?.play();\n      else clock.current?.pause();\n      // Un navigateur peut refuser une vidéo qui a du son : la barre continue, l'image attend.\n      for (const film of films) if (run) film.play().catch(() => {}); else film.pause();\n    };\n    turn();\n    document.addEventListener(\"visibilitychange\", turn);\n    return () => document.removeEventListener(\"visibilitychange\", turn);\n  }, [playing, at, time, count]);\n\n  const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {\n    const way = event.key === \"ArrowRight\" ? 1 : event.key === \"ArrowLeft\" ? -1 : 0;\n    if (!way) return;\n    event.preventDefault();\n    const by = getComputedStyle(event.currentTarget).direction === \"rtl\" ? -way : way;\n    go(at + by, by);\n  };\n  const shown = from ? [from.index, at] : [at];\n  const chapter = chapters[at];\n  return (\n    <section\n      {...rest}\n      ref={root}\n      aria-label={label}\n      onKeyDown={onKeyDown}\n      className={`[:where(&)]:relative [:where(&)]:w-full [:where(&)]:aspect-video isolate overflow-hidden rounded-(--sr-radius-panel) bg-(--sr-card) text-(--sr-on-veil) @container ${className}`}\n      style={{ \"--reel\": playing ? \"running\" : \"paused\", ...style } as CSSProperties}\n    >\n      {shown.map((index) => {\n        const one = chapters[index];\n        const top = index === at;\n        if (!one) return null;\n        return (\n          <div\n            key={one.id}\n            ref={top ? layer : undefined}\n            aria-hidden=\"true\"\n            onTransitionEnd={(event) => top && event.target === event.currentTarget && setFrom(null)}\n            // Le suivant arrive du côté où l'on va, comme une page que l'on tire.\n            className={`absolute inset-0 overflow-hidden [clip-path:inset(0)] ${top ? `z-10 ${from && !reduced ? `[transition:clip-path_var(--sr-dur-scene)_var(--sr-ease-move)] ${from.way > 0 ? \"starting:[clip-path:inset(0_0_0_100%)]\" : \"starting:[clip-path:inset(0_100%_0_0)]\"}` : \"\"}` : \"\"}`}\n          >\n            <div className={`size-full ${top && from && !reduced ? `[transition:translate_var(--sr-dur-scene)_var(--sr-ease-move)] ${from.way > 0 ? \"starting:translate-x-1/5\" : \"starting:-translate-x-1/5\"}` : \"\"}`}>{one.scene}</div>\n          </div>\n        );\n      })}\n      <div className=\"absolute inset-x-0 bottom-0 z-20 bg-linear-to-t from-(--sr-veil) from-45% to-transparent px-4 pt-16 pb-2 @lg:px-6 @lg:pb-3\">\n        <div className=\"flex items-end gap-4\">\n          <button type=\"button\" onClick={() => setAsked(!wanted)} aria-label={wanted ? words.pause : words.play} className=\"grid size-11 shrink-0 place-items-center rounded-full bg-(--sr-mark) text-(--sr-on-mark) outline-(--sr-on-veil) scheme-dark outline-offset-2 transition-[scale] duration-(--sr-dur-tap) focus-visible:outline-2 active:scale-(--sr-press)\">\n            <svg viewBox=\"0 0 16 16\" className=\"size-4\" fill=\"currentColor\" aria-hidden=\"true\"><path d={wanted ? \"M4 3h2.8v10H4zM9.2 3H12v10H9.2z\" : \"M5 2.8v10.400L13 8z\"} /></svg>\n          </button>\n          <div key={chapter?.id} aria-live={wanted ? \"off\" : \"polite\"} className=\"min-w-0 pb-0.5 [transition:opacity_var(--sr-dur-slow)_var(--sr-dur-base),translate_var(--sr-dur-slow)_var(--sr-ease-enter)_var(--sr-dur-base)] starting:translate-y-(--sr-shift-2) starting:opacity-0\">\n            <p className=\"text-(length:--sr-text-lg)/[1.4] leading-tight font-medium tracking-tight text-balance @lg:text-(length:--sr-text-xl)/[1.2]\">{chapter?.title}</p>\n            {chapter?.text && <p className=\"mt-0.5 text-(length:--sr-text-sm)/[1.45] opacity-80\">{chapter.text}</p>}\n          </div>\n        </div>\n        <ol aria-label={words.chapters} className=\"mt-2 flex gap-1.5\">\n          {chapters.map((one, i) => (\n            // Un chapitre long a une barre plus longue : on voit le montage avant de le regarder.\n            <li key={one.id} style={{ flexGrow: one.seconds ?? seconds }} className=\"basis-0\">\n              <button type=\"button\" aria-label={words.chapter(one.title, i + 1, count)} aria-current={i === at ? \"true\" : undefined} onClick={() => (i === at ? clock.current && (clock.current.currentTime = 0) : go(i, i > at ? 1 : -1))} className=\"group/bar grid h-6 w-full place-items-center rounded-(--sr-radius-inner) outline-(--sr-on-veil) focus-visible:outline-2\">\n                <span className=\"relative h-[3px] w-full overflow-hidden rounded-full bg-(--sr-on-veil)/30 transition-[height] duration-(--sr-dur-quick) group-hover/bar:h-1.5\">\n                  {i < at && <span className=\"absolute inset-0 bg-(--sr-on-veil)\" />}\n                  {i === at && <span ref={bar} className=\"absolute inset-0 origin-left bg-(--sr-on-veil) rtl:origin-right\" />}\n                </span>\n              </button>\n            </li>\n          ))}\n        </ol>\n      </div>\n    </section>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-reduced-motion.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-reduced-motion.ts",
+      "content": "import { useCallback, useSyncExternalStore, type RefObject } from \"react\";\n\nconst QUERY = \"(prefers-reduced-motion: reduce)\";\n\n/**\n * Vrai si le système demande moins de mouvement, ou si l'élément vit sous un\n * conteneur `data-motion=\"reduce\"`. Se met à jour si l'un des deux change.\n */\nexport function useReducedMotion(ref?: RefObject<Element | null>): boolean {\n  const subscribe = useCallback((notify: () => void) => {\n    const media = window.matchMedia(QUERY);\n    const observer = new MutationObserver(notify);\n    media.addEventListener(\"change\", notify);\n    observer.observe(document.documentElement, {\n      attributes: true,\n      subtree: true,\n      attributeFilter: [\"data-motion\"],\n    });\n    return () => {\n      media.removeEventListener(\"change\", notify);\n      observer.disconnect();\n    };\n  }, []);\n\n  const read = useCallback(() => {\n    if (window.matchMedia(QUERY).matches) return true;\n    const from = ref?.current ?? document.documentElement;\n    return from.closest('[data-motion=\"reduce\"]') !== null;\n  }, [ref]);\n\n  return useSyncExternalStore(subscribe, read, () => false);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-veil": "rgb(5 5 6 / 0.72)",
+        "--sr-on-veil": "#f5f5f7",
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-lg": "1.1875rem",
+        "--sr-text-xl": "1.5rem",
+        "--sr-radius-inner": "4px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-tap": "90ms",
+        "--sr-dur-quick": "150ms",
+        "--sr-dur-base": "230ms",
+        "--sr-dur-slow": "380ms",
+        "--sr-dur-scene": "760ms",
+        "--sr-ease-enter": "cubic-bezier(0.16, 0.84, 0.32, 1)",
+        "--sr-ease-move": "cubic-bezier(0.6, 0.04, 0.18, 1)",
+        "--sr-shift-2": "8px",
+        "--sr-press": "0.97",
+        "--sr-card": "#f2f2f4",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-card": "#f2f2f4",
+        "--sr-mark": "#0a0a0b",
+        "--sr-on-mark": "#ffffff"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-card": "#111114",
+        "--sr-mark": "#f5f5f7",
+        "--sr-on-mark": "#050505"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms",
+          "--sr-dur-base": "100ms",
+          "--sr-dur-slow": "120ms",
+          "--sr-dur-scene": "120ms",
+          "--sr-ease-move": "linear",
+          "--sr-shift-2": "0px",
+          "--sr-press": "1"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms",
+        "--sr-dur-base": "100ms",
+        "--sr-dur-slow": "120ms",
+        "--sr-dur-scene": "120ms",
+        "--sr-ease-move": "linear",
+        "--sr-shift-2": "0px",
+        "--sr-press": "1"
+      }
+    }
+  },
+  "meta": {
+    "family": "sections",
+    "group": "Showreels et projets",
+    "file": "packages/ui/sections/reel-player.tsx",
+    "export": "ReelPlayer",
+    "line": "Un showreel que l'on parcourt par chapitres",
+    "when": "En tête d'un portfolio ou d'une page de lancement : trois à huit extraits courts, chacun avec son titre.",
+    "avoid": "Une vidéo longue avec du son, ou un film dont l'ordre raconte quelque chose : un lecteur vidéo ordinaire convient mieux.",
+    "weight": {
+      "first": 2.2
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "chapters",
+        "type": "readonly ReelChapter[]",
+        "required": true,
+        "description": "Trois à huit chapitres."
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "required": true,
+        "description": "Nom du showreel, lu par un lecteur d'écran."
+      },
+      {
+        "name": "seconds",
+        "type": "number",
+        "required": false,
+        "default": "5",
+        "description": "Durée d'un chapitre, en secondes."
+      },
+      {
+        "name": "autoPlay",
+        "type": "boolean",
+        "required": false,
+        "default": "true",
+        "description": "Part seul quand il entre à l'écran. Jamais si la personne a demandé moins de mouvement."
+      },
+      {
+        "name": "onChapter",
+        "type": "(id: string) => void",
+        "required": false,
+        "description": "Appelé à chaque changement de chapitre."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Textes de l'interface."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes ajoutées à l'élément racine. Pour la place et la taille, les vôtres l'emportent."
+      }
+    ],
+    "types": [
+      {
+        "name": "ReelChapter",
+        "code": "interface ReelChapter {\n  id: string;\n  title: string;\n  /** Le client, l'année, ou ce qu'il faut regarder. */\n  text?: string;\n  /** Durée du chapitre. Par défaut, celle du lecteur. */\n  seconds?: number;\n  /** Une vidéo muette, une image ou une scène. Une animation CSS suit la pause si elle finit par `var(--reel)` : `animation: tourne 3s linear infinite var(--reel)`. */\n  scene: ReactNode;\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  play: \"Lire\",\n  pause: \"Mettre en pause\",\n  chapters: \"Chapitres\",\n  chapter: (title: string, at: number, count: number) => `${title}, ${at} sur ${count}`,\n};"
+      }
+    ],
+    "usage": "<ReelPlayer label=\"Travaux récents\" chapters={chapters} />",
+    "prompt": "Ajoute ReelPlayer (Sillage Research) à ce projet React 19 et Tailwind v4. Un showreel en chapitres. Le temps se voit, on saute d'un travail à l'autre, et une touche arrête tout.\nFichier : packages/ui/sections/reel-player.tsx\nInstallation : npx shadcn@latest add HediBannour/sillage-research/reel-player\nImport : import { ReelPlayer } from \"@/components/sillage/sections/reel-player\"\nProps : chapters: readonly ReelChapter[]; label: string; seconds?: number; autoPlay?: boolean; onChapter?: (id: string) => void; labels?: Partial<typeof LABELS>; className?: string\nRéglages choisis :\n{{reglages}}\nEmploi : En tête d'un portfolio ou d'une page de lancement : trois à huit extraits courts, chacun avec son titre.\nÀ éviter : Une vidéo longue avec du son, ou un film dont l'ordre raconte quelque chose : un lecteur vidéo ordinaire convient mieux.\nGarde le clavier, le focus visible et le repli en mouvement réduit.",
+    "defaults": "- seconds : 5\n- autoPlay : true"
+  }
+}

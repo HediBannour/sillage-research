@@ -1,0 +1,17 @@
+{
+  "title": "Signal Grid",
+  "summary": "Un fond fait de mesures : chaque repère s'incline selon une valeur, le pointeur les attire.",
+  "tags": [
+    "shader",
+    "mesure",
+    "pointeur"
+  ],
+  "when": "Donner la tendance d'une série derrière un chiffre clé, sans ajouter un graphique de plus.",
+  "avoid": "Sous un paragraphe à lire, ou quand la valeur exacte compte : utiliser un vrai graphique.",
+  "detail": "Aucune image n'est calculée tant que le pointeur ne bouge pas. Un repère n'a pas de sens, il prend donc toujours le plus court chemin pour se tourner.",
+  "a11y": "Décor masqué aux lecteurs d'écran : la valeur portée par le fond doit être écrite au premier plan.",
+  "usage": "<div className=\"relative h-48\">\n  <SignalGrid values={[212, 208, 240, 391, 355, 260, 221]} />\n  <p className=\"relative\">221 ms au 95e centile</p>\n</div>",
+  "line": "Un fond qui porte les vraies mesures",
+  "group": "champ",
+  "rank": 110
+}

@@ -1,0 +1,88 @@
+/* check-draw — la coche se trace dans le sens de la main, puis la ligne est barrée. */
+:root {
+  --check-draw-tick: var(--sr-dur-base, 230ms);
+  --check-draw-strike: var(--sr-dur-slow, 380ms);
+  --check-draw-fill: var(--sr-mark, currentColor);
+  --check-draw-ink: var(--sr-on-mark, Canvas);
+}
+.check-draw {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+}
+.check-draw > input {
+  position: absolute;
+  opacity: 0;
+}
+.check-draw > svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  box-shadow: inset 0 0 0 1.5px var(--sr-edge, #808088);
+  fill: none;
+  stroke: var(--check-draw-ink);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    background-color var(--sr-dur-quick, 150ms) linear,
+    box-shadow var(--sr-dur-quick, 150ms) linear;
+}
+/* pathLength="1" dans le SVG : le tracé va de 1 à 0, quelle que soit sa longueur réelle. */
+.check-draw > svg path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  opacity: 0;
+  transition:
+    stroke-dashoffset 0s var(--sr-dur-quick, 150ms),
+    opacity var(--sr-dur-quick, 150ms) linear;
+}
+.check-draw > input:checked + svg {
+  background-color: var(--check-draw-fill);
+  box-shadow: inset 0 0 0 1.5px var(--check-draw-fill);
+}
+.check-draw > input:checked + svg path {
+  stroke-dashoffset: 0;
+  opacity: 1;
+  transition: stroke-dashoffset var(--check-draw-tick) var(--sr-ease-move, ease-in-out) 40ms;
+}
+.check-draw > input:focus-visible + svg {
+  outline: 2px solid var(--check-draw-fill);
+  outline-offset: 3px;
+}
+/* Facultatif : data-strike sur le libellé d'une tâche terminée. */
+.check-draw > [data-strike] {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 55% / 0% 1px;
+  transition:
+    background-size var(--sr-dur-quick, 150ms) linear,
+    opacity var(--check-draw-strike) linear;
+}
+.check-draw > input:checked ~ [data-strike] {
+  background-size: 100% 1px;
+  opacity: 0.62;
+  transition:
+    background-size var(--check-draw-strike) var(--sr-ease-move, ease-in-out) calc(var(--check-draw-tick) * 0.7),
+    opacity var(--check-draw-strike) linear calc(var(--check-draw-tick) * 0.7);
+}
+@media (prefers-reduced-motion: reduce) {
+  .check-draw > svg path,
+  .check-draw > [data-strike],
+  .check-draw > input:checked + svg path,
+  .check-draw > input:checked ~ [data-strike] {
+    transition: none;
+  }
+}
+[data-motion="reduce"] .check-draw > svg path,
+[data-motion="reduce"] .check-draw > [data-strike] {
+  transition: none !important;
+}
+
+/* HTML attendu :
+
+<label class="check-draw">
+  <input type="checkbox">
+  <svg viewBox="0 0 20 20" aria-hidden="true"><path pathLength="1" d="M5.5 10.4l3 3 6-6.8"/></svg>
+  <span data-strike>Relire le contrat</span>
+</label>
+*/

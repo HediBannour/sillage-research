@@ -1,0 +1,165 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "command-palette",
+  "type": "registry:component",
+  "title": "Command Palette",
+  "description": "Find a page or start an action without leaving the keyboard, accents and word order mistakes included.",
+  "categories": [
+    "interactions",
+    "clavier",
+    "navigation"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/interactions/command-palette.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/interactions/command-palette.tsx",
+      "content": "\"use client\";\n\nimport { Fragment, useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type ComponentProps, type KeyboardEvent } from \"react\";\nimport { usePageHold } from \"@/hooks/sillage/use-page-hold\";\nimport { composing } from \"@/lib/sillage/keys\";\nimport { openDialog } from \"@/lib/sillage/open-dialog\";\n\nexport interface Command {\n  id: string;\n  label: string;\n  /** Groups the results under a heading. */\n  group?: string;\n  /** Words that also lead to this command: synonyms, former name. */\n  keywords?: readonly string[];\n  /** Detail at the end of the row: shortcut, type, date. */\n  hint?: string;\n  onSelect: () => void;\n}\n\nexport interface CommandPaletteProps extends Omit<ComponentProps<\"dialog\">, \"aria-label\" | \"children\" | \"onClick\" | \"onClose\" | \"onPointerDown\" | \"open\"> {\n  open: boolean;\n  onOpenChange: (open: boolean) => void;\n  /** The actions and pages the palette can open. */\n  commands: readonly Command[];\n  /**\n   * Global shortcut: the letter, with Ctrl or Cmd. `null` to listen to nothing.\n   * @default \"k\"\n   */\n  hotkey?: string | null;\n  /** Commands shown before anything is typed. By default, all of them. */\n  suggestedIds?: readonly string[];\n  /**\n   * Maximum number of results displayed.\n   * @default 40\n   */\n  limit?: number;\n  /** Interface texts. */\n  labels?: Partial<typeof LABELS>;\n  className?: string;\n}\n\nconst LABELS = {\n  title: \"Search\",\n  placeholder: \"Name, use or keyword\",\n  suggested: \"Suggestions\",\n  results: (n: number) => (n === 1 ? \"1 result\" : `${n} results`),\n  empty: (query: string) => `Nothing for “${query}”.`,\n  emptyHint: \"Try a shorter word, or what it does rather than its name.\",\n};\n\n/** Accents, curly apostrophes and non-breaking spaces do not count: nobody types them. */\nconst plain = (s: string) =>\n  s.normalize(\"NFD\").replace(/[\\u0300-\\u036f]/g, \"\").replaceAll(\"\\u2019\", \"'\").replaceAll(\"\\u00a0\", \" \").toLowerCase();\n\nexport interface Match {\n  score: number;\n  /** Positions of the recognized letters in the label. */\n  at: number[];\n}\n\nconst isHead = (text: string, i: number) => i === 0 || /[^\\p{L}\\p{N}]/u.test(text[i - 1] ?? \"\");\n\n/** The query as it is in the label. In the middle of a word, it is worth less than at the beginning. */\nfunction matchWhole(query: string, label: string): Match | null {\n  let best: Match | null = null;\n  for (let i = label.indexOf(query); i >= 0; i = label.indexOf(query, i + 1)) {\n    const score = (isHead(label, i) ? 140 : 40 + query.length * 6) - i * 0.5;\n    if (!best || score > best.score) best = { score, at: Array.from({ length: query.length }, (_, k) => i + k) };\n  }\n  return best;\n}\n\n/** The letters in order, preferring the beginnings of words: “gl” for “general ledger”. */\nfunction matchLetters(query: string, label: string): Match | null {\n  const at: number[] = [];\n  let heads = 0;\n  let runs = 0;\n  for (const char of query) {\n    const from = (at.at(-1) ?? -1) + 1;\n    let pick = -1;\n    for (let j = from; j < label.length; j++) {\n      if (label[j] !== char) continue;\n      if (pick < 0) pick = j;\n      if ((j === from && at.length > 0) || isHead(label, j)) {\n        pick = j;\n        break;\n      }\n    }\n    if (pick < 0) return null;\n    if (isHead(label, pick)) heads++;\n    else if (pick === from && at.length > 0) runs++;\n    at.push(pick);\n  }\n  // Too many isolated letters: the likeness is a coincidence.\n  const solid = (heads + runs) / query.length;\n  return solid >= 0.7 ? { score: 20 + solid * 80 * (heads / Math.max(1, query.length - runs)), at } : null;\n}\n\n/**\n * Compares a query with a label, ignoring accents and case.\n * Returns null if nothing matches, otherwise a score and the recognized letters.\n */\nexport function match(query: string, label: string): Match | null {\n  const q = plain(query).trim();\n  const l = plain(label);\n  if (q === \"\") return { score: 0, at: [] };\n  const found = [matchWhole(q, l), matchLetters(q.replace(/\\s+/g, \"\"), l)].filter((m) => m !== null);\n  if (found.length === 0) return null;\n  const best = found.reduce((a, b) => (b.score > a.score ? b : a));\n  return { score: best.score - l.length * 0.1, at: best.at }; // when tied, the shortest label\n}\n\n/** Go anywhere without leaving the keyboard. */\nexport function CommandPalette({ open, onOpenChange, commands, hotkey = \"k\", suggestedIds, limit, labels, className = \"\", ref, ...rest }: CommandPaletteProps) {\n  const dialog = useRef<HTMLDialogElement>(null);\n  useImperativeHandle(ref, () => dialog.current as HTMLDialogElement, []);\n  const pressed = useRef(false);\n  const chosen = useRef<Command | null>(null);\n  usePageHold(open);\n  const [query, setQuery] = useState(\"\");\n  const [active, setActive] = useState(0);\n\n  useEffect(() => {\n    if (!hotkey) return;\n    const onKey = (event: globalThis.KeyboardEvent) => {\n      // Held down, the shortcut does not make the dialog flicker.\n      if ((event.metaKey || event.ctrlKey) && !event.altKey && !event.repeat && event.key.toLowerCase() === hotkey) {\n        event.preventDefault();\n        onOpenChange(!open);\n      }\n    };\n    window.addEventListener(\"keydown\", onKey);\n    return () => window.removeEventListener(\"keydown\", onKey);\n  }, [hotkey, open, onOpenChange]);\n\n  useEffect(() => {\n    const el = dialog.current;\n    if (!el) return;\n    if (open && !el.open) openDialog(el);\n    if (!open && el.open) el.close();\n    // The command leaves once the dialog is closed: if it puts the focus somewhere, it stays there.\n    if (!open) chosen.current?.onSelect();\n    if (!open) chosen.current = null;\n  }, [open]);\n\n  return (\n    <dialog\n      {...rest}\n      ref={dialog}\n      aria-label={labels?.title ?? LABELS.title}\n      onClose={() => {\n        onOpenChange(false);\n        setQuery(\"\");\n        setActive(0);\n      }}\n      onPointerDown={(e) => void (pressed.current = e.target === e.currentTarget)}\n      onClick={(e) => pressed.current && e.target === e.currentTarget && onOpenChange(false)}\n      // The entrance is immediate: with the keyboard, you type before an animation ends. Only the exit fades.\n      className={`mx-auto mt-[12dvh] mb-auto [:where(&)]:w-[min(38rem,94vw)] overflow-hidden rounded-(--sr-radius-panel) border border-(--sr-rule) bg-(--sr-paper) p-0 text-(--sr-ink) opacity-0 shadow-(--sr-float) transition-[opacity,display,overlay] transition-discrete duration-(--sr-dur-quick) backdrop:bg-(--sr-veil) open:opacity-100 open:duration-0 ${className}`}\n    >\n      <CommandPanel\n        commands={commands}\n        suggestedIds={suggestedIds}\n        limit={limit}\n        labels={labels}\n        autoFocus\n        query={query}\n        onQueryChange={setQuery}\n        active={active}\n        onActiveChange={setActive}\n        onRun={(command) => {\n          chosen.current = command;\n          onOpenChange(false);\n        }}\n      />\n    </dialog>\n  );\n}\n\nexport interface CommandPanelProps extends Pick<CommandPaletteProps, \"commands\" | \"suggestedIds\" | \"limit\" | \"labels\"> {\n  query: string;\n  onQueryChange: (query: string) => void;\n  /** Rank of the row chosen with the keyboard. */\n  active: number;\n  onActiveChange: (index: number) => void;\n  onRun: (command: Command) => void;\n  autoFocus?: boolean;\n}\n\n/** The content of the palette, without its dialog: to be placed in a page or a panel. */\nexport function CommandPanel({ commands, suggestedIds, limit = 40, labels, query, onQueryChange, active, onActiveChange, onRun, autoFocus = false }: CommandPanelProps) {\n  const text = { ...LABELS, ...labels };\n  const id = useId();\n  const list = useRef<HTMLDivElement>(null);\n\n  const results = useMemo(() => {\n    if (query.trim() === \"\") {\n      const base = suggestedIds ? suggestedIds.map((s) => commands.find((c) => c.id === s)).filter((c) => c !== undefined) : commands;\n      return base.slice(0, limit).map((command) => ({ command, at: [] as number[] }));\n    }\n    return commands\n      .flatMap((command) => {\n        const direct = match(query, command.label);\n        const alias = Math.max(0, ...(command.keywords ?? []).map((k) => match(query, k)?.score ?? 0));\n        if (!direct && alias === 0) return [];\n        return [{ command, at: direct?.at ?? [], score: Math.max(direct?.score ?? 0, alias * 0.7) }];\n      })\n      .sort((a, b) => b.score - a.score)\n      .slice(0, limit);\n  }, [query, commands, suggestedIds, limit]);\n\n  const at = Math.min(active, results.length - 1);\n  useEffect(() => {\n    // The list scrolls alone: scrollIntoView would also move the page around it.\n    const box = list.current;\n    const row = box?.querySelector<HTMLElement>('[aria-selected=\"true\"]');\n    if (!box || !row) return;\n    if (row.offsetTop < box.scrollTop) box.scrollTop = row.offsetTop;\n    else if (row.offsetTop + row.offsetHeight > box.scrollTop + box.clientHeight) box.scrollTop = row.offsetTop + row.offsetHeight - box.clientHeight;\n  }, [at, results]);\n\n  const run = (command: Command | undefined) => {\n    if (command) onRun(command);\n  };\n  const onKeyDown = (event: KeyboardEvent) => {\n    if (composing(event)) return;\n    const last = results.length - 1;\n    if (event.key === \"ArrowDown\") onActiveChange(at >= last ? 0 : at + 1);\n    else if (event.key === \"ArrowUp\") onActiveChange(at <= 0 ? last : at - 1);\n    else if (event.key === \"Home\" && event.ctrlKey) onActiveChange(0);\n    else if (event.key === \"End\" && event.ctrlKey) onActiveChange(last);\n    else if (event.key === \"Enter\") run(results[at]?.command);\n    else return;\n    event.preventDefault();\n  };\n\n  return (\n    <div className=\"flex max-h-[min(30rem,70dvh)] flex-col\" onKeyDown={onKeyDown}>\n      <div className=\"flex items-center gap-3 border-b border-(--sr-rule) px-4\">\n        <svg viewBox=\"0 0 16 16\" className=\"size-4 shrink-0 text-(--sr-ink-3)\" fill=\"none\" stroke=\"currentColor\" strokeWidth=\"1.6\" strokeLinecap=\"round\" aria-hidden=\"true\">\n          <circle cx=\"7\" cy=\"7\" r=\"4.5\" />\n          <path d=\"M10.5 10.5L14 14\" />\n        </svg>\n        <input\n          autoFocus={autoFocus}\n          role=\"combobox\"\n          aria-expanded=\"true\"\n          aria-controls={`${id}-list`}\n          aria-activedescendant={results[at] ? `${id}-${at}` : undefined}\n          aria-label={text.title}\n          placeholder={text.placeholder}\n          value={query}\n          onChange={(e) => {\n            onQueryChange(e.target.value);\n            onActiveChange(0);\n          }}\n          className=\"min-h-13 w-full bg-transparent text-(length:--sr-text-base)/[1.55] outline-none placeholder:text-(--sr-ink-3)\"\n        />\n      </div>\n      <p role=\"status\" className=\"sr-only\">\n        {query ? text.results(results.length) : \"\"}\n      </p>\n      <div ref={list} id={`${id}-list`} role=\"listbox\" aria-label={text.title} className=\"relative min-h-0 overflow-y-auto overscroll-contain p-1.5\">\n        {results.length === 0 && (\n          <div className=\"px-3 py-8 text-(length:--sr-text-sm)/[1.45]\">\n            <p className=\"font-medium\">{text.empty(query)}</p>\n            <p className=\"mt-1 text-(--sr-ink-2)\">{text.emptyHint}</p>\n          </div>\n        )}\n        {results.map(({ command, at: letters }, i) => {\n          // Group headings only make sense in the original order, not in a ranking.\n          const heading = query.trim() === \"\" && command.group !== results[i - 1]?.command.group ? command.group : undefined;\n          return (\n            <Fragment key={command.id}>\n              {heading && <p role=\"presentation\" className=\"px-3 pt-3 pb-1 text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-3)\">{heading}</p>}\n              <div\n                id={`${id}-${i}`}\n                role=\"option\"\n                aria-selected={i === at}\n                onPointerMove={() => i !== at && onActiveChange(i)}\n                onClick={() => run(command)}\n                className=\"flex min-h-10 cursor-pointer items-center justify-between gap-4 rounded-(--sr-radius-control) px-3 py-1.5 text-(length:--sr-text-sm)/[1.45] -outline-offset-2 outline-transparent aria-selected:bg-(--sr-lift) aria-selected:outline-2\"\n              >\n                <span className=\"min-w-0 truncate\">\n                  <Highlight label={command.label} at={letters} />\n                </span>\n                <span className=\"shrink-0 text-(length:--sr-text-xs)/[1.4] text-(--sr-ink-3)\">{command.hint ?? (query.trim() !== \"\" ? command.group : undefined)}</span>\n              </div>\n            </Fragment>\n          );\n        })}\n      </div>\n    </div>\n  );\n}\n\nfunction Highlight({ label, at }: { label: string; at: number[] }) {\n  if (at.length === 0) return <>{label}</>;\n  const set = new Set(at);\n  return (\n    <>\n      {[...label].map((char, i) =>\n        set.has(i) ? (\n          <mark key={i} className=\"bg-transparent font-semibold text-(--sr-ink)\">{char}</mark>\n        ) : (\n          <Fragment key={i}>{char}</Fragment>\n        ),\n      )}\n    </>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-page-hold.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-page-hold.ts",
+      "content": "import { useLayoutEffect } from \"react\";\n\nlet holds = 0;\nlet before = { overflow: \"\", gutter: \"\" };\n\nfunction hold() {\n  holds++;\n  if (holds > 1) return;\n  const { style, clientWidth } = document.documentElement;\n  before = { overflow: style.overflow, gutter: style.scrollbarGutter };\n  // The scrollbar goes away, its place stays taken: nothing shifts.\n  if (window.innerWidth > clientWidth) style.scrollbarGutter = \"stable\";\n  style.overflow = \"hidden\";\n}\nfunction release() {\n  holds--;\n  if (holds > 0) return;\n  const { style } = document.documentElement;\n  style.overflow = before.overflow;\n  style.scrollbarGutter = before.gutter;\n}\n\n/** Holds the page behind a dialog: it no longer scrolls as long as one of them is open. */\nexport function usePageHold(active: boolean) {\n  useLayoutEffect(() => {\n    if (!active) return;\n    hold();\n    return release;\n  }, [active]);\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/keys.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/keys.ts",
+      "content": "/**\n * True during a composition (Japanese, Chinese, dead accent): Enter chooses a character there, it submits nothing.\n * Safari only reports it with code 229.\n */\nexport const composing = (event: { nativeEvent: { isComposing: boolean; keyCode: number } }) => event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229;\n"
+    },
+    {
+      "path": "packages/ui/lib/open-dialog.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/open-dialog.ts",
+      "content": "/**\n * Opens a dialog above the page, or set inside it (`contained`).\n * In an inert zone, it shows and nothing else: `show()` there would take the focus away from the field the person is typing in.\n */\nexport function openDialog(el: HTMLDialogElement, contained = false) {\n  if (el.closest(\"[inert]\")) el.open = true;\n  else if (contained) el.show();\n  else el.showModal();\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-veil": "rgb(5 5 6 / 0.72)",
+        "--sr-text-xs": "0.8125rem",
+        "--sr-text-sm": "0.875rem",
+        "--sr-text-base": "1rem",
+        "--sr-radius-control": "8px",
+        "--sr-radius-panel": "14px",
+        "--sr-dur-quick": "150ms",
+        "--sr-paper": "#ffffff",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-paper": "#ffffff",
+        "--sr-lift": "#e9e9ec",
+        "--sr-ink": "#0a0a0b",
+        "--sr-ink-2": "#5a5a61",
+        "--sr-ink-3": "#696970",
+        "--sr-rule": "rgb(0 0 0 / 0.1)",
+        "--sr-float": "0 0 0 1px rgb(0 0 0 / 0.08), 0 24px 48px -16px rgb(0 0 0 / 0.24)"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-paper": "#050505",
+        "--sr-lift": "#1b1b1f",
+        "--sr-ink": "#f5f5f7",
+        "--sr-ink-2": "#8e8e93",
+        "--sr-ink-3": "#7e7e85",
+        "--sr-rule": "rgb(255 255 255 / 0.08)",
+        "--sr-float": "0 0 0 1px rgb(255 255 255 / 0.1), 0 24px 48px -16px rgb(0 0 0 / 0.9)"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-dur-quick": "80ms"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-dur-quick": "80ms"
+      }
+    }
+  },
+  "meta": {
+    "family": "interactions",
+    "group": "Find your way",
+    "file": "packages/ui/interactions/command-palette.tsx",
+    "export": "CommandPalette",
+    "line": "Three letters are enough",
+    "when": "An application with more than ten destinations or actions, used every day.",
+    "avoid": "As the only means of navigation: what can be reached only there does not exist for most people.",
+    "weight": {
+      "first": 2.9
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "open",
+        "type": "boolean",
+        "required": true,
+        "description": "True when it is open."
+      },
+      {
+        "name": "onOpenChange",
+        "type": "(open: boolean) => void",
+        "required": true,
+        "description": "Called when the person opens or closes it."
+      },
+      {
+        "name": "commands",
+        "type": "readonly Command[]",
+        "required": true,
+        "description": "The actions and pages the palette can open."
+      },
+      {
+        "name": "hotkey",
+        "type": "string | null",
+        "required": false,
+        "default": "\"k\"",
+        "description": "Global shortcut: the letter, with Ctrl or Cmd. `null` to listen to nothing."
+      },
+      {
+        "name": "suggestedIds",
+        "type": "readonly string[]",
+        "required": false,
+        "description": "Commands shown before anything is typed. By default, all of them."
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "required": false,
+        "default": "40",
+        "description": "Maximum number of results displayed."
+      },
+      {
+        "name": "labels",
+        "type": "Partial<typeof LABELS>",
+        "required": false,
+        "description": "Interface texts."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [
+      {
+        "name": "Command",
+        "code": "interface Command {\n  id: string;\n  label: string;\n  /** Groups the results under a heading. */\n  group?: string;\n  /** Words that also lead to this command: synonyms, former name. */\n  keywords?: readonly string[];\n  /** Detail at the end of the row: shortcut, type, date. */\n  hint?: string;\n  onSelect: () => void;\n}"
+      },
+      {
+        "name": "LABELS",
+        "code": "const LABELS = {\n  title: \"Search\",\n  placeholder: \"Name, use or keyword\",\n  suggested: \"Suggestions\",\n  results: (n: number) => (n === 1 ? \"1 result\" : `${n} results`),\n  empty: (query: string) => `Nothing for “${query}”.`,\n  emptyHint: \"Try a shorter word, or what it does rather than its name.\",\n};"
+      }
+    ],
+    "usage": "<CommandPalette open={open} onOpenChange={setOpen} commands={commands} suggestedIds={[\"recent-1\", \"recent-2\"]} />",
+    "prompt": "Add CommandPalette (Sillage Research) to this React 19 and Tailwind v4 project. Find a page or start an action without leaving the keyboard, accents and word order mistakes included.\nFile: packages/ui/interactions/command-palette.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/command-palette\nImport: import { CommandPalette } from \"@/components/sillage/interactions/command-palette\"\nProps: open: boolean; onOpenChange: (open: boolean) => void; commands: readonly Command[]; hotkey?: string | null; suggestedIds?: readonly string[]; limit?: number; labels?: Partial<typeof LABELS>; className?: string\nChosen settings:\n{{reglages}}\nUse it when: An application with more than ten destinations or actions, used every day.\nAvoid it when: As the only means of navigation: what can be reached only there does not exist for most people.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- hotkey: \"k\"\n- limit: 40"
+  }
+}

@@ -1,0 +1,60 @@
+/* error-nudge — une saisie est refusée : le champ fait non, puis explique. */
+:root {
+  --error-nudge-duration: 340ms;
+  --error-nudge-amplitude: var(--sr-shift-1, 4px);
+  --error-nudge-color: var(--sr-bad, #d93a26);
+}
+.error-nudge [data-field] {
+  transition:
+    border-color var(--sr-dur-quick, 150ms) linear,
+    box-shadow var(--sr-dur-quick, 150ms) linear;
+}
+.error-nudge[data-invalid] [data-field] {
+  border-color: var(--error-nudge-color);
+  /* Trois allers-retours qui s'amortissent. Joue une fois, ne boucle jamais. */
+  animation: error-nudge var(--error-nudge-duration) linear;
+}
+.error-nudge [data-message] {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  color: var(--error-nudge-color);
+  transition:
+    grid-template-rows var(--sr-dur-base, 230ms) var(--sr-ease-move, ease-in-out),
+    opacity var(--sr-dur-quick, 150ms) linear;
+}
+.error-nudge [data-message] > * {
+  min-height: 0;
+  overflow: clip;
+}
+/* Le message attend la fin du premier aller-retour : un signal à la fois. */
+.error-nudge[data-invalid] [data-message] {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition-delay: calc(var(--error-nudge-duration) * 0.35);
+}
+@keyframes error-nudge {
+  0%, 100% { translate: 0 0; }
+  16% { translate: calc(var(--error-nudge-amplitude) * -1) 0; }
+  38% { translate: calc(var(--error-nudge-amplitude) * 0.75) 0; }
+  60% { translate: calc(var(--error-nudge-amplitude) * -0.4) 0; }
+  80% { translate: calc(var(--error-nudge-amplitude) * 0.2) 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .error-nudge[data-invalid] [data-field] {
+    animation: none;
+  }
+}
+[data-motion="reduce"] .error-nudge[data-invalid] [data-field] {
+  animation: none;
+}
+
+/* HTML attendu :
+
+<!-- Poser data-invalid et aria-invalid ensemble, à la validation et non à chaque frappe. -->
+<div class="error-nudge" data-invalid>
+  <label for="company-number">Numéro SIRET</label>
+  <input id="company-number" data-field aria-invalid="true" aria-describedby="company-number-error" />
+  <div data-message id="company-number-error" role="alert"><p>Il manque 2 chiffres : un SIRET en compte 14.</p></div>
+</div>
+*/

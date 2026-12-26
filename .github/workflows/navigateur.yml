@@ -1,0 +1,83 @@
+name: Navigateur
+
+# Les parcours, les gestes et les situations limites dans un vrai Chrome. Plus long : à la fusion, à la main,
+# ou sur une proposition qui porte l'étiquette « navigateur ».
+on:
+  push:
+    branches: [main]
+  pull_request:
+    types: [labeled, synchronize, reopened]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: navigateur-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Une série par machine : l'une après l'autre, elles prendraient plusieurs heures sans carte graphique.
+  serie:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'navigateur')
+    name: ${{ matrix.serie }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        serie:
+          - parcours
+          - pages 1/2
+          - pages 2/2
+          - pages en anglais,sens
+          - cartes
+          - cartes en anglais
+          - situations 1/2
+          - situations 2/2
+          - situations au ralenti
+          - interactions,gestes
+          - effets,kits,kits en anglais
+          - pages futuristes 1/2
+          - pages futuristes 2/2
+          - pages futuristes en anglais 1/2
+          - pages futuristes en anglais 2/2
+          - sites 1/2
+          - sites 2/2
+          - sites en anglais
+          - recettes,recettes en anglais
+          - copies
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: node scripts/check-all.mjs --serie="$SERIE"
+        env:
+          SERIE: ${{ matrix.serie }}
+
+  # Le serveur MCP et le compteur, dans le moteur de Cloudflare : aucun compte, rien de publié.
+  cloudflare:
+    if: github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'navigateur')
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build
+      - name: Le serveur MCP
+        run: pnpm --filter @sillage/mcp check
+      - name: Le compteur, avec quarante faux navigateurs
+        run: pnpm --filter @sillage/telemetry check

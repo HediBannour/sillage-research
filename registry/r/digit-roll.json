@@ -1,0 +1,53 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "digit-roll",
+  "type": "registry:item",
+  "title": "Digit roll",
+  "description": "De combien ce nombre a-t-il changé ?",
+  "categories": [
+    "transitions",
+    "css",
+    "mesure"
+  ],
+  "files": [
+    {
+      "path": "craft/transitions/digit-roll/transition.css",
+      "type": "registry:file",
+      "target": "sillage/transitions/digit-roll.css",
+      "content": "/* digit-roll — un nombre change. Chaque chiffre roule jusqu'à sa valeur, les unités d'abord. */\n:root {\n  --digit-roll-duration: var(--sr-dur-slow, 380ms);\n  --digit-roll-ease: var(--sr-ease-move, cubic-bezier(0.6, 0.04, 0.18, 1));\n  --digit-roll-lag: 35ms; /* retard de chaque rang : dizaines, centaines… */\n  --digit-roll-line: 1.2em;\n}\n.digit-roll {\n  display: inline-flex;\n  font-variant-numeric: tabular-nums;\n  line-height: var(--digit-roll-line);\n  /* Le chiffre s'efface en haut et en bas au lieu d'être coupé net */\n  mask-image: linear-gradient(transparent, #000 14%, #000 86%, transparent);\n}\n.digit-roll > span {\n  display: block;\n  height: var(--digit-roll-line);\n  overflow: clip;\n}\n.digit-roll > span > span {\n  display: block;\n  transform: translateY(calc(var(--digit, 0) * -1 * var(--digit-roll-line)));\n  transition: transform var(--digit-roll-duration) var(--digit-roll-ease);\n  transition-delay: calc(var(--place, 0) * var(--digit-roll-lag));\n}\n.digit-roll > span > span > * {\n  display: block;\n  font-style: normal;\n  height: var(--digit-roll-line);\n}\n@media (prefers-reduced-motion: reduce) {\n  .digit-roll > span > span {\n    transition: none;\n  }\n}\n[data-motion=\"reduce\"] .digit-roll > span > span {\n  transition: none;\n}\n\n/* HTML attendu :\n\n<!-- --digit : chiffre affiché. --place : rang depuis la droite, 0 pour les unités. -->\n<span class=\"digit-roll\" aria-hidden=\"true\">\n  <span><span style=\"--digit: 4; --place: 1\"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span>\n  <span><span style=\"--digit: 2; --place: 0\"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span>\n</span>\n<span class=\"sr-only\" aria-live=\"polite\">42 tests réussis</span>\n*/\n"
+    }
+  ],
+  "docs": "Un fichier CSS, à importer une fois : sillage/transitions/digit-roll.css. Le HTML attendu est à la fin.",
+  "meta": {
+    "family": "transitions",
+    "group": "Changements d'état",
+    "file": "craft/transitions/digit-roll/transition.css",
+    "line": "Le nombre roule jusqu'au bon",
+    "needs": [],
+    "variables": [
+      {
+        "name": "--digit-roll-duration",
+        "value": "var(--sr-dur-slow, 380ms)",
+        "description": ""
+      },
+      {
+        "name": "--digit-roll-ease",
+        "value": "var(--sr-ease-move, cubic-bezier(0.6, 0.04, 0.18, 1))",
+        "description": ""
+      },
+      {
+        "name": "--digit-roll-lag",
+        "value": "35ms",
+        "description": "retard de chaque rang : dizaines, centaines…"
+      },
+      {
+        "name": "--digit-roll-line",
+        "value": "1.2em",
+        "description": ""
+      }
+    ],
+    "usage": "<!-- --digit : chiffre affiché. --place : rang depuis la droite, 0 pour les unités. -->\n<span class=\"digit-roll\" aria-hidden=\"true\">\n  <span><span style=\"--digit: 4; --place: 1\"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span>\n  <span><span style=\"--digit: 2; --place: 0\"><i>0</i><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i><i>6</i><i>7</i><i>8</i><i>9</i></span></span>\n</span>\n<span class=\"sr-only\" aria-live=\"polite\">42 tests réussis</span>",
+    "prompt": "Applique la transition « Digit roll » de Sillage Research à l'élément concerné. Elle répond à cette question : De combien ce nombre a-t-il changé ?\nFichier : craft/transitions/digit-roll/transition.css\nInstallation : npx shadcn@latest add HediBannour/sillage-research/digit-roll\nVariables : --digit-roll-duration, --digit-roll-ease, --digit-roll-lag, --digit-roll-line\nRéglages choisis :\n{{reglages}}\nGarde le bloc prefers-reduced-motion.",
+    "defaults": "- --digit-roll-duration : var(--sr-dur-slow, 380ms)\n- --digit-roll-ease : var(--sr-ease-move, cubic-bezier(0.6, 0.04, 0.18, 1))\n- --digit-roll-lag : 35ms\n- --digit-roll-line : 1.2em"
+  }
+}

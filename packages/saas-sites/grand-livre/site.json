@@ -1,0 +1,41 @@
+{
+  "title": "Grand livre",
+  "line": "Chaque euro écrit deux fois",
+  "summary": "Page d’accueil d’un moteur d’écritures comptables. Une requête modifiable se passe au journal ; si débit et crédit diffèrent, un tampon rouge la refuse. Plus bas, un rapprochement cherche vraiment quelles factures expliquent chaque virement.",
+  "group": "finance",
+  "rank": 10,
+  "hero": "terminal",
+  "moods": [
+    "light",
+    "technical"
+  ],
+  "inspired": {
+    "name": "Modern Treasury",
+    "href": "https://www.moderntreasury.com"
+  },
+  "principles": [
+    {
+      "part": "hero",
+      "title": "Une grille de papier derrière le code",
+      "text": "Modern Treasury pose son titre et son schéma sur un quadrillage pâle. Ici, le quadrillage est un vrai papier de registre : tout le texte s’écrit sur ses lignes."
+    },
+    {
+      "part": "demo",
+      "title": "La requête et sa réponse, côte à côte",
+      "text": "Son site montre une demande et ce qu’elle renvoie, étape par étape. Ici, les montants se modifient dans la requête, et la réponse est une écriture ou un refus."
+    },
+    {
+      "part": "extra",
+      "title": "Deux colonnes qui se répondent",
+      "text": "Une de ses cartes aligne deux colonnes au même total. Ici, l’égalité se cherche sous vos yeux, et la ligne inexpliquée se résout en écrivant les frais."
+    }
+  ],
+  "mood": "Papier de registre, lignes bleues, marges rouges, encre bleue. La beauté des choses qui tombent juste.",
+  "motion": "Une écriture se tape ligne à ligne, puis le tampon tombe. Les traits du rapprochement se tirent un à un.",
+  "niche": "Comptabilité et rapprochement pour les applications qui encaissent et reversent",
+  "uses": [
+    "Un moteur comptable ou de paiement",
+    "Une interface de programmation à vérifier en direct",
+    "Un outil de rapprochement ou d’audit"
+  ]
+}

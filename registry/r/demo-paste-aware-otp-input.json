@@ -1,0 +1,30 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "demo-paste-aware-otp-input",
+  "type": "registry:item",
+  "title": "Paste-Aware OTP Input",
+  "description": "Six cases, un seul collage",
+  "categories": [
+    "demos",
+    "saisie"
+  ],
+  "registryDependencies": [
+    "HediBannour/sillage-research/otp-input"
+  ],
+  "meta": {
+    "family": "demos",
+    "group": "Sélection et saisie tactile",
+    "file": "packages/demos/09-paste-aware-otp-input.json",
+    "component": "otp-input",
+    "inspiration": "Stripe et Coinbase : le code reçu par message, collé d'un coup.",
+    "why": [
+      "Coller « 482 913 » ou « Code : 482913 » remplit tout : on ne nettoie rien à la main.",
+      "Le code proposé par le téléphone arrive au bon endroit.",
+      "L'erreur garde les chiffres : on corrige la case, on ne recommence pas."
+    ],
+    "when": "Un code de quatre à huit chiffres, reçu ailleurs et recopié ici.",
+    "avoid": "Un mot de passe ou un identifiant long : les cases gêneraient.",
+    "prompt": "Reproduis le geste « Paste-Aware OTP Input » avec le composant otp-input de Sillage Research.\nInstallation : npx shadcn@latest add HediBannour/sillage-research/otp-input\nPourquoi il fonctionne :\n- Coller « 482 913 » ou « Code : 482913 » remplit tout : on ne nettoie rien à la main.\n- Le code proposé par le téléphone arrive au bon endroit.\n- L'erreur garde les chiffres : on corrige la case, on ne recommence pas.\nÀ utiliser : Un code de quatre à huit chiffres, reçu ailleurs et recopié ici.\nÀ éviter : Un mot de passe ou un identifiant long : les cases gêneraient.\nRéglages choisis :\n{{reglages}}",
+    "defaults": "- ceux d'origine"
+  }
+}

@@ -1,0 +1,103 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/registry-item.json",
+  "name": "curtain-reveal",
+  "type": "registry:component",
+  "title": "Curtain Reveal",
+  "description": "The end of a page lifts like a curtain, and uncovers what was waiting beneath.",
+  "categories": [
+    "sections",
+    "defilement"
+  ],
+  "dependencies": [],
+  "files": [
+    {
+      "path": "packages/ui/sections/curtain-reveal.tsx",
+      "type": "registry:component",
+      "target": "@components/sillage/sections/curtain-reveal.tsx",
+      "content": "\"use client\";\n\nimport { useImperativeHandle, useRef, type ComponentProps, type ReactNode } from \"react\";\nimport { usePassage } from \"@/hooks/sillage/use-passage\";\n\nexport interface CurtainRevealProps extends ComponentProps<\"section\"> {\n  /** What lifts: the end of a page, an image, a chapter. */\n  children: ReactNode;\n  /** What was waiting beneath: a footer, an invitation, the next chapter. */\n  under: ReactNode;\n  /**\n   * Rounding at the bottom of the curtain when it is up, in pixels.\n   * @default 28\n   */\n  hem?: number;\n  className?: string;\n}\n\n/** The end of a page lifts like a curtain, and uncovers what was waiting beneath. */\nexport function CurtainReveal({ children, under, hem = 28, className = \"\", ref, ...rest }: CurtainRevealProps) {\n  const root = useRef<HTMLElement>(null);\n  const floor = useRef<HTMLDivElement>(null);\n  useImperativeHandle(ref, () => root.current as HTMLElement, []);\n  usePassage(root, ({ view }, el) => {\n    const [stage, box] = [floor.current, el.getBoundingClientRect()];\n    if (!stage) return;\n    const tall = stage.offsetHeight;\n    // Taller than the frame, what lies beneath cannot wait as a whole: it simply follows the page.\n    stage.dataset.held = String(tall <= view);\n    const top = stage.getBoundingClientRect().bottom - tall;\n    const shown = Math.max(0, Math.min(1, (stage.getBoundingClientRect().bottom - (box.bottom - tall)) / Math.max(1, tall)));\n    el.style.setProperty(\"--shown\", top > 0 || shown > 0 ? shown.toFixed(3) : \"0\");\n  });\n  return (\n    <section {...rest} ref={root} className={`[:where(&)]:relative [:where(&)]:w-full isolate text-(--sr-ink) [clip-path:inset(0)] ${className}`}>\n      <div className=\"relative z-10 overflow-hidden bg-(--sr-paper)\" style={{ borderEndStartRadius: `calc(var(--shown, 0) * ${hem}px)`, borderEndEndRadius: `calc(var(--shown, 0) * ${hem}px)` }}>\n        {children}\n      </div>\n      <div ref={floor} data-held=\"true\" className=\"bottom-0 z-0 overflow-hidden data-[held=true]:sticky\">\n        {/* What lies beneath comes from close by, barely: it was there. */}\n        <div className=\"[opacity:calc(0.35_+_var(--shown,0)*0.65)] [translate:0_calc((1_-_var(--shown,0))*var(--sr-shift-4)*-1)]\">{under}</div>\n      </div>\n    </section>\n  );\n}\n"
+    },
+    {
+      "path": "packages/ui/lib/scroll-port.ts",
+      "type": "registry:lib",
+      "target": "@lib/sillage/scroll-port.ts",
+      "content": "/**\n * The frame that scrolls around an element. `null`: it is the page.\n * An `overflow` set on html or body counts for the whole page, unless both carry one.\n */\nexport function scrollPort(el: HTMLElement): HTMLElement | null {\n  const { body, documentElement: html } = document;\n  for (let port = el.parentElement; port && port !== html; port = port.parentElement) {\n    if (port === body && getComputedStyle(html).overflowY === \"visible\") return null;\n    if (/(auto|scroll)/.test(getComputedStyle(port).overflowY) && (port !== body || port.scrollHeight > port.clientHeight + 1)) return port;\n  }\n  return null;\n}\n"
+    },
+    {
+      "path": "packages/ui/hooks/use-passage.ts",
+      "type": "registry:hook",
+      "target": "@hooks/sillage/use-passage.ts",
+      "content": "import { useEffect, useRef, type RefObject } from \"react\";\nimport { scrollPort } from \"@/lib/sillage/scroll-port\";\n\n/** Where an element stands in the frame that scrolls around it. */\nexport interface Passage {\n  /** Its crossing: 0 when it is about to enter from the bottom, 1 when it has just left through the top. */\n  cross: number;\n  /** Its hold, if it is taller than the frame: 0 when its top reaches the top, 1 when its bottom reaches the bottom. */\n  hold: number;\n  /** Height of the frame, in pixels. */\n  view: number;\n}\n\n/**\n * Calls `paint` when scrolling moves the element, once per frame at most.\n * Nothing goes back through React: `paint` sets a CSS variable, and the browser does the rest.\n */\nexport function usePassage(ref: RefObject<HTMLElement | null>, paint: (at: Passage, el: HTMLElement) => void) {\n  const latest = useRef(paint);\n  useEffect(() => {\n    latest.current = paint;\n  });\n  useEffect(() => {\n    const el = ref.current;\n    if (!el) return;\n    const port = scrollPort(el);\n    let frame = 0;\n    const read = () => {\n      frame = 0;\n      const box = el.getBoundingClientRect();\n      const top = port ? port.getBoundingClientRect().top : 0;\n      const view = port ? port.clientHeight : window.innerHeight;\n      const share = (value: number) => Math.round(Math.max(0, Math.min(1, value)) * 10_000) / 10_000;\n      latest.current({ cross: share((top + view - box.top) / (view + box.height)), hold: share((top - box.top) / Math.max(1, box.height - view)), view }, el);\n    };\n    const ask = () => {\n      frame ||= requestAnimationFrame(read);\n    };\n    const observer = new ResizeObserver(ask);\n    observer.observe(el);\n    if (port) observer.observe(port);\n    // In capture, the page is heard like any other frame.\n    window.addEventListener(\"scroll\", ask, { capture: true, passive: true });\n    window.addEventListener(\"resize\", ask);\n    return () => {\n      window.removeEventListener(\"scroll\", ask, { capture: true });\n      window.removeEventListener(\"resize\", ask);\n      observer.disconnect();\n      cancelAnimationFrame(frame);\n    };\n  }, [ref]);\n}\n\n/** From 0 to 1 between two moments, with a soft start and a soft landing. */\nexport function between(at: number, from: number, to: number): number {\n  const t = Math.max(0, Math.min(1, (at - from) / (to - from)));\n  return t * t * (3 - 2 * t);\n}\n"
+    }
+  ],
+  "css": {
+    "@layer base": {
+      ":where(:root)": {
+        "--sr-shift-4": "40px",
+        "--sr-paper": "#ffffff",
+        "--sr-ink": "#0a0a0b"
+      },
+      ":where(.light, [data-mode=\"light\"])": {
+        "color-scheme": "light",
+        "--sr-paper": "#ffffff",
+        "--sr-ink": "#0a0a0b"
+      },
+      ":where(.dark, [data-mode=\"dark\"])": {
+        "color-scheme": "dark",
+        "--sr-paper": "#050505",
+        "--sr-ink": "#f5f5f7"
+      },
+      "@media (prefers-reduced-motion: reduce)": {
+        "html": {
+          "--sr-shift-4": "0px"
+        }
+      },
+      "[data-motion=\"reduce\"]": {
+        "--sr-shift-4": "0px"
+      }
+    }
+  },
+  "meta": {
+    "family": "sections",
+    "group": "On scroll",
+    "file": "packages/ui/sections/curtain-reveal.tsx",
+    "export": "CurtainReveal",
+    "line": "The page lifts, the rest was waiting beneath",
+    "when": "A footer that matters: a last sentence, an invitation, the next chapter.",
+    "avoid": "A footer full of links people look for in a hurry. Or two curtains on the same page.",
+    "weight": {
+      "first": 1
+    },
+    "needs": [],
+    "props": [
+      {
+        "name": "children",
+        "type": "ReactNode",
+        "required": true,
+        "description": "What lifts: the end of a page, an image, a chapter."
+      },
+      {
+        "name": "under",
+        "type": "ReactNode",
+        "required": true,
+        "description": "What was waiting beneath: a footer, an invitation, the next chapter."
+      },
+      {
+        "name": "hem",
+        "type": "number",
+        "required": false,
+        "default": "28",
+        "description": "Rounding at the bottom of the curtain when it is up, in pixels."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "required": false,
+        "description": "Classes added to the root element. For position and size, yours win."
+      }
+    ],
+    "types": [],
+    "usage": "<CurtainReveal under={<Footer />}>{page}</CurtainReveal>",
+    "prompt": "Add CurtainReveal (Sillage Research) to this React 19 and Tailwind v4 project. The end of a page lifts like a curtain, and uncovers what was waiting beneath.\nFile: packages/ui/sections/curtain-reveal.tsx\nInstall: npx shadcn@latest add HediBannour/sillage-research/en/curtain-reveal\nImport: import { CurtainReveal } from \"@/components/sillage/sections/curtain-reveal\"\nProps: children: ReactNode; under: ReactNode; hem?: number; className?: string\nChosen settings:\n{{reglages}}\nUse it when: A footer that matters: a last sentence, an invitation, the next chapter.\nAvoid it when: A footer full of links people look for in a hurry. Or two curtains on the same page.\nKeep the keyboard, the visible focus and the reduced motion fallback.",
+    "defaults": "- hem: 28"
+  }
+}

@@ -195,7 +195,7 @@ async function answers(page, expect) {
     else if (tag === "SELECT") await control.selectOption({ index: await control.evaluate((el) => (el.selectedIndex ? 0 : 1)) });
     else if (tag === "TEXTAREA" || (tag === "INPUT" && !/radio|checkbox/.test(type ?? "")) || (await control.evaluate((el) => el.isContentEditable))) await control.pressSequentially("ab 2");
     else await control.click({ force: /radio|checkbox/.test(type ?? "") });
-    for (let wait = 0; wait < 6 && !moved; wait++) {
+    for (let wait = 0; wait < 6 * patience && !moved; wait++) {
       await page.waitForTimeout(150);
       moved = (await part.evaluate(trace, 0)) !== before;
     }
@@ -206,8 +206,11 @@ async function answers(page, expect) {
     const before = await part.evaluate(trace, 0);
     await scene.focus();
     for (const key of [" ", "ArrowRight", "ArrowRight", "ArrowDown", " "]) await page.keyboard.press(key, { delay: 60 });
-    await page.waitForTimeout(300);
-    moved = (await part.evaluate(trace, 0)) !== before;
+    // Sans carte graphique, une image de la salle peut prendre une seconde.
+    for (let wait = 0; wait < 2 * patience && !moved; wait++) {
+      await page.waitForTimeout(150);
+      moved = (await part.evaluate(trace, 0)) !== before;
+    }
   }
   expect("la démonstration répond", moved, `${total} commandes essayées`);
 }

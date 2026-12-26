@@ -47,6 +47,7 @@
     "Posez <br className=\"max-[963px]:hidden\" />la pierre,": "Place <br className=\"max-[963px]:hidden\" />the stone,",
     "le texte <br className=\"max-[963px]:hidden\" />s’écarte": "the text <br className=\"max-[963px]:hidden\" />gives way",
     "La réglure ne se montre que lorsqu'on tient la pierre. Elle passe sous le pied des lettres, six pixels avant la fin de chaque ligne.": "The baseline grid only shows while you hold the stone. It runs under the feet of the letters, six pixels before the end of each line.",
+    "Avant la mesure, la pierre n’a pas de taille : le clavier ne doit pas s’arrêter sur un bouton de zéro pixel.": "Before it is measured, the stone has no size: the keyboard must not stop on a zero-pixel button.",
     "Carnet de pierre": "Notes on stone",
     "Le marbre": "Marble",
     "La pierre. Les flèches la poussent.": "The stone. The arrow keys push it.",

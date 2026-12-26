@@ -231,7 +231,8 @@ function Spread() {
             {bits.map((bit, i) => <span key={i} className="absolute whitespace-nowrap" style={{ left: bit.x, top: bit.y, wordSpacing: bit.gap }}>{bit.text}</span>)}
           </div>
         )}
-        <div ref={stone} className="pointer-events-none absolute z-2 rounded-full outline-(--ink) has-[:focus-visible]:outline-2" style={{ width: radius * 2.8, height: radius * 2.8, left: cx - radius * 1.4, top: cy - radius * 1.4 }}>
+        {/* Before it is measured, the stone has no size: the keyboard must not stop on a zero-pixel button. */}
+        <div ref={stone} className="pointer-events-none absolute z-2 rounded-full outline-(--ink) has-[:focus-visible]:outline-2" style={{ width: radius * 2.8, height: radius * 2.8, left: cx - radius * 1.4, top: cy - radius * 1.4, visibility: wide ? "visible" : "hidden" }}>
           <button
             type="button"
             aria-label="The stone. The arrow keys push it."

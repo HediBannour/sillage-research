@@ -7,7 +7,7 @@
  *  - la fenêtre change de taille : jamais une image vide ;
  *  - l'hôte reçoit une marge intérieure : le dessin n'est pas étiré.
  */
-import { lanes, launch } from "./browser.mjs";
+import { lanes, launch, patience } from "./browser.mjs";
 
 const base = process.env.BASE ?? "http://localhost:4173";
 const cycles = Number(process.env.CYCLES ?? 15);
@@ -117,19 +117,36 @@ const check = async ({ name, busy, rest, press, plain }) => {
     await page.waitForTimeout(500);
     await start();
     if (press && !plain) await page.locator("canvas").waitFor();
+    // Sur une machine chargée, le canvas arrive tard, et sans mesure il fait 300 sur 150 : on attend qu'il soit là et mesuré avant de juger.
+    await page
+      .waitForFunction(
+        (plain) => {
+          const all = [...document.querySelectorAll("canvas")];
+          return (plain || all.length > 0) && all.every((c) => c.width !== 300 || c.height !== 150);
+        },
+        Boolean(plain),
+        { timeout: 15_000 },
+      )
+      .catch(() => {});
     const dpr = await page.evaluate(() => {
       const c = document.querySelector("canvas");
       return c ? c.width / c.getBoundingClientRect().width : null;
     });
     // Une marge intérieure donnée par `className` : le canvas la couvre, son tampon doit la compter aussi.
-    const stretch = await page.evaluate(async () => {
+    const stretch = await page.evaluate(async (tries) => {
       const c = document.querySelector("canvas");
       if (!c?.parentElement || !c.isConnected) return null;
       c.parentElement.style.padding = "8px 72px";
-      await new Promise((done) => setTimeout(done, 400));
-      const box = c.getBoundingClientRect();
-      return c.isConnected && box.width > 1 && box.height > 1 ? c.width / box.width / (c.height / box.height) : null;
-    });
+      // Le tampon suit la page dès que la machine en trouve le temps. Encore étiré au dernier essai, il ne suit pas.
+      let ratio = null;
+      for (let i = 0; i < tries; i++) {
+        await new Promise((done) => setTimeout(done, 400));
+        const box = c.getBoundingClientRect();
+        ratio = c.isConnected && box.width > 1 && box.height > 1 ? c.width / box.width / (c.height / box.height) : null;
+        if (ratio === null || Math.abs(ratio - 1) < 0.02) break;
+      }
+      return ratio;
+    }, 13 * patience);
     await go("/preview/components/none");
     await page.waitForTimeout(200);
     // L'outil de test pose ses propres écouteurs à la première attente : on les compte avant de commencer.
@@ -161,10 +178,10 @@ const check = async ({ name, busy, rest, press, plain }) => {
     const framesAfter = await frames(400);
 
     await go(scene(rest));
-    // Une révélation dure le temps de ses images : on attend le repos, six secondes au plus.
+    // Une révélation dure le temps de ses images : on attend le repos, quinze mesures au plus. On compte les mesures, pas les secondes : une machine figée peut en passer trois dans une seule.
     const started = Date.now();
     let framesAtRest = await frames(400);
-    while (framesAtRest > 0 && Date.now() - started < 6000) framesAtRest = await frames(400);
+    for (let i = 1; framesAtRest > 0 && i < 15 * patience; i++) framesAtRest = await frames(400);
     const settled = Date.now() - started;
     // Hors viewport : la scène active est poussée sous l'écran.
     await go(scene(busy));
@@ -178,10 +195,9 @@ const check = async ({ name, busy, rest, press, plain }) => {
     }
     const blank = await page.evaluate(() => ((window.__looking = false), window.__blank));
     await page.evaluate(() => (document.querySelector(".isolated").style.translate = "0 3000px"));
-    // L'observateur de visibilité répond après une image ou deux : on attend l'arrêt, trois secondes au plus.
-    const pushed = Date.now();
+    // L'observateur de visibilité répond après une image ou deux : on attend l'arrêt, huit mesures au plus.
     let framesHidden = await frames(400);
-    while (framesHidden > 0 && Date.now() - pushed < 3000) framesHidden = await frames(400);
+    for (let i = 1; framesHidden > 0 && i < 8 * patience; i++) framesHidden = await frames(400);
 
     const checks = {
       "scène remontée à chaque cycle": plain || mounts >= cycles,
@@ -192,6 +208,7 @@ const check = async ({ name, busy, rest, press, plain }) => {
       "images après démontage": framesAfter === 0,
       "images au repos": framesAtRest === 0,
       "images hors viewport": framesHidden === 0,
+      "canvas mesuré": plain || dpr !== null,
       "ratio plafonné": dpr === null || dpr <= 2.01,
       "images vides en changeant de taille": blank === 0,
       "dessin étiré par une marge intérieure": stretch === null || Math.abs(stretch - 1) < 0.02,

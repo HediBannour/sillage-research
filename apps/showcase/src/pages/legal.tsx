@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import { catalog, published } from "~/lib/catalog";
 import { demoMode } from "~/lib/pulse";
 import { Button } from "~/ui/button";
@@ -24,11 +25,12 @@ function forget() {
 }
 
 export function LegalPage() {
-  const { anonymous, name, address, contact, host } = catalog.publisher;
-  const who: [string, string][] = [
+  const { anonymous, name, address, contact, xHandle, host } = catalog.publisher;
+  const who: [string, ReactNode][] = [
     ["Éditeur", name],
     ["Adresse", address],
-    ["Contact", contact],
+    ["Contact", contact.includes("@") ? <a href={`mailto:${contact}`} className={LINK}>{contact}</a> : contact],
+    ["X", xHandle && <a href={`https://x.com/${xHandle}`} rel="me" className={LINK}>@{xHandle}</a>],
     ["Hébergeur", host],
   ];
   const known = who.filter(([, value]) => value);
@@ -39,7 +41,11 @@ export function LegalPage() {
       <div className="mt-16 grid max-w-5xl gap-16">
         <section>
           <h2 className="title text-xl">Qui publie</h2>
-          {anonymous && <p className="mt-4 max-w-prose text-ink-2">Une personne, à titre non professionnel. Elle a choisi de ne pas donner son nom ici. L’hébergeur a de quoi l’identifier.</p>}
+          {anonymous && (xHandle ? (
+            <p className="mt-4 max-w-prose text-ink-2">Une personne, à titre non professionnel. Elle se présente sur son compte X. L’hébergeur a de quoi l’identifier.</p>
+          ) : (
+            <p className="mt-4 max-w-prose text-ink-2">Une personne, à titre non professionnel. Elle a choisi de ne pas donner son nom ici. L’hébergeur a de quoi l’identifier.</p>
+          ))}
           {known.length > 0 ? (
             <dl className="mt-5 text-sm">
               {known.map(([label, value]) => (
@@ -50,7 +56,7 @@ export function LegalPage() {
               ))}
             </dl>
           ) : (
-            <p className="mt-4 max-w-prose text-ink-2">Cette copie du site n’indique pas encore qui la publie. Les quatre lignes se remplissent dans <code className="text-sm text-ink">sillage.config.json</code>, sous <code className="text-sm text-ink">publisher</code>.</p>
+            <p className="mt-4 max-w-prose text-ink-2">Cette copie du site n’indique pas encore qui la publie. Cela se remplit dans <code className="text-sm text-ink">sillage.config.json</code>, sous <code className="text-sm text-ink">publisher</code>.</p>
           )}
           <p className="mt-4 max-w-prose text-ink-2">
             Le code est libre, sous <a href="/LICENSE.txt" className={LINK}>licence MIT</a>. Les projets tiers et leurs licences ont <a href="/THIRD_PARTY_LICENSES.txt" className={LINK}>leur propre liste</a>.

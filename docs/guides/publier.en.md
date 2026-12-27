@@ -14,7 +14,7 @@ The address is written in `sillage.config.json`, then in every install command. 
 
 ## 2. Say who publishes
 
-The four lines of `publisher`, in `sillage.config.json`, fill the “Legal and data” page: name, address, contact, host. What is mandatory depends on the country, and on whether you publish as a professional. To stay anonymous, where the law allows it, set `anonymous` to `true` and fill in the host only: the page says so.
+The lines of `publisher`, in `sillage.config.json`, fill the “Legal and data” page: name, address, contact, X account (`xHandle`, without the at sign), host. The contact and the X account also show at the bottom of every page. What is mandatory depends on the country, and on whether you publish as a professional. To stay anonymous, where the law allows it, set `anonymous` to `true` and leave the name and address empty: the page says so.
 
 In the same file, `agentLogos` decides on the Claude and ChatGPT logos of the “Try MCP” button. They are trademarks: [Anthropic](https://www.anthropic.com/legal/trademark-guidelines) and [OpenAI](https://openai.com/brand/) ask for their approval before anyone shows them. Without that approval, set `false`: the button keeps its words. The GitHub logo is allowed for a link to your repository.
 
@@ -78,4 +78,4 @@ In [CHANGELOG.md](../../CHANGELOG.md), give a number to what is listed under “
 
 The “Live” section shows `Demo Mode` and sample figures while no counter is connected. For real figures, with no cookie and no IP address stored, follow [`packages/telemetry`](../../packages/telemetry/README.en.md).
 
-<!-- fr: b1a4a1a65727 -->
+<!-- fr: 5dbe5aa10d99 -->

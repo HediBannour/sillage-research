@@ -1,7 +1,7 @@
 import { Suspense, use, useDeferredValue, useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
 import { Link, useLocation } from "wouter";
 import { catalog, published } from "~/lib/catalog";
-import { BASE, TWIN, twinOf } from "~/lib/lang";
+import { TWIN, twinOf } from "~/lib/lang";
 import { SHORTCUT } from "~/lib/route";
 import { loadSearch, tree, type Branch, type Leaf } from "~/lib/tree";
 import { setView, useView } from "~/lib/view";
@@ -256,8 +256,6 @@ function Foot() {
       <p className="flex flex-wrap items-center text-xs text-ink-2">
         {published && <a href={`https://github.com/${catalog.githubRepo}`} className={face}>GitHub</a>}
         <a href="/LICENSE.txt" className={face}>Licence MIT</a>
-        <a href="/THIRD_PARTY_LICENSES.txt" className={face}>Projets tiers</a>
-        <a href={`${BASE}/llms.txt`} className={face}>llms.txt</a>
       </p>
     </div>
   );

@@ -9,6 +9,7 @@ import { GitHubStar, McpWindow, TryMcp, UnsetRepo } from "~/ui/head-actions";
 import { SelectionBar } from "~/ui/selection-bar";
 import { Brand, Sidebar, Twin } from "~/ui/sidebar";
 
+const { contact, xHandle } = catalog.publisher;
 const QUIET = "underline decoration-rule-strong underline-offset-4 hover:text-ink hover:decoration-ink";
 
 /** Le cadre du site : la navigation à gauche, la page à droite. Sur un petit écran, la navigation devient un tiroir. */
@@ -39,6 +40,8 @@ export function Shell({ children }: { children: ReactNode }) {
             <p>Sillage Research. Licence MIT, tout est à vous.</p>
             <ul className="flex flex-wrap gap-x-6 gap-y-2">
               {published && <li><a href={`https://github.com/${catalog.githubRepo}`} className={QUIET}>GitHub</a></li>}
+              {xHandle && <li><a href={`https://x.com/${xHandle}`} rel="me" className={QUIET}>X</a></li>}
+              {contact.includes("@") && <li><a href={`mailto:${contact}`} className={QUIET}>Contact</a></li>}
               <li><Link href="/principles" className={QUIET}>Principes</Link></li>
               <li><Link href="/legal" className={QUIET}>Mentions et données</Link></li>
               <li><a href={`${BASE}/llms-full.txt`} className={QUIET}>llms-full.txt</a></li>

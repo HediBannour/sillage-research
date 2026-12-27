@@ -605,7 +605,7 @@ function siteData(repo) {
     site: siteOrigin,
     agentLogos: config.agentLogos !== false,
     summary: shown(names.summary),
-    publisher: { anonymous: false, name: "", address: "", contact: "", host: "", ...config.publisher },
+    publisher: { anonymous: false, name: "", address: "", contact: "", xHandle: "", host: "", ...config.publisher },
     guides,
     browsers: repo.browsers,
     palette: paletteOf(["paper", "side", "surface", "card", "lift", "ink", "ink-2", "ink-3", "edge", "mark", "on-mark", "mark-wash"]),

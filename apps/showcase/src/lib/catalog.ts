@@ -258,8 +258,8 @@ export interface Catalog {
   /** Les logos de Claude et de ChatGPT sur « Try MCP ». Leurs propriétaires demandent un accord : `agentLogos` à `false`, dans sillage.config.json, les retire. */
   agentLogos: boolean;
   summary: string;
-  /** Qui publie cette copie du site. Rempli dans sillage.config.json ; vide, la page des mentions le dit. `anonymous` : la personne a choisi de ne pas se nommer. */
-  publisher: Record<"name" | "address" | "contact" | "host", string> & { anonymous: boolean };
+  /** Qui publie cette copie du site. Rempli dans sillage.config.json ; vide, la page des mentions le dit. `anonymous` : la personne a choisi de ne pas se nommer. `xHandle` : son compte X, sans l'arobase. */
+  publisher: Record<"name" | "address" | "contact" | "xHandle" | "host", string> & { anonymous: boolean };
   guides: Record<GuideName, { title: string; summary: string }>;
   /** Les navigateurs que tout le catalogue suppose. */
   browsers: string;

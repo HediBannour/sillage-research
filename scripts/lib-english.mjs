@@ -105,7 +105,7 @@ const SILENT = new Set(
   "className class id key type role href src srcSet d viewBox fill stroke points transform rel target look tone kind variant size align side anchor dir lang code sprite mode as method encoding data-page rowKey path file icon shape easing preserveAspectRatio strokeLinecap strokeLinejoin autoComplete inputMode enterKeyHint decoding fetchPriority crossOrigin media sizes property content".split(" "),
 );
 /** Dans une fiche, ce qui désigne au lieu de dire. */
-const FACTS = new Set("name id component package released license repo githubRepo version href file need group run film path tags pieces with site publisher address contact host family value hero moods part".split(" "));
+const FACTS = new Set("name id component package released license repo githubRepo version href file need group run film path tags pieces with site publisher address contact xHandle host family value hero moods part".split(" "));
 const SHORT = new Set("branded flex grid block inline hidden absolute relative fixed sticky static invisible truncate uppercase italic underline prose press title label code group peer grow shrink ease auto none solid center start end left right top bottom both all contents isolate linear infinite normal forwards backwards alternate reverse running paused transparent antialiased container table plate range wipe evidence appear waiting drawer border outline rounded".split(" "));
 /** Seul entre deux valeurs, « ${3} sur ${8} », un mot de liaison se lit aussi. */
 const LINK = /^(?:à|avec|de|en|et|ou|par|pour|puis|sans|sur)$/;

@@ -14,7 +14,7 @@ L'adresse s'inscrit dans `sillage.config.json`, puis dans chaque commande d'inst
 
 ## 2. Dire qui publie
 
-Les quatre lignes de `publisher`, dans `sillage.config.json`, remplissent la page « Mentions et données » : nom, adresse, contact, hébergeur. Ce qui est obligatoire dépend du pays, et du fait de publier à titre professionnel ou non. Pour rester anonyme, quand la loi le permet, mettre `anonymous` à `true` et ne remplir que l'hébergeur : la page le dit.
+Les lignes de `publisher`, dans `sillage.config.json`, remplissent la page « Mentions et données » : nom, adresse, contact, compte X (`xHandle`, sans l'arobase), hébergeur. Le contact et le compte X s'affichent aussi en bas de chaque page. Ce qui est obligatoire dépend du pays, et du fait de publier à titre professionnel ou non. Pour rester anonyme, quand la loi le permet, mettre `anonymous` à `true` et laisser le nom et l'adresse vides : la page le dit.
 
 Dans le même fichier, `agentLogos` décide des logos de Claude et de ChatGPT sur le bouton « Try MCP ». Ce sont des marques : [Anthropic](https://www.anthropic.com/legal/trademark-guidelines) et [OpenAI](https://openai.com/brand/) demandent un accord avant qu'on les affiche. Sans cet accord, mettre `false` : le bouton garde ses mots. Le logo de GitHub, lui, est permis pour un lien vers son dépôt.
 

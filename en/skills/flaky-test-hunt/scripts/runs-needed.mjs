@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Flaky test: what is the true failure rate, and how many green runs does it take to conclude?
- * Usage: node runs-needed.mjs --failures 3 --runs 60 [--confidence 0.95]
- * Two-sided Wilson interval. No dependency.
+ * Usage: node runs-needed.mjs --failures 3 --runs 50 [--confidence 0.95]
+ * Two-sided Wilson interval, Fisher's exact test. No dependency.
  */
 import { pathToFileURL } from "node:url";
 
@@ -26,8 +26,19 @@ export function wilson(failures, runs, confidence = 0.95) {
   const half = (z / (1 + z2 / runs)) * Math.sqrt((p * (1 - p)) / runs + z2 / (4 * runs * runs));
   return [Math.max(0, mid - half), Math.min(1, mid + half)];
 }
-/** Consecutive green runs from which a failure rate of `rate` becomes implausible. */
-export const runsNeeded = (rate, confidence = 0.95) => (rate >= 1 ? 1 : Math.ceil(Math.log(1 - confidence) / Math.log(1 - rate)));
+/**
+ * Green runs in a row to reach after the fix. If it changed nothing, the failures fall at random among all the runs, before and after:
+ * this count makes it unlikely that they all fell before. The rate is measured, not known: only half of the risk is spent, and a test
+ * that is still broken then passes less often than promised, whatever its true rate.
+ */
+export function runsNeeded(failures, runs, confidence = 0.95) {
+  let green = 0, chance = 1;
+  while (chance >= (1 - confidence) / 2) {
+    green += 1;
+    chance *= (runs + green - failures) / (runs + green);
+  }
+  return green;
+}
 /** Probability of getting `runs` green runs without having fixed anything. */
 export const luck = (rate, runs) => (1 - rate) ** runs;
 
@@ -38,17 +49,15 @@ function main() {
   };
   const failures = arg("failures"), runs = arg("runs"), confidence = arg("confidence", 0.95);
   if (!Number.isInteger(failures) || !Number.isInteger(runs) || runs < 1 || failures < 0 || failures > runs || !(confidence > 0.5 && confidence < 1)) {
-    console.error("Usage: node runs-needed.mjs --failures 3 --runs 60 [--confidence 0.95]");
+    console.error("Usage: node runs-needed.mjs --failures 3 --runs 50 [--confidence 0.95]");
     process.exit(2);
   }
   const pct = (x) => `${(100 * x).toFixed(x < 0.1 ? 1 : 0)}%`;
   const [low, high] = wilson(failures, runs, confidence);
   console.log(`${failures} failure(s) out of ${runs}. Likely true rate: from ${pct(low)} to ${pct(high)}.`);
   if (!failures) return console.log("No failure observed: raise the pressure (slowed processor, parallel runs, random order) before fixing anything.");
-  const rate = failures / runs;
-  console.log(`At the observed rate (${pct(rate)}): ${runsNeeded(rate, confidence)} green runs in a row to conclude.`);
-  console.log(`To be safe, at the bottom of the interval (${pct(low)}): ${runsNeeded(low, confidence)}.`);
-  console.log(`Three green runs without fixing anything: ${pct(luck(rate, 3))} chance.`);
+  console.log(`After the fix: ${runsNeeded(failures, runs, confidence)} green runs in a row to conclude.`);
+  console.log(`Three green runs without fixing anything: ${pct(luck(failures / runs, 3))} chance.`);
   if (failures < 3) console.log("Fewer than 3 failures observed: very uncertain rate, keep measuring.");
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

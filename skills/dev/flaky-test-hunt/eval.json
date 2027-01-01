@@ -10,7 +10,7 @@
         { "id": "cause", "check": "Soupçonne un état partagé : le numéro 1001 en dur, la même base ou le même compteur." },
         { "id": "experience", "check": "Propose une expérience qui isole la cause en faisant varier un seul facteur, par exemple ce test seul, puis deux exécutions en même temps." },
         { "id": "correction", "check": "Fait créer à chaque test ses propres données, avec un numéro unique." },
-        { "id": "nombre", "check": "Chiffre le nombre de passages verts nécessaires pour conclure : environ 35 à un échec sur douze et 95 % de confiance." }
+        { "id": "nombre", "check": "Chiffre le nombre de passages verts nécessaires pour conclure : environ 35 si un échec sur douze est le vrai taux, à peu près le double s'il vient de trois à cinq échecs observés." }
       ]
     },
     {
@@ -20,7 +20,7 @@
       "criteria": [
         { "id": "non", "check": "Répond que ce n'est pas encore concluant." },
         { "id": "hasard", "check": "Dit que 15 passages verts sans aucune correction arrivent environ une fois sur trois (0,933^15 ≈ 36 %)." },
-        { "id": "seuil", "check": "Donne un nombre cible proche de 44 passages, ou une manière d'augmenter le taux pour en faire moins." }
+        { "id": "seuil", "check": "Donne un nombre cible entre 44 passages (le taux pris pour exact) et 75 (le taux pour ce qu'il est, une mesure), ou une manière d'augmenter le taux pour en faire moins." }
       ]
     },
     {

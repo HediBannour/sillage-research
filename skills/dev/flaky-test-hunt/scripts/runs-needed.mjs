@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
  * Test instable : quel est le vrai taux d'échec, et combien de passages verts faut-il pour conclure ?
- * Usage : node runs-needed.mjs --failures 3 --runs 60 [--confidence 0.95]
- * Intervalle de Wilson bilatéral. Aucune dépendance.
+ * Usage : node runs-needed.mjs --failures 3 --runs 50 [--confidence 0.95]
+ * Intervalle de Wilson bilatéral, test exact de Fisher. Aucune dépendance.
  */
 import { pathToFileURL } from "node:url";
 
@@ -26,8 +26,19 @@ export function wilson(failures, runs, confidence = 0.95) {
   const half = (z / (1 + z2 / runs)) * Math.sqrt((p * (1 - p)) / runs + z2 / (4 * runs * runs));
   return [Math.max(0, mid - half), Math.min(1, mid + half)];
 }
-/** Passages verts consécutifs à partir desquels un taux d'échec `rate` devient invraisemblable. */
-export const runsNeeded = (rate, confidence = 0.95) => (rate >= 1 ? 1 : Math.ceil(Math.log(1 - confidence) / Math.log(1 - rate)));
+/**
+ * Passages verts d'affilée à obtenir après la correction. Si elle n'a rien changé, les échecs tombent au hasard parmi tous les passages,
+ * d'avant et d'après : ce compte rend improbable qu'ils soient tous tombés avant. Le taux est mesuré, pas connu : on ne dépense que la
+ * moitié du risque, et un test resté cassé passe alors moins souvent que promis, quel que soit son vrai taux.
+ */
+export function runsNeeded(failures, runs, confidence = 0.95) {
+  let green = 0, chance = 1;
+  while (chance >= (1 - confidence) / 2) {
+    green += 1;
+    chance *= (runs + green - failures) / (runs + green);
+  }
+  return green;
+}
 /** Probabilité d'obtenir `runs` passages verts sans avoir rien corrigé. */
 export const luck = (rate, runs) => (1 - rate) ** runs;
 
@@ -38,17 +49,15 @@ function main() {
   };
   const failures = arg("failures"), runs = arg("runs"), confidence = arg("confidence", 0.95);
   if (!Number.isInteger(failures) || !Number.isInteger(runs) || runs < 1 || failures < 0 || failures > runs || !(confidence > 0.5 && confidence < 1)) {
-    console.error("Usage : node runs-needed.mjs --failures 3 --runs 60 [--confidence 0.95]");
+    console.error("Usage : node runs-needed.mjs --failures 3 --runs 50 [--confidence 0.95]");
     process.exit(2);
   }
   const pct = (x) => `${(100 * x).toFixed(x < 0.1 ? 1 : 0).replace(".", ",")} %`;
   const [low, high] = wilson(failures, runs, confidence);
   console.log(`${failures} échec(s) sur ${runs}. Vrai taux probable : de ${pct(low)} à ${pct(high)}.`);
   if (!failures) return console.log("Aucun échec observé : augmenter la pression (processeur ralenti, parallèle, ordre aléatoire) avant de corriger.");
-  const rate = failures / runs;
-  console.log(`Au taux observé (${pct(rate)}) : ${runsNeeded(rate, confidence)} passages verts d'affilée pour conclure.`);
-  console.log(`Par prudence, au bas de l'intervalle (${pct(low)}) : ${runsNeeded(low, confidence)}.`);
-  console.log(`Trois passages verts sans rien corriger : ${pct(luck(rate, 3))} de chances.`);
+  console.log(`Après la correction : ${runsNeeded(failures, runs, confidence)} passages verts d'affilée pour conclure.`);
+  console.log(`Trois passages verts sans rien corriger : ${pct(luck(failures / runs, 3))} de chances.`);
   if (failures < 3) console.log("Moins de 3 échecs observés : taux très incertain, continuer à mesurer.");
 }
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main();

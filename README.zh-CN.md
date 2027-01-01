@@ -37,6 +37,8 @@ npx shadcn@latest add HediBannour/sillage-research/en/border-beam
 
 SaaS 网站也一样，例如 `en/saas-estacade`；完整网页例如 `en/page-watch-atelier`。
 
+其中三个网站也是独立的模板仓库，文字集中在一个文件，颜色集中在另一个文件：[SaaS 落地页](https://github.com/HediBannour/saas-landing-page-template)、[AI 网站](https://github.com/HediBannour/ai-website-template)、[开发者工具网站](https://github.com/HediBannour/developer-tool-website-template)。
+
 ## 目录
 
 [![目录中的一百个 SaaS 网站](apps/showcase/public/renders/en/wall-saas.webp)](packages/saas-sites/README.en.md)

@@ -49,6 +49,8 @@ npx shadcn@latest add HediBannour/sillage-research/en/border-beam
 
 A SaaS site is taken the same way, under the name `saas-estacade` for instance, and so is a whole page: `page-watch-atelier`. They ask for their fonts; a page also asks for Three.js when its scene is in 3D.
 
+Three of these sites are also templates, each in its own repository, with its words in one file and its colors in another: [SaaS landing page](https://github.com/HediBannour/saas-landing-page-template), [AI website](https://github.com/HediBannour/ai-website-template) and [developer tool website](https://github.com/HediBannour/developer-tool-website-template).
+
 ## The catalog
 
 [![The catalog's hundred SaaS sites, side by side](apps/showcase/public/renders/en/wall-saas.webp)](packages/saas-sites/README.en.md)
@@ -262,4 +264,4 @@ Each SaaS site starts from a well-known site in its field, named and linked on i
 
 What comes from elsewhere is listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). Two of the engines presented call for some reading before use: Remotion, paid beyond three employees, and Lume, which brings a package under the LGPL.
 
-<!-- fr: fafc1560fd77 -->
+<!-- fr: dbeb79ba9c45 -->

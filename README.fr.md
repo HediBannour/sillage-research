@@ -49,6 +49,8 @@ npx shadcn@latest add HediBannour/sillage-research/border-beam
 
 Un site SaaS se prend de la même façon, sous le nom `saas-estacade` par exemple, et une page entière aussi : `page-watch-atelier`. Ils demandent leurs polices ; une page, Three.js en plus quand sa scène est en volume.
 
+Trois de ces sites sont aussi des modèles, chacun dans son dépôt, avec ses textes dans un fichier et ses couleurs dans un autre, en anglais : [page de présentation d'un SaaS](https://github.com/HediBannour/saas-landing-page-template), [site d'un produit d'IA](https://github.com/HediBannour/ai-website-template) et [site d'un outil pour développeurs](https://github.com/HediBannour/developer-tool-website-template).
+
 ## Le catalogue
 
 [![Les cent sites SaaS du catalogue, côte à côte](apps/showcase/public/renders/wall-saas.webp)](packages/saas-sites/README.md)

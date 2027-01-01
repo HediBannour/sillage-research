@@ -4,7 +4,7 @@ import { landed } from "../browser.mjs";
 const button = (page, name) => page.getByRole("button", { name });
 /** Ce qui a le focus : son texte, ou son nom. */
 const focused = (page) => landed(page).then(() => page.evaluate(() => (document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.textContent ?? "").trim()));
-const inside = (page, selector) => page.evaluate((s) => Boolean(document.activeElement?.closest(s)), selector);
+const inside = (page, selector) => landed(page).then(() => page.evaluate((s) => Boolean(document.activeElement?.closest(s)), selector));
 
 export const cases = [
   // --- Avis sur une réponse ---

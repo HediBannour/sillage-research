@@ -1,6 +1,6 @@
 # Sillage Research
 
-[English](README.md)
+[English](README.md) · [中文](README.zh-CN.md)
 
 L'alternative gratuite et open source aux bibliothèques d'interface payantes. Cent sites SaaS complets, des pages web en WebGL, des composants React, des effets, des transitions CSS, des kits d'application et des skills pour agents. Tout se copie, en code ou en prompt prêt pour Claude Code, Cursor ou Codex, et un serveur MCP est inclus. Licence MIT, aucune version payante.
 
@@ -18,6 +18,10 @@ Le serveur MCP donne le catalogue à Claude, ChatGPT, Codex ou Cursor : chercher
 ```bash
 claude mcp add --transport http sillage --scope user https://sillageresearch.com/mcp
 ```
+
+Dans un éditeur, en un clic : [<img src="https://cursor.com/deeplink/mcp-install-dark.svg" alt="Ajouter à Cursor" height="28">](https://cursor.com/install-mcp?name=sillage&config=eyJ1cmwiOiJodHRwczovL3NpbGxhZ2VyZXNlYXJjaC5jb20vbWNwIn0%3D) [<img src="https://img.shields.io/badge/VS_Code-Install_Server-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white" alt="Installer dans VS Code" height="28">](https://vscode.dev/redirect/mcp/install?name=sillage&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fsillageresearch.com%2Fmcp%22%7D)
+
+Le plugin apporte le même serveur, et un skill qui dit à l'agent comment choisir une pièce et l'adapter. Dans Claude Code : `/plugin install sillage --marketplace HediBannour/sillage-research`. Dans Codex : `codex plugin marketplace add HediBannour/sillage-research`, puis `codex plugin add sillage@sillage`.
 
 Les autres clients, et le même serveur sur votre machine, sont dans [`packages/mcp`](packages/mcp/README.md). Sans serveur, trois fichiers suffisent :
 
@@ -221,6 +225,7 @@ packages/saas-kits/   des applications de départ, montées avec ces composants
 packages/motion-hub/  des moteurs d'animation, avec des recettes qui se lancent
 packages/mcp/         le serveur MCP : celui du site, et le même sur votre machine
 packages/telemetry/   le compteur de visiteurs, à brancher si vous le voulez
+plugins/sillage/      le plugin pour Claude Code et Codex : le serveur, et un skill
 craft/                variables de style, règles de mouvement, transitions CSS
 skills/               un dossier par skill : SKILL.md et eval.json
 en/                   l'anglais du site, des fiches et des skills

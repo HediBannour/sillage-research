@@ -1,6 +1,6 @@
 # Sillage Research
 
-[Français](README.fr.md)
+[Français](README.fr.md) · [中文](README.zh-CN.md)
 
 The free, open source alternative to paid interface libraries. A hundred complete SaaS sites, WebGL web pages, React components, effects, CSS transitions, starter apps and skills for agents. Everything can be copied, as code or as a prompt ready for Claude Code, Cursor or Codex, and an MCP server is included. MIT license, no paid version.
 
@@ -18,6 +18,10 @@ The MCP server gives the catalog to Claude, ChatGPT, Codex or Cursor: search by 
 ```bash
 claude mcp add --transport http sillage --scope user https://sillageresearch.com/en/mcp
 ```
+
+In an editor, one click: [<img src="https://cursor.com/deeplink/mcp-install-dark.svg" alt="Add to Cursor" height="28">](https://cursor.com/install-mcp?name=sillage&config=eyJ1cmwiOiJodHRwczovL3NpbGxhZ2VyZXNlYXJjaC5jb20vZW4vbWNwIn0%3D) [<img src="https://img.shields.io/badge/VS_Code-Install_Server-0098FF?style=flat-square&logo=visualstudiocode&logoColor=white" alt="Install in VS Code" height="28">](https://vscode.dev/redirect/mcp/install?name=sillage&config=%7B%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fsillageresearch.com%2Fen%2Fmcp%22%7D)
+
+The plugin brings the same server, and a skill that tells the agent how to choose a piece and adapt it. In Claude Code: `/plugin install sillage --marketplace HediBannour/sillage-research`. In Codex: `codex plugin marketplace add HediBannour/sillage-research`, then `codex plugin add sillage@sillage`.
 
 The other clients, and the same server on your own machine, are in [`packages/mcp`](packages/mcp/README.en.md). Without a server, three files are enough:
 
@@ -221,6 +225,7 @@ packages/saas-kits/   starter applications, built with these components
 packages/motion-hub/  animation engines, with recipes that run
 packages/mcp/         the MCP server: the site's, and the same one on your machine
 packages/telemetry/   the visitor counter, to connect if you want it
+plugins/sillage/      the plugin for Claude Code and Codex: the server, and a skill
 craft/                style variables, motion rules, CSS transitions
 skills/               one folder per skill: SKILL.md and eval.json, in French
 en/                   the English of the site, the sheets and the skills
@@ -257,4 +262,4 @@ Each SaaS site starts from a well-known site in its field, named and linked on i
 
 What comes from elsewhere is listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). Two of the engines presented call for some reading before use: Remotion, paid beyond three employees, and Lume, which brings a package under the LGPL.
 
-<!-- fr: 1c32976cf8e5 -->
+<!-- fr: fafc1560fd77 -->

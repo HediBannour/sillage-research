@@ -1,0 +1,16 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.HediBannour/sillage-research",
+  "title": "Sillage Research",
+  "description": "Find and copy free React components, WebGL effects, CSS transitions and 100 SaaS sites. MIT.",
+  "version": "0.1.0",
+  "websiteUrl": "https://sillageresearch.com/en/mcp",
+  "repository": {
+    "url": "https://github.com/HediBannour/sillage-research",
+    "source": "github",
+    "id": "1512127761",
+    "subfolder": "packages/mcp"
+  },
+  "icons": [{ "src": "https://sillageresearch.com/icon-192.png", "mimeType": "image/png", "sizes": ["192x192"] }],
+  "remotes": [{ "type": "streamable-http", "url": "https://sillageresearch.com/en/mcp" }]
+}

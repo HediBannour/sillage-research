@@ -1,0 +1,39 @@
+name: Registre MCP
+
+# Dit au registre officiel des serveurs MCP (registry.modelcontextprotocol.io) où répond le nôtre.
+# Se lance quand server.json change : un nouveau texte demande un nouveau numéro de version.
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [server.json, .github/workflows/registre-mcp.yml]
+
+permissions: {}
+
+jobs:
+  inscrire:
+    if: github.repository == 'HediBannour/sillage-research'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      id-token: write # le registre reconnaît ce dépôt par lui-même : aucune clé à garder
+    env:
+      VERSION: v1.8.59
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: sigstore/cosign-installer@6f9f17788090df1f26f669e9d70d6ae9567deba6 # v4.1.2
+      - name: Prendre leur programme et vérifier qui l'a signé
+        run: |
+          set -euo pipefail
+          from="https://github.com/modelcontextprotocol/registry"
+          file="mcp-publisher_linux_amd64.tar.gz"
+          curl --fail --location --silent --show-error --remote-name "$from/releases/download/$VERSION/$file" --remote-name "$from/releases/download/$VERSION/$file.sigstore.json"
+          cosign verify-blob --bundle "$file.sigstore.json" --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+            --certificate-identity "$from/.github/workflows/release.yml@refs/tags/$VERSION" "$file"
+          tar xzf "$file" -C "$RUNNER_TEMP" mcp-publisher
+      - run: '"$RUNNER_TEMP/mcp-publisher" validate server.json'
+      - run: '"$RUNNER_TEMP/mcp-publisher" login github-oidc'
+      - run: '"$RUNNER_TEMP/mcp-publisher" publish --skip-existing server.json'

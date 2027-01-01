@@ -1,0 +1,12 @@
+{
+  "name": "sillage",
+  "description": "The Sillage Research plugin: free React components, WebGL effects, CSS transitions and 100 SaaS sites to copy.",
+  "owner": { "name": "Sillage Research" },
+  "plugins": [
+    {
+      "name": "sillage",
+      "source": "./plugins/sillage",
+      "description": "Search the catalog, take a piece with its code and its instructions, adapt it. React, Tailwind CSS v4, WebGL, CSS. MIT, no account."
+    }
+  ]
+}

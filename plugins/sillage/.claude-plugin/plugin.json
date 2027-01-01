@@ -1,0 +1,15 @@
+{
+  "name": "sillage",
+  "displayName": "Sillage Research",
+  "version": "0.1.0",
+  "description": "Free React components, WebGL effects, CSS transitions and 100 SaaS sites to copy, with their instructions. The agent searches the catalog, reads the sheet of a piece and takes its code. MIT, no account, read only.",
+  "author": { "name": "Sillage Research", "url": "https://sillageresearch.com" },
+  "homepage": "https://sillageresearch.com/en/",
+  "repository": "https://github.com/HediBannour/sillage-research",
+  "license": "MIT",
+  "keywords": ["react", "tailwindcss", "ui-components", "landing-page", "saas-template", "webgl", "css-transitions", "agent-ui", "mcp"],
+  "network": { "hosts": ["sillageresearch.com"] },
+  "mcpServers": {
+    "sillage": { "type": "http", "url": "https://sillageresearch.com/en/mcp" }
+  }
+}

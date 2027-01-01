@@ -233,7 +233,7 @@ docs/                 guides, et le journal des décisions
 
 ## Contribuer, publier
 
-- [CONTRIBUTING.md](CONTRIBUTING.md) explique comment ajouter une pièce ou un skill, et ce qui fait rejeter une proposition.
+- [CONTRIBUTING.fr.md](CONTRIBUTING.fr.md) explique comment ajouter une pièce ou un skill, et ce qui fait rejeter une proposition.
 - [Publier votre copie](docs/guides/publier.md) : l'adresse du dépôt, le site sur un hébergement gratuit, les réglages de GitHub.
 - Le dépôt : [GitHub](https://github.com/HediBannour/sillage-research) <!-- depot -->
 - Une question, une idée : [hello@sillageresearch.com](mailto:hello@sillageresearch.com), ou [@BannourHedi](https://x.com/BannourHedi) sur X.

@@ -235,7 +235,7 @@ The source is written in French, comments included; code, props and file names a
 
 ## Contribute, publish
 
-- [CONTRIBUTING.en.md](CONTRIBUTING.en.md) explains how to add a piece or a skill, and what gets a proposal rejected.
+- [CONTRIBUTING.md](CONTRIBUTING.md) explains how to add a piece or a skill, and what gets a proposal rejected.
 - [Publish your copy](docs/guides/publier.en.md): the address of the repository, the site on free hosting, the GitHub settings.
 - The repository: [GitHub](https://github.com/HediBannour/sillage-research) <!-- depot -->
 - A question, an idea: [hello@sillageresearch.com](mailto:hello@sillageresearch.com), or [@BannourHedi](https://x.com/BannourHedi) on X.
@@ -257,4 +257,4 @@ Each SaaS site starts from a well-known site in its field, named and linked on i
 
 What comes from elsewhere is listed in [THIRD_PARTY_LICENSES.md](THIRD_PARTY_LICENSES.md). Two of the engines presented call for some reading before use: Remotion, paid beyond three employees, and Lume, which brings a package under the LGPL.
 
-<!-- fr: 539e1703aa56 -->
+<!-- fr: 1c32976cf8e5 -->

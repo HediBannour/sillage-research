@@ -6,7 +6,7 @@
 
 
 - [ ] `pnpm check` est vert, et `pnpm catalog` n'a plus rien à écrire. `pnpm check` is green, and `pnpm catalog` has nothing left to write.
-- [ ] J'ai relu « Ce qui fait rejeter une proposition » dans `CONTRIBUTING.md`. I went through “What gets a proposal turned down” in `CONTRIBUTING.en.md`.
+- [ ] J'ai relu « Ce qui fait rejeter une proposition » dans `CONTRIBUTING.fr.md`. I went through “What gets a proposal turned down” in `CONTRIBUTING.md`.
 - [ ] Rien n'est repris ailleurs sans licence compatible ni crédit. Nothing comes from elsewhere without a compatible license or a credit.
 - [ ] Il manque une des deux langues, et je le dis ici. One of the two languages is missing, and I say so here.
 

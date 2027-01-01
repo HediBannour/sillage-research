@@ -1,156 +1,158 @@
-# Contribuer
+# Contributing
 
-[English](CONTRIBUTING.en.md)
+[Français](CONTRIBUTING.fr.md)
 
-Une bonne contribution résout un problème précis et ne ressemble pas à ce qu'une IA produit sans consigne. Avant un gros chantier, ouvrir une discussion : deux phrases suffisent.
+A good contribution solves one precise problem, and doesn't look like what an AI produces when nobody guides it. Before a large piece of work, open a discussion: two sentences are enough.
 
-## Démarrer
+## Getting started
 
 ```bash
 pnpm install
-pnpm dev        # le site, avec chaque pièce en direct (pnpm dev:en pour l'anglais)
-pnpm check      # tous les contrôles sans navigateur
+pnpm dev:en     # the site, with every piece running (pnpm dev for the French one)
+pnpm check      # every check that needs no browser
 ```
 
-Les `README` des familles, `registry/`, `llms.txt`, `llms-full.txt`, `THIRD_PARTY_LICENSES.md`, `docs/SAAS_100_PLAN.md`, `packages/ui/index.ts`, et dans `en/skills/` les scripts et les fichiers d'exemple sont **générés** par `pnpm catalog`. Ne pas les modifier à la main.
+The family `README`s, `registry/`, `llms.txt`, `llms-full.txt`, `THIRD_PARTY_LICENSES.md`, `docs/SAAS_100_PLAN.md`, `packages/ui/index.ts`, and the scripts and sample files in `en/skills/` are **generated** by `pnpm catalog`. Don't edit them by hand.
 
-La source est en français, commentaires compris. Le code, les props, les noms de fichiers et les identifiants d'exemple sont en anglais. Vous ne parlez qu'une des deux langues ? Envoyez la vôtre et dites-le : quelqu'un écrira l'autre.
+The source is in French, comments included. The code, the props, the file names and the ids used in examples are in English. You only speak one of the two languages? Send yours and say so: someone will write the other.
 
-## Ajouter un composant ou un effet
+## Add a component or an effect
 
-1. `packages/ui/<catégorie>/<nom>.tsx` : une fonction exportée, une interface `<Nom>Props` dont chaque prop est commentée. Aucun import hors de React, de `../lib` et de `../hooks`. Une valeur affichée se met dans une balise `<bdi>` : elle reste lisible de droite à gauche.
-2. `packages/ui/<catégorie>/<nom>.meta.json` : quand l'employer, quand l'éviter, le détail qui compte, l'accessibilité, le clavier, les étiquettes.
-3. `apps/showcase/src/demos/<nom>.demo.tsx` : les réglages du Studio, les réglages prêts et `usage`, qui écrit l'exemple copié.
-4. La carte du catalogue joue toute seule ce que fait la pièce : voir [juste après](#la-carte-joue-seule). Son cadrage est le champ `mini` de la fiche : `width`, `zoom`, ou `fill` pour une scène qui remplit tout. Un `zoom` au-delà de 1 demande une `width`.
-5. `pnpm catalog`, puis `pnpm check:copies <nom>` : ce que les gens copieront doit marcher seul.
-6. Les situations qui cassent les composants ont leur banc : une scène dans `apps/showcase/cases/`, ce que l'on attend dans `scripts/cases/`. `pnpm check:cases` les rejoue toutes. La fiche affiche combien de vérifications manipulent le composant : zéro n'est pas accepté.
-7. `pnpm weigh` pèse le composant. Son poids s'affiche sur sa fiche, et un contrôle refuse qu'il grossisse de plus de 10 % sans être repesé.
-8. Il emploie une fonction absente de Chrome 123, Firefox 128 ou Safari 17.5 ? La déclarer dans `scripts/lib-needs.mjs`, avec ce que voit la personne sans elle.
-9. `pnpm english` donne la liste des textes qui attendent leur anglais : voir [plus bas](#langlais).
-10. Le site construit et ouvert, `node scripts/make-share.mjs <nom>` photographie l'image qui s'affiche quand on partage sa page.
+1. `packages/ui/<category>/<name>.tsx`: one exported function, one `<Name>Props` interface with a comment on every prop. No import other than React, `../lib` and `../hooks`. A displayed value goes in a `<bdi>` tag, so that it still reads correctly from right to left.
+2. `packages/ui/<category>/<name>.meta.json`: when to use it, when to avoid it, the detail that matters, accessibility, keyboard, tags.
+3. `apps/showcase/src/demos/<name>.demo.tsx`: the Studio controls, the presets, and `usage`, which writes the example people copy.
+4. The catalog card plays, on its own, what the piece does: see [just below](#the-card-plays-by-itself). Its framing is the `mini` field of the sheet: `width`, `zoom`, or `fill` for a scene that takes all the space. A `zoom` above 1 needs a `width`.
+5. `pnpm catalog`, then `pnpm check:copies <name>`: what people copy has to work on its own.
+6. The situations that break components have their own bench: a scene in `apps/showcase/cases/`, what is expected of it in `scripts/cases/`. `pnpm check:cases` replays them all. The sheet shows how many checks operate the component: zero is not accepted.
+7. `pnpm weigh` weighs the component. Its weight is shown on its sheet, and a check refuses to let it grow by more than 10% without being weighed again.
+8. Does it use something missing from Chrome 123, Firefox 128 or Safari 17.5? Declare it in `scripts/lib-needs.mjs`, with what people see without it.
+9. `pnpm english` lists the texts still waiting for their English: see [below](#english).
+10. Once the site is built and open, `node scripts/make-share.mjs <name>` photographs the image shown when someone shares its page.
 
-### La carte joue seule
+### The card plays by itself
 
-Personne ne devrait cliquer pour savoir à quoi sert une pièce. Dès qu'une carte se voit, une main dessinée s'en sert comme quelqu'un : elle appuie, écrit, glisse, choisit. En mouvement réduit, la carte reste sur son état le plus parlant.
+Nobody should have to click to find out what a piece is for. As soon as a card is on screen, a drawn hand uses it the way a person would: it presses, types, drags, chooses. Under reduced motion, the card stays on its most telling state.
 
-| La pièce | Ce qu'on écrit |
+| The piece | What to write |
 |---|---|
-| bouge d'elle-même | rien |
-| attend un geste | `act`, dans la démo : la suite des gestes. Ce que la main sait faire est dans [`hand.tsx`](apps/showcase/src/vignettes/hand.tsx) |
-| suit le pointeur sans fin | `act: endless(…)` |
-| se dessine en arrivant | `draws: true` : elle attend qu'on la regarde |
-| se déroule seule avant de servir | une scène à elle, avec `useRise` |
-| s'allume par `:hover` | `useHover` : une main dessinée ne survole pas pour le navigateur |
-| ne se comprend pas dans sa démo | une scène dans `apps/showcase/src/vignettes/` |
+| moves on its own | nothing |
+| waits for a gesture | `act`, in the demo: the list of gestures. What the hand can do is in [`hand.tsx`](apps/showcase/src/vignettes/hand.tsx) |
+| follows the pointer endlessly | `act: endless(…)` |
+| draws itself on arrival | `draws: true`: it waits until someone looks |
+| unfolds on its own before being used | a scene of its own, with `useRise` |
+| lights up through `:hover` | `useHover`: a drawn hand doesn't hover as far as the browser is concerned |
+| can't be understood from its demo | a scene in `apps/showcase/src/vignettes/` |
 
-- Une cible se désigne par son rôle et son rang, jamais par son texte : le geste sert aux deux langues.
-- Une carte est inerte, et plusieurs jouent à la fois. Une pièce qui écoute `document` ou `window` écarte ce qui vient d'ailleurs avec `concerns`, et ouvre ses fenêtres avec `openDialog` : les deux sont dans `packages/ui/lib`.
-- `pnpm check:alive <famille>` regarde chaque carte jouer, pendant que quelqu'un écrit dans la page. Elle ne lui prend ni son focus, ni sa place, ni son presse-papiers.
+- A target is named by its role and its rank, never by its text: the gesture serves both languages.
+- A card is inert, and several play at once. A piece that listens to `document` or `window` ignores what comes from elsewhere with `concerns`, and opens its windows with `openDialog`: both are in `packages/ui/lib`.
+- `pnpm check:alive <family>` watches every card play while someone types in the page. A card takes neither their focus, nor their place, nor their clipboard.
 
-### Ce que chaque composant respecte
+### What every component respects
 
-| Sujet | Règle |
+| Subject | Rule |
 |---|---|
-| Racine | Elle reçoit tous les attributs de sa balise, plus `ref`, `style` et `className`. Une place ou une taille de départ s'écrit `[:where(&)]:w-80` : le `className` de celui qui l'emploie gagne toujours. |
-| Textes | Une seule constante `LABELS` et une prop `labels`. Aucun mot affiché ailleurs dans le code. Leur anglais s'ajoute dans `packages/ui/labels.en.ts`, dans le même ordre : sans lui, `pnpm catalog` s'arrête. Un nombre ou une date suit `locale`. |
-| Couleurs | Ce que la personne choisit, tient ou lance, et son avancement : `mark` et `on-mark`. C'est là que se pose la couleur d'une marque. Le contenu et les données : `ink`. Jamais de texte en `text-mark` : seul un contraste de 3:1 lui est garanti. Le fond d'une fenêtre est `veil`. |
-| Noms | `open` et `onOpenChange`, `value` et `onChange`, `defaultValue`. Un graphique prend `data` et `series`. |
-| Champs | `id`, `name`, `required` et `disabled` vont au vrai champ : le composant marche dans un formulaire. |
-| Hauteurs | Ce qui est dans le fil de la page se mesure en `svh`, ce qui flotte au-dessus en `dvh`. Sur un téléphone, la barre du navigateur se replie en cours de lecture : `dvh` change alors, et la suite de la page sauterait. Un seuil `@media (max-height)` franchi à ce moment-là changerait la page de la même façon : `30rem` pour un téléphone couché, une formule en `svh` pour le reste. |
-| Fenêtres | Le focus revient d'où il vient, `Échap` ne ferme que la fenêtre du dessus. `contained` garde la pièce dans son parent, pour une démonstration. |
-| Promesses | Une action refusée par le serveur rend ce qui était écrit et le dit. |
-| Rendu serveur | `"use client"` en première ligne. Ni heure ni hasard lus pendant le rendu. Le site écrit chaque page d'avance, sans navigateur : une pièce qui n'y arrive pas arrête `pnpm build`. |
+| Root | It accepts every attribute of its tag, plus `ref`, `style` and `className`. A starting position or size is written `[:where(&)]:w-80`: the `className` of the person using it always wins. |
+| Texts | A single `LABELS` constant and a `labels` prop. No displayed word anywhere else in the code. Their English goes in `packages/ui/labels.en.ts`, in the same order: without it, `pnpm catalog` stops. Numbers and dates follow `locale`. |
+| Colors | What the person chooses, holds or starts, and its progress: `mark` and `on-mark`. That is where a brand color goes. Content and data: `ink`. Never any text in `text-mark`: only a 3:1 contrast is guaranteed for it. The backdrop of a window is `veil`. |
+| Names | `open` and `onOpenChange`, `value` and `onChange`, `defaultValue`. A chart takes `data` and `series`. |
+| Fields | `id`, `name`, `required` and `disabled` go to the real field: the component works inside a form. |
+| Heights | What sits in the flow of the page is measured in `svh`, what floats above it in `dvh`. On a phone, the browser bar folds away while someone reads: `dvh` changes then, and the rest of the page would jump. An `@media (max-height)` threshold crossed at that moment would change the page the same way: `30rem` for a phone held sideways, a formula in `svh` for the rest. |
+| Windows | Focus goes back where it came from, and `Esc` only closes the window on top. `contained` keeps the piece inside its parent, for a demonstration. |
+| Promises | An action refused by the server gives back what was written, and says so. |
+| Server rendering | `"use client"` on the first line. No time and no randomness read during render. The site writes every page ahead of time, without a browser: a piece that can't do it stops `pnpm build`. |
 
-Un effet animé passe par `packages/ui/lib/canvas-surface.ts`. Il s'arrête hors de l'écran, plafonne la densité à 2, libère son contexte et garde une image fixe en mouvement réduit.
+An animated effect goes through `packages/ui/lib/canvas-surface.ts`. It stops when off screen, caps the density at 2, releases its context, and keeps a still image under reduced motion.
 
-## Ajouter une transition CSS
+## Add a CSS transition
 
-Un dossier `craft/transitions/<nom>/` avec trois fichiers :
+A `craft/transitions/<name>/` folder with three files:
 
-- `transition.css` : variables sur `:root`, préfixées par le nom de la transition ; chaque `--sr-*` a sa valeur de repli ; un bloc `prefers-reduced-motion`.
-- `markup.html` : la structure minimale attendue.
-- `fiche.md` : la question à laquelle la transition répond, quand ne pas l'employer.
+- `transition.css`: variables on `:root`, prefixed with the name of the transition; every `--sr-*` has its fallback; one `prefers-reduced-motion` block.
+- `markup.html`: the smallest structure it expects.
+- `fiche.md`: the question the transition answers, and when not to use it.
 
-Puis une démo dans `apps/showcase/src/demos/transitions/`.
+Then a demo in `apps/showcase/src/demos/transitions/`.
 
-## Ajouter un skill
+## Add a skill
 
-Un dossier `skills/<domaine>/<nom>/` :
+A `skills/<domain>/<name>/` folder:
 
-- `SKILL.md` : quand l'activer, quand ne pas l'activer, la procédure, deux exemples réussis, un contre-exemple, les limites.
-- `eval.json` : cinq demandes réalistes avec des critères vérifiables, dont une où le skill **ne doit pas** s'appliquer. Une demande ne reprend jamais l'exemple du skill, et dit la date du jour quand un délai en dépend.
-- `en/skills/<nom>/SKILL.md` : la même méthode en anglais. Ses scripts s'y copient tout seuls.
+- `SKILL.md`: when to use it, when not to use it, the procedure, two good examples, one counter-example, the limits.
+- `eval.json`: five realistic requests with criteria that can be verified, including one where the skill **must not** apply. A request never reuses the example of the skill, and gives today's date when a deadline depends on it.
+- `en/skills/<name>/SKILL.md`: the same method in English. Its scripts are copied there automatically.
 
-Aucun chiffre sans source. `pnpm check:skills` contrôle le format, pas le fond. Le premier cas est celui que l'on mesure : les règles sont dans [`bench/`](bench/README.md).
+No figure without a source. `pnpm check:skills` checks the format, not the substance. The first case is the one that gets measured: the rules are in [`bench/`](bench/README.en.md).
 
-## Ajouter un site, une page, une démonstration, un kit ou un moteur
+## Add a site, a page, a demo, a kit or an engine
 
-- Un site SaaS : `packages/saas-sites/<nom>/` avec `page.tsx` et `site.json` (métier, ouverture, trois principes, consigne). Il part d'un vrai site de son métier, qu'il cite, et n'en reprend ni code, ni texte, ni logo, ni image. Son nom, ses clients et ses prix sont inventés, et la page le dit. Ses couleurs, ses polices et ses arrondis tiennent dans `LOOK`, en haut du fichier ; les briques communes sont dans `packages/saas-sites/kit/`. Aucune autre ouverture ni aucune autre suite de sections ne doit lui ressembler : un test compare les cent. Son idée se touche dans la section `demo`. Le site construit et ouvert, `node scripts/check-sites.mjs --only=<nom>` le parcourt, et `--lecture` relit chaque écran.
-- Une page : `packages/pages/<nom>/` avec `page.tsx` et `page.json` (niche, direction artistique, palette, ce qui est à garder et à remplacer). Elle a sa propre identité : aucune variable du dépôt, et une idée qu'aucune autre page n'a. Ses outils communs sont dans `packages/pages/lib/`, ses polices se déclarent dans `fonts.json` avec leur licence. La scène se compose sur `100svh` et continue de se dessiner jusqu'à `100lvh` : la barre du navigateur se replie sans rien décaler. Sa racine porte `text-balance` : `text-pretty` ajoute parfois une ligne dans Safari, et le bas d'un écran composé au plus juste sort du cadre. Formes, lumières et sons se calculent ; une donnée vraie cite sa source, le reste se dit inventé. Le site construit et ouvert, `node scripts/check-futures.mjs --only=<nom>` la parcourt.
-- Une démonstration : `packages/demos/<numéro>-<nom>.json`. Elle montre un composant existant et explique le geste : d'où vient l'idée, pourquoi il marche, quand l'éviter.
-- Un kit : `packages/saas-kits/<nom>/` avec `kit.json` et `src/`. Il se monte avec les composants du dépôt, sans autre paquet. Il n'a qu'une porte vers le serveur : une prop, décrite par un type. Sans elle, `sample.ts` répond à sa place, et se supprime une fois la porte écrite. `node scripts/check-kits.mjs` ouvre chacune de ses situations.
-- Un moteur : `packages/motion-hub/<nom>/`, avec sa fiche et ses recettes. Le guide est dans [`packages/motion-hub`](packages/motion-hub/README.md). Sa licence et celles de ses dépendances se lisent avant tout : `pnpm catalog` s'arrête si un paquet sous GPL ou LGPL arrive.
+- A SaaS site: `packages/saas-sites/<name>/` with `page.tsx` and `site.json` (field, opening, three principles, prompt). It starts from a real site in its field, which it names, and takes no code, no text, no logo and no image from it. Its name, customers and prices are invented, and the page says so. Its colors, fonts and corners all sit in `LOOK`, at the top of the file; the shared bricks are in `packages/saas-sites/kit/`. No other opening and no other sequence of sections may look like it: a test compares the hundred. Its idea can be touched in the `demo` section. With the site built and running, `node scripts/check-sites.mjs --only=<name>` goes through it, and `--lecture` reads every screen again.
+- A page: `packages/pages/<name>/` with `page.tsx` and `page.json` (niche, art direction, palette, what to keep and what to replace). It has an identity of its own: no variable from the repository, and an idea no other page has. Its shared tools are in `packages/pages/lib/`, its fonts are declared in `fonts.json` with their license. The scene is composed on `100svh` and keeps drawing down to `100lvh`: the browser bar folds away without moving anything. Its root carries `text-balance`: `text-pretty` sometimes adds a line in Safari, and the bottom of a tightly composed screen falls out of the frame. Shapes, lights and sounds are computed; real data cites its source, the rest says it is invented. With the site built and running, `node scripts/check-futures.mjs --only=<name>` goes through it.
+- A demo: `packages/demos/<number>-<name>.json`. It shows an existing component and explains the gesture: where the idea comes from, why it works, when to avoid it.
+- A kit: `packages/saas-kits/<name>/` with `kit.json` and `src/`. It is built with the components of the repository, and no other package. It has a single door to the server: one prop, described by a type. Without it, `sample.ts` answers in its place, and gets deleted once the door is written. `node scripts/check-kits.mjs` opens each of its situations.
+- An engine: `packages/motion-hub/<name>/`, with its sheet and its recipes. The guide is in [`packages/motion-hub`](packages/motion-hub/README.en.md). Read its license and those of its dependencies before anything else: `pnpm catalog` stops if a GPL or LGPL package comes in.
 
-La carte d'un site, d'une page, d'un kit ou d'un moteur joue un film de quelques secondes, muet et en boucle. Son tour s'écrit dans `scripts/films.mjs` : défiler, appuyer, tirer un curseur, approcher la caméra. Le site construit et ouvert, `GPU=1 node scripts/make-films.mjs <nom>` photographie l'affiche et tourne le film dans les deux langues ; il faut `ffmpeg`. À refaire quand la pièce change de visage.
+The card of a site, a page, a kit or an engine plays a film of a few seconds, silent and looping. Its tour is written in `scripts/films.mjs`: scroll, press, pull a slider, bring the camera closer. With the site built and running, `GPU=1 node scripts/make-films.mjs <name>` photographs the poster and shoots the film in both languages; it needs `ffmpeg`. Do it again whenever the piece changes its look.
 
-## L'anglais
+## English
 
-Le site, les fiches, les kits et les skills existent dans les deux langues. Rien ne se traduit au vol : chaque texte français a son anglais, écrit une fois.
+The site, the sheets, the kits and the skills exist in both languages. Nothing is translated on the fly: each French text has its English, written once.
 
-| Ce que vous écrivez | Où va son anglais |
+| What you write | Where its English goes |
 |---|---|
-| Un texte d'interface d'un composant | `packages/ui/labels.en.ts` |
-| Tout le reste du code, des fiches et des kits, commentaires compris | un dictionnaire de `en/`, un par sujet : la clé est le texte français, à la lettre près |
-| La méthode d'un skill et ses références | `en/skills/<nom>/`, écrites à la main |
-| Un document | le même nom, en `.en.md`, à côté ; ceux que le site montre sont dans `en/` |
+| An interface text of a component | `packages/ui/labels.en.ts` |
+| Everything else in the code, the sheets and the kits, comments included | a dictionary in `en/`, one per subject: the key is the French text, to the letter |
+| The method of a skill and its references | `en/skills/<name>/`, written by hand |
+| A document | the same name, ending in `.en.md`, next to it; the ones the site shows are in `en/`. At the root it is the other way around: the English has the short name, the French ends in `.fr.md` |
 
-- `pnpm english` liste ce qui manque, avec le dictionnaire et la ligne concernés. `pnpm check:english` vérifie qu'il ne reste rien, et que le code traduit compile encore.
-- Un document et un skill portent l'empreinte du français qu'ils traduisent. Si le français change, le contrôle le dit : relire l'anglais, puis y écrire la nouvelle empreinte.
-- Un papier français garde son nom entre parenthèses et en italique, à côté du mot anglais : `certificate of employment (*certificat de travail*)`.
-- Un mot court a parfois deux sens : « Entrée » est `Enter` sur une touche, et `Input` sur un synthétiseur. La seconde traduction va dans `only`, en bas du dictionnaire, sous le dossier où elle vaut.
-- Écrire l'anglais, pas le calquer. Une phrase traduite mot à mot se repère aussitôt.
+- `pnpm english` lists what is missing, with the dictionary and the line concerned. `pnpm check:english` verifies that nothing is left, and that the translated code still compiles.
+- A document and a skill carry the fingerprint of the French they translate. If the French changes, the check says so: reread the English, then write the new fingerprint in it.
+- A French official paper keeps its name in italics between parentheses, next to the English words: `certificate of employment (*certificat de travail*)`.
+- A short word sometimes has two meanings: “Entrée” is `Enter` on a key, and `Input` on a synthesizer. The second translation goes in `only`, at the bottom of the dictionary, under the folder where it applies.
+- Write the English, don't trace it. A sentence translated word for word is spotted at once.
 
-## Liste avant d'envoyer
+## Before you send it
 
-**Ce qui fait rejeter une proposition**
+**What gets a proposal turned down**
 
-- [ ] Un dégradé, un halo ou une couleur qui ne dit rien. L'interface est en noir, gris et blanc ; la couleur vient de l'effet, des données ou d'un état.
-- [ ] Une animation qui tourne alors que rien ne travaille.
-- [ ] Une apparition en montée au défilement, une carte qui se soulève sans être cliquable.
-- [ ] `transition: all`, ou une couleur, une durée ou une courbe écrite en dur.
-- [ ] « Lorem ipsum », « Item 1 », « John Doe », un chiffre inventé présenté comme vrai.
-- [ ] Du code, un texte ou une image pris ailleurs sans licence compatible ni crédit.
+- [ ] A gradient, a glow or a color that says nothing. The interface is black, gray and white; color comes from the effect, the data or a state.
+- [ ] An animation that runs while nothing is working.
+- [ ] A rise-on-scroll entrance, a card that lifts without being clickable.
+- [ ] `transition: all`, or a hard-coded color, duration or curve.
+- [ ] “Lorem ipsum”, “Item 1”, “John Doe”, an invented figure presented as true.
+- [ ] Code, text or an image taken from elsewhere without a compatible license or a credit.
 
-**Ce qu'elle doit montrer**
+**What it has to show**
 
-- [ ] Elle s'utilise entièrement au clavier, avec un focus visible.
-- [ ] Elle a ses états vide, en attente et en erreur quand ils existent.
-- [ ] Elle tient dans 320 px et se lit de droite à gauche.
-- [ ] Elle marche sur fond noir et sur fond clair.
-- [ ] En mouvement réduit, l'information passe toujours.
-- [ ] J'ai retiré au moins un ornement, et l'écran est aussi clair.
+- [ ] It can be used entirely with the keyboard, with a visible focus.
+- [ ] It has its empty, pending and error states whenever they exist.
+- [ ] It fits in 320 px and reads from right to left.
+- [ ] It works on a black background and on a light one.
+- [ ] Under reduced motion, the information still gets through.
+- [ ] I removed at least one ornament, and the screen is just as clear.
 
-La liste complète est dans [`craft/anti-slop.md`](craft/anti-slop.md), les règles de mouvement dans [`craft/motion.md`](craft/motion.md).
+The full list is in [`craft/anti-slop.md`](en/anti-slop.md), the rules of motion in [`craft/motion.md`](en/motion.md).
 
-## Contrôles
+## Checks
 
-| Commande | Ce qu'elle vérifie |
+| Command | What it verifies |
 |---|---|
-| `pnpm typecheck`, `pnpm lint`, `pnpm test` | types stricts, règles, fonctions pures |
-| `pnpm check:tokens` | contrastes calculés dans les deux modes, variables inconnues, couleurs en dur |
-| `pnpm check:skills` | format des skills et de leurs cas |
-| `pnpm check:english` | rien ne manque en anglais, rien ne traîne, et le code traduit compile |
-| `pnpm check:typo` | la typographie des textes affichés : apostrophes, espaces avant les signes |
-| `pnpm check:pages` | chaque page construite, sans navigateur : titres, liens, images de partage, langue, poids |
-| `pnpm check:copies` | chaque fichier copié depuis le site, dans un projet neuf |
-| `pnpm check:alive` | chaque carte joue seule ce que fait sa pièce, sans rien prendre au visiteur, et se tait en mouvement réduit |
-| `pnpm check:cases` | les situations limites : clavier étranger, promesse refusée, liste vide, deux doigts, place et taille imposées. Avec `--lent`, React redessine en retard, comme sur une machine chargée |
-| `pnpm check` | tout ce qui précède, sauf les situations et l'affichage des copies |
-| `pnpm check:all` | les mêmes, puis le site construit dans un vrai navigateur : parcours, pages, gestes, situations, sens de lecture, kits, pages futuristes, recettes, effets, site anglais (Chrome ou Chromium requis) |
-| `GPU=1 pnpm check:all` | pareil, avec la carte graphique : trois fois plus rapide, et la fluidité des pages mesurée à la fin |
-| `pnpm check:all --serie=kits` | le site construit, puis cette seule série. Un nom inconnu donne la liste. L'intégration continue en confie une à chaque machine |
-| `node scripts/check-engines.mjs` | les pages et les gestes principaux dans Firefox et WebKit, si Playwright les a installés |
-| `node scripts/check-futures.mjs --safari` | les pages futuristes aux tailles d'un téléphone et d'une tablette, dans WebKit, si Playwright l'a installé |
-| `pnpm --filter @sillage/telemetry check` | le compteur, avec quarante faux navigateurs, sur votre machine |
+| `pnpm typecheck`, `pnpm lint`, `pnpm test` | strict types, rules, pure functions |
+| `pnpm check:tokens` | contrasts computed in both modes, unknown variables, hard-coded colors |
+| `pnpm check:skills` | the format of the skills and of their cases |
+| `pnpm check:english` | nothing is missing in English, nothing is left over, and the translated code compiles |
+| `pnpm check:typo` | the typography of the French texts on screen: apostrophes, spaces before punctuation |
+| `pnpm check:pages` | every built page, without a browser: titles, links, share images, language, weight |
+| `pnpm check:copies` | every file copied from the site, in a brand new project |
+| `pnpm check:alive` | every card plays, on its own, what its piece does, takes nothing from the visitor, and keeps still under reduced motion |
+| `pnpm check:cases` | the edge cases: foreign keyboard, refused promise, empty list, two fingers, imposed position and size. With `--lent`, React redraws late, as on a busy machine |
+| `pnpm check` | all of the above, except the edge cases and the display of the copies |
+| `pnpm check:all` | the same, then the built site in a real browser: journeys, pages, gestures, edge cases, reading direction, kits, futuristic pages, recipes, effects, English site (Chrome or Chromium required) |
+| `GPU=1 pnpm check:all` | the same, with the graphics card: three times faster, and the smoothness of the pages measured at the end |
+| `pnpm check:all --serie=kits` | the built site, then that series alone. An unknown name gives the list. Continuous integration hands one to each machine |
+| `node scripts/check-engines.mjs` | the pages and the main gestures in Firefox and WebKit, if Playwright has installed them |
+| `node scripts/check-futures.mjs --safari` | the futuristic pages at phone and tablet sizes, in WebKit, if Playwright has installed it |
+| `pnpm --filter @sillage/telemetry check` | the counter, with forty fake browsers, on your machine |
 
-Les contributions sont publiées sous la licence MIT du projet.
+Contributions are published under the project's MIT license.
+
+<!-- fr: ab00ef80de6a -->

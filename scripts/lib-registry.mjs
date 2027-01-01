@@ -98,9 +98,9 @@ export const DOCUMENTS = {
 };
 /** Le README de la racine, en français. GitHub ouvre « README.md » : c'est la porte d'entrée, et la plupart des gens y arrivent en anglais. */
 export const FRONT = "README.fr.md";
-/** Ceux que l'on lit dans le dépôt. L'anglais est à côté, en « .en.md », sauf à la racine. */
-export const BESIDE = [FRONT, "CONTRIBUTING.md", "SECURITY.md", "CODE_OF_CONDUCT.md", "bench/README.md", "docs/guides/publier.md", ...["mcp", "telemetry", "saas-kits", "motion-hub"].map((p) => `packages/${p}/README.md`)];
-export const besideOf = (path) => (path === FRONT ? "README.md" : path.replace(/\.md$/, ".en.md"));
+/** Ceux que l'on lit dans le dépôt. À la racine, que GitHub montre en premier, le nom court est à l'anglais et le français finit en « .fr.md ». Ailleurs, l'anglais est à côté, en « .en.md ». */
+export const BESIDE = [FRONT, "CONTRIBUTING.fr.md", "SECURITY.fr.md", "CODE_OF_CONDUCT.fr.md", "bench/README.md", "docs/guides/publier.md", ...["mcp", "telemetry", "saas-kits", "motion-hub"].map((p) => `packages/${p}/README.md`)];
+export const besideOf = (path) => (path.endsWith(".fr.md") ? path.replace(/\.fr\.md$/, ".md") : path.replace(/\.md$/, ".en.md"));
 /** L'adresse du dépôt, dans les commandes d'un guide. Le générateur y met celle de sillage.config.json. */
 export const addressed = (text, repo = githubRepo) => text.replace(/(shadcn@latest add )[\w.-]+\/[\w.-]+\/(?=[\w<])/g, `$1${repo}/`);
 /** Ce que « pnpm catalog » remplit dans un README, blocs et adresse, ne se traduit pas. */

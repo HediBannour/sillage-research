@@ -40,7 +40,7 @@ pnpm check    # tous les contrôles sans navigateur
 - **Rien d'inventé.** Pas de statistique sans source, pas de témoignage, pas de « Lorem ipsum ». Une donnée d'exemple se voit comme telle.
 - **Commentaires en français, courts, sur le pourquoi.** Code, props et noms de fichiers en anglais.
 
-La liste complète est dans [`CONTRIBUTING.md`](CONTRIBUTING.md). Ce qui ferait rejeter une interface est dans [`craft/anti-slop.md`](craft/anti-slop.md).
+La liste complète est dans [`CONTRIBUTING.fr.md`](CONTRIBUTING.fr.md). Ce qui ferait rejeter une interface est dans [`craft/anti-slop.md`](craft/anti-slop.md).
 
 ## Vérifier
 

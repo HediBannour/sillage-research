@@ -1,26 +1,28 @@
-# Sécurité
+# Security
 
-[English](SECURITY.en.md)
+[Français](SECURITY.fr.md)
 
-## Signaler une faille
+## Report a vulnerability
 
-Onglet **Security** de ce dépôt, puis « Report a vulnerability ». Le message reste privé, entre vous et les mainteneurs. Ne décrivez pas la faille dans une discussion publique avant qu'elle soit corrigée.
+Open the **Security** tab of this repository, then “Report a vulnerability”. The message stays private, between you and the maintainers. Please don't describe the vulnerability in a public discussion before it is fixed.
 
-Dites ce qui est touché, comment le refaire, et ce que quelqu'un pourrait en faire. Une idée de correction est la bienvenue, jamais obligatoire. Français ou anglais.
+Say what is affected, how to reproduce it, and what someone could do with it. An idea for a fix is welcome, never required. French or English.
 
-## Ce qui est concerné
+## What is covered
 
-| Partie | Ce qui nous intéresse d'abord |
+| Part | What we care about first |
 |---|---|
-| `packages/ui`, `packages/saas-kits` | Un texte venu d'un modèle ou d'une personne qui s'exécute, un lien qui mène où il ne devrait pas |
-| `apps/showcase` | Le site publié et les en-têtes qui le protègent |
-| `packages/telemetry` | Le compteur : une adresse conservée, une limite contournée, une personne reconnue |
-| `packages/mcp` | Un fichier lu hors du catalogue, une réponse qui ferait agir l'agent |
-| `skills/` | Un script ou une consigne qui ferait plus que ce que sa fiche annonce |
-| `registry/` | Un fichier installé chez quelqu'un qui n'est pas celui du dépôt |
+| `packages/ui`, `packages/saas-kits` | Text coming from a model or a person that gets executed, a link that leads where it shouldn't |
+| `apps/showcase` | The published site and the headers that protect it |
+| `packages/telemetry` | The counter: an address that is kept, a limit that is bypassed, a person who is recognized |
+| `packages/mcp` | A file read outside the catalog, an answer that would make the agent act |
+| `skills/` | A script or an instruction that would do more than its sheet says |
+| `registry/` | A file installed on someone's machine that isn't the one in the repository |
 
-## Versions suivies
+## Supported versions
 
-Seule la branche `main` reçoit des corrections.
+Only the `main` branch receives fixes.
 
-**Une pièce copiée ne se met pas à jour toute seule.** Quand une correction de sécurité touche une pièce, [CHANGELOG.md](CHANGELOG.md) la nomme sous « Sécurité » : reprenez-la, par « Copy Code » ou par la commande shadcn avec `--overwrite`.
+**A copied piece does not update itself.** When a security fix touches a piece, [CHANGELOG.md](CHANGELOG.md) names it under “Sécurité” (the changelog is in French): take it again, with “Copy Code” or with the shadcn command and `--overwrite`.
+
+<!-- fr: dd82ee6e2a0e -->

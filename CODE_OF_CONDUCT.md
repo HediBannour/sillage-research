@@ -1,27 +1,29 @@
-# Code de conduite
+# Code of conduct
 
-[English](CODE_OF_CONDUCT.en.md)
+[Français](CODE_OF_CONDUCT.fr.md)
 
-Ce projet est ouvert à toute personne qui veut l'utiliser, le lire ou l'améliorer.
+This project is open to anyone who wants to use it, read it or improve it.
 
-## Ce que nous attendons
+## What we expect
 
-- Critiquer le travail, jamais la personne.
-- Dire ce qui ne va pas avec un exemple, et ce qui irait mieux.
-- Accepter qu'une proposition soit refusée : la raison sera donnée.
-- Supposer la bonne foi, et demander avant de conclure.
+- Criticize the work, never the person.
+- Say what is wrong with an example, and what would be better.
+- Accept that a proposal may be turned down: the reason will be given.
+- Assume good faith, and ask before concluding.
 
-## Ce que nous refusons
+## What we refuse
 
-- Les insultes, les moqueries et les propos discriminatoires.
-- Le harcèlement, en public ou en privé.
-- Les contenus sexuels ou violents.
-- La publication d'informations personnelles sans accord.
+- Insults, mockery and discriminatory remarks.
+- Harassment, in public or in private.
+- Sexual or violent content.
+- Publishing personal information without consent.
 
-## Signaler un problème
+## Report a problem
 
-Écrire aux mainteneurs par l'onglet **Security** du dépôt (« Report a vulnerability ») : le message reste privé. Chaque signalement est lu et reçoit une réponse. L'identité de la personne qui signale n'est pas divulguée.
+Write to the maintainers through the **Security** tab of the repository (“Report a vulnerability”): the message stays private. Every report is read and gets an answer. The identity of the person who reports is not disclosed.
 
-## Suites possibles
+## What may follow
 
-Selon la gravité : un rappel, la suppression du message, une exclusion temporaire ou définitive. Les mainteneurs suivent les mêmes règles.
+Depending on how serious it is: a reminder, the removal of the message, a temporary or permanent ban. The maintainers follow the same rules.
+
+<!-- fr: bed12964a73b -->

@@ -41,7 +41,7 @@ for (const [option, key, shape, wanted] of [
   writeFileSync(path, readFileSync(path, "utf8").replace(new RegExp(`"${key}": "[^"]*"`), `"${key}": "${value}"`));
 }
 const { FAMILIES, config, githubRepo, rawOrigin, readFonts, root, siteOrigin } = await import("./lib-catalog.mjs");
-const { addressed, at, documentIn, itemName, itemsFor, promptOf, repository, siteBrief } = await import("./lib-registry.mjs");
+const { addressed, at, besideOf, documentIn, FRONT, itemName, itemsFor, promptOf, repository, siteBrief } = await import("./lib-registry.mjs");
 const { hunksOf, importOf, paletteOf, standalone, wholePage } = await import("./lib-standalone.mjs");
 const { fontNotices, thirdParty } = await import("./lib-licenses.mjs");
 const { readProofs } = await import("./lib-proofs.mjs");
@@ -183,7 +183,7 @@ const met = (c, arm) => c.runs.flatMap((r) => r[arm].verdicts).filter((v) => v.p
 const sum = (value) => bench.cases.reduce((n, c) => n + value(c), 0);
 const measured = { done: bench.cases.length, all: counts.skills, total: sum((c) => c.runs.length * c.criteria.length), without: sum((c) => met(c, "without")), with: sum((c) => met(c, "with")) };
 for (const repo of [fr, en]) {
-  const path = repo.lang === "fr" ? "README.md" : "README.en.md";
+  const path = repo.lang === "fr" ? FRONT : besideOf(FRONT);
   const text = filled(path, readFileSync(join(root, path), "utf8"), rootBlocks(repo, { install: `npx shadcn@latest add ${at(rawOrigin, `${repo.folder}border-beam`)}`, measured }));
   out(path, text.replace(/https:\/\/github\.com\/[\w.-]+\/[\w.-]+?(?=\.git|\/|\)|\s|$)(?=[^\n]*<!-- depot -->)/g, `https://github.com/${githubRepo}`));
 }

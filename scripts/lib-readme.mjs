@@ -1,5 +1,5 @@
 /**
- * Les README que le dépôt écrit sur lui-même, dans les deux langues : « README.md » en français, « README.en.md » à côté.
+ * Les README que le dépôt écrit sur lui-même, dans les deux langues : « README.md » en français, « README.en.md » à côté. À la racine, l'anglais est devant.
  * Ceux des familles se génèrent en entier. Dans ceux de la racine, seul ce qui est entre deux balises change : le catalogue, la commande, la mesure.
  */
 import { FAMILIES } from "./lib-catalog.mjs";

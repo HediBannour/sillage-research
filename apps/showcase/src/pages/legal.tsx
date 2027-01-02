@@ -37,7 +37,7 @@ export function LegalPage() {
   return (
     <div className="mx-auto max-w-[96rem] px-5 pt-10 pb-28 sm:px-8 sm:pt-16">
       <h1 className="title text-3xl">Mentions et données</h1>
-      <p className="mt-5 max-w-2xl text-lg text-ink-2">Le site s’utilise sans compte. Il n’écrit aucun cookie et ne montre aucune publicité. Ses polices, ses images et ses scripts viennent tous de lui.</p>
+      <p className="mt-5 max-w-2xl text-lg text-ink-2">Le site s’utilise sans compte. Il n’écrit aucun cookie et ne montre aucune publicité. Ses polices, ses images et ses scripts viennent de lui, sauf un&nbsp;: le script de mesure de son hébergeur, Cloudflare.</p>
       <div className="mt-16 grid max-w-5xl gap-16">
         <section>
           <h2 className="title text-xl">Qui publie</h2>
@@ -82,7 +82,7 @@ export function LegalPage() {
         <section>
           <h2 className="title text-xl">Ce qui est compté</h2>
           {demoMode ? (
-            <p className="mt-4 max-w-prose text-ink-2">Rien. Aucun compteur n’est branché sur cette copie du site&nbsp;: les chiffres de la section «&nbsp;En direct&nbsp;» sont des exemples, et le disent.</p>
+            <p className="mt-4 max-w-prose text-ink-2">Par le site, rien&nbsp;: les chiffres de la section «&nbsp;En direct&nbsp;» sont des exemples, et le disent.</p>
           ) : (
             <ul className="mt-4 grid max-w-prose list-disc gap-2 ps-5 text-ink-2 marker:text-ink-3">
               <li>Un nombre de visiteurs par mois.</li>
@@ -91,7 +91,7 @@ export function LegalPage() {
               <li>Avec «&nbsp;Ne pas me suivre&nbsp;» ou Global Privacy Control, votre visite n’est pas comptée.</li>
             </ul>
           )}
-          <p className="mt-4 max-w-prose text-ink-2">L’hébergeur, lui, reçoit l’adresse IP de chaque visiteur, comme pour n’importe quel site.</p>
+          <p className="mt-4 max-w-prose text-ink-2">L’hébergeur, lui, reçoit l’adresse IP de chaque visiteur, comme pour n’importe quel site. Il ajoute aussi à chaque page son script de mesure, qui lui envoie l’adresse de la page, son temps d’affichage et la version de votre navigateur. Ce script n’écrit rien sur votre appareil, ni cookie ni autre chose.</p>
         </section>
 
         <section>

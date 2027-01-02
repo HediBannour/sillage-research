@@ -36,7 +36,7 @@
     "@gltf-transform/core": "4.5.1",
     "@gltf-transform/extensions": "4.5.1",
     "@gltf-transform/functions": "4.5.1",
-    "@types/node": "^22.0.0",
+    "@types/node": "^26.6.12",
     "draco3dgltf": "1.5.9",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
